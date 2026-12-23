@@ -535,6 +535,20 @@ html.dark .umbra-sun .umbra-paper {
     clip-path: polygon(0 var(--umbra-slant), 100% 0, 100% 100%, 0 100%);
   }
   /*
+   * The page ends on the footer, and its height is rarely a whole number of
+   * pixels: the last one was shared with the paper behind, a pale line under
+   * the black. The black runs on past the edge, where it adds no height.
+   */
+  footer.umbra-cut-head {
+    box-shadow: 0 2px 0 var(--card);
+    clip-path: polygon(
+      0 var(--umbra-slant),
+      100% 0,
+      100% calc(100% + 2px),
+      0 calc(100% + 2px)
+    );
+  }
+  /*
    * The collar: a thin line of the bright orange along the edge an area is cut
    * on, and the only place it runs from one side to the other.
    */

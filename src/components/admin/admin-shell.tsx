@@ -92,13 +92,15 @@ export function AdminShell({
     <Dialog open={open} onOpenChange={setOpen}>
       <div data-umbra-top="night" className="flex w-full flex-1">
         {/* Resting sidebar, wide screens only. Sticky under the site header,
-            with its own scroll so a long list never pushes the page down. */}
+            with its own scroll so a long list never pushes the page down.
+            It starts under the hairline of the header, or every page would be
+            a pixel taller than the screen, and runs on past a page that ends
+            between two pixels, as the footer does. */}
         <aside
           aria-label={t("admin.nav.sections")}
-          className="dark umbra-night umbra-hairline sticky top-16 hidden h-[calc(100svh-4rem)] w-60 shrink-0 flex-col overflow-y-auto border-r [scrollbar-color:color-mix(in_oklab,var(--foreground)_25%,transparent)_transparent] [scrollbar-width:thin] px-3 py-6 lg:flex"
+          className="dark umbra-night umbra-hairline sticky top-16 -mt-px hidden h-[calc(100svh-4rem)] shadow-[0_2px_0_var(--background)] w-60 shrink-0 flex-col overflow-y-auto border-r [scrollbar-color:color-mix(in_oklab,var(--foreground)_25%,transparent)_transparent] [scrollbar-width:thin] px-3 py-6 lg:flex"
         >
           <NavList links={links} counts={counts} pathname={pathname} />
-          <BackToSite className="mt-auto" />
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
@@ -293,21 +295,18 @@ function Count({
 }
 
 /**
- * The way out. A workspace that cannot be left is a trap, not a workspace.
+ * The way out, in the drawer alone.
  *
- * It sits at the foot of the sidebar, which is a column tall enough to have a
- * foot. In the drawer it follows the sections, since a sheet is as tall
- * as what is in it.
+ * A phone has no member nav in the workspace, so the sections are followed by
+ * the door. On a wide screen the header carries that nav on every page, and a
+ * second way home at the foot of the sidebar was one nobody looked for.
  */
-function BackToSite({ className }: { className?: string }) {
+function BackToSite() {
   const t = useTranslator();
   return (
     <Link
       href="/"
-      className={cn(
-        "text-muted-foreground hover:bg-secondary/60 hover:text-foreground focus-visible:ring-ring flex items-center gap-2 rounded-lg px-3 py-2 text-sm pointer-coarse:min-h-11 transition-colors outline-none focus-visible:ring-3",
-        className,
-      )}
+      className="text-muted-foreground hover:bg-secondary/60 hover:text-foreground focus-visible:ring-ring flex items-center gap-2 rounded-lg px-3 py-2 text-sm pointer-coarse:min-h-11 transition-colors outline-none focus-visible:ring-3"
     >
       <ChevronLeftIcon className="shrink-0" />
       {t("admin.backToSite")}
