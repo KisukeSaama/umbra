@@ -583,7 +583,7 @@ function Row({
     <li
       id={row.id}
       className={cn(
-        "group has-[a:focus-visible]:ring-ring/50 relative flex scroll-mt-[calc(var(--umbra-sticky-top)+1rem)] gap-4 py-3.5 has-[a:focus-visible]:rounded-lg has-[a:focus-visible]:ring-3",
+        "group has-[a:focus-visible]:ring-ring relative flex scroll-mt-[calc(var(--umbra-sticky-top)+1rem)] gap-4 py-3.5 has-[a:focus-visible]:rounded-lg has-[a:focus-visible]:ring-3",
         className,
       )}
     >

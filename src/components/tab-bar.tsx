@@ -78,7 +78,7 @@ export function TabBar({
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "focus-visible:ring-ring/50 relative flex h-full flex-col items-center justify-center gap-0.5 px-1 text-xs transition-colors outline-none focus-visible:ring-3 focus-visible:ring-inset",
+                  "focus-visible:ring-ring relative flex h-full flex-col items-center justify-center gap-0.5 px-1 text-xs transition-colors outline-none focus-visible:ring-3 focus-visible:ring-inset",
                   active
                     ? "text-foreground font-medium"
                     : "text-muted-foreground active:text-foreground",

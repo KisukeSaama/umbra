@@ -376,7 +376,7 @@ function Sheet({
                     onChange={() => patch({ category: value })}
                     className="peer sr-only"
                   />
-                  <span className="border-border text-muted-foreground hover:text-foreground peer-checked:border-foreground peer-checked:bg-foreground peer-checked:text-background peer-focus-visible:ring-ring/50 inline-flex h-8 items-center rounded-full border px-3 text-sm transition-colors peer-focus-visible:ring-3 pointer-coarse:h-11 pointer-coarse:px-4">
+                  <span className="border-border text-muted-foreground hover:text-foreground peer-checked:border-foreground peer-checked:bg-foreground peer-checked:text-background peer-focus-visible:ring-ring inline-flex h-8 items-center rounded-full border px-3 text-sm transition-colors peer-focus-visible:ring-3 pointer-coarse:h-11 pointer-coarse:px-4">
                     {t(`news.category.${value}` as TranslationKey)}
                   </span>
                 </label>

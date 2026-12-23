@@ -196,7 +196,7 @@ function Entry({
                 {awaits ? (
                   <Link
                     href={`/news#${awaits.id}`}
-                    className="focus-visible:ring-ring/50 inline-flex min-h-11 items-center rounded-md text-base font-medium underline underline-offset-4 outline-none focus-visible:ring-3"
+                    className="focus-visible:ring-ring inline-flex min-h-11 items-center rounded-md text-base font-medium underline underline-offset-4 outline-none focus-visible:ring-3"
                   >
                     {t("poll.goTo")}
                   </Link>

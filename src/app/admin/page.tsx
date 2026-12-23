@@ -33,7 +33,7 @@ import {
   weighs,
 } from "@/lib/desk";
 import { seasonLengths, typicalWeights } from "@/lib/domain/admin";
-import { titleDetail } from "@/lib/domain/catalog";
+import { titleDetail, titleScore } from "@/lib/domain/catalog";
 import {
   lastReportAt,
   listReports,
@@ -447,8 +447,12 @@ async function detailOf(
   locale: Locale,
 ): Promise<TriageDetail | null> {
   try {
-    const detail = await titleDetail(media.kind, media.providerId, locale);
-    const { seasons, runtime, voteAverage } = detail;
+    const [detail, score] = await Promise.all([
+      titleDetail(media.kind, media.providerId, locale),
+      titleScore(media.kind, media.providerId, locale),
+    ]);
+    const { seasons, runtime } = detail;
+    const voteAverage = score?.voteAverage ?? null;
     const episodes = seasons.reduce(
       (total, season) => total + season.episodeCount,
       0,
@@ -477,11 +481,11 @@ async function detailOf(
             ? t("admin.desk.seasons", { count: seasons.length })
             : null,
       score:
-        voteAverage !== null && detail.voteCount >= SCORE_MIN_VOTES
+        score && voteAverage !== null && score.voteCount >= SCORE_MIN_VOTES
           ? {
               value: formatScore(voteAverage, locale),
               title: t(
-                detail.scoreSource === "myanimelist"
+                score.scoreSource === "myanimelist"
                   ? "title.scoreMal"
                   : "title.score",
                 { score: formatScore(voteAverage, locale) },
@@ -523,7 +527,7 @@ function overflow(hidden: Row[], t: Translator, query = "") {
 }
 
 const LINK =
-  "focus-visible:ring-ring/50 inline-flex items-center gap-1 rounded-md text-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3 pointer-coarse:min-h-11";
+  "focus-visible:ring-ring inline-flex items-center gap-1 rounded-md text-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3 pointer-coarse:min-h-11";
 
 function More({ links }: { links: { href: string; label: string }[] }) {
   if (links.length === 0) return null;

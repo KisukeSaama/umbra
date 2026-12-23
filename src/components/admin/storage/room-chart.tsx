@@ -76,7 +76,7 @@ export function RoomChart({
           since: first.label,
           to: formatBytes(last.freeBytes, locale),
         })}
-        className="focus-visible:ring-ring/50 relative h-44 touch-pan-y rounded-sm outline-none focus-visible:ring-3 sm:h-60"
+        className="focus-visible:ring-ring relative h-44 touch-pan-y rounded-sm outline-none focus-visible:ring-3 sm:h-60"
         onPointerMove={(event) =>
           pick(event.clientX, event.currentTarget.getBoundingClientRect())
         }

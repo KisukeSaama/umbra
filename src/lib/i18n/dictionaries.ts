@@ -39,6 +39,7 @@ export const en = {
   "nav.language.en": "English",
   "nav.language.fr": "Français",
   "home.searchPlaceholder": "Search for a movie, series or anime...",
+  "home.searchPlaceholderShort": "Movie, series, anime",
 
   "section.recentlyAdded": "Recently added",
   "section.poll": "Community poll",
@@ -1060,6 +1061,7 @@ export const fr: Record<TranslationKey, string> = {
   "nav.language.en": "English",
   "nav.language.fr": "Français",
   "home.searchPlaceholder": "Rechercher un film, une série, un anime...",
+  "home.searchPlaceholderShort": "Film, série, anime",
 
   "section.recentlyAdded": "Ajoutés récemment",
   "section.poll": "Sondage",

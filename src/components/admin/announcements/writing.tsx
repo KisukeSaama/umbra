@@ -114,7 +114,7 @@ export function Writing({
     "bg-transparent inset-ring-0 pointer-coarse:size-11 aria-expanded:bg-foreground/9";
 
   return (
-    <div className="border-input focus-within:border-ring focus-within:ring-ring/30 dark:bg-input/20 rounded-xl border transition-shadow focus-within:ring-3">
+    <div className="border-field focus-within:border-ring focus-within:ring-ring/30 dark:bg-input/20 rounded-xl border transition-shadow focus-within:ring-3">
       <input
         id="announcement-title"
         value={title}

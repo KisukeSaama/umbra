@@ -104,7 +104,9 @@ export function Rail({
     if (!node) return;
     node.scrollBy({
       left: direction * Math.round(node.clientWidth * 0.8),
-      behavior: "smooth",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
     });
   }
 

@@ -62,7 +62,14 @@ export const similarTitles = cache(async function similarTitles(
   return mergeSimilar(seed, fromMembers, fromTmdb, SHELF_SIZE);
 });
 
-/** What MAL members recommend after this anime, as TMDB titles. */
+/**
+ * What MAL members recommend after this anime, as TMDB titles.
+ *
+ * Scored from the recommendations themselves and never looked up one by one:
+ * MAL is rationed to a few calls at a time, and a dozen searches for one shelf
+ * spent the ration of every other page. A title reached through its sequel
+ * keeps TMDB's score.
+ */
 async function animeRecommendations(
   seed: MediaSummary,
   language?: string,
@@ -70,11 +77,16 @@ async function animeRecommendations(
   const match = await malEntryOf(seed);
   if (!match) return [];
 
-  const votes = await myAnimeList.recommendations(match.malId);
-  const found = await Promise.all(
-    votes.slice(0, RESOLVED).map((vote) => tmdbTitleOf(vote.title, language)),
+  const recommended = (await myAnimeList.recommendations(match.malId)).slice(
+    0,
+    RESOLVED,
   );
-  return scoredAnime(found);
+  const found = await Promise.all(
+    recommended.map((anime) => tmdbTitleOf(anime.title, language)),
+  );
+  return uniqueAnime(found, recommended).map(
+    ({ row, scored }) => scored ?? row,
+  );
 }
 
 /**
@@ -96,6 +108,19 @@ export async function scoredAnime(
   excluded: Set<string> = new Set(),
   sources: (AnimeRef | null)[] = [],
 ): Promise<MediaSummary[]> {
+  return Promise.all(
+    uniqueAnime(rows, sources, excluded).map(
+      ({ row, scored }) => scored ?? withAnimeScore(row),
+    ),
+  );
+}
+
+/** Each title once, with the score of the entry that led to it, if it is it. */
+function uniqueAnime(
+  rows: (MediaSummary | null)[],
+  sources: (AnimeRef | null)[],
+  excluded: Set<string> = new Set(),
+) {
   const unique = new Map<
     string,
     { row: MediaSummary; scored: MediaSummary | null }
@@ -110,11 +135,7 @@ export async function scoredAnime(
     // since that one carries its score.
     if (!kept || (!kept.scored && scored)) unique.set(key, { row, scored });
   });
-  return Promise.all(
-    [...unique.values()].map(
-      ({ row, scored }) => scored ?? withAnimeScore(row),
-    ),
-  );
+  return [...unique.values()];
 }
 
 /**

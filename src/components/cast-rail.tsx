@@ -36,7 +36,7 @@ export async function CastRail({ cast }: { cast: CastCard[] }) {
             >
               <Link
                 href={`/person/${member.personId}`}
-                className="group focus-visible:ring-ring/50 block rounded-2xl text-center outline-none focus-visible:ring-3"
+                className="group focus-visible:ring-ring block rounded-2xl text-center outline-none focus-visible:ring-3"
               >
                 <div className="bg-secondary relative mx-auto aspect-square w-28 overflow-hidden rounded-full sm:w-36">
                   {member.photoUrl ? (

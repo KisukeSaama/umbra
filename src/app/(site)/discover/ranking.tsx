@@ -35,17 +35,17 @@ export function Ranking({
               key={`${item.kind}:${item.providerId}`}
               className="flex shrink-0 snap-start items-end self-end sm:pr-4"
             >
-              {/* The card under it has two lines of words: the number stands on
-                  the foot of the poster, over their height. */}
+              {/* The number stands on the foot of the poster, over the height
+                  the card keeps for its words: `CARD_LINES`. */}
               <span
                 className={cn(
-                  "font-heading leading-none tabular-nums mr-2 mb-[calc(3.6rem-0.13em)] text-right text-[5rem] sm:mr-3 sm:text-[7rem]",
+                  "font-heading leading-none tabular-nums mr-2 mb-[calc(4.975rem-0.13em)] text-right text-[5rem] sm:mr-3 sm:text-[7rem]",
                   first && "text-primary",
                 )}
               >
                 {index + 1}
               </span>
-              <div className={cn("relative", "w-32 sm:w-44")}>
+              <div className={cn("relative", "w-36 sm:w-44")}>
                 <TitleCard
                   kind={item.kind}
                   providerId={item.providerId}
@@ -55,7 +55,7 @@ export function Ranking({
                   voteAverage={item.voteAverage}
                   voteCount={item.voteCount}
                   availability={item.availability}
-                  sizes="(min-width: 640px) 11rem, 8rem"
+                  sizes="(min-width: 640px) 11rem, 9rem"
                 />
               </div>
             </div>

@@ -10,7 +10,7 @@ import type { ReactNode } from "react";
  */
 export function PageAction({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-3 max-lg:mb-6! max-sm:[&>[data-slot=button]]:w-full lg:absolute lg:top-12 lg:right-[max(2.5rem,calc(100%-77.5rem))] lg:z-10 lg:h-15 lg:justify-end">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-3 max-lg:mb-6! max-sm:[&>.contents>button]:w-full max-sm:[&>button]:w-full lg:absolute lg:top-12 lg:right-[max(2.5rem,calc(100%-77.5rem))] lg:z-10 lg:h-15 lg:justify-end">
       {children}
     </div>
   );

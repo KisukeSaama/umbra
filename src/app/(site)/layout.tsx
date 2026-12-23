@@ -47,9 +47,6 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
         {children}
       </main>
       <SiteFooter />
-      {/* Room for the tab bar, which floats over the foot of the page on a
-          phone: without it the credits end under the bar. Zero elsewhere. */}
-      <div className="h-(--umbra-tabbar) shrink-0" aria-hidden />
       <TabBar isStaff={account.role !== "member"} newsUnread={newsUnread} />
     </>
   );

@@ -61,7 +61,7 @@ export async function SiteHeader({ full = false }: { full?: boolean } = {}) {
         <div className="flex shrink-0 items-center gap-4 xl:gap-8">
           <Link
             href="/"
-            className="focus-visible:ring-ring/50 shrink-0 rounded-lg outline-none focus-visible:ring-3"
+            className="focus-visible:ring-ring shrink-0 rounded-lg outline-none focus-visible:ring-3"
           >
             {/* On a phone the mark stands alone, and the search field takes the
                 room the lockup's two lines would. */}

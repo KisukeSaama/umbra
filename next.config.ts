@@ -38,6 +38,10 @@ const nextConfig: NextConfig = {
     // stays good for a month instead of being fetched and encoded again every
     // few hours on the machine that also serves the media.
     minimumCacheTTL: 2678400,
+    // The defaults, with 2560 in the place of 3840: a picture that fills the
+    // screen is cut from the original, and past this width it weighs over half
+    // as much again and takes twice as long to encode for little to see.
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 2560],
   },
   async headers() {
     return [

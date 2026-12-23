@@ -1,5 +1,7 @@
 import "server-only";
 
+import { cache } from "react";
+
 import { env } from "@/lib/env";
 import { BadRequestError, NotFoundError, UpstreamError } from "@/lib/errors";
 import { janus } from "@/lib/janus";
@@ -34,6 +36,17 @@ export function posterUrl(
   size: "w342" | "w500" = "w342",
 ) {
   return path ? `${IMAGE_BASE}/${size}${path}` : null;
+}
+
+/**
+ * The picture that fills a room, as large as the provider holds it.
+ *
+ * The next size down is 1280 pixels wide, which a desktop screen stretches to
+ * twice that. The browser never downloads the original: `next/image` cuts it to
+ * the width of the screen, so this must only be drawn through it.
+ */
+export function backdropUrl(path: string | null | undefined) {
+  return path ? `${IMAGE_BASE}/original${path}` : null;
 }
 
 /** A face in a row is small; the person's own page shows it large. */
@@ -145,6 +158,23 @@ async function get<T = Json>(
 }
 
 /**
+ * One title's own payload, asked for once per render.
+ *
+ * The details, the seasons, the creators and the similar titles of a page are
+ * all read from this one answer. Keyed on the locale as the provider spells it,
+ * so an absent language and the default one are the same call. This is request
+ * scoped deduplication, not a cache tier: Janus holds the cache.
+ */
+const titlePayload = cache(
+  (kind: MediaKind, id: number, locale: ReturnType<typeof tmdbLanguage>) =>
+    janus<Json>({
+      slug: env().JANUS_METADATA_SLUG,
+      path: `/${kind}/${id}`,
+      query: { language: locale },
+    }),
+);
+
+/**
  * The discover call, expressed as parameters.
  *
  * Pure and exported so the filters can be read without a gateway: this is where
@@ -222,14 +252,22 @@ export const tmdbProvider: MediaMetadataProvider = {
   },
 
   async details(kind, providerId, language) {
-    const body = await get(`/${kind}/${numericId(providerId)}`, language);
+    const body = await titlePayload(
+      kind,
+      numericId(providerId),
+      tmdbLanguage(language),
+    );
     const summary = summaryFromJsonWithKind(body, kind);
     if (!summary) throw new NotFoundError("error.titleNotFound");
     return summary;
   },
 
   async seriesDetails(providerId, language) {
-    const body = await get<Json>(`/tv/${numericId(providerId)}`, language);
+    const body = await titlePayload(
+      "tv",
+      numericId(providerId),
+      tmdbLanguage(language),
+    );
     const summary = summaryFromJsonWithKind(body, "tv");
     if (!summary)
       throw new UpstreamError(
@@ -364,10 +402,10 @@ export const tmdbProvider: MediaMetadataProvider = {
     }
     // `/credits` on a show only lists the latest season; the aggregate is
     // everyone across the whole run. The creators are on the show itself,
-    // which the title page has just asked for, so Janus answers from its cache.
+    // which the title page asks for as well, so it is one call for the two.
     const [body, show] = await Promise.all([
       get(`/tv/${id}/aggregate_credits`, language),
-      get(`/tv/${id}`, language),
+      titlePayload("tv", id, tmdbLanguage(language)),
     ]);
     return titleCreditsFromJson("tv", body, show.created_by);
   },

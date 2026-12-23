@@ -136,7 +136,7 @@ export function AccountLine({
               ...(inFlight.stage === "todo" ? {} : { stage: inFlight.stage }),
               q: username,
             })}`}
-            className="text-foreground decoration-foreground/30 hover:decoration-foreground focus-visible:ring-ring/50 w-fit rounded-sm underline underline-offset-4 tabular-nums transition-colors outline-none focus-visible:ring-3 pointer-coarse:py-2.5"
+            className="text-foreground decoration-foreground/30 hover:decoration-foreground focus-visible:ring-ring w-fit rounded-sm underline underline-offset-4 tabular-nums transition-colors outline-none focus-visible:ring-3 pointer-coarse:py-2.5"
           >
             {t("admin.accounts.inFlight", { count: inFlight.count })}
           </Link>

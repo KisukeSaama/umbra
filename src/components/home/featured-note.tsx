@@ -63,7 +63,7 @@ export async function FeaturedNote({
         {header}
         <Link
           href={`/news#${announcement.id}`}
-          className="group focus-visible:ring-ring/50 block min-w-0 rounded-md outline-none focus-visible:ring-3"
+          className="group focus-visible:ring-ring block min-w-0 rounded-md outline-none focus-visible:ring-3"
         >
           <p className="text-primary text-sm font-medium">
             {t(`news.category.${announcement.category}` as TranslationKey)}

@@ -35,6 +35,7 @@ export function SunMessage({
     <SunArea className="[clip-path:none]!">
       <div
         data-umbra-flush={alone ? undefined : ""}
+        data-umbra-alone={alone ? "" : undefined}
         className={cn(
           "umbra-container flex flex-col lg:flex-row lg:gap-10",
           alone

@@ -39,7 +39,7 @@ export function Filters({
 }
 
 const OPTION =
-  "focus-visible:ring-ring/50 inline-flex items-center justify-center rounded-lg font-medium whitespace-nowrap transition-colors outline-none select-none focus-visible:ring-3 max-sm:flex-auto max-sm:px-1 max-sm:py-1.5 max-sm:text-xs sm:h-9 sm:gap-2 sm:px-3.5 sm:text-sm pointer-coarse:min-h-11";
+  "focus-visible:ring-ring inline-flex items-center justify-center rounded-lg font-medium whitespace-nowrap transition-colors outline-none select-none focus-visible:ring-3 max-sm:min-w-0 max-sm:flex-auto max-sm:whitespace-normal max-sm:text-center max-sm:px-1 max-sm:py-1.5 max-sm:text-xs sm:h-9 sm:gap-2 sm:px-3.5 sm:text-sm pointer-coarse:min-h-11";
 
 const optionClass = (active: boolean) =>
   cn(
@@ -64,7 +64,10 @@ export function FilterLink({
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={cn(optionClass(active), "max-sm:flex-col-reverse")}
+      className={cn(
+        optionClass(active),
+        "max-sm:flex-col-reverse max-sm:justify-end",
+      )}
     >
       {children}
       <span

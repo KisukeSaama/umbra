@@ -165,7 +165,7 @@ default, small and icon sizes all come up to 40px: a finger is not a cursor.
 - _Ghost_: a key drawn at rest, never words floating on the page: a five percent wash of the foreground behind an inset hairline at eight percent, its glyph in Muted Ink. Hover (and an open popup) raises the wash to nine percent and the hairline to fourteen, and brings the glyph up to ink with the word; pressing sets the wash at twelve. Mixes of the foreground rather than a fixed surface, so one rule reads on paper and at night. The default for anything that is not the main action. A step that leads nowhere (the spent side of the pagination) drops the key entirely.
 - _Segmented choice_: a set of filters (the stage and order of an administration queue) sits in one track carrying that same wash and hairline; the options inside are bare, and the chosen one is ink on the track, paper in its text.
 - _Destructive_: red at 10 percent with red text.
-- _States_: `transition-all`; focus adds a three-pixel ring at 50 percent of the ring colour plus a solid ring-coloured border; active nudges down one pixel except where it opens a popup; disabled drops to 50 percent opacity and kills pointer events; `aria-invalid` swaps border and ring to destructive, since validation is a state on the control and never a separate red block.
+- _States_: only what changes is named in the transition (colour, background, the one-pixel nudge), never `transition-all`, so the focus ring is there at once; focus adds a three-pixel ring at 50 percent of the ring colour plus a solid ring-coloured border. What has no border of its own, a card or a link, takes the ring at full strength: at 50 percent it is 2 to 1 on paper, and 3 is the least that can be seen; active nudges down one pixel except where it opens a popup; disabled drops to 50 percent opacity and kills pointer events; `aria-invalid` swaps border and ring to destructive, since validation is a state on the control and never a separate red block.
 
 **Chips.** Pill shaped (31.2px radius on a 20px height), 13px text at weight 500,
 a one-pixel transparent border variants fill in. The default variant is orange and
@@ -189,8 +189,8 @@ one gutter. Footers reverse into a Quiet Sand strip at 50 percent with a top
 border, running to the card edge.
 
 **Inputs.** 36px tall and 40px under a finger, like the buttons, so a toolbar
-mixing the two stays on one line; selects and tabs share the height. Hairline
-border, transparent background, 12px corners, 12px horizontal padding. 1rem at
+mixing the two stays on one line; selects and tabs share the height. A one-pixel
+border in `--field`, 3 to 1 on every surface so the edge is seen, transparent background, 12px corners, 12px horizontal padding. 1rem at
 every width, so iOS does not zoom on focus. Focus shifts the border to the ring colour and adds
 the three-pixel ring at 50 percent: no glow, no colour change on the field.
 `aria-invalid` shifts border and ring to destructive; disabled fills with the input
@@ -277,7 +277,7 @@ Reports and what is over stand in a narrow column beside it.
 
 **Step bar.** Three segments, filled in orange as far as a request has gone:
 requested, being added, available. It always comes with the name of the step in
-words. A request on hold has no bar on the requests page, only the reason.
+words. A request on hold has no bar, only the words that say so.
 
 **The workspace.** Nine sections, one shape each, made for the question the
 section answers, and one grammar for what they share: `AdminHeading`, the
@@ -323,6 +323,10 @@ before the image arrives so nothing shifts. Inside a link, hover and keyboard fo
 scale it to 1.03 over 500ms inside the clip; a poster with no page to open stays
 still. With no artwork, the frame holds the title in centred muted 13px text
 instead of a broken-image glyph.
+
+**Title cards.** Under the poster, the name on one line or two, since the films of a
+saga only differ at the end, then its facts. The room for two lines is always
+kept, `CARD_LINES`, by the card and by its skeleton, so a rail keeps one height.
 
 **Shelves.** A named run of poster cards, scrolling with a finger and with two
 real buttons from the medium breakpoint up. The buttons are not decoration: the

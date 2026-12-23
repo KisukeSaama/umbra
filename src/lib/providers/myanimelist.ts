@@ -39,11 +39,7 @@ export type AnimeRef = {
 const SCORE_FIELDS = "mean,num_scoring_users";
 
 /** A title members recommend alongside another, and how many of them did. */
-export type AnimeRecommendation = {
-  malId: number;
-  title: string;
-  votes: number;
-};
+export type AnimeRecommendation = AnimeRef & { votes: number };
 
 type Json = Record<string, unknown>;
 
@@ -88,9 +84,13 @@ export const myAnimeList = {
     return animeRefsFromJson(body);
   },
 
+  /**
+   * What members recommend after one anime. Each entry comes with its format,
+   * its date and its score, so a shelf of them needs no call per title.
+   */
   async recommendations(malId: number): Promise<AnimeRecommendation[]> {
     const body = await get(`/anime/${Math.trunc(malId)}`, {
-      fields: "recommendations",
+      fields: `recommendations{media_type,start_date,${SCORE_FIELDS}}`,
     });
     return recommendationsFromJson(body);
   },
@@ -119,7 +119,7 @@ export function recommendationsFromJson(body: unknown): AnimeRecommendation[] {
         typeof row.num_recommendations === "number"
           ? row.num_recommendations
           : 0;
-      return { malId: node.malId, title: node.title, votes };
+      return { ...node, votes };
     })
     .filter((row): row is AnimeRecommendation => row !== null)
     .sort((a, b) => b.votes - a.votes);

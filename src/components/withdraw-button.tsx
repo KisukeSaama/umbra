@@ -57,7 +57,7 @@ export function WithdrawButton({
       onClick={() => void send()}
       disabled={sending}
       aria-label={`${t(label)} : ${title}`}
-      className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 decoration-foreground/25 hover:decoration-foreground -mx-2 -my-3 inline-flex items-center gap-1.5 rounded-md px-2 py-3 text-sm underline underline-offset-4 transition-colors outline-none focus-visible:ring-3 disabled:opacity-50"
+      className="text-muted-foreground hover:text-foreground focus-visible:ring-ring decoration-foreground/25 hover:decoration-foreground -mx-2 -my-3 inline-flex items-center gap-1.5 rounded-md px-2 py-3 text-sm underline underline-offset-4 transition-colors outline-none focus-visible:ring-3 disabled:opacity-50"
     >
       {sending ? <SpinnerIcon className="size-3.5" /> : null}
       {t(label)}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { ChevronRightIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 /**
@@ -23,7 +24,10 @@ export function SectionHeading({
     <h2 className="umbra-heading-2 text-balance">
       {title}
       {href ? (
-        <span className="text-muted-foreground ml-2 font-sans">&rsaquo;</span>
+        <ChevronRightIcon
+          className="text-muted-foreground ml-1.5 inline-block size-4 align-[-0.1em]"
+          aria-hidden
+        />
       ) : null}
     </h2>
   );
@@ -38,7 +42,7 @@ export function SectionHeading({
       {href ? (
         <Link
           href={href}
-          className="focus-visible:ring-ring/50 rounded-md underline-offset-4 outline-none hover:underline focus-visible:ring-3"
+          className="focus-visible:ring-ring rounded-md underline-offset-4 outline-none hover:underline focus-visible:ring-3"
         >
           {heading}
         </Link>

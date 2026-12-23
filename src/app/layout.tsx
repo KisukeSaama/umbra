@@ -79,9 +79,11 @@ export const viewport: Viewport = {
   // the tab bar pad themselves with the safe-area insets, so a phone that has
   // them reads as an app rather than as a site in a letterbox.
   viewportFit: "cover",
+  // Paper and Coat, the two `--background` of globals.css, in the hex a browser
+  // bar understands.
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f6f3" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0d11" },
+    { media: "(prefers-color-scheme: light)", color: "#fbf7f2" },
+    { media: "(prefers-color-scheme: dark)", color: "#151211" },
   ],
 };
 

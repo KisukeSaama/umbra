@@ -38,7 +38,7 @@ export async function NewsCard({
           <h2 className="umbra-heading-3">{t("nav.news")}</h2>
           <Link
             href="/news"
-            className="focus-visible:ring-ring/50 rounded-md text-sm underline underline-offset-4 outline-none focus-visible:ring-3 pointer-coarse:py-2"
+            className="focus-visible:ring-ring rounded-md text-sm underline underline-offset-4 outline-none focus-visible:ring-3 pointer-coarse:py-2"
           >
             {t("home.seeAll")}
           </Link>
@@ -77,7 +77,7 @@ function Line({
     <li>
       <Link
         href={href}
-        className="group focus-visible:ring-ring/50 flex min-h-11 items-center gap-3 rounded-md text-sm outline-none focus-visible:ring-3"
+        className="group focus-visible:ring-ring flex min-h-11 items-center gap-3 rounded-md text-sm outline-none focus-visible:ring-3"
       >
         <span className="text-primary shrink-0 font-medium">{label}</span>
         <span className="min-w-0 flex-1 truncate group-hover:underline">

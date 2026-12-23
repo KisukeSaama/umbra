@@ -14,15 +14,14 @@ import { cn } from "@/lib/utils";
 
 /** The text sizes used on the pages: the line box, and the bar drawn in it. */
 const LINES = {
-  xs: { box: "h-4", bar: "h-2.5" },
-  sm: { box: "h-5", bar: "h-3" },
-  base: { box: "h-6", bar: "h-3.5" },
-  /** A section heading, on the two sizes of `SectionHeading`. */
-  h2: { box: "h-[1.85rem] sm:h-[2.625rem]", bar: "h-6 sm:h-8" },
-  /** A title or person heading: text-3xl leading-snug, text-4xl from the small breakpoint up. */
-  title: { box: "h-10 sm:h-12", bar: "h-6 sm:h-7" },
-  /** The serif page title: text-3xl, text-4xl from the small breakpoint up. */
-  h1: { box: "h-9 sm:h-10", bar: "h-6 sm:h-7" },
+  xs: { box: "h-5", bar: "h-2.5" },
+  sm: { box: "h-6", bar: "h-3" },
+  base: { box: "h-[1.6875rem]", bar: "h-3.5" },
+  /** A section heading, `umbra-heading-2`. */
+  h2: {
+    box: "h-[calc(var(--heading-size-2)*var(--heading-line-2))]",
+    bar: "h-5",
+  },
 } as const;
 
 /**
@@ -65,22 +64,31 @@ export function LoadingRegion({
   );
 }
 
-/** The header every member page opens with: one serif line and nothing under it. */
-export function PageHeaderSkeleton() {
-  return <TextLine size="h1" className="w-56 max-w-full" />;
+/**
+ * The words under a poster: a name on one line or two, then its facts. The room
+ * for two is kept either way. Shared with `TitleCard`, so the two never part.
+ */
+export const CARD_LINES = "mt-2.5 min-h-[4.125rem]";
+
+function CardLinesSkeleton() {
+  return (
+    <div className={CARD_LINES}>
+      <TextLine size="sm" className="w-3/4" />
+      <TextLine size="xs" className="w-1/2" />
+    </div>
+  );
 }
 
 /** A section heading with its rail of title cards, gutter and fade included. */
 export function ShelfSkeleton({ count = 6 }: { count?: number }) {
   return (
     <div>
-      <TextLine size="h2" className="mb-6 w-40" />
+      <TextLine size="h2" className="mb-4 w-40" />
       <div className="umbra-rail -mx-4 flex gap-4 overflow-hidden px-4 pb-2 sm:mx-0 sm:px-0">
         {Array.from({ length: count }, (_, index) => (
           <div key={index} className="w-36 shrink-0 sm:w-48">
             <Skeleton className="aspect-[2/3] w-full rounded-lg" />
-            <TextLine size="sm" className="mt-2.5 w-3/4" />
-            <TextLine size="xs" className="w-1/2" />
+            <CardLinesSkeleton />
           </div>
         ))}
       </div>
@@ -131,7 +139,7 @@ export function PersonSkeleton() {
   return (
     <div className="flex items-end gap-5 pt-6 sm:gap-10 sm:pt-8">
       <Skeleton className="aspect-[2/3] w-32 shrink-0 rounded-lg sm:w-56 lg:w-72" />
-      <Skeleton className="mb-3 h-10 w-1/2 rounded-lg sm:h-24" />
+      <Skeleton className="mb-1 h-[calc(var(--title-size-1)*var(--title-line-1))] w-1/2 rounded-lg" />
     </div>
   );
 }
@@ -145,7 +153,7 @@ export function StageLeadSkeleton({ label }: { label: string }) {
   return (
     <LoadingRegion label={label} className="flex flex-1 flex-col">
       <div className="flex flex-1 flex-col justify-end pt-40 lg:pt-16">
-        <Skeleton className="h-14 w-4/5 max-w-[36rem] rounded-lg sm:h-20 lg:h-28" />
+        <Skeleton className="h-[calc(var(--title-size-1)*var(--title-line-1))] w-4/5 max-w-[36rem] rounded-lg" />
         <TextLine size="base" className="mt-4 w-56" />
         <div className="mt-4 max-w-[36rem]">
           <TextLine size="base" className="w-full" />
@@ -170,13 +178,12 @@ export function StageRunsSkeleton() {
     >
       {[0, 1].map((run) => (
         <div key={run} className="min-w-0">
-          <Skeleton className="mb-5 h-6 w-44 sm:h-8" />
+          <TextLine size="h2" className="mb-4 w-44" />
           <div className="flex gap-4 overflow-hidden pb-2">
             {[0, 1, 2, 3, 4].map((index) => (
               <div key={index} className="w-36 shrink-0 sm:w-44">
                 <Skeleton className="aspect-[2/3] w-full rounded-lg" />
-                <TextLine size="sm" className="mt-2.5 w-3/4" />
-                <TextLine size="xs" className="w-1/2" />
+                <CardLinesSkeleton />
               </div>
             ))}
           </div>
@@ -190,7 +197,7 @@ export function StageRunsSkeleton() {
 export function RankingSkeleton() {
   return (
     <div>
-      <TextLine size="h2" className="mb-6 w-52" />
+      <TextLine size="h2" className="mb-4 w-52" />
       <div className="flex gap-4 overflow-hidden pb-2">
         {[0, 1, 2, 3, 4, 5].map((index) => (
           <div
@@ -198,10 +205,9 @@ export function RankingSkeleton() {
             className={cn("shrink-0 self-end", "pl-10 sm:pr-4 sm:pl-15")}
           >
             <Skeleton
-              className={cn("aspect-[2/3] rounded-lg", "w-32 sm:w-44")}
+              className={cn("aspect-[2/3] rounded-lg", "w-36 sm:w-44")}
             />
-            <TextLine size="sm" className="mt-2.5 w-3/4" />
-            <TextLine size="xs" className="w-1/2" />
+            <CardLinesSkeleton />
           </div>
         ))}
       </div>
@@ -213,7 +219,7 @@ export function RankingSkeleton() {
 export function TitleLinesSkeleton({ count = 6 }: { count?: number }) {
   return (
     <div>
-      <TextLine size="h2" className="mb-6 w-40" />
+      <TextLine size="h2" className="mb-4 w-40" />
       <div className="space-y-6">
         {Array.from({ length: count }, (_, index) => (
           <div key={index} className="flex items-center gap-4">
@@ -259,7 +265,7 @@ export function OpeningSkeleton() {
 export function WeekSkeleton() {
   return (
     <div>
-      <TextLine size="h2" className="mb-6 w-64" />
+      <TextLine size="h2" className="mb-4 w-64" />
       <div className="umbra-hairline lg:grid lg:grid-cols-7 lg:border-t">
         {Array.from({ length: 7 }, (_, index) => (
           <div
@@ -289,9 +295,9 @@ export function WeekSkeleton() {
 export function TitleSkeleton() {
   return (
     <div>
-      <Skeleton className="h-14 w-4/5 max-w-2xl rounded-lg sm:h-20 lg:h-28" />
+      <Skeleton className="h-[calc(var(--title-size-1)*var(--title-line-1))] w-4/5 max-w-2xl rounded-lg" />
       <TextLine size="base" className="mt-4 w-64" />
-      <Skeleton className="mt-6 h-14 w-full rounded-xl sm:w-64" />
+      <Skeleton className="mt-6 h-13 w-full rounded-xl sm:w-64" />
       <div className="mt-7 max-w-[62ch]">
         <TextLine size="base" className="w-full" />
         <TextLine size="base" className="w-full" />

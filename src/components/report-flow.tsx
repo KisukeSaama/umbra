@@ -247,7 +247,7 @@ function Choice({
         type="button"
         disabled={disabled}
         onClick={onPick}
-        className="group/choice hover:bg-secondary/70 focus-visible:ring-ring/50 flex min-h-14 w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-base sm:text-lg transition-colors outline-none focus-visible:ring-3 disabled:opacity-50"
+        className="group/choice hover:bg-secondary/70 focus-visible:ring-ring flex min-h-14 w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-base sm:text-lg transition-colors outline-none focus-visible:ring-3 disabled:opacity-50"
       >
         <span className="min-w-0 flex-1">{children}</span>
         {waiting ? (

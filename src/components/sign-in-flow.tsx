@@ -133,7 +133,7 @@ export function SignInFlow({ devLoginEnabled }: { devLoginEnabled: boolean }) {
       {phase === "idle" ? (
         <div className="space-y-5">
           <Button
-            className="h-14 w-full rounded-xl px-8 text-lg pointer-coarse:h-14 sm:w-auto"
+            className="h-13 w-full rounded-xl px-8 text-lg pointer-coarse:h-13 sm:w-auto"
             onClick={() => void start()}
             disabled={busy}
           >
