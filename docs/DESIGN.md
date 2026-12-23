@@ -123,6 +123,8 @@ Center Scientific Visualization Studio), every star where it stands. They are
 3840 pixels wide and AVIF at full colour: WebP covers a sky this dark in blocks,
 which the page then lights up. The haze between the stars is smoothed before it
 is drawn, since the grain of the map reads as the same fault.
+The stars are close to white: in the colours the map gives them, blue and orange,
+the whole sky turns blue.
 
 **The No Brown Rule.** At night the orange is bright or it is absent. Dimmed,
 laid at a few percent over black, or faded on hover, it is brown. Something lit
