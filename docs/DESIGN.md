@@ -83,7 +83,9 @@ this is a place to spend an evening. The ink stays cream,
 and the greys lean to the blue that answers the collar's orange, by a breath:
 no surface goes over a chroma of 0.03, so the colour is seen in the sky and only
 felt in the sheets. The page sits at a lightness of 0.18 and nothing on it goes
-over 0.35. Darker, it is austere; lighter, it stops being night. Never violet.
+over 0.35. Darker, it is austere; lighter, it stops being night. Never violet,
+never blue: a neutral grey, barely cold. The lights and the sky keep to the same
+chroma as the sheets, since a glow is where the colour comes back unnoticed.
 
 **The Light Falls From The Sky.** One flat tone reads as a switched-off screen
 by night and as a poster by day, so both have a light and it has a place. It comes from the top right, where
@@ -107,8 +109,8 @@ starts, and the mist takes it before the words. A blue noon with its trees and
 its clouds was tried, and the slant and the dog were lost in it. A drawn one, in the flat
 facets of the logo, was tried too: the place stays realistic, and the dog is the
 only thing in it that is drawn. By
-night it is the sky alone, the heart of the Milky Way, rose at its core and blue
-around it, fading out before the words and dimmed on a phone; the footer, plain
+night it is the sky alone, the heart of the Milky Way in greys, a breath warmer
+at its core, fading out before the words and dimmed on a phone; the footer, plain
 black by day, takes the winter sky and the Pleiades. Never behind a list or a
 shelf, nor in the workspace, whose areas keep the plain colour; nothing drifts
 or twinkles. No moon: beside the dog it was a second subject, and read as a
@@ -123,8 +125,8 @@ Center Scientific Visualization Studio), every star where it stands. They are
 3840 pixels wide and AVIF at full colour: WebP covers a sky this dark in blocks,
 which the page then lights up. The haze between the stars is smoothed before it
 is drawn, since the grain of the map reads as the same fault.
-The stars are close to white: in the colours the map gives them, blue and orange,
-the whole sky turns blue.
+Their colours are let down to a third, and the stars to a little over half: as
+the map gives them the whole sky turns blue, then violet once it is screened.
 
 **The No Brown Rule.** At night the orange is bright or it is absent. Dimmed,
 laid at a few percent over black, or faded on hover, it is brown. Something lit

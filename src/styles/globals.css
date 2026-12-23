@@ -719,7 +719,7 @@ html.dark .umbra-sun .umbra-paper {
   html.dark .umbra-sun.umbra-sky {
     background-image: radial-gradient(
       64rem 36rem at 78% 0,
-      oklch(0.55 0.13 264 / 24%),
+      oklch(0.6 0.022 268 / 26%),
       transparent 72%
     );
   }
@@ -727,12 +727,12 @@ html.dark .umbra-sun .umbra-paper {
     background-image:
       radial-gradient(
         70rem 44rem at 82% 26rem,
-        oklch(0.55 0.13 264 / 13%),
+        oklch(0.6 0.022 268 / 15%),
         transparent 70%
       ),
       radial-gradient(
         56rem 40rem at 0 58rem,
-        oklch(0.55 0.11 285 / 8%),
+        oklch(0.6 0.02 268 / 10%),
         transparent 70%
       );
     background-repeat: no-repeat;
@@ -746,8 +746,8 @@ html.dark .umbra-sun .umbra-paper {
       .umbra-sun .umbra-night
     ) {
     background-image:
-      linear-gradient(oklch(0.92 0.04 268 / 13%), transparent 1px),
-      linear-gradient(oklch(0.8 0.08 266 / 7%), transparent min(14rem, 100%));
+      linear-gradient(oklch(0.92 0.016 268 / 13%), transparent 1px),
+      linear-gradient(oklch(0.8 0.02 268 / 7%), transparent min(14rem, 100%));
   }
   /*
    * The landscape ends in its own mist. The colour of the area and its picture
@@ -761,7 +761,7 @@ html.dark .umbra-sun .umbra-paper {
     background:
       radial-gradient(
         64rem 16rem at 78% 0,
-        oklch(0.55 0.13 264 / 24%),
+        oklch(0.6 0.022 268 / 26%),
         transparent
       ),
       linear-gradient(var(--background) 45%, transparent 98%);
