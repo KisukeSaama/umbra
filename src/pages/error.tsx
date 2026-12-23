@@ -25,7 +25,12 @@ export default function ErrorPage({
 
   return (
     <main className="flex-1">
-      <SunMessage title={t("error.title")} hint={t("error.hint")} alone>
+      <SunMessage
+        title={t("error.title")}
+        hint={t("error.hint")}
+        pose="puzzled"
+        alone
+      >
         <div className="mt-8 flex flex-wrap gap-3">
           <Button className="h-13 rounded-xl px-6 text-base" onClick={reset}>
             {t("common.retry")}

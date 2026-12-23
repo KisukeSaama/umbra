@@ -99,6 +99,7 @@ export function Preview({
       {note.image ? (
         <NoteImage
           image={note.image}
+          wide="36rem"
           className="ring-foreground/10 mb-6 max-h-72 rounded-xl object-cover ring-1"
         />
       ) : null}

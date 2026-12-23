@@ -105,6 +105,8 @@ export function FrontNote({
                 the other way round. */}
             <NoteImage
               image={image}
+              wide="min(100vw, 45rem)"
+              tall={tall ? 0 : 26}
               eager
               className={
                 tall

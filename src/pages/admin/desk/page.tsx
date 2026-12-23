@@ -508,6 +508,7 @@ function Clear({
         ) : null}
       </div>
       <UmbraFigure
+        pose="rest"
         alt=""
         className="ml-auto w-52 shrink-0 @xl:w-[clamp(16rem,40cqw,24rem)]"
         sizes="24rem"

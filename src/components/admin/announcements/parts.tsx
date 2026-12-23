@@ -128,6 +128,7 @@ export function ImagePart({
               alt={imageAlt.trim()}
               width={image.width}
               height={image.height}
+              sizes="(min-width: 640px) 11rem, 100vw"
               className={cn(
                 "h-auto max-h-48 w-full object-contain",
                 uploading && "opacity-50",

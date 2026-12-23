@@ -39,6 +39,11 @@ wall of posters on black; nobody else has this one.
 - Orange is the accent, day and night: the button, the collar on the slant, a state. It is what makes the site Umbra because it is rare, and it is never the ground of anything large.
 - Black is for the films, and for what the staff has to say.
 - Paper is for everything that is read and worked on.
+- One dog, a posture for each place: seated with its letter where it greets (home,
+  sign-in), walking with it over "My requests", calling at the sky over the news,
+  lying down on a desk with nothing to decide, on a trail where a page is missing,
+  puzzled where one failed, asleep at the foot. All cut out with the white border and in
+  the four colours of the logo; a new one is drawn from the logo, never from another.
 - The dog is a picture. It never speaks: no wording plays on it, no button is
   named after what a dog does. Things are called what they are, in words that
   leave no doubt at ten or at seventy-five.

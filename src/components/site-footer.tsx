@@ -27,9 +27,10 @@ export function SiteFooter() {
           </p>
         </div>
         <UmbraFigure
+          pose="sleep"
           alt=""
-          sizes="11rem"
-          className="w-28 sm:w-44 [main:has([data-umbra-flush])+footer_&]:hidden"
+          sizes="(min-width: 640px) 16rem, 9rem"
+          className="w-36 sm:w-64 [main:has([data-umbra-flush])+footer_&]:hidden"
         />
 
         {/*

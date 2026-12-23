@@ -21,6 +21,7 @@ export default function NewsLoading() {
               {t("news.title")}
             </p>
             <UmbraFigure
+              pose="howl"
               alt=""
               sizes="(min-width: 1024px) 11rem, 7rem"
               className="mt-4 -mb-2 w-28 shrink-0 sm:w-36 lg:mr-12 lg:w-44"

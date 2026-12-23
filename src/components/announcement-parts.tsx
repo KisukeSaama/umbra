@@ -29,10 +29,17 @@ import { cn } from "@/lib/utils";
 export function NoteImage({
   image,
   className,
+  wide,
+  tall = 0,
   eager = false,
 }: {
   image: AnnouncementImage;
   className?: string;
+  /** The width of its place, as `sizes` takes it. */
+  wide: string;
+  /** The height of its place in rem, where it fills one and is cropped: a wide
+      picture is then drawn wider than what is seen of it. */
+  tall?: number;
   /** The first thing on the screen, rather than something scrolled to. */
   eager?: boolean;
 }) {
@@ -42,6 +49,7 @@ export function NoteImage({
       alt={image.alt}
       width={image.width}
       height={image.height}
+      sizes={`max(${wide}, ${((tall * image.width) / image.height).toFixed(1)}rem)`}
       loading={eager ? "eager" : "lazy"}
       className={cn("bg-muted h-auto w-full", className)}
     />

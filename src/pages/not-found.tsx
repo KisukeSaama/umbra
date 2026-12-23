@@ -14,7 +14,11 @@ export default function NotFoundPage() {
   const t = useTranslator();
 
   return (
-    <SunMessage title={t("notFound.title")} hint={t("notFound.hint")}>
+    <SunMessage
+      title={t("notFound.title")}
+      hint={t("notFound.hint")}
+      pose="sniff"
+    >
       <Link
         href="/"
         className={buttonVariants({

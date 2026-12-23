@@ -50,6 +50,7 @@ export default function NewsPage({ data, search }: PageProps<"news">) {
             </h1>
             {/* It sits on the sheet, so the sheet covers the very foot of it. */}
             <UmbraFigure
+              pose="howl"
               alt=""
               preload
               sizes="(min-width: 1024px) 11rem, 7rem"

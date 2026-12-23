@@ -35,6 +35,9 @@ export const UPLOAD_KEY_PATTERN = /^[0-9a-f]{64}$/;
 /** The largest picture the composer sends, before Umbra re-encodes it. */
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
+/** The widths a visual is also served in, with `?w=`: see `openNarrowUpload`. */
+export const UPLOAD_WIDTHS: readonly number[] = [320, 480, 640, 960, 1280];
+
 /** Where a stored visual is read from: Umbra itself, members only. */
 export function uploadUrl(key: string): string {
   return `/api/uploads/${key}.webp`;

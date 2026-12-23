@@ -246,6 +246,17 @@ describe("the uploads directory", () => {
     await opened?.body.cancel();
   });
 
+  it("redraws a picture in the widths it is shown at, and in no other", async () => {
+    const { key } = await uploads.storeUpload(await picture(1000, 500, "png"));
+    const narrow = await uploads.openNarrowUpload(key, 320);
+    const { width, height } = await sharp(narrow!).metadata();
+    expect([width, height]).toEqual([320, 160]);
+    expect(await uploads.openNarrowUpload(key, 321)).toBeNull();
+    expect(await uploads.openNarrowUpload("b".repeat(64), 320)).toBeNull();
+    // Nothing is added to the directory.
+    expect(await readdir(directory)).not.toContain(`${key}-320.webp`);
+  });
+
   it("answers nothing for a name that is not a key", async () => {
     expect(await uploads.describeUpload("../secret")).toBeNull();
     expect(await uploads.openUpload("b".repeat(64))).toBeNull();

@@ -207,9 +207,10 @@ function Band() {
           <SearchButton label={t("activity.find")} />
         </div>
         <UmbraFigure
+          pose="walk"
           alt=""
-          sizes="(min-width: 1024px) 10rem, 6rem"
-          className="-mb-1 w-24 self-end sm:w-28 lg:mr-10 lg:w-36"
+          sizes="(min-width: 1024px) 13rem, 9rem"
+          className="-mb-1 w-28 self-end sm:w-36 lg:mr-10 lg:w-52"
         />
       </div>
     </SunArea>

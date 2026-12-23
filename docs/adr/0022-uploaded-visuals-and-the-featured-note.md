@@ -35,7 +35,9 @@ and the same picture dropped twice is one file. Files live in one directory,
 read-only. Umbra serves them itself at `/api/uploads/<key>.webp`, to signed-in
 members only, and a member only reaches the picture of a published note. The
 answer is cached by the browser for a year, `private` so no cache in front of
-Umbra hands it to somebody else. Nothing is fetched from or sent to a third
+Umbra hands it to somebody else. It is also served narrower, in a few widths drawn
+on demand and kept in memory, since a browser shrinking 1600 pixels into a card
+draws every slanted edge in steps. Nothing is fetched from or sent to a third
 party, so Janus has no part in this.
 
 The visual has a description, written by the staff and required with it. It is

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { UmbraFigure } from "@/components/brand";
+import { UmbraFigure, type UmbraPose } from "@/components/brand";
 import { SunArea } from "@/components/sun-area";
 import { cn } from "@/lib/utils";
 
@@ -20,6 +20,7 @@ export function SunMessage({
   above,
   alone = false,
   figureAlt = "",
+  pose,
   children,
 }: {
   title: string;
@@ -29,6 +30,7 @@ export function SunMessage({
   /** The whole window, with no header over it and no footer under it. */
   alone?: boolean;
   figureAlt?: string;
+  pose?: UmbraPose;
   children: ReactNode;
 }) {
   return (
@@ -54,6 +56,7 @@ export function SunMessage({
           {children}
         </div>
         <UmbraFigure
+          pose={pose}
           alt={figureAlt}
           preload
           sizes="(min-width: 1024px) 38rem, 16rem"

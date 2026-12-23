@@ -57,6 +57,8 @@ function Fundraiser({ note, t }: { note: AnnouncementView; t: Translator }) {
       {note.image ? (
         <NoteImage
           image={{ ...note.image, alt: "" }}
+          wide="18rem"
+          tall={20}
           className="h-40 object-cover sm:h-56 lg:h-auto lg:w-72 lg:shrink-0"
         />
       ) : null}
