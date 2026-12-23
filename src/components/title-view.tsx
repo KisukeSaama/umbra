@@ -7,6 +7,7 @@ import { NightPicture, Still } from "@/components/night-picture";
 import { Poster } from "@/components/poster";
 import { SeasonList } from "@/components/season-list";
 import { TitleActions } from "@/components/title-actions";
+import { Trailer } from "@/components/trailer";
 import { isOnServer } from "@/lib/domain/availability";
 import { titleScore, type TitleDetail } from "@/lib/domain/catalog";
 import type { PersonCard } from "@/lib/domain/people";
@@ -45,6 +46,7 @@ export async function TitleView({
   leads,
   accountId,
   plex,
+  trailer,
   back,
 }: {
   detail: TitleDetail;
@@ -54,6 +56,8 @@ export async function TitleView({
   accountId: string;
   /** Where to watch it, when it is here. */
   plex: { web: string; app: string } | null;
+  /** The YouTube key of its trailer, when it has one. */
+  trailer: string | null;
   /** The way out, drawn over the picture. */
   back: React.ReactNode;
 }) {
@@ -175,6 +179,9 @@ export async function TitleView({
                 crowded={storage?.state === "full"}
                 removedOn={removedAt ? formatDate(removedAt, locale) : null}
                 plex={plex}
+                trailer={
+                  trailer ? <Trailer id={trailer} title={detail.title} /> : null
+                }
               />
             </div>
 

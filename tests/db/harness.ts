@@ -57,7 +57,7 @@ export async function emptyDatabase(): Promise<void> {
       TRUNCATE account, media, library_item, library_arrival, media_request, request_follower,
                tracked_series,
                episode, episode_task, report, report_follower, notification,
-               taste_profile, announcement, storage_snapshot,
+               taste_profile, announcement, monthly_recap, storage_snapshot,
                storage_tree_snapshot, job_run, job_state, analytics_daily,
                session, auth_pin
       RESTART IDENTITY CASCADE

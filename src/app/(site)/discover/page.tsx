@@ -33,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * The cosy half of Umbra.
  *
  * It opens on the guided picker, for the evenings where even a shelf is too
- * much: its questions on orange, then its answer in the dark. Under it, on paper, what there is to
+ * much: its questions over the lake, then its answer in the dark. Under it, on paper, what there is to
  * browse without a question in mind, each part in the shape of what it says: a
  * ranking is numbered, a personal selection is a run of posters, what is on at
  * the moment is a wall, and cinema releases are read by their date.

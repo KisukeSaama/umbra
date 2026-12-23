@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { request, requestError } from "@/components/client-api";
@@ -59,6 +59,7 @@ export function TitleActions({
   removedOn = null,
   postponed = false,
   plex = null,
+  trailer = null,
 }: {
   kind: MediaKind;
   providerId: string;
@@ -78,6 +79,8 @@ export function TitleActions({
   postponed?: boolean;
   /** Where to watch it, when it is here. */
   plex?: { web: string; app: string } | null;
+  /** Its trailer, when it has one: beside what to do, never instead of it. */
+  trailer?: ReactNode;
 }) {
   const t = useTranslator();
   const router = useRouter();
@@ -161,6 +164,7 @@ export function TitleActions({
               {t("title.openPlex")}
             </PlexLink>
           ) : null}
+          {trailer}
           <ReportFlow
             variant="ghost"
             preset={{ kind, providerId, title, alternateCut }}
@@ -201,6 +205,7 @@ export function TitleActions({
           >
             {t("nav.activity")}
           </Link>
+          {trailer}
           {own.status === "requested" ? (
             <Button
               variant="ghost"
@@ -220,17 +225,20 @@ export function TitleActions({
   // The one thing to do on the page takes the width of a phone, where a thumb
   // lands on it without aiming; a cursor gets the ordinary size.
   const button = (
-    <Button
-      size="lg"
-      onClick={() => void ask()}
-      disabled={sending}
-      className={MAIN_KEY}
-    >
-      {sending ? <SpinnerIcon /> : null}
-      {sending
-        ? t("status.requesting")
-        : t(kind === "movie" ? "title.requestMovie" : "title.requestSeries")}
-    </Button>
+    <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-2">
+      <Button
+        size="lg"
+        onClick={() => void ask()}
+        disabled={sending}
+        className={MAIN_KEY}
+      >
+        {sending ? <SpinnerIcon /> : null}
+        {sending
+          ? t("status.requesting")
+          : t(kind === "movie" ? "title.requestMovie" : "title.requestSeries")}
+      </Button>
+      {trailer}
+    </div>
   );
 
   // What goes under the ask, each a quiet line: that somebody is already

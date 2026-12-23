@@ -60,7 +60,7 @@ export function MainNav({
             className={cn(
               "focus-visible:ring-ring flex h-9 items-center rounded-full px-3 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-3 xl:px-3.5",
               active
-                ? "bg-foreground text-background"
+                ? "bg-foreground text-background night:bg-lit night:text-lit-foreground"
                 : "text-foreground/80 hover:bg-foreground/8 hover:text-foreground",
             )}
           >

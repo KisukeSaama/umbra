@@ -18,6 +18,7 @@ import {
   titleDetail,
   titlePlexLinks,
   titleScore,
+  titleTrailer,
 } from "@/lib/domain/catalog";
 import { sagaShelf } from "@/lib/domain/collections";
 import { moreFrom, titleCrew, type PersonCard } from "@/lib/domain/people";
@@ -74,10 +75,11 @@ export default async function TitlePage({
   const { locale } = await getI18n();
   // Started now and read by the score itself, which the page does not wait for.
   void titleScore(kind, id, locale);
-  const [detail, crew, plexLinks] = await Promise.all([
+  const [detail, crew, plexLinks, trailer] = await Promise.all([
     titleDetail(kind, id, locale),
     titleCrew(kind, id, locale),
     titlePlexLinks(kind, id),
+    titleTrailer(kind, id, locale),
   ]);
   const signer = crew.leads[0];
 
@@ -88,6 +90,7 @@ export default async function TitlePage({
         leads={crew.leads}
         accountId={account.id}
         plex={plexLinks}
+        trailer={trailer}
         back={
           <TitleDock
             title={detail.title}

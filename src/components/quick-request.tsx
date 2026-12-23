@@ -153,14 +153,15 @@ export function QuickRequest({
       {state === "requested" ? (
         <StatePill availability="requested" t={t} />
       ) : (
-        // Orange among the dark pills of the others: on a rail it is the one
-        // thing to press. A finger is given the corner around it as well.
+        // Orange words on paper among the dark pills of the others: it is the
+        // one thing to press on each poster, and filled it was a row of lamps.
+        // A finger is given the corner around it as well.
         <button
           type="button"
           disabled={state === "sending"}
           aria-label={label}
           onClick={() => void ask()}
-          className="bg-primary text-primary-foreground focus-visible:ring-foreground pointer-events-auto absolute top-2 left-2 flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold transition-[filter,translate] outline-none before:absolute before:-inset-2 hover:brightness-108 focus-visible:ring-3 active:translate-y-px"
+          className="bg-lit text-lit-foreground ring-foreground/10 night:ring-0 ring-1 focus-visible:ring-foreground pointer-events-auto absolute top-2 left-2 flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold transition-[filter,translate] outline-none before:absolute before:-inset-2 hover:brightness-108 focus-visible:ring-3 active:translate-y-px"
         >
           <Glyph className="size-3.5" aria-hidden />
           {t("status.request")}

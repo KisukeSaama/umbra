@@ -5,6 +5,7 @@ import {
   NoteEmbed,
   NoteImage,
   NoteLink,
+  RecapCover,
 } from "@/components/announcement-parts";
 import { AnnouncementReactions } from "@/components/announcement-reactions";
 import { Markdown } from "@/components/markdown";
@@ -37,10 +38,11 @@ export function FrontNote({
   locale: Locale;
 }) {
   const { over, below } = splitFront(announcement.content);
-  const { image, poll } = announcement;
+  const { image, poll, recap } = announcement;
   const outcome = poll?.closed ? poll : null;
   const tall = image ? image.height > image.width * 0.95 : false;
-  const beside = image || question;
+  const cover = image || recap;
+  const beside = cover || question;
 
   const words = (
     <>
@@ -68,10 +70,10 @@ export function FrontNote({
       <div
         className={cn(
           "grid grid-cols-1",
-          image && !tall && "lg:grid-cols-2",
+          cover && !tall && "lg:grid-cols-2",
           image && tall && "lg:grid-cols-[minmax(0,1fr)_auto]",
           !beside && "lg:grid-cols-2",
-          !image && question && "lg:grid-cols-2",
+          !cover && question && "lg:grid-cols-2",
         )}
       >
         <div className="px-6 pt-7 pb-6 sm:p-9">
@@ -111,6 +113,12 @@ export function FrontNote({
               }
             />
           </div>
+        ) : recap ? (
+          <RecapCover
+            recap={recap}
+            className="min-h-64 max-lg:order-first lg:min-h-96"
+            stripClassName="lg:[--bleed-l:0]"
+          />
         ) : question ? (
           <div className="px-6 pb-7 sm:px-9 sm:pb-9 lg:self-center lg:pt-9 lg:pl-0">
             {question}
@@ -122,9 +130,9 @@ export function FrontNote({
         )}
       </div>
 
-      {below || announcement.embed || outcome || (image && question) ? (
+      {below || announcement.embed || outcome || (cover && question) ? (
         <div className="space-y-10 border-t px-6 py-8 sm:mx-9 sm:px-0 sm:py-10">
-          {image && question ? question : null}
+          {cover && question ? question : null}
           {below ? (
             <Markdown
               content={below}

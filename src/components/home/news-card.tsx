@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { ChevronRightIcon } from "@/components/icons";
 import { FeaturedNote } from "@/components/home/featured-note";
+import { SeeAll } from "@/components/home/see-all";
 import type { AnnouncementView } from "@/lib/domain/announcements";
 import type { PollView } from "@/lib/domain/polls";
 import { getTranslator } from "@/lib/i18n/server";
@@ -34,14 +35,9 @@ export async function NewsCard({
     <FeaturedNote
       announcement={note}
       header={
-        <div className="mb-3 flex items-baseline justify-between gap-4">
+        <div className="mb-3 flex items-center justify-between gap-4">
           <h2 className="umbra-heading-3">{t("nav.news")}</h2>
-          <Link
-            href="/news"
-            className="focus-visible:ring-ring rounded-md text-sm underline underline-offset-4 outline-none focus-visible:ring-3 pointer-coarse:py-2"
-          >
-            {t("home.seeAll")}
-          </Link>
+          <SeeAll href="/news" label={t("home.seeAll")} />
         </div>
       }
       footer={

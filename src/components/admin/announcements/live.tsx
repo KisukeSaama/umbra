@@ -16,7 +16,7 @@ import { getI18n } from "@/lib/i18n/server";
 import { cn } from "@/lib/utils";
 
 /**
- * What stands in front of members at this moment, on the orange of the page.
+ * What stands in front of members at this moment, on the area the page opens on.
  *
  * The featured note is the very sheet of the home page, so what is checked here
  * is what they see. The question shows its results, which members only see once

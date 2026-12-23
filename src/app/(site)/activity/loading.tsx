@@ -10,7 +10,7 @@ export default async function ActivityLoading() {
 
   return (
     <LoadingRegion label={t("common.loading")}>
-      <SunArea>
+      <SunArea edge="covered">
         <div className="umbra-container grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 pt-3 pb-[calc(var(--umbra-slant)+9rem)] sm:pt-5">
           <p className="umbra-title-2 self-center py-4">
             {t("activity.title")}

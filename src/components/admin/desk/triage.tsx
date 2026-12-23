@@ -19,6 +19,7 @@ import {
 import { useMove, type Move } from "@/components/admin/use-move";
 import { WaitingList } from "@/components/admin/waiting-list";
 import { FlagIcon } from "@/components/icons";
+import { NightPicture, Still } from "@/components/night-picture";
 import { Poster } from "@/components/poster";
 import { Score } from "@/components/score";
 import { Badge } from "@/components/ui/badge";
@@ -35,6 +36,7 @@ export type TriageDetail = {
   score: { value: string; title: string } | null;
   /** In bytes, for a series whose length only the provider knows. */
   size: number | null;
+  backdropUrl: string | null;
 };
 
 export type TriageItem = {
@@ -60,7 +62,8 @@ export type TriageItem = {
 };
 
 /**
- * What waits for an answer, one at a time, on the orange of the workspace.
+ * What waits for an answer, one at a time, across the head of the desk, in the
+ * dark of its own picture. With nothing left the area goes back to the mist.
  *
  * The poster, the title, one line of what it is, one line of who waits, and the
  * room it takes against the room left. Nothing else: the story of a film is one
@@ -187,122 +190,184 @@ export function Triage({
 
   if (!item)
     return (
-      <div className={ROOM}>
-        {heading}
-        {empty}
-        {dialog}
-      </div>
+      <section aria-labelledby={id} className="umbra-sun border-b">
+        <div className={cn(ROOM, "pb-8 lg:pb-10")}>
+          {heading}
+          {empty}
+          {dialog}
+        </div>
+      </section>
     );
 
   const detail = details.get(item.id) ?? item.detail;
 
   return (
-    <div ref={anchor} className={ROOM}>
-      <div className="flex items-start justify-between gap-4">
-        {heading}
-        <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1 text-sm font-medium">
-          {item.fault ? (
-            <span className="flex items-center gap-1.5">
-              <FlagIcon aria-hidden />
-              {t("admin.desk.report")}
-            </span>
-          ) : null}
-          {item.reasked ? <Badge>{item.reasked}</Badge> : null}
-          {item.removed ? <span>{item.removed}</span> : null}
-          <span>
-            <RowMenu
-              title={item.title}
-              links={item.links}
-              menu={item.menu}
-              start={start}
-            />
-          </span>
-        </div>
-      </div>
-
-      <div className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-5 @xl:mt-6 @xl:gap-x-8">
-        {/* The next one is hung behind already, so it is there at once. */}
-        <div className="relative w-24 self-start @xl:row-span-2 @xl:w-44">
-          {[next, item].map((one) =>
-            one ? (
-              <Poster
-                key={one.id}
-                src={one.posterUrl}
-                alt={one.title}
-                captioned
-                sizes="(min-width: 640px) 11rem, 6rem"
-                className={cn(
-                  "rounded-xl border-0 transition-opacity duration-200 motion-reduce:transition-none",
-                  one !== item && "absolute inset-0 opacity-0",
-                )}
+    <section
+      aria-labelledby={id}
+      className="dark umbra-night umbra-cut-foot relative isolate overflow-hidden dark:[--background:var(--card)]!"
+    >
+      {/* The picture of the next one is hung behind already, as its poster is. */}
+      <NightPicture className="-z-10 [--words:-12rem] max-lg:opacity-30">
+        {[next, item].map((one) =>
+          one ? (
+            <Suspense key={one.id} fallback={null}>
+              <Backdrop
+                item={one}
+                detail={details.get(one.id) ?? one.detail}
+                lit={one === item}
               />
-            ) : null,
-          )}
+            </Suspense>
+          ) : null,
+        )}
+      </NightPicture>
+      <div
+        ref={anchor}
+        className={cn(ROOM, "pb-[calc(var(--umbra-slant)+1.5rem)]")}
+      >
+        <div className="flex items-start justify-between gap-4">
+          {heading}
+          <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1 text-sm font-medium">
+            {item.fault ? (
+              <span className="flex items-center gap-1.5">
+                <FlagIcon aria-hidden />
+                {t("admin.desk.report")}
+              </span>
+            ) : null}
+            {item.reasked ? <Badge>{item.reasked}</Badge> : null}
+            {item.removed ? <span>{item.removed}</span> : null}
+            <span className="bg-background/80 text-foreground [&_button]:text-foreground rounded-lg">
+              <RowMenu
+                title={item.title}
+                links={item.links}
+                menu={item.menu}
+                start={start}
+              />
+            </span>
+          </div>
         </div>
 
-        <div className="min-w-0 @xl:min-h-49" aria-live="polite">
-          <h3
-            className={cn(
-              "line-clamp-3 pb-1 text-balance break-words",
-              titleSize(item.title),
+        <div className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-5 @xl:mt-6 @xl:grid-rows-[1fr_auto] @xl:gap-x-8 @5xl:grid-cols-[auto_minmax(0,1fr)_20rem]">
+          {/* The next one is hung behind already, so it is there at once. */}
+          <div className="relative w-24 self-start @xl:row-span-2 @xl:w-48">
+            {[next, item].map((one) =>
+              one ? (
+                <Poster
+                  key={one.id}
+                  src={one.posterUrl}
+                  alt={one.title}
+                  captioned
+                  sizes="(min-width: 640px) 11rem, 6rem"
+                  className={cn(
+                    "rounded-xl border-0 transition-opacity duration-200 motion-reduce:transition-none",
+                    one !== item && "absolute inset-0 opacity-0",
+                  )}
+                />
+              ) : null,
             )}
-          >
-            <Link
-              href={item.href}
-              className="focus-visible:ring-ring rounded-md decoration-2 underline-offset-8 outline-none hover:underline focus-visible:ring-3"
+          </div>
+
+          <div className="max-w-lg min-w-0 @xl:self-end" aria-live="polite">
+            <h3
+              className={cn(
+                "line-clamp-3 pb-1 text-balance break-words",
+                titleSize(item.title),
+              )}
             >
-              {item.title}
-            </Link>
-          </h3>
-          <Suspense
-            key={item.id}
-            fallback={<Facts item={item} detail={null} freeBytes={freeBytes} />}
-          >
-            <Told item={item} detail={detail} freeBytes={freeBytes} />
-          </Suspense>
-        </div>
+              <Link
+                href={item.href}
+                className="focus-visible:ring-ring rounded-md decoration-2 underline-offset-8 outline-none hover:underline focus-visible:ring-3"
+              >
+                {item.title}
+              </Link>
+            </h3>
+            <Suspense
+              key={item.id}
+              fallback={
+                <Facts item={item} detail={null} freeBytes={freeBytes} />
+              }
+            >
+              <Told item={item} detail={detail} freeBytes={freeBytes} />
+            </Suspense>
+          </div>
 
-        <div className="col-span-full grid max-w-xl grid-cols-[1.2fr_1.2fr_1fr] gap-2 self-end @xl:col-span-1">
-          <Answer
-            move={item.decide.accept}
-            start={start}
-            hint="A"
-            className="bg-primary text-primary-foreground hover:bg-primary/85"
-          />
-          <Answer
-            move={item.decide.hold}
-            start={start}
-            hint={!item.fault ? t("admin.desk.holdKey") : undefined}
-            className="bg-card text-card-foreground hover:bg-card/80"
-          />
-          <Answer
-            move={item.decide.refuse}
-            start={start}
-            hint="R"
-            className="bg-secondary text-secondary-foreground hover:bg-secondary/75"
-          />
+          <div className="col-span-full grid max-w-lg grid-cols-[1.2fr_1.2fr_1fr] gap-2 self-end @xl:col-span-1 @xl:col-start-2">
+            <Answer
+              move={item.decide.accept}
+              start={start}
+              hint="A"
+              className="bg-primary text-primary-foreground hover:bg-primary/85"
+            />
+            <Answer
+              move={item.decide.hold}
+              start={start}
+              hint={!item.fault ? t("admin.desk.holdKey") : undefined}
+              className="bg-secondary text-secondary-foreground hover:bg-secondary/75"
+            />
+            <Answer
+              move={item.decide.refuse}
+              start={start}
+              hint="R"
+              className="bg-secondary text-secondary-foreground hover:bg-secondary/75"
+            />
+          </div>
+
+          {left.length > 1 || more ? (
+            /* In the column of what stands beside the work, further down. */
+            <div className="col-span-full min-w-0 @5xl:col-span-1 @5xl:col-start-3 @5xl:row-span-2 @5xl:row-start-1 @5xl:-m-3 @5xl:self-end @5xl:rounded-2xl @5xl:bg-background/80 @5xl:p-3">
+              {left.length > 1 ? (
+                <>
+                  <p className="mb-1 text-sm font-medium">
+                    {t("admin.desk.line")}
+                  </p>
+                  <Line items={left} current={item.id} choose={setChosen} />
+                </>
+              ) : null}
+              {more}
+            </div>
+          ) : null}
         </div>
+        {dialog}
       </div>
+    </section>
+  );
+}
 
-      {left.length > 1 ? (
-        <div className="mt-7">
-          <p className="mb-1 text-sm font-medium">{t("admin.desk.line")}</p>
-          <Line items={left} current={item.id} choose={setChosen} />
-        </div>
-      ) : null}
-      {more}
-      {dialog}
+/** As tall as what it holds, and as wide as the lists under it. */
+const ROOM =
+  "@container flex max-w-[80rem] flex-col px-4 pt-6 sm:px-6 lg:px-10 lg:pt-10";
+
+/** The picture of a title, faded in once there is something to show. */
+function Backdrop({
+  item,
+  detail,
+  lit,
+}: {
+  item: TriageItem;
+  detail: Detail;
+  lit: boolean;
+}) {
+  const known = use(detail);
+  const [settled, setSettled] = useState(false);
+  return (
+    <div
+      className={cn(
+        "absolute inset-0 transition-opacity duration-500 motion-reduce:transition-none",
+        !(lit && settled) && "opacity-0",
+      )}
+    >
+      <Still
+        backdropUrl={known?.backdropUrl ?? null}
+        posterUrl={item.posterUrl}
+        onSettled={() => setSettled(true)}
+      />
     </div>
   );
 }
 
-/** As tall as what it holds, with room for the slant at its foot. */
-const ROOM =
-  "@container flex flex-col px-4 pt-6 pb-[calc(var(--umbra-slant)+1rem)] sm:px-6 lg:px-10 lg:pt-10 xl:pr-20 xl:pb-10";
-
 /** A long title is read, not cut. */
 function titleSize(title: string): string {
-  return title.length <= 40 ? "umbra-heading-1" : "umbra-heading-2";
+  if (title.length > 40) return "umbra-heading-2";
+  return title.length > 22 ? "umbra-title-3" : "umbra-title-2";
 }
 
 type Detail = TriageItem["detail"];
@@ -354,14 +419,7 @@ function Answer({
         className,
       )}
     >
-      {move.short ? (
-        <>
-          <span className="@4xl:hidden">{move.short}</span>
-          <span className="hidden @4xl:inline">{move.label}</span>
-        </>
-      ) : (
-        <span className="truncate">{move.label}</span>
-      )}
+      <span className="truncate">{move.short ?? move.label}</span>
       {hint ? (
         <kbd
           aria-hidden
@@ -428,7 +486,7 @@ function Facts({ item, detail, freeBytes = null }: Known) {
             <span
               className={cn(
                 "text-lg font-semibold",
-                // Said in ink on its own ground: red is not read on the orange.
+                // Said in ink on its own ground: a weight that is too much is a fact, not a failure.
                 tooBig &&
                   "bg-foreground text-background -ml-1.5 rounded-md px-1.5",
               )}

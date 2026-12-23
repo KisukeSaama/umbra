@@ -2639,3 +2639,152 @@ describe.skipIf(!hasDatabase)("the community sections of the dashboard", () => {
     ]);
   });
 });
+
+describe.skipIf(!hasDatabase)("the look back at a month", () => {
+  beforeEach(emptyDatabase);
+
+  const NOW = new Date(2027, 0, 1, 10, 30);
+  const IN_DECEMBER = new Date(2026, 11, 12);
+
+  async function december(arrivals: number, viewers: number) {
+    const people = await db()
+      .insert(schema.accounts)
+      .values(
+        [1, 2, 3, 4].map((id) => ({
+          plexAccountId: String(id),
+          username: `member ${id}`,
+        })),
+      )
+      .returning();
+    const films = Array.from({ length: arrivals }, (_, index) => ({
+      ratingKey: `film:${index}`,
+      kind: "movie" as const,
+      title: `Film ${index}`,
+      tmdbId: String(100 + index),
+      posterPath: `/${index}.jpg`,
+      addedAt: IN_DECEMBER,
+    }));
+    await db().insert(schema.libraryItems).values(films);
+    await db()
+      .insert(schema.libraryArrivals)
+      .values(
+        films.map(({ ratingKey, kind, addedAt }) => ({
+          ratingKey,
+          kind,
+          addedAt,
+        })),
+      );
+
+    const { plexLibrary } = await import("@/lib/providers/plex");
+    const { tmdbProvider } = await import("@/lib/providers/tmdb");
+    const membership = await import("@/lib/domain/membership");
+    vi.spyOn(membership, "serverMembersOrNull").mockResolvedValue(null);
+    vi.spyOn(plexLibrary, "watchHistory").mockImplementation(
+      async ({ plexAccountId }) =>
+        Number(plexAccountId) <= viewers
+          ? [{ ratingKey: "film:2", grandparentRatingKey: null, kind: "movie" }]
+          : [],
+    );
+    vi.spyOn(tmdbProvider, "details").mockRejectedValue(new Error("away"));
+    vi.spyOn(tmdbProvider, "trailer").mockResolvedValue("abcdefghijk");
+    return people;
+  }
+
+  it("goes out once, with its question, and tells everyone once", async () => {
+    const [reader] = await december(5, 3);
+    const { publishDueRecap, recapOf } = await import("@/lib/domain/recap");
+    try {
+      expect(await publishDueRecap(NOW)).toBe(1);
+      expect(await publishDueRecap(NOW)).toBe(0);
+
+      const recap = await recapOf("2026-12", reader.id);
+      expect(recap?.figures).toMatchObject({
+        arrivals: 5,
+        together: { title: "Film 2", viewers: 3, trailer: "abcdefghijk" },
+      });
+      expect(recap?.poll?.options[0].label).toBe("Film 2");
+      expect(await db().select().from(schema.notifications)).toHaveLength(4);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
+  it("is not written again once the staff deleted it", async () => {
+    const [reader] = await december(5, 0);
+    const { publishDueRecap, recapOf } = await import("@/lib/domain/recap");
+    const { deleteAnnouncement } = await import("@/lib/domain/announcements");
+    try {
+      await publishDueRecap(NOW);
+      const recap = await recapOf("2026-12", reader.id);
+      await deleteAnnouncement(recap!.announcementId);
+      expect(await recapOf("2026-12", reader.id)).toBeNull();
+      expect(await publishDueRecap(NOW)).toBe(0);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
+  it("never points at two people", async () => {
+    const [reader] = await december(5, 2);
+    const { publishDueRecap, recapOf } = await import("@/lib/domain/recap");
+    try {
+      await publishDueRecap(NOW);
+      expect(
+        (await recapOf("2026-12", reader.id))?.figures.together,
+      ).toBeNull();
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
+  it("leaves horror out, the most watched one included", async () => {
+    const [reader] = await december(6, 3);
+    await db()
+      .update(schema.libraryItems)
+      .set({ genreIds: [27], voteAverage: 4, voteCount: 200 })
+      .where(eq(schema.libraryItems.ratingKey, "film:2"));
+    const { publishDueRecap, recapOf } = await import("@/lib/domain/recap");
+    try {
+      await publishDueRecap(NOW);
+      const recap = await recapOf("2026-12", reader.id);
+      expect(recap?.figures.together).toBeNull();
+      expect(recap?.figures.titles).toHaveLength(5);
+      const told = JSON.stringify([recap?.figures, recap?.poll]);
+      expect(told).not.toContain("Film 2");
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
+  it("says nothing of a quiet month", async () => {
+    await december(3, 3);
+    const { publishDueRecap } = await import("@/lib/domain/recap");
+    try {
+      expect(await publishDueRecap(NOW)).toBe(0);
+      expect(await db().select().from(schema.announcements)).toHaveLength(0);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
+  it("leaves the staff's own question open", async () => {
+    const [reader] = await december(5, 0);
+    const { publishDueRecap, recapOf } = await import("@/lib/domain/recap");
+    const { createAnnouncement } = await import("@/lib/domain/announcements");
+    const { activePoll } = await import("@/lib/domain/polls");
+    try {
+      await createAnnouncement({
+        title: "A question",
+        content: "From the staff",
+        category: "information",
+        published: true,
+        poll: { question: "Which one?", options: ["One", "Two"] },
+      });
+      await publishDueRecap(NOW);
+      expect((await activePoll())?.question).toBe("Which one?");
+      expect((await recapOf("2026-12", reader.id))?.poll).toBeNull();
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+});

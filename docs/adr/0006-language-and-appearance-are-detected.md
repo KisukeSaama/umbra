@@ -1,6 +1,7 @@
 # 0006 - Language and appearance are detected, not chosen in the header
 
-Status: accepted
+Status: accepted for the language. Appearance is now decided by the sun, see
+[0024](0024-the-sun-sets-the-appearance.md).
 
 ## Context
 

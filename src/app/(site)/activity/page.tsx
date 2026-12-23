@@ -255,7 +255,7 @@ const SHEET =
 async function Band() {
   const { t } = await getI18n();
   return (
-    <SunArea>
+    <SunArea edge="covered">
       <div className="umbra-container grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 pt-3 pb-[calc(var(--umbra-slant)+9rem)] sm:pt-5">
         <div className="flex flex-col items-start gap-3 self-center py-4 sm:flex-row sm:items-center sm:gap-6">
           <h1 className="umbra-title-2">{t("activity.title")}</h1>
@@ -456,7 +456,7 @@ async function CurrentEntry({
         <div className="flex flex-wrap items-center justify-between gap-3 sm:contents">
           {" "}
           {here ? (
-            <p className="bg-primary text-primary-foreground flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium">
+            <p className="bg-primary text-primary-foreground night:bg-lit night:text-lit-foreground flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium">
               <CheckIcon className="size-3.5" aria-hidden />
               {t("home.arrived")}
             </p>

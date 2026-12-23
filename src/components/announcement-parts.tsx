@@ -1,9 +1,12 @@
 import Image from "next/image";
+import Link from "next/link";
 
 import { ExternalLinkIcon, HandHeartIcon } from "@/components/icons";
+import { PictureStrip } from "@/components/recap/picture-strip";
 import { buttonVariants } from "@/components/ui/button";
 import type { EmbedRatio } from "@/lib/announcements";
 import type {
+  AnnouncementRecap,
   AnnouncementImage,
   AnnouncementView,
 } from "@/lib/domain/announcements";
@@ -46,6 +49,34 @@ export function NoteImage({
   );
 }
 
+/**
+ * What a look back is announced with, in the place of a visual (ADR 0023): the
+ * pictures of its month, filling the place to its edges.
+ */
+export function RecapCover({
+  recap,
+  single = false,
+  className,
+  stripClassName,
+}: {
+  recap: AnnouncementRecap;
+  /** One still, where the place is too narrow to be cut in three. */
+  single?: boolean;
+  className?: string;
+  /** Where it runs off the edge, and where its slant is seen: both by default. */
+  stripClassName?: string;
+}) {
+  return (
+    <PictureStrip
+      pictures={
+        single && recap.lead ? [recap.lead] : recap.pictures.slice(0, 3)
+      }
+      className={className}
+      stripClassName={cn("[--bleed-l:1] [--bleed-r:1]", stripClassName)}
+    />
+  );
+}
+
 /** What the button of a note's link says, a fundraiser's being never blank. */
 export function linkLabel(announcement: AnnouncementView, t: Translator) {
   if (announcement.link?.label) return announcement.link.label;
@@ -66,6 +97,20 @@ export function NoteLink({
   variant?: "default" | "ink" | "outline";
   className?: string;
 }) {
+  // The look back is a page of Umbra's own, and the thing to press is it.
+  if (announcement.recap)
+    return (
+      <Link
+        href={`/news/${announcement.recap.month}`}
+        className={cn(
+          buttonVariants({ variant, size: "lg" }),
+          "h-13 max-w-full rounded-xl px-6 text-base",
+          className,
+        )}
+      >
+        {t("recap.open")}
+      </Link>
+    );
   if (!announcement.link) return null;
   return (
     <a

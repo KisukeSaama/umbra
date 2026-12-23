@@ -60,6 +60,7 @@ import {
 } from "@/lib/queue";
 import { isAsk, reasonKey } from "@/lib/reports/reasons";
 import { searchLinksFor } from "@/lib/search-sites";
+import { cn } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslator();
@@ -70,6 +71,10 @@ export async function generateMetadata(): Promise<Metadata> {
 const IN_LINE = 12;
 /** Rows an errand list shows before sending the reader to its queue. */
 const SHOWN = 6;
+/** What stands under the ask in hand, in line with it. */
+const UNDER = "max-w-[80rem] px-4 pt-10 sm:px-6 lg:px-10";
+const BESIDE =
+  "grid gap-x-16 gap-y-12 xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-x-20";
 /** Below this an average is a handful of opinions, as on the title page. */
 const SCORE_MIN_VOTES = 20;
 const GENRES_SHOWN = 2;
@@ -90,7 +95,8 @@ const byAge = (left: Row, right: Row) => oldestFirst(left.row, right.row);
  * is not, so it is a line. Whoever has waited longest comes first, as in the
  * queues, where the rest of each list is found in the same order.
  *
- * Beside the work, what else an answer or a visit may depend on: see `Rail`.
+ * The ask in hand has the whole width and its picture; the errands come under
+ * it. Beside them, what else an answer or a visit may depend on: see `Rail`.
  */
 export default async function AdminDashboardPage() {
   await requireStaffPage();
@@ -223,200 +229,208 @@ export default async function AdminDashboardPage() {
   };
 
   const errands = add.length + rest.length;
-  const quiet = decide.length + errands + faults.length === 0;
+  const working = errands + faults.length > 0;
+  const quiet = decide.length === 0 && !working;
 
   return (
-    <div className="-mx-4 -mt-6 grid max-w-none! sm:-mx-6 lg:-mx-10 lg:-mt-12 xl:grid-cols-[minmax(0,1fr)_clamp(27rem,36%,36rem)] xl:grid-rows-[auto_1fr]">
-      <section
-        aria-labelledby="decide"
-        className="umbra-sun umbra-cut-foot xl:[clip-path:polygon(0_0,100%_0,calc(100%-3.5rem)_100%,0_100%)]!"
-      >
-        <Triage
-          id="decide"
-          total={decide.length}
-          items={inLine.map(toItem)}
-          freeBytes={storage?.availableBytes ?? null}
-          more={<More links={overflow(decide.slice(IN_LINE), t)} />}
-          empty={<Clear quiet={quiet} t={t} locale={locale} />}
-        />
-      </section>
+    <div className="-mx-4 -mt-6 max-w-none! sm:-mx-6 lg:-mx-10 lg:-mt-12">
+      <Triage
+        id="decide"
+        total={decide.length}
+        items={inLine.map(toItem)}
+        freeBytes={storage?.availableBytes ?? null}
+        more={
+          decide.length > IN_LINE ? (
+            <More links={overflow(decide.slice(IN_LINE), t)} />
+          ) : null
+        }
+        empty={<Clear quiet={quiet} t={t} locale={locale} />}
+      />
 
-      <div className="min-w-0 space-y-12 px-4 pt-8 sm:px-6 lg:px-10 xl:row-span-2 xl:pt-10 xl:pr-8 xl:pl-6">
-        {errands > 0 ? (
-          <section aria-labelledby="add">
-            <AdminHeading
-              leads
-              id="add"
-              title={t("admin.desk.add")}
-              count={errands}
-              aside={
-                sites.length > 0 ? null : (
-                  <Link href="/admin/search-sites" className={LINK}>
-                    {t("admin.desk.addSite")}
-                  </Link>
-                )
-              }
-            />
-            <Errands>
-              {addShown.map((one) => {
-                const { media } = one.row;
-                const isRequest = one.kind === "request";
-                const { close, links, menu } = isRequest
-                  ? requestMoves(one.row, sites, t)
-                  : reportMoves(one.row, sites, t);
-                const missing =
-                  isRequest && media.kind === "tv"
-                    ? byRequest.get(media.providerId)?.map(codes).join(", ")
-                    : undefined;
-                return (
-                  <Errand
-                    key={one.row.id}
-                    media={media}
-                    what={
-                      isRequest ? (
-                        missing ? (
-                          <Code>{missing}</Code>
-                        ) : (
-                          // The year is on the page of the title: here it
-                          // would push the wait onto a line of its own.
-                          t(
-                            media.kind === "movie"
-                              ? "common.movie"
-                              : "common.series",
-                          )
-                        )
-                      ) : (
-                        <>
-                          {place(one.row, t)}
-                          {/* The place says it all of a season missing whole. */}
-                          {one.row.reason === "missing_season" &&
-                          one.row.seasonNumber !== null ? null : (
+      <div className={cn(UNDER, working && BESIDE)}>
+        {working ? (
+          <div className="min-w-0 space-y-12">
+            {errands > 0 ? (
+              <section aria-labelledby="add">
+                <AdminHeading
+                  leads
+                  id="add"
+                  title={t("admin.desk.add")}
+                  count={errands}
+                  aside={
+                    sites.length > 0 ? null : (
+                      <Link href="/admin/search-sites" className={LINK}>
+                        {t("admin.desk.addSite")}
+                      </Link>
+                    )
+                  }
+                />
+                <Errands>
+                  {addShown.map((one) => {
+                    const { media } = one.row;
+                    const isRequest = one.kind === "request";
+                    const { close, links, menu } = isRequest
+                      ? requestMoves(one.row, sites, t)
+                      : reportMoves(one.row, sites, t);
+                    const missing =
+                      isRequest && media.kind === "tv"
+                        ? byRequest.get(media.providerId)?.map(codes).join(", ")
+                        : undefined;
+                    return (
+                      <Errand
+                        key={one.row.id}
+                        media={media}
+                        what={
+                          isRequest ? (
+                            missing ? (
+                              <Code>{missing}</Code>
+                            ) : (
+                              // The year is on the page of the title: here it
+                              // would push the wait onto a line of its own.
+                              t(
+                                media.kind === "movie"
+                                  ? "common.movie"
+                                  : "common.series",
+                              )
+                            )
+                          ) : (
                             <>
-                              {" · "}
-                              {wanted(one.row, gaps.get(one.row.id), t)}
+                              {place(one.row, t)}
+                              {/* The place says it all of a season missing whole. */}
+                              {one.row.reason === "missing_season" &&
+                              one.row.seasonNumber !== null ? null : (
+                                <>
+                                  {" · "}
+                                  {wanted(one.row, gaps.get(one.row.id), t)}
+                                </>
+                              )}
                             </>
-                          )}
-                        </>
-                      )
-                    }
-                    when={<When date={one.row.createdAt} locale={locale} />}
-                    note={one.row.adminNote}
-                    links={links}
-                    // An ask is closed by hand when the sync cannot tell.
-                    menu={close ? [close, ...(menu ?? [])] : menu}
-                  />
-                );
-              })}
-              {seasonsShown.map((season) => {
-                const only =
-                  season.episodes.length === 1 ? season.episodes[0] : null;
-                return (
-                  <Errand
-                    key={`${season.providerId}:${season.seasonNumber}`}
-                    media={{ ...season, kind: "tv" }}
-                    what={<Code>{codes(season)}</Code>}
-                    when={
-                      season.airDate ? (
-                        <time
-                          dateTime={season.airDate}
-                          title={formatDate(season.airDate, locale)}
-                        >
-                          {t("admin.episodes.airedSince", {
-                            when: since(season.airDate, locale),
-                          })}
-                        </time>
-                      ) : null
-                    }
-                    links={searchLinksFor(sites, {
-                      kind: "tv",
-                      title: season.title,
-                      season: season.seasonNumber,
-                      episode: only?.number,
-                    })}
-                    // Nothing has to be pressed when they are found: the sync
-                    // closes each one as it lands. Saying so by hand is in
-                    // the menu for one, on the tracker's page for several.
-                    menu={only ? episodeMoves(only.taskId, t) : []}
-                    open={
-                      only
-                        ? undefined
-                        : {
-                            href: "/admin/series#tasks",
-                            label: t("admin.row.episodes"),
-                          }
-                    }
-                  />
-                );
-              })}
-            </Errands>
-            <More
-              links={[
-                ...overflow(add.slice(SHOWN), t, "?stage=doing"),
-                ...(rest.length > seasonsShown.length
-                  ? [
-                      {
-                        href: "/admin/series",
-                        label: t("admin.desk.more.seasons", {
-                          count: rest.length - seasonsShown.length,
-                        }),
-                      },
-                    ]
-                  : []),
-              ]}
-            />
-          </section>
+                          )
+                        }
+                        when={<When date={one.row.createdAt} locale={locale} />}
+                        note={one.row.adminNote}
+                        links={links}
+                        // An ask is closed by hand when the sync cannot tell.
+                        menu={close ? [close, ...(menu ?? [])] : menu}
+                      />
+                    );
+                  })}
+                  {seasonsShown.map((season) => {
+                    const only =
+                      season.episodes.length === 1 ? season.episodes[0] : null;
+                    return (
+                      <Errand
+                        key={`${season.providerId}:${season.seasonNumber}`}
+                        media={{ ...season, kind: "tv" }}
+                        what={<Code>{codes(season)}</Code>}
+                        when={
+                          season.airDate ? (
+                            <time
+                              dateTime={season.airDate}
+                              title={formatDate(season.airDate, locale)}
+                            >
+                              {t("admin.episodes.airedSince", {
+                                when: since(season.airDate, locale),
+                              })}
+                            </time>
+                          ) : null
+                        }
+                        links={searchLinksFor(sites, {
+                          kind: "tv",
+                          title: season.title,
+                          season: season.seasonNumber,
+                          episode: only?.number,
+                        })}
+                        // Nothing has to be pressed when they are found: the sync
+                        // closes each one as it lands. Saying so by hand is in
+                        // the menu for one, on the tracker's page for several.
+                        menu={only ? episodeMoves(only.taskId, t) : []}
+                        open={
+                          only
+                            ? undefined
+                            : {
+                                href: "/admin/series#tasks",
+                                label: t("admin.row.episodes"),
+                              }
+                        }
+                      />
+                    );
+                  })}
+                </Errands>
+                <More
+                  links={[
+                    ...overflow(add.slice(SHOWN), t, "?stage=doing"),
+                    ...(rest.length > seasonsShown.length
+                      ? [
+                          {
+                            href: "/admin/series",
+                            label: t("admin.desk.more.seasons", {
+                              count: rest.length - seasonsShown.length,
+                            }),
+                          },
+                        ]
+                      : []),
+                  ]}
+                />
+              </section>
+            ) : null}
+
+            {faults.length > 0 ? (
+              <section aria-labelledby="fix">
+                <AdminHeading
+                  leads
+                  id="fix"
+                  title={t("admin.desk.fix")}
+                  count={faults.length}
+                />
+                <Errands>
+                  {fixShown.map((report) => {
+                    const { close, links, menu } = reportMoves(
+                      report,
+                      sites,
+                      t,
+                    );
+                    return (
+                      <Errand
+                        key={report.id}
+                        media={report.media}
+                        lead={t(reasonKey(report))}
+                        what={[
+                          // The kind and the year of a film add nothing here.
+                          report.media.kind === "tv" ? place(report, t) : null,
+                          report.status === "in_progress"
+                            ? t("report.status.in_progress")
+                            : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                        when={<When date={report.createdAt} locale={locale} />}
+                        note={report.adminNote}
+                        close={close}
+                        links={links}
+                        menu={menu}
+                      />
+                    );
+                  })}
+                </Errands>
+                <More
+                  links={overflow(
+                    rowsOf([], faults.slice(SHOWN)),
+                    t,
+                    "?stage=doing",
+                  )}
+                />
+              </section>
+            ) : null}
+          </div>
         ) : null}
 
-        {faults.length > 0 ? (
-          <section aria-labelledby="fix">
-            <AdminHeading
-              leads
-              id="fix"
-              title={t("admin.desk.fix")}
-              count={faults.length}
-            />
-            <Errands>
-              {fixShown.map((report) => {
-                const { close, links, menu } = reportMoves(report, sites, t);
-                return (
-                  <Errand
-                    key={report.id}
-                    media={report.media}
-                    lead={t(reasonKey(report))}
-                    what={[
-                      // The kind and the year of a film add nothing here.
-                      report.media.kind === "tv" ? place(report, t) : null,
-                      report.status === "in_progress"
-                        ? t("report.status.in_progress")
-                        : null,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                    when={<When date={report.createdAt} locale={locale} />}
-                    note={report.adminNote}
-                    close={close}
-                    links={links}
-                    menu={menu}
-                  />
-                );
-              })}
-            </Errands>
-            <More
-              links={overflow(
-                rowsOf([], faults.slice(SHOWN)),
-                t,
-                "?stage=doing",
-              )}
-            />
-          </section>
-        ) : null}
+        <aside className="@container min-w-0">
+          <Suspense fallback={<DeskRailSkeleton />}>
+            <Rail storage={storage} />
+          </Suspense>
+        </aside>
       </div>
-
-      <aside className="min-w-0 px-4 pt-12 sm:px-6 lg:px-10 xl:pr-16">
-        <Suspense fallback={<DeskRailSkeleton />}>
-          <Rail storage={storage} />
-        </Suspense>
-      </aside>
     </div>
   );
 }
@@ -492,6 +506,7 @@ async function detailOf(
               ),
             }
           : null,
+      backdropUrl: detail.backdropUrl,
       size: media.kind === "tv" ? spare(weighs(episodeBytes, toFetch)) : null,
     };
   } catch (error) {

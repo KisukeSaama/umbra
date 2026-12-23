@@ -13,7 +13,7 @@ import { getTranslator } from "@/lib/i18n/server";
  * The front door: a greeting, the search, then the news and one's own requests.
  *
  * Those two are not under the opening, they are in it: they stand across the
- * edge of the orange, and the dog sits on them. What a member comes back for is
+ * edge of the area, and the dog sits on them. What a member comes back for is
  * on the first screen, and nobody scrolls past a slogan to reach it.
  *
  * The greeting follows the hour of the machine Umbra runs on. That machine is
@@ -30,7 +30,7 @@ export async function Hero({
 
   return (
     <div className="relative">
-      <SunArea>
+      <SunArea edge="covered">
         <div className="umbra-container grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 pt-3 pb-[calc(var(--umbra-slant)+9rem)] sm:pt-5">
           <h1 className="umbra-title-1 self-end pb-4">
             {t(`home.greeting.${partOfDay()}` as TranslationKey)}
@@ -48,7 +48,7 @@ export async function Hero({
             <Button
               variant="ghost"
               size="lg"
-              className="h-13 shrink-0 rounded-xl px-4 text-sm"
+              className="bg-card hover:bg-secondary h-13 shrink-0 rounded-xl px-4 text-sm"
               render={<Link href="/discover" />}
             >
               <SparkleIcon />

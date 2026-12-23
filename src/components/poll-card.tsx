@@ -217,7 +217,9 @@ export function PollCard({
                   className={cn(
                     "absolute inset-0 origin-left transition-transform duration-500 ease-out-quint",
                     justVoted && "umbra-fill",
-                    own ? "bg-primary/45" : "bg-foreground/10",
+                    own
+                      ? "bg-primary/45 night:bg-foreground/24"
+                      : "bg-foreground/10",
                   )}
                   style={{ transform: `scaleX(${share / 100})` }}
                 />
@@ -231,7 +233,9 @@ export function PollCard({
               >
                 {option.label}
               </span>
-              {own ? <CheckIcon className="relative size-5" /> : null}
+              {own ? (
+                <CheckIcon className="night:text-primary relative size-5" />
+              ) : null}
               {showResults ? (
                 <span
                   className={cn(

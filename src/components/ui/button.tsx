@@ -16,7 +16,10 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/80",
+        // At night a light gets brighter: faded, on hover or
+        // when disabled, it would turn brown.
+        default:
+          "bg-primary text-primary-foreground hover:bg-primary/80 night:hover:bg-[color-mix(in_oklab,var(--primary),var(--foreground)_18%)] night:disabled:bg-lit night:disabled:text-foreground",
         // The second strongest thing on a screen whose lamp is already lit.
         ink: "bg-foreground text-background hover:bg-foreground/85",
         outline:

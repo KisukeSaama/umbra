@@ -10,8 +10,7 @@ import { useSyncExternalStore } from "react";
  * interface is set in rem, so one class on the root scales it up by an eighth
  * (16px reads as 18px) without any component knowing about it.
  *
- * It follows the appearance setting's pattern rather than the language's: a
- * value in the browser, applied by an inline script before the first paint,
+ * It is not kept the way the language is: a value in the browser, applied by an inline script before the first paint,
  * so a page never flashes small and then grows. Nothing is sent to the server,
  * because the server has nothing to do with it.
  */
@@ -56,7 +55,7 @@ export function useTextSize(): TextSize {
 }
 
 /**
- * Applied before the first paint, the way the theme is. Inline because it has
+ * Applied before the first paint, the way the daylight is. Inline because it has
  * to run before the stylesheet is used, and tiny because of that.
  */
 export function TextSizeScript({ nonce }: { nonce?: string }) {

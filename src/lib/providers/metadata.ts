@@ -224,6 +224,12 @@ export interface MediaMetadataProvider {
     providerId: string,
     language?: string,
   ): Promise<TitleCredits>;
+  /** The YouTube key of a title's trailer, or null when it has none. */
+  trailer(
+    kind: MediaKind,
+    providerId: string,
+    language?: string,
+  ): Promise<string | null>;
   /** One person and everything they are credited on. */
   person(personId: string, language?: string): Promise<PersonDetails>;
   /** A saga and the films in it. */

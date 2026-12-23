@@ -5,14 +5,17 @@ import {
   JetBrains_Mono,
 } from "next/font/google";
 import { headers } from "next/headers";
+import { cache } from "react";
 
 import "./globals.css";
 
+import { DaylightFollower, DaylightScript } from "@/components/daylight";
 import { TextSizeScript } from "@/components/text-size";
-import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { LocaleProvider } from "@/lib/i18n/client";
 import { getLocale, getTranslator, serverName } from "@/lib/i18n/server";
+import { barColor, daylight } from "@/lib/sun";
+import { sunPlace } from "@/lib/sun-place";
 
 /**
  * Type pairing: a serif with a voice for the name a page opens on and nothing
@@ -74,24 +77,27 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = {
-  // The page runs under the notch and the home indicator, and the header and
-  // the tab bar pad themselves with the safe-area insets, so a phone that has
-  // them reads as an app rather than as a site in a letterbox.
-  viewportFit: "cover",
-  // Paper and Coat, the two `--background` of globals.css, in the hex a browser
-  // bar understands.
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbf7f2" },
-    { media: "(prefers-color-scheme: dark)", color: "#151211" },
-  ],
-};
+/** Two weeks of sunrises and sunsets, the same for everything in one render. */
+const sunAhead = cache(() => daylight(Date.now(), sunPlace()));
+
+export async function generateViewport(): Promise<Viewport> {
+  // The sun is read for a request, never once for a page made at build time.
+  await headers();
+  return {
+    // The page runs under the notch and the home indicator, and the header and
+    // the tab bar pad themselves with the safe-area insets, so a phone that has
+    // them reads as an app rather than as a site in a letterbox.
+    viewportFit: "cover",
+    themeColor: barColor(sunAhead().night),
+  };
+}
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const [locale, requestHeaders] = await Promise.all([getLocale(), headers()]);
   // Made by `src/proxy.ts` for this request. The two inline scripts that run
   // before paint carry it, or the policy's `strict-dynamic` refuses them.
   const nonce = requestHeaders.get("x-nonce") ?? undefined;
+  const sun = sunAhead();
 
   return (
     <html
@@ -101,12 +107,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col">
         <TextSizeScript nonce={nonce} />
-        <ThemeProvider nonce={nonce}>
-          <LocaleProvider locale={locale} serverName={serverName()}>
-            {children}
-            <Toaster position="bottom-right" />
-          </LocaleProvider>
-        </ThemeProvider>
+        <DaylightScript daylight={sun} nonce={nonce} />
+        <DaylightFollower daylight={sun} />
+        <LocaleProvider locale={locale} serverName={serverName()}>
+          {children}
+          <Toaster position="bottom-right" />
+        </LocaleProvider>
       </body>
     </html>
   );

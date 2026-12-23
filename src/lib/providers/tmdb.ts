@@ -410,6 +410,13 @@ export const tmdbProvider: MediaMetadataProvider = {
     return titleCreditsFromJson("tv", body, show.created_by);
   },
 
+  async trailer(kind, providerId, language) {
+    const path = `/${kind}/${numericId(providerId)}/videos`;
+    const local = trailerFrom(await get(path, language));
+    // Many titles only have one in English, which is better than none.
+    return local ?? trailerFrom(await get(path, "en"));
+  },
+
   async person(personId, language) {
     const body = await get(`/person/${numericId(personId)}`, language, {
       append_to_response: "combined_credits",
@@ -436,6 +443,24 @@ export const tmdbProvider: MediaMetadataProvider = {
     };
   },
 };
+
+/**
+ * The trailer among a title's videos: an official one when there is, never a
+ * teaser or a clip, and only from YouTube, the one player Umbra knows how to
+ * frame. The key goes into an address, so it has to look like one.
+ */
+export function trailerFrom(body: unknown): string | null {
+  const rows = isJson(body) && Array.isArray(body.results) ? body.results : [];
+  const trailers = rows.filter(
+    (row): row is Json =>
+      isJson(row) &&
+      row.site === "YouTube" &&
+      row.type === "Trailer" &&
+      /^[\w-]{11}$/.test(str(row, "key") ?? ""),
+  );
+  const best = trailers.find((row) => row.official === true) ?? trailers[0];
+  return best ? str(best, "key") : null;
+}
 
 /** A saga as a film's details name it, or as its own payload does. */
 export function collectionRefFromJson(row: unknown) {

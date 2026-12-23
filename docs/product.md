@@ -11,7 +11,7 @@ and what is missing.
 deliberately small and it is a loop: find something, ask for it or say what is
 wrong with it, follow what happens, read what is going on. Every one of those is
 a choice from a list rather than a form. No account management, no profile, and
-nothing in the account menu but appearance and language.
+nothing in the account menu but text size and language.
 
 **The administrator**: one person, with a workspace built around actions rather
 than metrics, showing what needs a decision today and the tools to act on it.
@@ -580,6 +580,12 @@ wrote in. A closed question stays there as the decision it led to, and a quiet l
 seeing that taking part changed something is what makes one take part again. None
 of it counts money (`docs/adr/0010-no-funding-goal.md`).
 
+Once a month Umbra writes a note itself: a look back, with a page of its own
+that is meant to be enjoyed. The title the most members watched and its trailer,
+what came in, what the reader had asked for, and a question whose answer opens
+the next one. One entry in the bell, none for a quiet month, and nobody is ever
+named. See `docs/adr/0023-a-monthly-look-back.md`.
+
 A visual is a picture the staff drop on the composer, paste or pick. Umbra
 keeps its own copy, re-encoded, bounded in size and stripped of everything the
 file said about where and when it was taken, and serves it to members only. It
@@ -614,6 +620,10 @@ See `docs/adr/0014-only-members-of-the-server.md`.
 
 Never stored: e-mail addresses, a list of what anyone watched, who searched for
 what, anything at all about who contributed to a fundraiser.
+
+The look back at a month counts how many people watched each title and keeps one
+of them: the first, with its number, and only from three people up. The
+histories it was counted from are dropped in the same breath.
 
 One aggregate is kept per account and nothing more: a handful of weighted genre
 ids, rebuilt from a rolling ninety day window on every sync and therefore

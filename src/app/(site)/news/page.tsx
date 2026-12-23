@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * What is new, and what one can do about it.
  *
  * It answers three questions in the order they are asked. What matters: one
- * thing on the orange, the pinned note or else the newest, or the open question
+ * thing in the opening, the pinned note or else the newest, or the open question
  * when no note was ever written. What can I do: the question and the
  * fundraiser, one gesture each. What else happened: a journal by month, where
  * the posters of what arrived say that the place is alive even in a month
@@ -70,7 +70,7 @@ export default async function NewsPage({ searchParams }: PageProps<"/news">) {
   return (
     <>
       <SunArea>
-        <div className="umbra-container pb-[calc(var(--umbra-slant)+1.5rem)] sm:pb-[calc(var(--umbra-slant)+2.5rem)]">
+        <div className="umbra-container pb-8 sm:pb-10">
           <div className="flex items-end justify-between gap-4">
             <h1 className="umbra-title-1 self-center py-5 text-balance">
               {t("news.title")}

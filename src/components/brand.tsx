@@ -23,7 +23,7 @@ export function UmbraMark({ className }: { className?: string }) {
 }
 
 /**
- * The dog, whole and seated: on the orange that opens a page, and at the foot
+ * The dog, whole and seated: by the lake that opens a page, and at the foot
  * of every one. `alt` describes it where it is the subject, on the front door
  * and on sign-in, and stays empty where it only keeps company.
  */
