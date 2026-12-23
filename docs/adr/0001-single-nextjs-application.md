@@ -1,6 +1,7 @@
 # 0001 - One Next.js application rather than a split front and back
 
-Status: accepted
+Status: accepted. The framework is being replaced, see
+`0025-hono-then-vite.md`; one application remains the rule.
 
 ## Context
 

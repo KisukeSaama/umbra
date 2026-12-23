@@ -298,8 +298,7 @@ way its EXIF says, fits it inside 1600 by 1600, re-encodes it as WebP with no
 metadata and answers
 `{ "key": "<sha256>", "width": 1600, "height": 900, "url": "/api/uploads/<sha256>.webp" }`.
 A 409 with `error.uploadsUnwritable` means the uploads volume cannot be written.
-Ten a minute, on the administration bucket. This route is not behind
-`src/proxy.ts`, so it refuses a cross-site browser itself with the same 403.
+Ten a minute, on the administration bucket.
 
 The key goes on the note as `image: { key, alt }`: `key` is the 64 hex
 characters the upload answered, `alt` the description, 2 to 200 characters

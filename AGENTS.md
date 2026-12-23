@@ -50,7 +50,8 @@ before changing behaviour and `docs/architecture.md` before changing structure.
 ```
 src/app/(site)      community pages, gated on a member of the server
 src/app/admin       administration, gated on the admin or assistant role
-src/app/api         REST routes: mutations, search, sign-in, scheduled sync
+src/server          the REST surface, on Hono: mutations, search, sign-in, sync
+src/app/api         the one route handing `/api` to it
 src/lib/domain      the business rules; pages and routes stay thin
 src/lib/discovery   pure mapping from a closed set of answers to a query
 src/lib/reports     the report rules: which reasons apply, which moves are legal
@@ -60,8 +61,10 @@ src/lib/db          Drizzle schema and connection
 ```
 
 Reads happen in server components straight from the domain layer. Writes go
-through `src/app/api`, so there is one place where validation, rate limiting and
-authorisation are applied.
+through `src/server`, so there is one place where validation, rate limiting and
+authorisation are applied. A new route is a handler in `src/server/routes` and a
+line in `src/server/app.ts`. Umbra is moving from Next to Hono and Vite in steps:
+see `docs/adr/0025-hono-then-vite.md`.
 
 ## Conventions
 

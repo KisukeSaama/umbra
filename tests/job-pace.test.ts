@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { runSchema } from "@/app/api/admin/jobs/run/schema";
+import { runSchema } from "@/server/routes/admin/jobs/run/schema";
 import { paceOf } from "@/lib/jobs/pace";
 
 const NOW = new Date("2026-12-23T12:00:00Z");

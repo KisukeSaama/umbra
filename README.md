@@ -46,7 +46,7 @@ Traefik, deployed by GitLab CI to a dev and a prod environment. One application,
 one image; the worker runs the same image with another command.
 
 Server components read straight from `src/lib/domain`; mutations go through REST
-routes under `src/app/api`, which is where validation, rate limiting and
+routes under `src/server` (Hono), which is where validation, rate limiting and
 authorisation live. Integrations sit behind two contracts,
 `MediaMetadataProvider` and `MediaLibraryProvider`, and every call to them leaves
 through Janus, which holds the credentials. A local index of the library

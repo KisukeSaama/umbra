@@ -1,6 +1,5 @@
 import "server-only";
 
-import { cookies, headers } from "next/headers";
 import { cache } from "react";
 
 import {
@@ -12,14 +11,14 @@ import {
   type Locale,
   type Translator,
 } from "@/lib/i18n";
+import { readCookie, readHeader } from "@/lib/request-context";
 
 /**
  * The language the visitor picked by hand, or `null` when detection is left to
  * do its job. Read separately so the account menu can show which is in force.
  */
 export const getLocaleOverride = cache(async (): Promise<Locale | null> => {
-  const store = await cookies();
-  const value = store.get(LOCALE_COOKIE)?.value;
+  const value = await readCookie(LOCALE_COOKIE);
   return isLocale(value) ? value : null;
 });
 
@@ -30,8 +29,11 @@ export const getLocaleOverride = cache(async (): Promise<Locale | null> => {
  * visitor has corrected it from the account menu.
  */
 export const getLocale = cache(async (): Promise<Locale> => {
-  const [override, store] = await Promise.all([getLocaleOverride(), headers()]);
-  return resolveLocale(override, store.get("accept-language"));
+  const [override, accepted] = await Promise.all([
+    getLocaleOverride(),
+    readHeader("accept-language"),
+  ]);
+  return resolveLocale(override, accepted);
 });
 
 /**

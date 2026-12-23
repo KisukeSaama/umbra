@@ -3,7 +3,6 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 
 import { and, eq, gt, lt, ne, sql } from "drizzle-orm";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
@@ -13,6 +12,7 @@ import { accounts, sessions, type AccountRole } from "@/lib/db/schema";
 import { env, isProduction } from "@/lib/env";
 import { ForbiddenError, UnauthorizedError } from "@/lib/errors";
 import type { PlexAccount } from "@/lib/providers/plex-tv";
+import { readCookie, writeCookie } from "@/lib/request-context";
 
 /**
  * The session cookie's name.
@@ -60,8 +60,7 @@ export async function createSession(accountId: string) {
     .insert(sessions)
     .values({ tokenHash: hashToken(token), accountId, expiresAt });
 
-  const store = await cookies();
-  store.set(sessionCookie(), token, {
+  writeCookie(sessionCookie(), token, {
     httpOnly: true,
     sameSite: "lax",
     secure: isProduction(),
@@ -88,8 +87,7 @@ export async function createSession(accountId: string) {
 }
 
 export async function destroySession() {
-  const store = await cookies();
-  const token = store.get(sessionCookie())?.value;
+  const token = await readCookie(sessionCookie());
   if (token) {
     await db()
       .delete(sessions)
@@ -97,7 +95,7 @@ export async function destroySession() {
   }
   // Written out rather than `delete`, which sends no `Secure`: a browser
   // refuses to touch a `__Host-` cookie with a header that lacks it.
-  store.set(sessionCookie(), "", {
+  writeCookie(sessionCookie(), "", {
     httpOnly: true,
     sameSite: "lax",
     secure: isProduction(),
@@ -112,8 +110,7 @@ export async function destroySession() {
  */
 export const currentAccount = cache(
   async (): Promise<CurrentAccount | null> => {
-    const store = await cookies();
-    const token = store.get(sessionCookie())?.value;
+    const token = await readCookie(sessionCookie());
     if (!token) return null;
 
     const [row] = await db()

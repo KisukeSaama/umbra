@@ -19,14 +19,14 @@ worker (same image) -> POST /api/cron/sync
 | Directory                              | Holds                                     | Never holds             |
 | -------------------------------------- | ----------------------------------------- | ----------------------- |
 | `src/app/(site)`, `src/app/admin`      | pages, layout, gating                     | business rules          |
-| `src/app/api`                          | validation, rate limiting, authorisation  | SQL                     |
+| `src/server`                           | validation, rate limiting, authorisation  | SQL                     |
 | `src/lib/domain`                       | business rules and queries                | HTTP details            |
 | `src/lib/discovery`, `src/lib/reports` | pure rules, unit tested                   | database or network     |
 | `src/lib/providers`                    | integration contracts and implementations | domain rules            |
 | `src/lib/jobs`                         | scheduled work                            | anything not idempotent |
 
 Reads happen in server components calling the domain layer directly. Writes go
-through `src/app/api`, so there is exactly one place where a request is checked
+through `src/server`, so there is exactly one place where a request is checked
 before it touches the domain.
 
 ## Integrations
@@ -359,12 +359,9 @@ its final name and renamed into place. `src/lib/domain/uploads.ts` is the only
 code that touches the directory, and it only ever turns a key matching
 `^[0-9a-f]{64}$` into a file name, so no request names a path.
 
-That route is the one path under `/api` the proxy leaves out. Next buffers in
-memory every body the proxy sees, up to `experimental.proxyClientMaxBodySize`,
-which is a single limit for the whole application and stays at 64 kB and one
-byte. Raising it for one staff route would let every caller of every route
-make the server hold a picture's worth of memory before `jsonBody` refused
-them. The route makes the cross-site check itself instead.
+`src/proxy.ts` does not run on `/api` at all, since Next buffers in memory every
+body it sees. The cross-site check is made by Hono, before any handler
+(`src/server/app.ts`), and each route counts its own bytes as they arrive.
 
 Files are served by `GET /api/uploads/<key>.webp`, to members, and to a member
 only when a published note names the key: the staff see every file, since the

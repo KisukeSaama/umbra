@@ -13,7 +13,7 @@ import { authorizeUrl, createPin } from "@/lib/providers/plex-tv";
  * A pin is opened here rather than named by the caller, which is the whole
  * point of the table: the confirmation step can then only be pointed at a pin
  * Umbra itself opened, never at an arbitrary one on plex.tv. Kept in the domain
- * layer because it is a rule about rows, and `src/app/api` holds no SQL (see
+ * layer because it is a rule about rows, and `src/server` holds no SQL (see
  * `docs/architecture.md`).
  */
 

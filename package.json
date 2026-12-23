@@ -24,6 +24,7 @@
     "class-variance-authority": "^0.7.1",
     "cn": "^0.2.6",
     "drizzle-orm": "^0.45.2",
+    "hono": "^5.0.5",
     "next": "16.4.5",
     "postgres": "^3.4.9",
     "react": "19.2.8",

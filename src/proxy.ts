@@ -1,17 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { isCrossSiteMutation } from "@/lib/csrf";
-
 /**
- * Runs in front of every request that is not a static asset.
+ * Runs in front of every document. The REST surface is left alone: Hono makes
+ * its cross-site check itself (`src/server/app.ts`), and Next buffers in memory
+ * every body this function sees.
  *
- * Two jobs, both of them about the boundary rather than about the data.
- *
- * It refuses a mutation that a browser sends from another site. Session and
- * authorisation checks stay next to the data, in the route handlers and the
- * domain layer.
- *
- * And it stamps the Content Security Policy, with a nonce made for that one
+ * It stamps the Content Security Policy, with a nonce made for that one
  * request. A static header cannot name a nonce, so it would have to allow
  * every inline script: the one thing a policy is there to refuse. Next reads
  * the nonce back out of the header and puts it on the scripts it writes
@@ -56,13 +50,6 @@ function policy(nonce: string) {
 }
 
 export function proxy(request: NextRequest) {
-  if (isCrossSiteMutation(request.method, request.headers)) {
-    return NextResponse.json(
-      { error: "forbidden", messageKey: "error.forbidden" },
-      { status: 403 },
-    );
-  }
-
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const contentSecurityPolicy = policy(nonce);
 
@@ -80,24 +67,7 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     /*
-     * The REST surface, with no exception of any kind: this is where the
-     * cross-site check happens, and a rule that could be stepped around by
-     * naming a header would not be a check. In particular it is not filtered
-     * on prefetch headers, which a caller writes itself.
-     *
-     * One path is left to its route: the upload of a note's visual. Next
-     * buffers in memory every body this function sees, up to
-     * `proxyClientMaxBodySize`, and that limit is one for the whole surface.
-     * Raising it to a picture's ten megabytes would let any caller of any
-     * route make the server hold ten megabytes before the 64 kB cap of
-     * `jsonBody` turned it away. The upload route makes the same cross-site
-     * check itself, first thing, and counts its own bytes as they arrive; a
-     * spelling of its path that slipped past this pattern would only land
-     * here, under the small limit, and be refused as too short to decode.
-     */
-    "/api/((?!admin/uploads$).*)",
-    /*
-     * And every document, minus the files that need no policy of their own:
+     * Every document, minus the files that need no policy of their own:
      * the build output, the image optimiser and the icons. A prefetch is
      * skipped here, since it fetches a payload rather than a document to run
      * scripts in, and a nonce of its own would only differ from the one the
