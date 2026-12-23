@@ -16,12 +16,12 @@ import { Readable } from "node:stream";
 import { and, eq, inArray } from "drizzle-orm";
 
 import type { CurrentAccount } from "@/lib/auth/session";
-import { UPLOAD_KEY_PATTERN } from "@/lib/announcements";
+import { UPLOAD_KEY_PATTERN, UPLOAD_WIDTHS } from "@/lib/announcements";
 import { db } from "@/lib/db";
 import { announcements } from "@/lib/db/schema";
 import { env } from "@/lib/env";
 import { ConflictError } from "@/lib/errors";
-import { imageSize, processImage } from "@/lib/images";
+import { imageSize, narrowImage, processImage } from "@/lib/images";
 
 /**
  * The visuals attached to notes, on disk.
@@ -155,6 +155,44 @@ export async function openUpload(
     };
   } catch (error) {
     if (isMissing(error)) return null;
+    throw error;
+  }
+}
+
+/** Narrowed visuals kept in memory: a note is read by everybody in one evening. */
+const NARROWED_KEPT = 40;
+const narrowed = new Map<string, Promise<Buffer>>();
+
+/**
+ * A stored visual redrawn at one of `UPLOAD_WIDTHS`, or `null`.
+ *
+ * Drawn when it is asked for, so notes published before this existed have it
+ * too and the directory still holds one file per picture.
+ */
+export async function openNarrowUpload(
+  key: string,
+  width: number,
+): Promise<Buffer | null> {
+  const file = fileOf(key);
+  if (!file || !UPLOAD_WIDTHS.includes(width)) return null;
+  try {
+    if (!(await stat(file)).isFile()) return null;
+  } catch (error) {
+    if (isMissing(error)) return null;
+    throw error;
+  }
+
+  const name = `${key}-${width}`;
+  const drawn = narrowed.get(name) ?? narrowImage(file, width);
+  // Put back last, so the one dropped is the one asked for longest ago.
+  narrowed.delete(name);
+  narrowed.set(name, drawn);
+  if (narrowed.size > NARROWED_KEPT)
+    narrowed.delete(narrowed.keys().next().value!);
+  try {
+    return await drawn;
+  } catch (error) {
+    narrowed.delete(name);
     throw error;
   }
 }

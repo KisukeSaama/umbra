@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { request, requestError } from "@/components/client-api";
@@ -48,6 +48,13 @@ export function QuickRequest({
     asked ? "requested" : "absent",
   );
   const key = `${kind}:${providerId}`;
+  // The key is gone once it has worked: whoever pressed it is left on the answer
+  // that took its place, not sent back to the top of the page.
+  const pressed = useRef(false);
+  function land(answer: HTMLElement | null) {
+    if (answer && pressed.current) answer.focus({ preventScroll: true });
+    if (answer) pressed.current = false;
+  }
 
   useEffect(() => {
     function onChanged(event: Event) {
@@ -77,6 +84,7 @@ export function QuickRequest({
   }
 
   async function ask() {
+    pressed.current = true;
     setState("sending");
     try {
       const body = await request<{ requestId: string; joined: boolean }>(
@@ -95,6 +103,7 @@ export function QuickRequest({
         },
       );
     } catch (error) {
+      pressed.current = false;
       setState("absent");
       toast.error(requestError(t, error));
     }
@@ -106,8 +115,11 @@ export function QuickRequest({
   if (look === "key")
     return state === "requested" ? (
       <span
+        ref={land}
+        tabIndex={-1}
         className={cn(
           "bg-foreground/12 flex items-center justify-center gap-2 font-medium",
+          !asked && "umbra-turn",
           className,
         )}
       >
@@ -129,7 +141,11 @@ export function QuickRequest({
 
   if (look === "row") {
     if (state === "requested")
-      return <StateMark availability="requested" t={t} />;
+      return (
+        <span ref={land} tabIndex={-1} className="inline-flex">
+          <StateMark availability="requested" t={t} />
+        </span>
+      );
     return (
       <Button
         size="lg"
@@ -149,7 +165,14 @@ export function QuickRequest({
     // picture without being inside the link.
     <div className="pointer-events-none absolute inset-x-0 top-0 aspect-[2/3]">
       {state === "requested" ? (
-        <StatePill availability="requested" t={t} />
+        // The key turns into the answer where it stands, in one fade.
+        <div
+          ref={land}
+          tabIndex={-1}
+          className={asked ? undefined : "umbra-turn"}
+        >
+          <StatePill availability="requested" t={t} />
+        </div>
       ) : (
         // Orange words on paper among the dark pills of the others: it is the
         // one thing to press on each poster, and filled it was a row of lamps.
@@ -159,7 +182,7 @@ export function QuickRequest({
           disabled={state === "sending"}
           aria-label={label}
           onClick={() => void ask()}
-          className="bg-lit text-lit-foreground ring-foreground/10 night:ring-0 ring-1 focus-visible:ring-foreground pointer-events-auto absolute top-2 left-2 flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold transition-[filter,translate] outline-none before:absolute before:-inset-2 hover:brightness-108 focus-visible:ring-3 active:translate-y-px"
+          className="bg-lit text-lit-foreground ring-foreground/10 night:ring-0 ring-1 focus-visible:ring-foreground pointer-events-auto absolute top-2 left-2 flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold umbra-press outline-none before:absolute before:-inset-2 hover:brightness-108 focus-visible:ring-3"
         >
           <Glyph className="size-3.5" aria-hidden />
           {t("status.request")}

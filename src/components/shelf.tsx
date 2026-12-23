@@ -14,15 +14,12 @@ export function Shelf({
   title,
   items,
   href,
-  delayMs = 0,
   preload = false,
   size = "default",
 }: {
   title: string;
   items: CatalogResult[];
   href?: string;
-  /** Shelves arrive one after another rather than all at once. */
-  delayMs?: number;
   preload?: boolean;
   /** Compact is for a rail that is a glance beside a fuller one. */
   size?: "default" | "compact";
@@ -30,7 +27,7 @@ export function Shelf({
   if (items.length === 0) return null;
 
   return (
-    <section className="umbra-fade" style={{ animationDelay: `${delayMs}ms` }}>
+    <section className="umbra-fade">
       <SectionHeading title={title} href={href} />
       <Rail name={title}>
         {items.map((item, index) => (

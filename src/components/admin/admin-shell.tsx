@@ -9,6 +9,7 @@ import {
   isCurrent,
   type AdminLink,
 } from "@/components/admin/nav-links";
+import { Glide } from "@/components/glide";
 import { ChevronLeftIcon, MenuIcon } from "@/components/icons";
 import {
   Dialog,
@@ -104,7 +105,7 @@ export function AdminShell({
         <div className="flex min-w-0 flex-1 flex-col">
           <SectionBar current={current} counts={counts} />
 
-          <main className="relative w-full min-w-0 flex-1 px-4 pt-6 pb-20 sm:px-6 lg:px-10 lg:pt-12">
+          <main className="relative w-full min-w-0 flex-1 px-4 pt-6 pb-10 sm:px-6 lg:px-10 lg:pt-12">
             {/* On a narrow screen the bar above already carries the name. The
                 desk opens on its work, which fills the first screen. Where a
                 section opens on an area, the name stands on it: see
@@ -125,9 +126,9 @@ export function AdminShell({
             </h1>
 
             {/* The width is there to work in, up to where the two ends of a row
-                stop reading as one; an area runs to the edge. Under a pinned
-                bar the page is never too short to keep it pinned. */}
-            <div className="space-y-6 lg:has-data-pinned-bar:min-h-[calc(100svh-4rem)] [&>*:not([data-area],[data-pinned-bar])]:max-w-[140rem]">
+                stop reading as one; an area runs to the edge. While a
+                bar is pinned the page is never too short to keep it so. */}
+            <div className="space-y-6 lg:has-data-bar-stuck:min-h-[calc(100svh-4rem)] lg:data-bar-stuck:min-h-[calc(100svh-4rem)] [&>*:not([data-area],[data-pinned-bar])]:max-w-[140rem]">
               {children}
             </div>
           </main>
@@ -210,7 +211,8 @@ function NavList({
   const t = useTranslator();
 
   return (
-    <nav aria-label={t("admin.title")} className="space-y-6">
+    <nav aria-label={t("admin.title")} className="relative isolate space-y-6">
+      <Glide at={pathname} className="mb-0! rounded-lg" />
       {ADMIN_GROUPS.map((group) => {
         const groupLinks = links.filter((link) => link.group === group.group);
         if (groupLinks.length === 0) return null;
@@ -234,7 +236,7 @@ function NavList({
                       className={cn(
                         "focus-visible:ring-ring flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors outline-none focus-visible:ring-3 pointer-coarse:min-h-11",
                         active
-                          ? "bg-foreground text-background night:bg-lit night:text-lit-foreground font-medium"
+                          ? "text-background night:text-lit-foreground font-medium"
                           : "text-foreground/80 hover:bg-secondary/60 hover:text-foreground",
                       )}
                     >

@@ -211,7 +211,7 @@ export function QueueTableRow({
   return (
     <li
       role="row"
-      className="has-[[data-queue-select]:checked]:bg-primary/5 night:has-[[data-queue-select]:checked]:bg-foreground/6 col-span-full grid grid-cols-[max-content_minmax(0,1fr)] items-center gap-x-4 py-3.5 transition-[background-color,opacity] duration-200 data-leaving:opacity-40 relative sm:grid-cols-[max-content_minmax(0,1fr)_max-content] xl:grid-cols-subgrid xl:gap-x-5 xl:py-2.5"
+      className="has-[[data-queue-select]:checked]:bg-primary/5 night:has-[[data-queue-select]:checked]:bg-foreground/6 col-span-full grid grid-cols-[max-content_minmax(0,1fr)] items-center gap-x-4 py-3.5 transition-[background-color,opacity] duration-(--motion-turn) data-leaving:opacity-40 relative sm:grid-cols-[max-content_minmax(0,1fr)_max-content] xl:grid-cols-subgrid xl:gap-x-5 xl:py-2.5"
     >
       <div
         role="cell"

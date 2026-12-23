@@ -1,7 +1,8 @@
 import Image from "@/components/image";
 
-import logoFigure from "@/assets/logo.png";
 import logoMark from "@/assets/logo-mark.png";
+import seated from "@/assets/umbra/seated.webp";
+import seatedSmall from "@/assets/umbra/seated-small.webp";
 import { cn } from "@/lib/utils";
 
 /**
@@ -23,9 +24,13 @@ export function UmbraMark({ className }: { className?: string }) {
 }
 
 /**
- * The dog, whole and seated: by the lake that opens a page, and at the foot
- * of every one. `alt` describes it where it is the subject, on the front door
- * and on sign-in, and stays empty where it only keeps company.
+ * The dog, whole and seated with its letter: the drawing of the logo, and the
+ * only one there is. At most one on a page, and none where it has nothing to do.
+ *
+ * `sizes` is how wide it is drawn. A browser that shrinks a picture four times
+ * over skips pixels, and the edge of the coat comes out in steps. `alt` describes it
+ * where it is the subject, on the front door and on sign-in, and stays empty
+ * where it only keeps company.
  */
 export function UmbraFigure({
   alt,
@@ -40,7 +45,10 @@ export function UmbraFigure({
 }) {
   return (
     <Image
-      src={logoFigure}
+      src={seated}
+      srcSet={`${seatedSmall} 480w, ${seated} 910w`}
+      width={910}
+      height={1100}
       alt={alt}
       sizes={sizes}
       preload={preload}

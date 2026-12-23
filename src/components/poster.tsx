@@ -8,10 +8,9 @@ import { cn } from "@/lib/utils";
  * Posters carry the page visually, so they get a real aspect ratio and no
  * layout shift: the frame exists before the image arrives.
  *
- * The hover lift only answers a `group` wrapper, so it is the wrapper that
- * decides: a link gets it, a poster with nowhere to go does not. A frame under
- * 7rem stays still either way: there three percent is a pixel or two, which
- * reads as a twitch. It is the frame that is measured, not the screen.
+ * The hover only answers a `group` wrapper, so it is the wrapper that
+ * decides: a link gets it, a poster with nowhere to go does not. Its edge
+ * takes the ink, and nothing moves.
  */
 export function Poster({
   src,
@@ -37,7 +36,7 @@ export function Poster({
   return (
     <div
       className={cn(
-        "bg-secondary/60 border-border/60 @container relative aspect-[2/3] w-full overflow-hidden rounded-lg border",
+        "bg-secondary/60 border-border/60 group-hover:border-foreground/45 group-focus-visible:border-foreground/45 relative aspect-[2/3] w-full overflow-hidden rounded-lg border transition-colors",
         className,
       )}
     >
@@ -48,7 +47,7 @@ export function Poster({
           fill
           sizes={sizes}
           preload={preload}
-          className="object-cover transition-transform duration-500 ease-out-quint @min-[7rem]:group-hover:scale-[1.03] @min-[7rem]:group-focus-visible:scale-[1.03]"
+          className="object-cover"
         />
       ) : (
         <div className="text-muted-foreground flex h-full items-center justify-center px-2 text-center text-xs">

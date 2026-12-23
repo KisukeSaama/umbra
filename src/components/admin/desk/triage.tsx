@@ -256,7 +256,7 @@ export function Triage({
                   captioned
                   sizes="(min-width: 640px) 11rem, 6rem"
                   className={cn(
-                    "rounded-xl border-0 transition-opacity duration-200 motion-reduce:transition-none",
+                    "rounded-xl border-0 transition-opacity duration-(--motion-turn) motion-reduce:transition-none",
                     one !== item && "absolute inset-0 opacity-0",
                   )}
                 />
@@ -349,7 +349,7 @@ function Backdrop({
   return (
     <div
       className={cn(
-        "absolute inset-0 transition-opacity duration-500 motion-reduce:transition-none",
+        "absolute inset-0 transition-opacity duration-(--motion-move) motion-reduce:transition-none",
         !(lit && settled) && "opacity-0",
       )}
     >
@@ -453,7 +453,14 @@ function Facts({ item, detail, freeBytes = null }: Known) {
       {item.fault ? (
         <p className="text-lg font-semibold text-balance">{item.fault}</p>
       ) : null}
-      <p className="flex flex-wrap items-center gap-x-3">
+      {/* On a phone the genres and the score, which come later, take two more
+          lines: their room is kept, so the buttons under them never move. */}
+      <p
+        className={cn(
+          "flex flex-wrap content-start items-center gap-x-3",
+          !item.fault && "max-sm:min-h-[3lh]",
+        )}
+      >
         {[item.facts, ...(item.fault ? [] : [detail?.length, detail?.genres])]
           .filter(Boolean)
           .join(" · ")}

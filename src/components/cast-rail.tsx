@@ -45,7 +45,7 @@ export function CastRail({ cast }: { cast: CastCard[] }) {
                       alt=""
                       fill
                       sizes="9rem"
-                      className="object-cover object-[50%_20%] transition-transform duration-500 ease-out-quint group-hover:scale-[1.04]"
+                      className="object-cover object-[50%_20%]"
                     />
                   ) : (
                     <PersonIcon

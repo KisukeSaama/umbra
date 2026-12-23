@@ -102,6 +102,14 @@ export async function processImage(input: Uint8Array): Promise<ProcessedImage> {
   }
 }
 
+/** A file Umbra already wrote, drawn again no wider than `width`. */
+export function narrowImage(file: string, width: number): Promise<Buffer> {
+  return sharp(file)
+    .resize({ width, withoutEnlargement: true })
+    .webp({ quality: 86, smartSubsample: true })
+    .toBuffer();
+}
+
 /** The dimensions of a file Umbra already wrote, read from its header alone. */
 export async function imageSize(
   input: string | Uint8Array,

@@ -2,7 +2,6 @@ import Link from "@/components/link";
 import type { ReactNode } from "react";
 
 import type { PageProps } from "@/client/page";
-import { UmbraFigure } from "@/components/brand";
 import { SearchButton } from "@/components/command-palette";
 import {
   CheckIcon,
@@ -201,16 +200,13 @@ function Band() {
   const { t } = useI18n();
   return (
     <SunArea edge="covered">
-      <div className="umbra-container grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 pt-3 pb-[calc(var(--umbra-slant)+9rem)] sm:pt-5">
-        <div className="flex flex-col items-start gap-3 self-center py-4 sm:flex-row sm:items-center sm:gap-6">
-          <h1 className="umbra-title-2">{t("activity.title")}</h1>
+      <div className="umbra-container pt-3 pb-[calc(var(--umbra-slant)+9rem)] sm:pt-5">
+        <div className="flex flex-col items-start gap-3 pt-7 pb-6 sm:flex-row sm:items-center sm:gap-6 sm:pt-9 sm:pb-8">
+          <h1 className="umbra-title-1 max-sm:text-[length:var(--title-size-2)]">
+            {t("activity.title")}
+          </h1>
           <SearchButton label={t("activity.find")} />
         </div>
-        <UmbraFigure
-          alt=""
-          sizes="(min-width: 1024px) 10rem, 6rem"
-          className="-mb-1 w-24 self-end sm:w-28 lg:mr-10 lg:w-36"
-        />
       </div>
     </SunArea>
   );

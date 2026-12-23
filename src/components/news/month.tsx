@@ -218,6 +218,7 @@ function Entry({
             {image ? (
               <NoteImage
                 image={image}
+                wide="min(100vw, 40rem)"
                 className="max-h-96 rounded-2xl object-cover"
               />
             ) : recap ? (

@@ -163,8 +163,8 @@ export function StorageBrowser({
       {/* On a phone the map stays with the list. Where the map is too tall for
           that, only the trail does, 3.25rem of it, over the names of the
           columns: see `FileExplorer`. */}
-      <div className="bg-background sticky top-30 z-20 pt-1 pb-3 lg:contents">
-        <div className="lg:bg-background mb-2 flex min-h-9 items-center gap-3 lg:sticky lg:top-16 lg:z-20 lg:mb-0 lg:h-13">
+      <div className="backdrop-blur-xl sticky top-30 z-20 pt-1 pb-3 lg:contents">
+        <div className="lg:backdrop-blur-xl mb-2 flex min-h-9 items-center gap-3 lg:sticky lg:top-16 lg:z-20 lg:mb-0 lg:h-13">
           <nav
             aria-label={t("admin.storage.trail")}
             className="flex min-w-0 flex-1 items-center gap-x-0.5 text-sm"

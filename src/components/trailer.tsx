@@ -50,9 +50,9 @@ export function Trailer({
       <DialogPortal>
         {/* Both fade for as long and stay faded: the one that finished first came
             back opaque for the time the other still needed, a black flash. */}
-        <DialogOverlay className="data-closed:fill-mode-forwards bg-black/90 duration-150 night:bg-black/90" />
+        <DialogOverlay className="data-closed:fill-mode-forwards bg-black/90 ease-soft duration-(--motion-turn) data-closed:duration-(--motion-leave) night:bg-black/90" />
         {/* As wide as the screen allows while the whole picture stays on it. */}
-        <DialogPrimitive.Popup className="dark umbra-night data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:fill-mode-forwards fixed top-1/2 left-1/2 z-50 w-[min(100vw,calc((100dvh-9rem)*16/9))] max-w-[96rem] -translate-x-1/2 -translate-y-1/2 bg-transparent! duration-150 outline-none sm:w-[min(calc(100vw-4rem),calc((100dvh-9rem)*16/9))]">
+        <DialogPrimitive.Popup className="dark umbra-night data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:fill-mode-forwards fixed top-1/2 left-1/2 z-50 w-[min(100vw,calc((100dvh-9rem)*16/9))] max-w-[96rem] -translate-x-1/2 -translate-y-1/2 bg-transparent! ease-soft duration-(--motion-turn) data-closed:duration-(--motion-leave) outline-none sm:w-[min(calc(100vw-4rem),calc((100dvh-9rem)*16/9))]">
           <div className="flex items-center justify-between gap-4 px-4 pb-3 sm:px-0">
             <DialogPrimitive.Title className="min-w-0 truncate text-lg font-medium">
               {title}

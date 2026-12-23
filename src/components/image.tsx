@@ -1,5 +1,7 @@
 import type { ComponentProps, CSSProperties } from "react";
 
+import { UPLOAD_WIDTHS } from "@/lib/announcements";
+
 /**
  * The widths the provider serves its pictures in. Any picture exists in any of
  * them, already compressed for the browser that asks, so the machine Umbra
@@ -16,6 +18,8 @@ const WIDE = [
   { size: "w1920_and_h1080_multi_faces", width: 1920 },
   { size: "original", width: 3840 },
 ];
+/** The visual of a note, which Umbra serves in `UPLOAD_WIDTHS`. */
+const OWN = /^\/api\/uploads\/[0-9a-f]{64}\.webp$/;
 const PROVIDER = /^(https:\/\/image\.tmdb\.org\/t\/p)\/([^/]+)(\/.+)$/;
 
 const FILL: CSSProperties = {
@@ -29,7 +33,8 @@ const FILL: CSSProperties = {
  * A picture, at the size it is shown.
  *
  * One from the provider is asked for in the width its place calls for, which is
- * what `sizes` says; any other is served as it is. It waits to be scrolled
+ * what `sizes` says, and so is the visual of a note, which Umbra redraws; any
+ * other is served as it is, or in the widths `srcSet` names. It waits to be scrolled
  * towards unless `preload` says it is what the page opens on.
  */
 export default function Image({
@@ -37,11 +42,12 @@ export default function Image({
   alt,
   fill = false,
   sizes,
+  srcSet,
   preload = false,
   loading,
   style,
   ...props
-}: Omit<ComponentProps<"img">, "src" | "srcSet"> & {
+}: Omit<ComponentProps<"img">, "src"> & {
   src: string;
   alt: string;
   /** Takes the whole of the nearest positioned parent. */
@@ -50,22 +56,27 @@ export default function Image({
 }) {
   const [, base, size, path] = PROVIDER.exec(src) ?? [];
   const widths = size === "original" ? WIDE : NARROW;
+  const natural = Number(props.width) || 0;
+  const candidates = path
+    ? widths.map((one) => `${base}/${one.size}${path} ${one.width}w`).join(", ")
+    : OWN.test(src) && natural
+      ? [
+          ...UPLOAD_WIDTHS.filter((width) => width < natural).map(
+            (width) => `${src}?w=${width} ${width}w`,
+          ),
+          `${src} ${natural}w`,
+        ].join(", ")
+      : srcSet;
 
   return (
     // Before `src`, or a browser starts on it and then changes its mind.
     <img
       sizes={
-        path
+        candidates
           ? (sizes ?? (props.width ? `${props.width}px` : "100vw"))
           : undefined
       }
-      srcSet={
-        path
-          ? widths
-              .map((one) => `${base}/${one.size}${path} ${one.width}w`)
-              .join(", ")
-          : undefined
-      }
+      srcSet={candidates}
       loading={loading ?? (preload ? "eager" : "lazy")}
       fetchPriority={preload ? "high" : undefined}
       decoding="async"

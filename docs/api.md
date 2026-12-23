@@ -336,8 +336,8 @@ default wording the client owns.
 
 **`GET /api/uploads/{key}.webp`** (member). One visual, as bytes. A member is
 served the visual of a published note and nothing else; the staff are served
-any stored file, for the composer's preview. Anything else is a 404, a name
-that is not a key included. `Cache-Control: private, max-age=31536000,
+any stored file, for the composer's preview. `?w=` asks for it narrower, 320, 480,
+640, 960 or 1280 pixels wide, drawn on demand. Anything else, another width or a name that is not a key included, is a 404. `Cache-Control: private, max-age=31536000,
 immutable`, since the name is the digest of the file. Three hundred a minute.
 
 **`POST /api/news/seen`** (member), body `{ "through": "<ISO date>" }`, the

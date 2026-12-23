@@ -213,7 +213,7 @@ export function PollCard({
                 <span
                   aria-hidden
                   className={cn(
-                    "absolute inset-0 origin-left transition-transform duration-500 ease-out-quint",
+                    "absolute inset-0 origin-left transition-transform duration-(--motion-move)",
                     justVoted && "umbra-fill",
                     own
                       ? "bg-primary/45 night:bg-foreground/24"

@@ -14,8 +14,8 @@ import { cn } from "@/lib/utils";
 type Edge = "melt" | "covered" | "slant" | "full";
 
 /**
- * The area a page opens on: a lake in the morning mist by day, the stars after
- * sunset.
+ * The area a page opens on: a lake in the morning mist by day, under the moon
+ * after sunset.
  *
  * One per screen, at the top, and never on a screen that opens on a film: there
  * the picture is the colour. It carries the header with it, see

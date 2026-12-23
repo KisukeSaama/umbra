@@ -1,4 +1,4 @@
-import { UmbraFigure } from "@/components/brand";
+import { SearchButton } from "@/components/command-palette";
 import { LoadingRegion, TextLine } from "@/components/skeletons";
 import { SunArea } from "@/components/sun-area";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -11,15 +11,13 @@ export default function ActivityLoading() {
   return (
     <LoadingRegion label={t("common.loading")}>
       <SunArea edge="covered">
-        <div className="umbra-container grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 pt-3 pb-[calc(var(--umbra-slant)+9rem)] sm:pt-5">
-          <p className="umbra-title-2 self-center py-4">
-            {t("activity.title")}
-          </p>
-          <UmbraFigure
-            alt=""
-            sizes="(min-width: 1024px) 10rem, 6rem"
-            className="-mb-1 w-24 self-end sm:w-28 lg:mr-10 lg:w-36"
-          />
+        <div className="umbra-container pt-3 pb-[calc(var(--umbra-slant)+9rem)] sm:pt-5">
+          <div className="flex flex-col items-start gap-3 pt-7 pb-6 sm:flex-row sm:items-center sm:gap-6 sm:pt-9 sm:pb-8">
+            <p className="umbra-title-1 max-sm:text-[length:var(--title-size-2)]">
+              {t("activity.title")}
+            </p>
+            <SearchButton label={t("activity.find")} />
+          </div>
         </div>
       </SunArea>
       <div className="umbra-container relative z-10 -mt-[calc(var(--umbra-slant)+9rem)] pb-10">

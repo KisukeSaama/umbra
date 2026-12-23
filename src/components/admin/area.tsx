@@ -33,7 +33,7 @@ export function AdminArea({
         "-mt-6 lg:-mt-37 lg:pt-37",
         tone === "sun"
           ? "umbra-sun border-b pb-8"
-          : "dark umbra-night dark:bg-card! umbra-cut-foot pb-[calc(var(--umbra-slant)+1.5rem)]",
+          : "dark umbra-night umbra-cut-foot pb-[calc(var(--umbra-slant)+1.5rem)]",
         className,
       )}
     >

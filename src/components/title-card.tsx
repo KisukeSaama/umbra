@@ -58,7 +58,7 @@ export function TitleCard({
     >
       {/* A finger gets an answer the moment it lands: the poster gives a
           little under the press, before the page has moved. */}
-      <div className="relative transition-transform duration-200 ease-(--ease-out-quart) group-active:scale-[0.97]">
+      <div className="umbra-give relative">
         <Poster
           src={posterUrl}
           alt={title}
@@ -69,7 +69,7 @@ export function TitleCard({
         <StatePill availability={availability} t={t} />
       </div>
 
-      {/* The hover is answered by the poster lifting and by the title being
+      {/* The hover is answered by the edge of the poster and by the title being
           underlined: orange is for the one act, and a rail of card titles lighting up
           would be a screenful of them. */}
       <div className={CARD_LINES}>

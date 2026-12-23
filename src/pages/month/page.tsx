@@ -99,7 +99,7 @@ export default function RecapPage({ data }: PageProps<"news/month">) {
         {yours.length > 0 ? (
           <section
             aria-labelledby="recap-yours"
-            className="umbra-rise grid items-center gap-x-16 gap-y-8 lg:grid-cols-2"
+            className="grid items-center gap-x-16 gap-y-8 lg:grid-cols-2"
           >
             <div>
               <h2 id="recap-yours" className="umbra-heading-1 text-balance">
@@ -126,7 +126,7 @@ export default function RecapPage({ data }: PageProps<"news/month">) {
         ) : null}
 
         {poll || figures.chosen.length > 0 ? (
-          <section className="umbra-rise">
+          <section>
             {figures.chosen.length > 0 ? (
               <p className="mb-6 max-w-[40ch] text-xl leading-snug text-pretty">
                 {bindPunctuation(
@@ -142,7 +142,7 @@ export default function RecapPage({ data }: PageProps<"news/month">) {
           </section>
         ) : null}
 
-        <div className="umbra-rise flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
           <p className="umbra-heading-1">{t("recap.end")}</p>
           <Link
             href="/discover"
@@ -180,7 +180,7 @@ function Together({
       </NightPicture>
       <PhoneScrim />
       <div className="umbra-container relative flex min-h-[34rem] flex-col justify-end pt-14 pb-[calc(var(--umbra-slant)+3.5rem)] sm:pt-20 sm:pb-[calc(var(--umbra-slant)+5rem)] lg:justify-center">
-        <div className="umbra-rise">
+        <div>
           <p className="text-primary text-lg font-medium">
             {t("recap.together")}
           </p>
@@ -221,7 +221,7 @@ function Wall({ titles }: { titles: RecapTitle[] }) {
   return (
     <ul className="mt-6 grid grid-cols-3 gap-3 sm:grid-cols-5 sm:gap-5">
       {titles.map((title) => (
-        <Tile key={hrefOf(title)} title={title} className="umbra-rise" />
+        <Tile key={hrefOf(title)} title={title} />
       ))}
     </ul>
   );

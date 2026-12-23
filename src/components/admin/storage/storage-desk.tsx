@@ -52,6 +52,10 @@ export function StorageDesk({
   const show = useCallback((title: StorageTitle) => {
     setAddress({ volume: title.volume, path: [...title.path, title.name] });
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Tall enough to come to the top of the screen, however little the folder
+    // holds. Only from here on: before that it is a screen of nothing to scroll.
+    if (explorer.current)
+      explorer.current.style.minHeight = "calc(100svh - 5rem)";
     explorer.current?.focus({ preventScroll: true });
     explorer.current?.scrollIntoView({
       block: "start",
@@ -88,9 +92,7 @@ export function StorageDesk({
         ref={explorer}
         tabIndex={-1}
         aria-label={t("admin.storage.browse")}
-        // Tall enough that opening a folder from above can always bring it to
-        // the top of the screen, however little the folder holds.
-        className="min-h-[calc(100svh-5rem)] scroll-mt-32 outline-none lg:scroll-mt-20"
+        className="scroll-mt-32 outline-none lg:scroll-mt-20"
       >
         <AdminHeading title={t("admin.storage.browse")} />
         <StorageBrowser

@@ -73,7 +73,7 @@ export function Errand({
   );
 
   return (
-    <li className="grid min-h-18 grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-3 py-2.5 transition-opacity duration-200 data-leaving:opacity-40">
+    <li className="grid min-h-18 grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-3 py-2.5 transition-opacity duration-(--motion-turn) data-leaving:opacity-40">
       <Poster
         src={media.posterUrl}
         alt={media.title}

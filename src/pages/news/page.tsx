@@ -1,5 +1,4 @@
 import type { PageProps } from "@/client/page";
-import { UmbraFigure } from "@/components/brand";
 import { daysUntil } from "@/components/formatting";
 import { MarkNewsSeen } from "@/components/news-seen";
 import { FrontNote } from "@/components/news/front-note";
@@ -44,18 +43,9 @@ export default function NewsPage({ data, search }: PageProps<"news">) {
       <PageTitle>{t("nav.news")}</PageTitle>
       <SunArea>
         <div className="umbra-container pb-8 sm:pb-10">
-          <div className="flex items-end justify-between gap-4">
-            <h1 className="umbra-title-1 self-center py-5 text-balance">
-              {t("news.title")}
-            </h1>
-            {/* It sits on the sheet, so the sheet covers the very foot of it. */}
-            <UmbraFigure
-              alt=""
-              preload
-              sizes="(min-width: 1024px) 11rem, 7rem"
-              className="mt-4 -mb-2 w-28 shrink-0 sm:w-36 lg:mr-12 lg:w-44"
-            />
-          </div>
+          <h1 className="umbra-title-1 pt-10 pb-6 text-balance sm:pt-14 sm:pb-8">
+            {t("news.title")}
+          </h1>
 
           {first ? (
             <div className="relative">

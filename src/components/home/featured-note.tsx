@@ -57,6 +57,8 @@ export function FeaturedNote({
       {image ? (
         <NoteImage
           image={image}
+          wide="14rem"
+          tall={22}
           eager
           className="h-36 w-full shrink-0 object-cover sm:h-auto sm:w-48 lg:w-56"
         />

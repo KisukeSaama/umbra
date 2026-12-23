@@ -303,7 +303,7 @@ function Tile({
   );
 
   const className = cn(
-    "absolute overflow-hidden rounded-[4px] transition-[filter,opacity] duration-150",
+    "absolute overflow-hidden rounded-[4px] transition-[filter,opacity] duration-(--motion-turn)",
     highlighted &&
       "ring-foreground/70 z-10 ring-2 ring-inset dark:brightness-125",
     dimmed && "opacity-60",

@@ -24,7 +24,13 @@ export default function SiteLayout() {
         {t("common.skipToContent")}
       </a>
       <SiteHeader />
-      <main id="content" className="group/main relative flex-1">
+      {/* As tall as the screen while it is empty or being read, so the footer does not
+          come up and be pushed away again; then only as tall as what it holds,
+          and a short page has nothing to scroll. */}
+      <main
+        id="content"
+        className="relative flex-1 has-data-umbra-flush:flex has-data-umbra-flush:flex-col has-[>:only-child]:min-h-[calc(100svh-4rem)] has-[>[aria-busy=true]]:min-h-[calc(100svh-4rem)]"
+      >
         {/*
          * The weather, shared by every screen.
          *
@@ -33,13 +39,9 @@ export default function SiteLayout() {
          * sites. The same glow sits at the top of every page, barely lit, and the sticky header keeps one tint under it
          * wherever you land: going home changes how bright the top of the page
          * is, not whether it is there at all.
-         *
-         * The hero brings its own, stronger sky, so the band steps aside on the
-         * one page that already has one rather than adding a second copy of the
-         * same gradient at a slightly different height.
          */}
         <div
-          className="umbra-glow umbra-dawn pointer-events-none absolute inset-x-0 top-0 -z-10 h-[26rem] group-has-[[data-umbra-hero]]/main:hidden"
+          className="umbra-glow umbra-dawn pointer-events-none absolute inset-x-0 top-0 -z-10 h-[26rem]"
           aria-hidden
         />
         <Outlet />

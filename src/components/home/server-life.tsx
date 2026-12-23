@@ -37,7 +37,7 @@ export function ServerLife({
   const columns = Children.toArray(children);
 
   return (
-    <section className="dark umbra-night dark:bg-card! umbra-cut-head">
+    <section className="dark umbra-night umbra-cut-head">
       <div className="umbra-container pt-[calc(var(--umbra-slant)+2.5rem)] pb-12 sm:pt-[calc(var(--umbra-slant)+3rem)] sm:pb-16">
         <SectionHeading
           title={t("section.serverLife")}

@@ -66,7 +66,7 @@ never by writing. The administrator decides one title at a time, and the server 
 
 <table>
 <tr>
-<td><img src="docs/images/home.png" alt="The home page: the search, an open question and one's own requests"></td>
+<td><img src="docs/images/home.png" alt="The home page: the search, the latest news and one's own requests"></td>
 <td><img src="docs/images/desk.png" alt="The administrator's desk: one title to decide, with who is waiting for it"></td>
 </tr>
 <tr>
@@ -241,9 +241,8 @@ The rules written in SQL are tested against a real database: see [development.md
 ## Attribution
 
 Titles, posters and calendars come from [TMDB](https://www.themoviedb.org/). This product uses the TMDB API but is
-not endorsed or certified by TMDB. The night sky is rendered from NASA's
-[Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851) (NASA/Goddard Space Flight Center Scientific Visualization
-Studio).
+not endorsed or certified by TMDB. The landscapes, by day and by night, were
+generated for Umbra with FLUX.2 klein 4B (Apache 2.0).
 
 ## License
 

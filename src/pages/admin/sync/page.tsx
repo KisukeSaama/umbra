@@ -124,7 +124,7 @@ function StepLine({
   return (
     <li
       className={cn(
-        "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-0.5 py-3.5 transition-opacity duration-300 sm:min-h-14 xl:grid-cols-[14rem_minmax(0,1fr)_7rem_4.5rem_auto]",
+        "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-0.5 py-3.5 transition-opacity duration-(--motion-turn) sm:min-h-14 xl:grid-cols-[14rem_minmax(0,1fr)_7rem_4.5rem_auto]",
         waiting && "opacity-50",
       )}
     >
