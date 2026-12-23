@@ -5,10 +5,10 @@ import { usePathname } from "next/navigation";
 import { TextLine } from "@/components/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
 
-/** The four small blocks under the work. */
+/** The small blocks beside the work. */
 export function DeskRailSkeleton() {
   return (
-    <div className="grid content-start gap-x-12 gap-y-12 sm:grid-cols-2">
+    <div className="grid content-start gap-x-12 gap-y-10 @xl:grid-cols-2 @5xl:grid-cols-3">
       {["h-32", "h-44", "h-28"].map((height) => (
         <div key={height}>
           <TextLine size="h2" className="mb-3 w-36" />
@@ -38,37 +38,33 @@ export function AdminSkeleton() {
     );
 
   return (
-    <div className="-mx-4 -mt-6 grid sm:-mx-6 lg:-mx-10 lg:-mt-12 xl:grid-cols-[minmax(0,1fr)_clamp(27rem,36%,36rem)] xl:grid-rows-[auto_1fr]">
-      <div className="umbra-sun umbra-cut-foot @container flex flex-col px-4 pt-6 pb-[calc(var(--umbra-slant)+1rem)] sm:px-6 lg:px-10 lg:pt-10 xl:[clip-path:polygon(0_0,100%_0,calc(100%-3.5rem)_100%,0_100%)]! xl:pr-20 xl:pb-10">
-        <Skeleton className="h-9 w-40" />
-        <div className="mt-6 grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-5 @xl:gap-x-8">
-          <Skeleton className="aspect-[2/3] w-24 rounded-xl @xl:row-span-2 @xl:w-44" />
-          <div className="min-w-0 @xl:min-h-49">
-            <Skeleton className="h-11 w-4/5" />
-            <TextLine size="base" className="mt-3 w-3/5" />
-            <TextLine size="base" className="mt-1.5 w-1/2" />
-          </div>
-          <div className="col-span-full grid max-w-xl grid-cols-[1.2fr_1.2fr_1fr] gap-2 @xl:col-span-1">
-            {[0, 1, 2].map((index) => (
-              <Skeleton key={index} className="h-12 rounded-xl" />
-            ))}
+    <div className="-mx-4 -mt-6 sm:-mx-6 lg:-mx-10 lg:-mt-12">
+      <div className="dark umbra-night umbra-cut-foot dark:[--background:var(--card)]!">
+        <div className="@container max-w-[80rem] px-4 pt-6 pb-[calc(var(--umbra-slant)+1.5rem)] sm:px-6 lg:px-10 lg:pt-10">
+          <Skeleton className="h-9 w-40" />
+          <div className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-5 @xl:mt-6 @xl:grid-rows-[1fr_auto] @xl:gap-x-8">
+            <Skeleton className="aspect-[2/3] w-24 rounded-xl @xl:row-span-2 @xl:w-48" />
+            <div className="max-w-lg min-w-0 @xl:self-end">
+              <Skeleton className="h-11 w-4/5" />
+              <TextLine size="base" className="mt-3 w-3/5" />
+              <TextLine size="base" className="mt-1.5 w-1/2" />
+            </div>
+            <div className="col-span-full grid max-w-lg grid-cols-[1.2fr_1.2fr_1fr] gap-2 @xl:col-span-1 @xl:col-start-2">
+              {[0, 1, 2].map((index) => (
+                <Skeleton key={index} className="h-12 rounded-xl" />
+              ))}
+            </div>
           </div>
         </div>
-        <div className="mt-13 flex gap-2.5 overflow-hidden">
-          {[0, 1, 2, 3, 4].map((index) => (
-            <Skeleton
-              key={index}
-              className="aspect-[2/3] w-11 shrink-0 rounded-md @xl:w-14"
-            />
-          ))}
+      </div>
+      <div className="grid max-w-[80rem] gap-x-16 gap-y-12 px-4 pt-10 sm:px-6 lg:px-10 xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-x-20">
+        <div className="min-w-0">
+          <TextLine size="h2" className="mb-4 w-40" />
+          <Rows count={5} />
         </div>
-      </div>
-      <div className="min-w-0 px-4 pt-8 sm:px-6 lg:px-10 xl:row-span-2 xl:pt-10 xl:pr-8 xl:pl-6">
-        <TextLine size="h2" className="mb-4 w-40" />
-        <Rows count={7} />
-      </div>
-      <div className="px-4 pt-12 sm:px-6 lg:px-10 xl:pr-16">
-        <DeskRailSkeleton />
+        <div className="@container min-w-0">
+          <DeskRailSkeleton />
+        </div>
       </div>
     </div>
   );

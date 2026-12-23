@@ -5,6 +5,7 @@ import {
   NoteEmbed,
   NoteImage,
   NoteLink,
+  RecapCover,
 } from "@/components/announcement-parts";
 import { AnnouncementReactions } from "@/components/announcement-reactions";
 import { Markdown } from "@/components/markdown";
@@ -139,9 +140,9 @@ function Entry({
   locale: Locale;
 }) {
   const { lead, rest } = splitLong(note.content);
-  const { poll, image } = note;
+  const { poll, image, recap } = note;
   const body = "max-w-[62ch] space-y-4 text-base leading-relaxed text-pretty";
-  const aside = image || poll?.closed;
+  const aside = image || recap || poll?.closed;
   const awaits = poll && !poll.closed && !poll.votedOptionId ? poll : null;
 
   return (
@@ -190,7 +191,7 @@ function Entry({
             {note.category === "funding" ? (
               <FundingNotice t={t} className="mt-4 max-w-[62ch]" />
             ) : null}
-            {note.link || awaits ? (
+            {note.link || recap || awaits ? (
               <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
                 <NoteLink announcement={note} t={t} variant="outline" />
                 {awaits ? (
@@ -218,6 +219,11 @@ function Entry({
               <NoteImage
                 image={image}
                 className="max-h-96 rounded-2xl object-cover"
+              />
+            ) : recap ? (
+              <RecapCover
+                recap={recap}
+                className="aspect-[3/2] w-full rounded-2xl"
               />
             ) : null}
             {poll?.closed ? (

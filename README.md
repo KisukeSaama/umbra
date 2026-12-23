@@ -83,6 +83,8 @@ in the Janus vault; Umbra only carries its own Janus key. See `JANUS.md`.
 | `JANUS_ANIME_SLUG`           | no       | MyAnimeList slug, default `myanimelist-v2`         |
 | `JANUS_PLEX_TV_SLUG`         | no       | plex.tv slug for sign-in, default `plex-tv`        |
 | `SERVER_NAME`                | no       | What the Plex server is called, default `Kisuflix` |
+| `SUN_LATITUDE`               | no       | Where sunset is read, in degrees, default Paris    |
+| `SUN_LONGITUDE`              | no       | The same, east of Greenwich                        |
 | `ADMIN_PLEX_ACCOUNT_ID`      | no       | Plex account promoted to admin on first sign-in    |
 | `SESSION_TTL_DAYS`           | no       | Session lifetime, default 30                       |
 | `DEV_LOGIN`                  | no       | Opens the development sign-in. Never in production |

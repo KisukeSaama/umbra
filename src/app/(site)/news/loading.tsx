@@ -15,7 +15,7 @@ export default async function NewsLoading() {
   return (
     <LoadingRegion label={t("common.loading")}>
       <SunArea>
-        <div className="umbra-container pb-[calc(var(--umbra-slant)+1.5rem)] sm:pb-[calc(var(--umbra-slant)+2.5rem)]">
+        <div className="umbra-container pb-8 sm:pb-10">
           <div className="flex items-end justify-between gap-4">
             <p className="umbra-title-1 self-center py-5 text-balance">
               {t("news.title")}

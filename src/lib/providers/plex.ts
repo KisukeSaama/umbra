@@ -108,7 +108,7 @@ export const plexLibrary: MediaLibraryProvider = {
    * caller turns it into genre weights or into the seeds of one render, and
    * keeps no trace of it.
    */
-  async watchHistory({ plexAccountId, since, limit }) {
+  async watchHistory({ plexAccountId, since, until, limit }) {
     const accountID = serverAccountId(
       plexAccountId,
       env().ADMIN_PLEX_ACCOUNT_ID,
@@ -119,6 +119,7 @@ export const plexLibrary: MediaLibraryProvider = {
       accountID,
       // Plex spells a comparison into the parameter name itself.
       "viewedAt>": Math.floor(since.getTime() / 1000),
+      ...(until ? { "viewedAt<": Math.floor(until.getTime() / 1000) } : {}),
       sort: "viewedAt:desc",
       "X-Plex-Container-Start": 0,
       "X-Plex-Container-Size": Math.max(1, Math.trunc(limit)),

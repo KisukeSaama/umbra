@@ -192,13 +192,16 @@ async function titlesOf(key: string): Promise<JournalTitle[]> {
   return [...titles.values()].slice(0, STRIP_SIZE);
 }
 
-async function arrivalsOf(key: string): Promise<number> {
+export async function arrivalsOf(
+  key: string,
+  kinds: ("movie" | "show" | "episode")[] = ["movie", "show"],
+): Promise<number> {
   const [row] = await db()
     .select({ count: sql<number>`count(*)::int` })
     .from(libraryArrivals)
     .where(
       and(
-        inArray(libraryArrivals.kind, ["movie", "show"]),
+        inArray(libraryArrivals.kind, kinds),
         gte(libraryArrivals.addedAt, monthStart(key)),
         lt(libraryArrivals.addedAt, monthEnd(key)),
       ),

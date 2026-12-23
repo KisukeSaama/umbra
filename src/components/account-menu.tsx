@@ -1,7 +1,6 @@
 "use client";
 
 import { PersonIcon, SignOutIcon } from "@/components/icons";
-import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -36,8 +35,8 @@ const ROW = "px-2.5 py-1.5 pointer-coarse:py-2.5";
 const GROUP = "px-2.5 pt-2 pb-1 font-normal";
 
 /**
- * Everything about "you" lives here: who you are, how the site looks, and the
- * way out. The header stays a navigation bar and nothing else.
+ * Everything about "you" lives here: who you are, how the site reads, and the
+ * way out. How it looks is not a setting: the sun decides, see `daylight.tsx`. The header stays a navigation bar and nothing else.
  */
 export function AccountMenu({
   username,
@@ -51,19 +50,12 @@ export function AccountMenu({
 }) {
   const t = useTranslator();
   const router = useRouter();
-  const { theme, setTheme } = useTheme();
   const textSize = useTextSize();
   const [signingOut, setSigningOut] = useState(false);
   const [language, setLanguage] = useState<Locale | "auto">(
     localeOverride ?? "auto",
   );
   const [, startRefresh] = useTransition();
-
-  const themes = [
-    { value: "system", label: t("nav.theme.system") },
-    { value: "light", label: t("nav.theme.light") },
-    { value: "dark", label: t("nav.theme.dark") },
-  ];
 
   const textSizes: { value: TextSize; label: string }[] = [
     { value: "default", label: t("nav.textSize.default") },
@@ -143,30 +135,8 @@ export function AccountMenu({
         </DropdownMenuLabel>
 
         <DropdownMenuSeparator className="-mx-1.5" />
-        {/* Picking a look keeps the menu open: the change is visible behind it,
-            and a second pick is one click away rather than three. */}
-        <DropdownMenuRadioGroup
-          value={theme ?? "system"}
-          onValueChange={(value) => setTheme(String(value))}
-        >
-          <DropdownMenuGroupLabel className={GROUP}>
-            {t("nav.theme")}
-          </DropdownMenuGroupLabel>
-          {themes.map((option) => (
-            <DropdownMenuRadioItem
-              key={option.value}
-              value={option.value}
-              closeOnClick={false}
-              className={ROW}
-            >
-              {option.label}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-
-        <DropdownMenuSeparator className="-mx-1.5" />
-        {/* Reading size sits with the look: the menu stays open here too, so
-            the change is read on the page behind it before it is kept. */}
+        {/* Picking a size keeps the menu open: the change is read on the page
+            behind it before it is kept. */}
         <DropdownMenuRadioGroup
           value={textSize}
           onValueChange={(value) => setTextSize(value as TextSize)}

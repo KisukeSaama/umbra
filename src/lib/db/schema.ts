@@ -18,6 +18,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 import type { AnnouncementCategory, EmbedRatio } from "@/lib/announcements";
+import type { RecapFigures } from "@/lib/recap";
 import type { SearchSiteParam } from "@/lib/search-sites";
 
 /**
@@ -694,6 +695,34 @@ export const votes = pgTable(
       foreignColumns: [pollOptions.id, pollOptions.pollId],
       name: "vote_option_poll_fk",
     }).onDelete("cascade"),
+  ],
+);
+
+/**
+ * The look back at a month, once it has been told (ADR 0023).
+ *
+ * The month is the key, so it is told once whatever runs at the same time. The
+ * note it went out as may be deleted by the staff; the row stays without it,
+ * which is what keeps the next cycle from writing it again. The figures are
+ * kept because the rows they were counted from are swept, and they are about
+ * everyone together: no account is named or can be worked out from them.
+ */
+export const monthlyRecaps = pgTable(
+  "monthly_recap",
+  {
+    /** `2026-12` */
+    month: text("month").primaryKey(),
+    announcementId: uuid("announcement_id")
+      .unique()
+      .references(() => announcements.id, { onDelete: "set null" }),
+    figures: jsonb("figures").$type<RecapFigures>().notNull(),
+    createdAt,
+  },
+  (t) => [
+    check(
+      "monthly_recap_month_check",
+      sql`${t.month} ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'`,
+    ),
   ],
 );
 

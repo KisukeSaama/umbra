@@ -9,6 +9,7 @@ import { isUniqueViolation } from "@/lib/db/errors";
 import {
   accounts,
   announcements,
+  monthlyRecaps,
   polls,
   type AnnouncementCategory,
   type EmbedRatio,
@@ -28,6 +29,7 @@ import {
 import { reactionTallies } from "@/lib/domain/reactions";
 import { describeUpload } from "@/lib/domain/uploads";
 import { BadRequestError, ConflictError, NotFoundError } from "@/lib/errors";
+import { backdropUrl } from "@/lib/providers/tmdb";
 import { EMPTY_TALLY, type ReactionTally } from "@/lib/reactions";
 
 /**
@@ -69,6 +71,14 @@ export type AnnouncementImage = {
   alt: string;
 };
 
+/** The month this note looks back at, and the pictures it is announced with. */
+export type AnnouncementRecap = {
+  month: string;
+  pictures: string[];
+  /** The one that stands for the month where there is room for one only. */
+  lead: string | null;
+};
+
 type ImageInput = { key: string; alt: string };
 
 /** A pin to the home page, until a date or until it is taken off. */
@@ -87,6 +97,8 @@ export type AnnouncementView = {
   featured: boolean;
   featuredUntil: Date | null;
   poll: PollView | null;
+  /** Set on the look back Umbra writes itself (ADR 0023). */
+  recap: AnnouncementRecap | null;
   reactions: ReactionTally;
 };
 
@@ -243,7 +255,12 @@ export async function latestAnnouncement(
     0,
     except,
   );
-  return rows.find((row) => !row.poll || row.poll.id !== exceptPollId) ?? null;
+  // A look back has a page behind it, so it is never only its question.
+  return (
+    rows.find(
+      (row) => row.recap || !row.poll || row.poll.id !== exceptPollId,
+    ) ?? null
+  );
 }
 
 /**
@@ -325,13 +342,34 @@ async function withPolls(
   if (rows.length === 0) return [];
 
   const ids = rows.map((row) => row.id);
-  const [attached, tallies] = await Promise.all([
+  const [attached, tallies, recaps] = await Promise.all([
     db()
       .select({ id: polls.id, announcementId: polls.announcementId })
       .from(polls)
       .where(inArray(polls.announcementId, ids)),
     reactionTallies(ids, accountId),
+    db()
+      .select({
+        announcementId: monthlyRecaps.announcementId,
+        month: monthlyRecaps.month,
+        figures: monthlyRecaps.figures,
+      })
+      .from(monthlyRecaps)
+      .where(inArray(monthlyRecaps.announcementId, ids)),
   ]);
+  const lookBacks = new Map(
+    recaps.map(({ announcementId, month, figures }) => [
+      announcementId,
+      {
+        month,
+        pictures: figures.cover,
+        lead:
+          backdropUrl(figures.together?.backdropPath) ??
+          figures.cover[0] ??
+          null,
+      },
+    ]),
+  );
 
   // How many people could answer is the same number for every question on the
   // page, and it is a count over the whole of `account`: asked once, not once
@@ -375,6 +413,7 @@ async function withPolls(
     featured: row.featured,
     featuredUntil: row.featuredUntil,
     poll: views.get(row.id) ?? null,
+    recap: lookBacks.get(row.id) ?? null,
     reactions: tallies.get(row.id) ?? EMPTY_TALLY,
   }));
 }
@@ -466,7 +505,11 @@ export type AnnouncementInput = {
   poll?: PollInput | null;
 };
 
-export async function createAnnouncement(input: AnnouncementInput) {
+export async function createAnnouncement(
+  input: AnnouncementInput,
+  /** Written with the note or not at all, before anybody hears of it. */
+  alongside?: (tx: Queryable, id: string) => Promise<void>,
+) {
   const linkUrl = input.link?.url.trim() || null;
   assertFundingLink(input.category, linkUrl);
   // A draft is shown to nobody, so it cannot lead the home page; the database
@@ -516,6 +559,7 @@ export async function createAnnouncement(input: AnnouncementInput) {
           tx,
         );
 
+      await alongside?.(tx, created.id);
       return created;
     })
     .catch(featureConflict);

@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils";
  * for the longest word at that rate, so there each takes what its word needs.
  *
  * The same four destinations as the desktop nav, in the same order, with the
- * admin entry for the staff. The one you are on stands on the collar's orange,
+ * admin entry for the staff. The one you are on stands on ink, as in the header,
  * which is seen at arm's length where a line two pixels high was not. The bar is licensed to blur, since the page scrolls under it, and it
  * sets `--umbra-tabbar` on the body through the stylesheet, so the title dock
  * and the toasts step over it without being told.
@@ -87,7 +87,8 @@ export function TabBar({
                 <span
                   className={cn(
                     "relative flex h-7 w-13 items-center justify-center rounded-full transition-colors",
-                    active && "bg-primary text-primary-foreground",
+                    active &&
+                      "bg-foreground text-background night:bg-lit night:text-lit-foreground",
                   )}
                 >
                   <Icon

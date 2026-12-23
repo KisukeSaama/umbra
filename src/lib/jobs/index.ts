@@ -11,6 +11,7 @@ import {
   syncLibrary,
 } from "@/lib/domain/library";
 import { purgeNotifications } from "@/lib/domain/notifications";
+import { publishDueRecap } from "@/lib/domain/recap";
 import {
   closeReportsSolvedByCalendar,
   closeReportsSolvedByLibrary,
@@ -517,6 +518,10 @@ const STEPS: Record<JobName, (report: Report) => Promise<number>> = {
    * below, and must not stop them.
    */
   "membership-sweep": async () => revokeDepartedMembers(),
+
+  // Once a month, and nothing the rest of the time. After the library, whose
+  // arrivals it counts.
+  "monthly-recap": async () => publishDueRecap(),
 
   /*
    * Everything that grows without bound, and nothing else. It has its own step

@@ -8,8 +8,8 @@ import { getTranslator } from "@/lib/i18n/server";
  * The black the page ends on: the dog, what each of the two places is for, and
  * whose data this stands on.
  *
- * It cuts in on the slant over paper. A page that is orange down to its foot
- * says `data-umbra-flush`, and the slant then comes up over the orange itself.
+ * It cuts in on the slant over paper. A page that is one area down to its foot
+ * says `data-umbra-flush`, and the slant then comes up over the area itself.
  * That page already shows the dog large, so it is not drawn twice.
  *
  * On a phone the tab bar floats over the foot of the page, so the black runs on
@@ -19,7 +19,7 @@ export async function SiteFooter() {
   const t = await getTranslator();
 
   return (
-    <footer className="dark umbra-night dark:bg-card! umbra-cut-head relative mt-10 pb-(--umbra-tabbar) sm:mt-14 [main:has([data-umbra-flush])+&]:-mt-(--umbra-slant)">
+    <footer className="dark umbra-night umbra-sky dark:bg-card! umbra-cut-head relative isolate mt-10 pb-(--umbra-tabbar) sm:mt-14 [main:has([data-umbra-flush])+&]:-mt-(--umbra-slant)">
       <div className="umbra-container grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-6 pt-[calc(var(--umbra-slant)+2.5rem)] sm:gap-x-12">
         <div className="pb-8 sm:pb-10">
           <p className="umbra-title-3 text-balance whitespace-pre-line">

@@ -91,6 +91,7 @@ export function Preview({
     featured: parts.feature,
     featuredUntil: null,
     poll: null,
+    recap: null,
     reactions: EMPTY_TALLY,
   };
   const funding = note.category === "funding";

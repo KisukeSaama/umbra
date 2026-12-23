@@ -62,6 +62,8 @@ export interface MediaLibraryProvider {
   watchHistory(options: {
     plexAccountId: string;
     since: Date;
+    /** The first instant left out. Absent means up to now. */
+    until?: Date;
     limit: number;
   }): Promise<WatchEvent[]>;
 }

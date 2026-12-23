@@ -232,7 +232,7 @@ function NavList({
                       className={cn(
                         "focus-visible:ring-ring flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors outline-none focus-visible:ring-3 pointer-coarse:min-h-11",
                         active
-                          ? "bg-primary text-primary-foreground font-medium"
+                          ? "bg-foreground text-background night:bg-lit night:text-lit-foreground font-medium"
                           : "text-foreground/80 hover:bg-secondary/60 hover:text-foreground",
                       )}
                     >
@@ -267,7 +267,7 @@ function Count({
 }: {
   link: AdminLink;
   counts: AdminCounts;
-  /** On the lit row, where the lamp's own colour would vanish. */
+  /** On the row one is on, which has a ground of its own. */
   active?: boolean;
 }) {
   if (!link.count) return null;
@@ -279,10 +279,10 @@ function Count({
       className={cn(
         "shrink-0 rounded-full px-1.5 py-0.5 text-xs font-medium tabular-nums",
         active
-          ? "bg-primary-foreground/12"
+          ? "bg-current/12"
           : link.alarming
             ? "bg-destructive/10 text-destructive"
-            : "bg-primary/10 text-primary",
+            : "bg-primary/10 night:bg-foreground/10 text-primary",
       )}
     >
       {value}

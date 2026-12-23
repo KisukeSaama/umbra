@@ -102,7 +102,7 @@ const LAST_STORAGE_KEY = "umbra-picker-last";
 const LAST_TTL_MS = 30 * 60 * 1000;
 /** Long enough to press two filters, short enough to feel like an answer. */
 const SETTLE_MS = 350;
-/** The time the dark takes to come down over the orange, and back. */
+/** The time the dark takes to come down over the morning, and back. */
 const FALL_MS = 750;
 
 type Step = "format" | "length" | "mood";
@@ -134,12 +134,12 @@ const MOOD_ICONS = {
 /**
  * "I do not know what to watch", one plain question at a time.
  *
- * Three questions at most, each alone on an orange screen with answers the size
+ * Three questions at most, each alone over the lake with answers the size
  * of cards: a film or a series, how long, which genre. A press is the answer,
  * except for the genres, where several can be meant. Whoever does not even want
  * to choose has one key for that from the start.
  *
- * Then the lights go down. The dark falls over the orange on the slant and one
+ * Then the lights go down. The dark falls over it on the slant and one
  * title stands in it, with its picture and its story, because a wall of posters
  * hands the question back. The two keys keep their place whatever the length of
  * a title or of its story, so asking for another idea is one finger that never
@@ -186,9 +186,8 @@ export function PickerOpening() {
     <div
       inert
       data-umbra-top="sun"
-      className="umbra-sun umbra-cut-foot relative isolate"
+      className="umbra-sun umbra-sky umbra-melt relative isolate"
     >
-      <div className="umbra-beam absolute inset-0 -z-10" aria-hidden />
       <Questions
         step="format"
         answers={OPEN}
@@ -375,9 +374,15 @@ function Picker({ last }: { last: Last | null }) {
   const questions = (
     <div
       key="questions"
-      {...layer(view === "questions", falling, "sun", "umbra-sun isolate")}
+      {...layer(
+        view === "questions",
+        falling,
+        "sun",
+        "umbra-sun umbra-sky isolate",
+        // Solid while it comes down over the film, which would show through.
+        "umbra-melt",
+      )}
     >
-      <div className="umbra-beam absolute inset-0 -z-10" aria-hidden />
       <Questions
         step={step}
         entering={started}
@@ -561,24 +566,30 @@ function Picker({ last }: { last: Last | null }) {
  * One of the two areas: the one being looked at, or the one it is coming down
  * over, which stays under it for the time of the fall and is out of reach.
  *
- * The edge of the fall is the foot the area ends on, so it travels at a
- * constant lean and simply stops. Only the one on top speaks for the header.
+ * The edge of the fall is the lean of the collar, which is the foot the film
+ * ends on. The questions melt into the page once they have landed. Only the one on top speaks for the header.
  */
 function layer(
   current: boolean,
   falling: boolean,
   top: "sun" | "night",
   colour: string,
+  /** What its foot is at rest. */
+  rest: string = "umbra-cut-foot",
 ) {
   if (!current)
-    return { inert: true, className: cn(colour, "absolute inset-x-0 top-0") };
+    return {
+      inert: true,
+      className: cn(colour, rest, "absolute inset-x-0 top-0"),
+    };
   return {
     "data-umbra-top": top,
     className: cn(
       colour,
-      "relative z-10 [clip-path:polygon(0_0,100%_0,100%_calc(100%_-_var(--umbra-slant)),0_100%)]",
-      falling &&
-        "transition-[clip-path] duration-750 ease-in-out starting:[clip-path:polygon(0_0,100%_0,100%_calc(0%_-_var(--umbra-slant)),0_0)]",
+      "relative z-10",
+      falling
+        ? "umbra-cut-foot transition-[clip-path] duration-750 ease-in-out starting:[clip-path:polygon(0_0,100%_0,100%_calc(0%_-_var(--umbra-slant)),0_0)]"
+        : rest,
     ),
   };
 }
@@ -657,7 +668,7 @@ function Questions({
   return (
     <div
       className={cn(
-        "umbra-container flex flex-col pt-5 pb-[calc(var(--umbra-slant)+1rem)] sm:pt-7",
+        "umbra-container flex flex-col pt-5 pb-14 sm:pt-7 sm:pb-20",
       )}
     >
       <div
@@ -715,7 +726,7 @@ function Questions({
             <Button
               variant="ghost"
               size="lg"
-              className={STEP_KEY}
+              className={cn(STEP_KEY, ASIDE)}
               onClick={() => onGo(OPEN)}
             >
               <DiceIcon className="size-5" />
@@ -730,7 +741,7 @@ function Questions({
           <Button
             variant="ghost"
             size="lg"
-            className={STEP_KEY}
+            className={cn(STEP_KEY, ASIDE)}
             onClick={onBack}
           >
             <ChevronLeftIcon className="size-3.5" />
@@ -752,10 +763,16 @@ function Questions({
 }
 
 const STEP_KEY = "h-12 rounded-xl px-5 text-base";
+/**
+ * A key that is not an answer: an outline, where the answers are paper. Solid by
+ * day all the same, or the waterline and the ridge run through its word.
+ */
+const ASIDE =
+  "bg-background inset-ring-foreground/30 hover:bg-secondary hover:inset-ring-foreground/40 night:bg-foreground/5 night:inset-ring-foreground/8 night:hover:bg-foreground/9 night:hover:inset-ring-foreground/14";
 
 /**
- * One answer, a button of paper lying on the orange, no larger than its word
- * needs. The one that leaves it open is the orange itself, a shade lighter, so
+ * One answer, a button of paper lying on the mist, no larger than its word
+ * needs. The one that leaves it open is a thinner paper, so
  * the real choices come first. Chosen, it turns to ink: only the genres stay on
  * screen long enough to.
  */
@@ -783,8 +800,8 @@ function Answer({
         on
           ? "bg-foreground text-background"
           : open
-            ? "bg-secondary hover:bg-secondary/70"
-            : "bg-card text-card-foreground hover:bg-card/80",
+            ? "bg-card/60 text-card-foreground inset-ring-foreground/10 inset-ring hover:bg-card night:bg-secondary night:hover:bg-secondary/70 night:inset-ring-0"
+            : "bg-card text-card-foreground inset-ring-foreground/10 night:inset-ring-0 inset-ring hover:bg-card/80",
       )}
     >
       {on ? (

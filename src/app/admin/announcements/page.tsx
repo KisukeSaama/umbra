@@ -82,7 +82,7 @@ export default async function AdminAnnouncementsPage({
       <AdminArea
         tone="sun"
         // On a phone the name is in the bar, so an area with nothing on it is
-        // a strip of orange between the member of staff and the writing.
+        // an empty strip between the member of staff and the writing.
         className={composing ? "max-lg:hidden" : undefined}
       >
         {composing ? null : (

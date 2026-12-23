@@ -515,6 +515,20 @@ export const titleScore = cache(async function titleScore(
   }
 });
 
+/** The YouTube key of a title's trailer. Never rejects: a trailer is an extra. */
+export async function titleTrailer(
+  kind: MediaKind,
+  providerId: string,
+  language?: string,
+): Promise<string | null> {
+  try {
+    return await tmdbProvider.trailer(kind, providerId, language);
+  } catch (error) {
+    console.warn("[catalog] trailer unavailable", error);
+    return null;
+  }
+}
+
 /**
  * Direct Plex destinations for a title the local index currently holds: the
  * web player, and the same page in the mobile apps.

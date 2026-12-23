@@ -45,7 +45,7 @@ export async function Rail({ storage }: { storage: StorageOutlook | null }) {
   ]);
 
   return (
-    <div className="grid content-start gap-x-12 gap-y-12 sm:grid-cols-2">
+    <div className="grid content-start gap-x-12 gap-y-10 @xl:grid-cols-2 @5xl:grid-cols-3">
       {storage || postponed > 0 ? (
         <Room storage={storage} postponed={postponed} t={t} locale={locale} />
       ) : null}
@@ -212,7 +212,7 @@ function Week({
             >
               <time
                 dateTime={episode.airDate}
-                className="text-muted-foreground w-14 shrink-0 tabular-nums"
+                className="text-muted-foreground w-16 shrink-0 whitespace-nowrap tabular-nums"
               >
                 <span className={cn(again && "sr-only")}>
                   {weekday} {day}
@@ -313,7 +313,7 @@ function LastSync({
 
   const Glyph = failing > 0 ? ErrorCircleIcon : SyncIcon;
   return (
-    <section className="sm:col-span-full">
+    <section className="col-span-full">
       <Link
         href="/admin/sync"
         className={cn(

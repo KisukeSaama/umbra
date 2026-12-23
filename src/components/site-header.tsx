@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
  * a phone it was a quarter of the glass. The row clears the notch on a phone
  * that has one, which is what `--umbra-sticky-top` accounts for.
  *
- * The bar is opaque and takes the colour of what the page opens on, orange, dark
+ * The bar is opaque and takes the colour of what the page opens on, mist, dark
  * or paper, so the first area of a page runs to the top of the glass. See
  * `data-umbra-top` in the stylesheet.
  *

@@ -137,7 +137,7 @@ result.
 
 ## Jobs
 
-`runSyncCycle()` in `src/lib/jobs/index.ts` runs eight steps in dependency order,
+`runSyncCycle()` in `src/lib/jobs/index.ts` runs nine steps in dependency order,
 each recorded in `job_run` and stamped in `job_state` on success. A failing step
 does not stop the others: a metadata outage must not prevent a storage snapshot.
 A failed run records a dictionary key, its values and a technical detail rather
@@ -188,7 +188,10 @@ button was pressed, and the page stopped following a cycle that was not over.
    shared with and forget their taste profile, from the owner's view of the
    shares on plex.tv. A step of its own so a gateway that is down fails it alone
    and not the deletions after it; it does nothing until the owner slug is set.
-8. **housekeeping**: delete what nothing else deletes, bounded per run so a
+8. **monthly-recap**: from the first of a month to the tenth, write the look
+   back at the month before, once. The month is a primary key, so nothing else
+   has to remember it was done. See `docs/adr/0023-a-monthly-look-back.md`.
+9. **housekeeping**: delete what nothing else deletes, bounded per run so a
    backlog drains over several passes: expired sessions and pins, old job runs,
    disk maps past a week except the latest, read notifications past a month and
    everything past six, and the uploaded visuals no note names any more once
@@ -330,10 +333,11 @@ Discovery shelves each stream inside their own `Suspense` boundary, because the
 gateway can refuse one listing, and this way it costs a rail rather than the
 page. Nothing here caches a provider response, because Janus owns that; `React.cache()` only deduplicates the same call inside one render.
 
-Appearance follows the operating system and
-language follows the browser (`Accept-Language`, resolved once per request and
-passed down through a provider), each with an override in the account menu: the
-language override is a plain cookie set through `/api/locale`, for the visitor
+Appearance follows the sun over the server, light by day and dark after sunset,
+with no override: `src/lib/sun.ts` computes the turns, `daylight.tsx` applies
+them (`docs/adr/0024-the-sun-sets-the-appearance.md`). Language follows the
+browser (`Accept-Language`, resolved once per request and passed down through a
+provider), with an override in the account menu: a plain cookie set through `/api/locale`, for the visitor
 whose browser speaks a language they do not.
 
 Wording lives in `src/lib/i18n/dictionaries.ts`, where `fr` is typed against `en`,

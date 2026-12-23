@@ -388,7 +388,7 @@ export function FileExplorer({
                   className={cn(
                     "transition-colors",
                     hovered === row.name && "bg-foreground/5",
-                    isSelected && "bg-primary/8",
+                    isSelected && "bg-primary/8 night:bg-foreground/8",
                   )}
                 >
                   {selectable ? (

@@ -8,9 +8,10 @@ import { cn } from "@/lib/utils";
  * Sharp and as large as the room, laid back only where something is read over
  * it: from the side the words stand on and at the foot on a wide screen, at the
  * foot alone on a phone, where the words are under the picture. The side is
- * measured in rem and not in shares of the screen, because the column of text
- * is: on a wide one the picture opens up rather than fading for longer. A page
- * whose words start further in says by how much with `--words`.
+ * measured from the column of text and not from the edge of the glass, since on
+ * a wide screen that column stands in the middle. It holds as far as a line is
+ * long, then the picture opens up. See `umbra-dusk`. A page whose words start
+ * further in says by how much with `--words`.
  *
  * It fills whatever positioned frame it is put in and says nothing to a screen
  * reader, since the title is written beside it.
@@ -31,7 +32,7 @@ export function NightPicture({
       )}
     >
       {children}
-      <div className="absolute inset-0 bg-[linear-gradient(to_bottom,color-mix(in_oklab,var(--background)_62%,transparent),color-mix(in_oklab,var(--background)_12%,transparent)_42%,color-mix(in_oklab,var(--background)_84%,transparent)_76%,var(--background)_96%)] lg:bg-[linear-gradient(to_right,var(--background),color-mix(in_oklab,var(--background)_90%,transparent)_calc(24rem_+_var(--words,0rem)),color-mix(in_oklab,var(--background)_62%,transparent)_calc(42rem_+_var(--words,0rem)),transparent_calc(68rem_+_var(--words,0rem))),linear-gradient(to_bottom,color-mix(in_oklab,var(--background)_55%,transparent),transparent_12rem,transparent_58%,var(--background))]" />
+      <div className="umbra-dusk absolute inset-0" />
     </div>
   );
 }

@@ -5,12 +5,12 @@ import { SunArea } from "@/components/sun-area";
 import { cn } from "@/lib/utils";
 
 /**
- * A screen with one thing to say: orange from edge to edge, the title, the way
+ * A screen with one thing to say: the lake or the stars from edge to edge, the title, the way
  * on, and the dog.
  *
  * It fills the glass and has no slant of its own. Inside the site the footer
  * comes up over its foot on the slant instead (`data-umbra-flush`), so the
- * orange meets the black with no paper between them.
+ * area meets the black with no paper between them.
  *
  * No hook in it: the screen shown when the root layout threw uses it too.
  */
@@ -32,7 +32,7 @@ export function SunMessage({
   children: ReactNode;
 }) {
   return (
-    <SunArea className="[clip-path:none]!">
+    <SunArea edge="full">
       <div
         data-umbra-flush={alone ? undefined : ""}
         data-umbra-alone={alone ? "" : undefined}

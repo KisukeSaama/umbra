@@ -1,6 +1,5 @@
 "use client";
 
-import { useTheme } from "next-themes";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 import {
   AlertIcon,
@@ -9,13 +8,14 @@ import {
   InfoIcon,
   SpinnerIcon,
 } from "@/components/icons";
+import { useNight } from "@/components/daylight";
 
 const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme = "system" } = useTheme();
+  const night = useNight();
 
   return (
     <Sonner
-      theme={theme as ToasterProps["theme"]}
+      theme={night ? "dark" : "light"}
       className="toaster group"
       // On a phone the tab bar owns the foot of the screen, so a toast lands
       // just above it rather than under it. The variable is zero wherever the

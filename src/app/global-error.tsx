@@ -5,6 +5,7 @@ import { useEffect, useSyncExternalStore } from "react";
 
 import "./globals.css";
 
+import { followSun } from "@/components/daylight";
 import { SunMessage } from "@/components/sun-message";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -44,6 +45,13 @@ export default function GlobalError({
   useEffect(() => {
     console.error(error);
   }, [error]);
+
+  // The layout that kept the page on the sun is gone too, but the days it was
+  // given are still on the window.
+  useEffect(
+    () => (window.umbraDaylight ? followSun(window.umbraDaylight) : undefined),
+    [],
+  );
 
   return (
     <html lang={locale} className="h-full antialiased">

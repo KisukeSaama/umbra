@@ -235,7 +235,7 @@ export function CommandPalette() {
           so the field the eye is on jumps with each keystroke. Anchored, the
           panel grows downwards and the field stays put.
 
-          The field lies on an orange head, as it does on the home page, so
+          The field lies on a head of its own, as it does on the home page, so
           the two are recognised as one tool. A phone gives it the whole screen:
           a panel in a margin only took width from the titles. */}
       <DialogContent
@@ -248,7 +248,7 @@ export function CommandPalette() {
         </DialogDescription>
 
         <div className="umbra-sun flex shrink-0 items-center gap-2 px-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-4 sm:gap-3 sm:p-5">
-          <div className="umbra-paper bg-card text-foreground flex min-w-0 flex-1 items-center gap-3 rounded-2xl pl-4 sm:pl-5">
+          <div className="umbra-paper bg-card inset-ring-foreground/10 night:inset-ring-0 inset-ring text-foreground flex min-w-0 flex-1 items-center gap-3 rounded-2xl pl-4 sm:pl-5">
             {loading ? (
               <SpinnerIcon className="text-muted-foreground size-5" />
             ) : (
@@ -512,7 +512,7 @@ export function SearchField() {
       type="button"
       onClick={() => openPalette()}
       title={t("home.searchHint")}
-      className="umbra-paper bg-card text-muted-foreground hover:text-foreground focus-visible:ring-ring flex h-13 w-full items-center gap-3 rounded-xl py-1.5 pr-1.5 pl-4 text-left text-base transition-colors outline-none focus-visible:ring-3"
+      className="umbra-paper bg-card inset-ring-foreground/10 night:inset-ring-0 inset-ring text-muted-foreground hover:text-foreground focus-visible:ring-ring flex h-13 w-full items-center gap-3 rounded-xl py-1.5 pr-1.5 pl-4 text-left text-base transition-colors outline-none focus-visible:ring-3"
     >
       <SearchIcon className="size-5 shrink-0" aria-hidden />
       <span className="min-w-0 flex-1 truncate">
@@ -522,7 +522,7 @@ export function SearchField() {
         <span className="max-sm:hidden">{t("home.searchPlaceholder")}</span>
       </span>
       <span
-        className="bg-foreground text-background flex h-full shrink-0 items-center rounded-lg px-4 text-base font-medium sm:px-5"
+        className="bg-primary text-primary-foreground flex h-full shrink-0 items-center rounded-lg px-4 text-base font-medium sm:px-5"
         aria-hidden
       >
         {t("common.search")}

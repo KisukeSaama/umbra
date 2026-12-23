@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { SearchButton } from "@/components/command-palette";
+import { SeeAll } from "@/components/home/see-all";
 import { CheckIcon } from "@/components/icons";
 import { Poster } from "@/components/poster";
 import { StepBar } from "@/components/step-bar";
@@ -24,16 +25,11 @@ export async function RequestsCard({ entries }: { entries: FollowUpEntry[] }) {
   const t = await getTranslator();
 
   return (
-    <section className="umbra-paper bg-card text-foreground ring-foreground/10 flex min-w-0 flex-col rounded-3xl px-5 pt-5 pb-3 ring-1 sm:px-7 sm:pt-6 dark:bg-card">
-      <div className="mb-2 flex items-baseline justify-between gap-4">
+    <section className="umbra-paper bg-card text-foreground ring-foreground/10 flex min-w-0 flex-col rounded-3xl px-5 pt-5 pb-3 ring-1 night:ring-0 sm:px-7 sm:pt-6 dark:bg-card">
+      <div className="mb-2 flex items-center justify-between gap-4">
         <h2 className="umbra-heading-3">{t("section.myRequests")}</h2>
         {entries.length > 0 ? (
-          <Link
-            href="/activity"
-            className="focus-visible:ring-ring rounded-md text-sm underline underline-offset-4 outline-none focus-visible:ring-3 pointer-coarse:py-2"
-          >
-            {t("home.seeAll")}
-          </Link>
+          <SeeAll href="/activity" label={t("home.seeAll")} />
         ) : null}
       </div>
 
@@ -106,7 +102,7 @@ function Line({
           ) : null}
         </span>
         {here ? (
-          <span className="bg-primary text-primary-foreground flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium">
+          <span className="bg-primary text-primary-foreground night:bg-lit night:text-lit-foreground flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium">
             <CheckIcon className="size-3.5" aria-hidden />
             {label}
           </span>

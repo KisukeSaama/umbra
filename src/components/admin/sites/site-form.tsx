@@ -184,7 +184,9 @@ export function SiteForm({
                     key={part.row}
                     className={cn(
                       "flex items-center gap-2 rounded-lg p-1.5 ring-1 transition-colors",
-                      on ? "bg-primary/8 ring-primary/50" : "ring-border",
+                      on
+                        ? "bg-primary/8 ring-primary/50 night:bg-foreground/8 night:ring-primary"
+                        : "ring-border",
                     )}
                   >
                     <label className="flex cursor-pointer items-center pl-1.5 pointer-coarse:min-h-11 pointer-coarse:pl-2.5">

@@ -367,7 +367,7 @@ function TitleRow({
       className={cn(
         "relative grid grid-cols-[auto_2.75rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-3 transition-colors sm:gap-x-4",
         "md:grid-cols-[auto_2.25rem_minmax(0,1fr)_7.5rem_11rem_auto] md:py-2 xl:grid-cols-[auto_2.25rem_minmax(0,1fr)_minmax(0,1.1fr)_15rem_auto] xl:gap-x-6",
-        ticked && "bg-primary/5",
+        ticked && "bg-primary/5 night:bg-foreground/6",
       )}
     >
       <label className="flex cursor-pointer self-stretch pr-1 pl-2 max-md:row-span-3 max-md:items-start max-md:pt-4 md:items-center pointer-coarse:min-w-9">
