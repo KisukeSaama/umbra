@@ -11,8 +11,8 @@ colors:
   collar-orange: "oklch(0.715 0.158 56)"
   collar-orange-ink: "oklch(0.54 0.132 50)"
   alert-red: "oklch(0.55 0.2 25)"
-  coat: "oklch(0.188 0.003 10)"
-  coat-sheet: "oklch(0.236 0.003 10)"
+  coat: "oklch(0.18 0.012 268)"
+  coat-sheet: "oklch(0.234 0.027 267)"
   coat-ink: "oklch(0.935 0.008 80)"
 typography:
   display:
@@ -50,16 +50,16 @@ wall of posters on black; nobody else has this one.
 
 ## 2. Colors
 
-| Token           | Day                     | Night                   | Use                                                        |
-| --------------- | ----------------------- | ----------------------- | ---------------------------------------------------------- |
-| Collar Orange   | `oklch(0.715 0.158 56)` | `oklch(0.735 0.155 57)` | main buttons, the collar, what is lit                      |
-| Orange as words | `oklch(0.54 0.132 50)`  | `oklch(0.775 0.143 60)` | `text-primary`: the same hue, at a depth that can be read  |
-| Paper / Coat    | `oklch(0.984 0.005 75)` | `oklch(0.188 0.003 10)` | the page                                                   |
-| Sheet           | `oklch(0.997 0.003 80)` | `oklch(0.236 0.003 10)` | card; what is summoned is a step lighter at night, `0.266` |
-| Ink             | `oklch(0.215 0.005 40)` | `oklch(0.935 0.008 80)` | text. A warm black by day, never pure white at night       |
-| Muted Ink       | `oklch(0.49 0.012 50)`  | `oklch(0.75 0.008 70)`  | dates, facts, placeholders                                 |
-| Quiet Sand      | `oklch(0.942 0.013 75)` | `oklch(0.298 0.003 10)` | second neutral layer                                       |
-| Alert Red       | `oklch(0.55 0.2 25)`    | `oklch(0.7 0.155 25)`   | failure and deletion, as text on its own 10 percent wash   |
+| Token           | Day                     | Night                    | Use                                                        |
+| --------------- | ----------------------- | ------------------------ | ---------------------------------------------------------- |
+| Collar Orange   | `oklch(0.715 0.158 56)` | `oklch(0.735 0.155 57)`  | main buttons, the collar, what is lit                      |
+| Orange as words | `oklch(0.54 0.132 50)`  | `oklch(0.775 0.143 60)`  | `text-primary`: the same hue, at a depth that can be read  |
+| Paper / Coat    | `oklch(0.984 0.005 75)` | `oklch(0.18 0.012 268)`  | the page                                                   |
+| Sheet           | `oklch(0.997 0.003 80)` | `oklch(0.234 0.027 267)` | card; what is summoned is a step lighter at night, `0.262` |
+| Ink             | `oklch(0.215 0.005 40)` | `oklch(0.935 0.008 80)`  | text. A warm black by day, never pure white at night       |
+| Muted Ink       | `oklch(0.49 0.012 50)`  | `oklch(0.745 0.012 268)` | dates, facts, placeholders                                 |
+| Quiet Sand      | `oklch(0.942 0.013 75)` | `oklch(0.3 0.031 267)`   | second neutral layer                                       |
+| Alert Red       | `oklch(0.55 0.2 25)`    | `oklch(0.7 0.155 25)`    | failure and deletion, as text on its own 10 percent wash   |
 
 **Areas are scopes.** A class on the wrapper hands every token inside the value
 it has there, so what stands in an area needs no colour of its own.
@@ -80,13 +80,14 @@ paper is `text-primary`, never the bright orange.
 
 **The Night Is Not The Day In Black.** The night is a clear sky, never black: a black page read as a screen switched off, and
 this is a place to spend an evening. The ink stays cream,
-and the greys are the coat of the dog, as in the black areas of the day, a step
-lighter: no surface goes over a chroma of 0.004, so day and night are one family
-and the only colour is the sky's and the collar's. The page sits at a lightness of 0.188 and nothing on it goes
-over 0.35. Darker, it is austere; lighter, it stops being night. Never violet,
-never blue: slate sheets were tried, and stood apart from the sky and from the
-orange. The lights stay under a chroma of 0.025, warm where the sky is, since a
-glow is where a tint comes back unnoticed.
+and the greys lean to the blue that answers the collar's orange. The sheets hold
+a little more of it than the page, up to a chroma of 0.035: they lie in the light
+of the sky, and grey ones, tried twice, read as slabs laid over it. The page sits
+at a lightness of 0.18 and nothing on it goes over 0.35. Darker, it is austere;
+lighter, it stops being night. Never violet.
+
+A band across the page starts on the slant and goes back to the night under its
+last line, so one section gives way to the next without a second edge.
 
 **The Light Falls From The Sky.** One flat tone reads as a switched-off screen
 by night and as a poster by day, so both have a light and it has a place. It comes from the top right, where
@@ -110,8 +111,8 @@ starts, and the mist takes it before the words. A blue noon with its trees and
 its clouds was tried, and the slant and the dog were lost in it. A drawn one, in the flat
 facets of the logo, was tried too: the place stays realistic, and the dog is the
 only thing in it that is drawn. By
-night it is the sky alone, the heart of the Milky Way in soft greys, warmer at
-its core as the sun is by day, fading out before the words and dimmed on a phone; the footer, plain
+night it is the sky alone, the heart of the Milky Way, rose at its core and blue
+around it, fading out before the words and dimmed on a phone; the footer, plain
 black by day, takes the winter sky and the Pleiades. Never behind a list or a
 shelf, nor in the workspace, whose areas keep the plain colour; nothing drifts
 or twinkles. No moon: beside the dog it was a second subject, and read as a
@@ -126,8 +127,8 @@ Center Scientific Visualization Studio), every star where it stands. They are
 3840 pixels wide and AVIF at full colour: WebP covers a sky this dark in blocks,
 which the page then lights up. The haze between the stars is smoothed before it
 is drawn, since the grain of the map reads as the same fault.
-Their colours are let down to a third, and the stars to a little over half: as
-the map gives them the whole sky turns blue, then violet once it is screened.
+Their colours are those of the first rendering, which were chosen by eye: as the
+map gives them, the stars turn the whole sky blue.
 
 **The No Brown Rule.** At night the orange is bright or it is absent. Dimmed,
 laid at a few percent over black, or faded on hover, it is brown. Something lit
