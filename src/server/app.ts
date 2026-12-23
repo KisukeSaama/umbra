@@ -4,7 +4,7 @@ import { Hono } from "hono";
 
 import { errorResponse } from "@/lib/api";
 import { isCrossSiteMutation } from "@/lib/csrf";
-import { ForbiddenError, NotFoundError } from "@/lib/errors";
+import { BadRequestError, ForbiddenError, NotFoundError } from "@/lib/errors";
 import { withRequest } from "@/lib/request-context";
 import { answerRead, readNames } from "@/server/pages";
 import * as account from "@/server/routes/admin/accounts/by-id";
@@ -70,6 +70,10 @@ const API_POLICY =
 app.use(async (c, next) => {
   const cookies = await withRequest(c.req.raw.headers, next);
   c.res.headers.set("Content-Security-Policy", API_POLICY);
+  // An answer depends on who asks, unless a handler said otherwise: no cache
+  // on the way, Cloudflare's or a browser's, may hand it to somebody else.
+  if (!c.res.headers.has("Cache-Control"))
+    c.res.headers.set("Cache-Control", "private, no-store");
   for (const cookie of cookies) c.res.headers.append("Set-Cookie", cookie);
 });
 
@@ -77,6 +81,15 @@ app.use(async (c, next) => {
 app.use(async (c, next) => {
   if (isCrossSiteMutation(c.req.method, c.req.raw.headers))
     return errorResponse(new ForbiddenError());
+  await next();
+});
+
+/**
+ * Postgres holds no NUL in a text, so one in an address is nobody's search: it
+ * came back as a fault of the server, and filled the logs for whoever sent it.
+ */
+app.use(async (c, next) => {
+  if (c.req.url.includes("%00")) return errorResponse(new BadRequestError());
   await next();
 });
 

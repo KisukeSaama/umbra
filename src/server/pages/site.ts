@@ -44,6 +44,7 @@ import { dayKey } from "@/lib/format";
 import { parsePage } from "@/lib/pagination";
 import type { MediaKind } from "@/lib/providers/metadata";
 import { isMonthKey } from "@/lib/recap";
+import { shared } from "@/lib/shared-read";
 import { forMembers } from "@/server/pages/read";
 
 /**
@@ -51,6 +52,11 @@ import { forMembers } from "@/server/pages/read";
  * from its oldest day, so a short limit would cut the week it is there for.
  */
 const WEEK_EPISODES = 40;
+
+/** Moved by the sync and by nothing a reader does, so half a minute is new. */
+const SHARED_MS = 30_000;
+const roomLeft = shared(SHARED_MS, storageOutlook);
+const monthInFigures = shared(SHARED_MS, monthlyStats);
 
 export const home = forMembers(async ({ viewer }) => {
   const [recent, mine, inProgress, poll, featured, storage, stats] =
@@ -60,8 +66,8 @@ export const home = forMembers(async ({ viewer }) => {
       inProgressRequests(10),
       activePoll(viewer.id),
       featuredAnnouncement(viewer.id),
-      storageOutlook(),
-      monthlyStats(),
+      roomLeft(),
+      monthInFigures(),
     ]);
   const latest = await latestAnnouncement(viewer.id, featured?.id, poll?.id);
   return { recent, mine, inProgress, poll, featured, latest, storage, stats };
@@ -137,7 +143,7 @@ export const news = forMembers(async ({ viewer, search }) => {
 async function alongside(accountId: string, frontId?: string) {
   const [fundraiser, storage, share] = await Promise.all([
     currentFundraiser(accountId, frontId),
-    storageOutlook(),
+    roomLeft(),
     memberShare(accountId),
   ]);
   return { fundraiser, storage, share };
@@ -187,7 +193,7 @@ export const title = forMembers(async ({ viewer, search, locale }) => {
        * an ask to make: that the server is short of room, said where it changes
        * something rather than on every page, and that the title was here before.
        */
-      isOnServer(availability) ? null : storageOutlook(),
+      isOnServer(availability) ? null : roomLeft(),
       availability === "absent"
         ? lastRemovedAt(detail.kind, detail.providerId)
         : null,

@@ -5,6 +5,7 @@ import {
   asc,
   desc,
   eq,
+  gte,
   ilike,
   inArray,
   isNotNull,
@@ -612,12 +613,22 @@ export async function listTracker({
   offset: number;
 }): Promise<TrackerShow[]> {
   const late = gaps();
-  const next = sql`(
-    SELECT min(e.air_date) FROM episode e
-     WHERE e.series_id = ${trackedSeries.id}
-       AND e.status = 'scheduled'
-       AND e.air_date >= CURRENT_DATE
-  )`;
+  // Grouped once rather than looked up per show: the order needs it for all of
+  // them before the page can be cut.
+  const next = db()
+    .select({
+      seriesId: episodes.seriesId,
+      airs: sql<string>`min(${episodes.airDate})`.as("airs"),
+    })
+    .from(episodes)
+    .where(
+      and(
+        eq(episodes.status, "scheduled"),
+        gte(episodes.airDate, sql`CURRENT_DATE`),
+      ),
+    )
+    .groupBy(episodes.seriesId)
+    .as("next");
   const shows = await db()
     .select({
       id: trackedSeries.id,
@@ -641,6 +652,7 @@ export async function listTracker({
     .from(trackedSeries)
     .innerJoin(media, eq(media.id, trackedSeries.mediaId))
     .leftJoin(late, eq(late.seriesId, trackedSeries.id))
+    .leftJoin(next, eq(next.seriesId, trackedSeries.id))
     .where(
       and(
         trackerSearch(terms),
@@ -655,7 +667,7 @@ export async function listTracker({
       sql`${late.seriesId} IS NULL`,
       sql`${late.since} NULLS LAST`,
       sql`${trackerState} <> 'airing'`,
-      sql`CASE WHEN ${trackerState} = 'airing' THEN ${next} END NULLS LAST`,
+      sql`CASE WHEN ${trackerState} = 'airing' THEN ${next.airs} END NULLS LAST`,
       asc(media.title),
       asc(trackedSeries.id),
     )

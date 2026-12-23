@@ -93,6 +93,8 @@ export async function jsonBody<T>(
   let raw: unknown;
   try {
     const text = await cappedText(request);
+    // No column can hold a NUL, whichever field it was put in.
+    if (/\\u0000/.test(text)) throw new BadRequestError();
     raw = text === "" ? {} : JSON.parse(text);
   } catch (error) {
     if (error instanceof AppError) throw error;

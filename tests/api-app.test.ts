@@ -52,6 +52,21 @@ describe("the REST surface", () => {
     },
   );
 
+  it("refuses a NUL character, in an address or in a body", async () => {
+    const search = await app.request("/api/library/search?q=%00a");
+    expect(search.status).toBe(400);
+    const body = await app.request("/api/locale", {
+      method: "POST",
+      body: '{"locale":"\\u0000"}',
+    });
+    expect(body.status).toBe(400);
+  });
+
+  it("lets no cache keep an answer", async () => {
+    const response = await app.request("/api/auth/me");
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+  });
+
   it("answers an unknown path with a stable code", async () => {
     const response = await app.request("/api/nowhere");
     expect(response.status).toBe(404);

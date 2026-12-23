@@ -29,6 +29,10 @@ scheduled work. It serves the interface and nothing else.
   field on the whole surface is four thousand characters.
   The one exception is the picture sent to `POST /api/admin/uploads`, which
   may weigh up to ten megabytes and is counted the same way.
+- A NUL character, in an address or in a body, is a bad request.
+- Page reads share a bucket of six hundred a minute per account, which bounds a
+  loop and not a reader.
+- Every answer is `private, no-store` unless its route says otherwise.
 - Every path that names a row expects a `uuid`. Anything else is a 404, rather
   than a query the database refuses and a fault in the logs.
 - The administration shares one bucket per account, sixty a minute, with less for

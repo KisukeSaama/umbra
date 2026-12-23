@@ -4,16 +4,20 @@ import { RateLimitedError } from "@/lib/errors";
  * In-memory fixed-window rate limiting.
  *
  * Umbra runs as a single instance, so a map is enough and saves a dependency.
- * It guards writes (requests, votes, sign-in pins), not reads.
+ * It guards writes (requests, votes, sign-in pins), and bounds the reads.
  */
 
 export type Quota = { max: number; windowMs: number };
 
 export const perMinute = (max: number): Quota => ({ max, windowMs: 60_000 });
 
-type Window = { startedAt: number; count: number };
+type Window = { startedAt: number; count: number; ttlMs: number };
 
 const windows = new Map<string, Window>();
+
+/** How often the map is walked, and how long a window may stay in it. */
+const PURGE_EVERY_MS = 60_000;
+let purgedAt = 0;
 
 export function checkRate(
   bucket: string,
@@ -22,23 +26,25 @@ export function checkRate(
   now = Date.now(),
 ) {
   /*
-   * Opportunistic purge: the map stays the size of recent traffic.
-   *
-   * A full walk on every call, which is only reasonable because of what the
-   * map holds: one entry per bucket and key seen in the last few minutes, on a
-   * hub with a few dozen members. There is no eviction to tune and no timer to
-   * own, and if Umbra ever ran as more than one process this whole module
-   * would be a store rather than a map anyway.
+   * Opportunistic purge: the map stays the size of recent traffic, with no
+   * timer to own. Once a minute and not on every call: an anonymous caller
+   * chooses some of the keys, and must not be able to make every other call
+   * walk what they left behind.
    */
-  const ttl = Math.max(quota.windowMs * 4, 60_000);
-  for (const [entryKey, window] of windows) {
-    if (now - window.startedAt > ttl) windows.delete(entryKey);
+  if (now - purgedAt >= PURGE_EVERY_MS || now < purgedAt) {
+    purgedAt = now;
+    for (const [entryKey, window] of windows)
+      if (now - window.startedAt > window.ttlMs) windows.delete(entryKey);
   }
 
   const mapKey = `${bucket}:${key}`;
   const window = windows.get(mapKey);
   if (!window || now - window.startedAt >= quota.windowMs) {
-    windows.set(mapKey, { startedAt: now, count: 1 });
+    windows.set(mapKey, {
+      startedAt: now,
+      count: 1,
+      ttlMs: Math.max(quota.windowMs * 4, PURGE_EVERY_MS),
+    });
     return;
   }
 
@@ -72,4 +78,5 @@ export function clientAddress(headers: Pick<Headers, "get">): string {
 /** Test-only. */
 export function resetRateLimits() {
   windows.clear();
+  purgedAt = 0;
 }
