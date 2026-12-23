@@ -243,49 +243,34 @@
   }
 
   /*
-   * The picture at the top of a title.
+   * The picture behind the top of a title.
    *
-   * Nothing is read over it, unlike the hero, so it is not washed flat: it
-   * stays a picture and only dissolves where it meets the surface around it.
-   *
-   * A banner is a rectangle in the middle of a much wider page, so squared off
-   * it reads as an image pasted on rather than as the weather of the title. The
-   * mask takes the four edges away: the sides and the top dissolve into the
-   * page, the foot is left to the gradient below, which has to reach the
-   * surface colour and not merely transparency because the poster sits over it.
+   * It runs the width of the page from the header down, and is laid back where
+   * something is read over it: the page's own colour comes in from the side the
+   * title stands on and from the foot, and leaves the far side a picture. On a
+   * phone the title is under it rather than beside it, so only the foot closes.
    */
-  .umbra-banner {
-    -webkit-mask-image:
-      linear-gradient(to right, transparent, #000 18%, #000 82%, transparent),
-      linear-gradient(to bottom, transparent, #000 35%);
-    mask-image:
-      linear-gradient(to right, transparent, #000 18%, #000 82%, transparent),
-      linear-gradient(to bottom, transparent, #000 35%);
-    -webkit-mask-composite: source-in;
-    mask-composite: intersect;
-  }
-
   .umbra-banner::after {
     content: "";
     position: absolute;
     inset: 0;
-    /* The surface is inherited, never set here: a default on the banner itself
-       would win over the value a dialog passes down. */
     background: linear-gradient(
       to bottom,
-      color-mix(
-        in oklab,
-        var(--umbra-surface, var(--background)) 10%,
-        transparent
-      ),
-      color-mix(
-          in oklab,
-          var(--umbra-surface, var(--background)) 45%,
-          transparent
-        )
-        60%,
-      var(--umbra-surface, var(--background))
+      color-mix(in oklab, var(--background) 25%, transparent),
+      var(--background) 92%
     );
+  }
+  @media (width >= 40rem) {
+    .umbra-banner::after {
+      background:
+        linear-gradient(
+          to right,
+          var(--background) 18%,
+          color-mix(in oklab, var(--background) 82%, transparent) 48%,
+          transparent 88%
+        ),
+        linear-gradient(to bottom, transparent 35%, var(--background) 97%);
+    }
   }
 
   /*

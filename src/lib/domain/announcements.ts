@@ -233,9 +233,17 @@ export async function countPublishedAnnouncements(): Promise<number> {
 export async function latestAnnouncement(
   accountId?: string,
   except?: string,
+  /** The question already on screen: the note that only carries it is skipped. */
+  exceptPollId?: string,
 ): Promise<AnnouncementView | null> {
-  const [row] = await publishedAnnouncements(1, accountId, 0, except);
-  return row ?? null;
+  // One question is open at a time, so at most one note is skipped for it.
+  const rows = await publishedAnnouncements(
+    exceptPollId ? 2 : 1,
+    accountId,
+    0,
+    except,
+  );
+  return rows.find((row) => !row.poll || row.poll.id !== exceptPollId) ?? null;
 }
 
 /**

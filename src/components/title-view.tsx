@@ -22,6 +22,7 @@ import { storageOutlook } from "@/lib/domain/storage";
 import { formatDate } from "@/lib/format";
 import { getI18n } from "@/lib/i18n/server";
 import { NOTHING_SETTLED } from "@/lib/reports/reasons";
+import { cn } from "@/lib/utils";
 
 /**
  * Below this many votes an average is a handful of opinions, not a score, and
@@ -32,23 +33,26 @@ const SCORE_MIN_VOTES = 20;
 /**
  * One title, given the room to be looked at.
  *
- * The banner is the only picture in Umbra allowed to fill a width. Nothing is
- * read over it, so it is shown rather than washed out, and it dissolves on
- * every edge into the surface carrying it rather than being cut square. It
- * bleeds through the container padding without reaching for the top of the
- * page, because the way back sits above it, and the title rises into its foot
- * instead of waiting under a band.
+ * The picture is the only one in Umbra allowed to fill the width. It hangs
+ * behind the top of the page from the header down and dissolves into the page
+ * on the side the title is read on and at its foot, so the words always sit on
+ * the page's own colour. Under the name comes the answer the member came for,
+ * whether it is here, with the one thing to do about it; the synopsis reads
+ * after.
  */
 export async function TitleView({
   detail,
   leads,
   accountId,
+  plex,
 }: {
   detail: TitleDetail;
   /** Who signs it: the directors of a film, the creators of a show. */
   leads: PersonCard[];
   /** Who is looking, to tell "you asked for this" from "somebody did". */
   accountId: string;
+  /** Where to watch it, when it is here. */
+  plex: { web: string; app: string } | null;
 }) {
   const { t, locale } = await getI18n();
   const score =
@@ -100,7 +104,7 @@ export async function TitleView({
     <article className="space-y-6">
       {detail.backdropUrl ? (
         <div
-          className="umbra-banner relative -mx-4 -mb-6 h-44 overflow-hidden sm:-mx-6 sm:h-64 lg:-mx-10"
+          className="umbra-banner absolute inset-x-0 top-0 -z-10 h-72 overflow-hidden sm:h-[34rem]"
           aria-hidden
         >
           {/* Decoration, so it carries no alternative text: it is a
@@ -112,42 +116,34 @@ export async function TitleView({
             alt=""
             fill
             sizes="100vw"
-            className="object-cover"
+            className="object-cover object-top"
           />
         </div>
       ) : null}
 
-      {/* The banner is positioned, so it would paint over anything static that
-          follows it: the row rises into its foot only if it is positioned too,
-          which is what the poster already did on its own. */}
       {/* On a phone the poster and the title share a row, the title set at the
           poster's foot the way a film is billed, and everything read at length
           takes the full width underneath. From the small breakpoint the
           poster stands in its own column beside all of it. */}
-      <div className="relative grid grid-cols-[6rem_minmax(0,1fr)] gap-x-4 gap-y-4 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-x-5 sm:gap-y-3">
+      <div
+        className={cn(
+          "relative grid grid-cols-[7rem_minmax(0,1fr)] gap-x-4 gap-y-5 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-x-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-x-10",
+          detail.backdropUrl && "pt-20 sm:pt-28",
+        )}
+      >
         <div className="sm:row-span-2">
           <Poster
             src={detail.posterUrl}
             alt={detail.title}
             captioned
-            sizes="(min-width: 640px) 10rem, 6rem"
+            sizes="(min-width: 1024px) 17rem, (min-width: 640px) 13rem, 7rem"
           />
         </div>
 
-        <div className="min-w-0 self-end sm:self-auto">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            {/* The serif has taller ascenders than the line box a size
-                utility gives it, so the tops of the capitals are shaved
-                without a roomier leading. */}
-            <h1 className="text-3xl leading-snug tracking-tight text-balance sm:text-4xl">
-              {detail.title}
-            </h1>
-            {detail.year ? (
-              <span className="text-muted-foreground">{detail.year}</span>
-            ) : null}
-            <Badge variant="outline">
-              {detail.kind === "movie" ? t("common.movie") : t("common.series")}
-            </Badge>
+        <div className="min-w-0 self-end">
+          <p className="text-muted-foreground flex flex-wrap items-center gap-x-2 text-sm">
+            {detail.kind === "movie" ? t("common.movie") : t("common.series")}
+            {detail.year ? <span>{detail.year}</span> : null}
             {/* The cut sits with the year and the kind, because it is what the
                 title is here rather than something the server is late on. */}
             {detail.alternateCut ? (
@@ -156,16 +152,16 @@ export async function TitleView({
                 {t("title.cut", { cut: t(`cut.${detail.alternateCut}`) })}
               </Badge>
             ) : null}
-          </div>
+          </p>
+          {/* The serif has taller ascenders than the line box a size utility
+              gives it, so the tops of the capitals are shaved without a
+              roomier leading. */}
+          <h1 className="text-3xl leading-tight tracking-tight text-balance sm:text-5xl lg:text-6xl">
+            {detail.title}
+          </h1>
         </div>
 
-        <div className="col-span-2 min-w-0 space-y-3 sm:col-span-1 sm:col-start-2">
-          {detail.originalTitle ? (
-            <p className="text-muted-foreground text-sm">
-              {detail.originalTitle}
-            </p>
-          ) : null}
-
+        <div className="col-span-2 min-w-0 space-y-4 sm:col-span-1 sm:col-start-2">
           {/* The score and the genres are what a title is worth and what it
               is, read before the synopsis. The star is ink, not ochre: it is
               a fact about the title, not something to act on. */}
@@ -192,6 +188,20 @@ export async function TitleView({
             </p>
           ) : null}
 
+          <TitleActions
+            kind={detail.kind}
+            providerId={detail.providerId}
+            title={detail.title}
+            availability={detail.availability}
+            followed={followed}
+            waiting={live?.waiting ?? 0}
+            postponed={live?.status === "postponed"}
+            alternateCut={detail.alternateCut}
+            crowded={storage?.state === "full"}
+            removedOn={removedAt ? formatDate(removedAt, locale) : null}
+            plex={plex}
+          />
+
           {leads.length > 0 ? (
             <p className="text-muted-foreground text-sm">
               {t(
@@ -213,8 +223,14 @@ export async function TitleView({
             </p>
           ) : null}
 
+          {detail.originalTitle ? (
+            <p className="text-muted-foreground text-sm">
+              {detail.originalTitle}
+            </p>
+          ) : null}
+
           {detail.overview ? (
-            <p className="max-w-prose text-sm leading-relaxed">
+            <p className="max-w-prose text-base leading-relaxed">
               {detail.overview}
             </p>
           ) : null}
@@ -224,19 +240,6 @@ export async function TitleView({
               {t("title.cut.note")}
             </p>
           ) : null}
-
-          <TitleActions
-            kind={detail.kind}
-            providerId={detail.providerId}
-            title={detail.title}
-            availability={detail.availability}
-            followed={followed}
-            waiting={live?.waiting ?? 0}
-            postponed={live?.status === "postponed"}
-            alternateCut={detail.alternateCut}
-            crowded={storage?.state === "full"}
-            removedOn={removedAt ? formatDate(removedAt, locale) : null}
-          />
         </div>
       </div>
 

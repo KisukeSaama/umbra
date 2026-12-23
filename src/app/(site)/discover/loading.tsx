@@ -19,18 +19,25 @@ export default async function DiscoverLoading() {
   return (
     <LoadingRegion
       label={t("common.loading")}
-      className="umbra-container space-y-10 py-8 sm:space-y-12 sm:py-12"
+      className="umbra-container space-y-8 py-8 sm:space-y-12 sm:py-10"
     >
       <PageHeaderSkeleton />
 
-      <div className="border-border/60 bg-card/40 rounded-xl border p-4 sm:p-6">
-        <TextLine size="h2" className="mb-1 w-48 max-w-full" />
-        <TextLine size="sm" className="mb-5 w-64 max-w-full" />
-        <TextLine size="sm" className="mb-3 w-40" />
-        <div className="flex flex-wrap gap-2">
-          {["w-24", "w-20", "w-28", "w-24", "w-20"].map((width, index) => (
-            <Skeleton key={index} className={`h-8 rounded-full ${width}`} />
-          ))}
+      <div className="bg-card ring-foreground/10 grid gap-x-12 gap-y-6 rounded-2xl p-5 ring-1 sm:p-8 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
+        <div className="space-y-4">
+          <TextLine size="h2" className="w-48 max-w-full" />
+          <Skeleton className="h-9 w-40 rounded-lg pointer-coarse:h-10" />
+        </div>
+        <div>
+          <TextLine size="sm" className="mb-3 w-40" />
+          <div className="flex flex-wrap gap-2">
+            {["w-16", "w-16", "w-28"].map((width, index) => (
+              <Skeleton
+                key={index}
+                className={`h-9 rounded-full pointer-coarse:h-10 ${width}`}
+              />
+            ))}
+          </div>
         </div>
       </div>
 

@@ -992,10 +992,29 @@ export async function notifyArrivedRequests(): Promise<number> {
   return result.count ?? 0;
 }
 
+/**
+ * Which half of a member's follow-up is being read: what is still on its way,
+ * or what has had its answer. A request put off for lack of room is still
+ * waited on, so it belongs to the first half.
+ */
+export type FollowUpStage = "live" | "settled";
+
+const SETTLED_REQUEST_STATUSES = [
+  "available",
+  ...CLOSED_REQUEST_STATUSES,
+] as const satisfies readonly RequestStatus[];
+
+function stageFilter(stage?: FollowUpStage) {
+  if (!stage) return undefined;
+  return stage === "settled"
+    ? inArray(mediaRequests.status, [...SETTLED_REQUEST_STATUSES])
+    : notInArray(mediaRequests.status, [...SETTLED_REQUEST_STATUSES]);
+}
+
 /** The requests one member is waiting on, whether they opened them or joined. */
 export async function listRequestsBy(
   accountId: string,
-  window?: { limit: number; offset: number },
+  window?: { limit: number; offset: number; stage?: FollowUpStage },
 ): Promise<RequestRow[]> {
   const query = db()
     .select(REQUEST_COLUMNS)
@@ -1003,7 +1022,13 @@ export async function listRequestsBy(
     .innerJoin(mediaRequests, eq(mediaRequests.id, requestFollowers.requestId))
     .innerJoin(media, eq(media.id, mediaRequests.mediaId))
     .leftJoin(accounts, eq(accounts.id, mediaRequests.requestedBy))
-    .where(and(eq(requestFollowers.accountId, accountId), shownToFollower))
+    .where(
+      and(
+        eq(requestFollowers.accountId, accountId),
+        shownToFollower,
+        stageFilter(window?.stage),
+      ),
+    )
     .orderBy(desc(mediaRequests.createdAt))
     .$dynamic();
 
@@ -1024,13 +1049,53 @@ export async function listRequestsBy(
  */
 const shownToFollower = sql`not (${mediaRequests.status} = 'rejected' and ${mediaRequests.adminNote} is null)`;
 
+/** How long an arrival is still news on the home page. */
+const ARRIVED_DAYS = 7;
+
+/**
+ * What one member asked for that landed lately, newest first.
+ *
+ * The end of the wait is the one step they care about, so the home page says it
+ * for a week and then leaves it to the follow-up page.
+ */
+export async function recentArrivalsFor(
+  accountId: string,
+  limit: number,
+): Promise<RequestRow[]> {
+  const rows = await db()
+    .select(REQUEST_COLUMNS)
+    .from(requestFollowers)
+    .innerJoin(mediaRequests, eq(mediaRequests.id, requestFollowers.requestId))
+    .innerJoin(media, eq(media.id, mediaRequests.mediaId))
+    .leftJoin(accounts, eq(accounts.id, mediaRequests.requestedBy))
+    .where(
+      and(
+        eq(requestFollowers.accountId, accountId),
+        eq(mediaRequests.status, "available"),
+        sql`${mediaRequests.availableAt} > now() - make_interval(days => ${ARRIVED_DAYS})`,
+      ),
+    )
+    .orderBy(desc(mediaRequests.availableAt))
+    .limit(limit);
+  return rows.map(toRequestRow);
+}
+
 /** How many requests this account's follow-up page lists. */
-export async function countRequestsBy(accountId: string): Promise<number> {
+export async function countRequestsBy(
+  accountId: string,
+  stage?: FollowUpStage,
+): Promise<number> {
   const [row] = await db()
     .select({ count: sql<number>`count(*)::int` })
     .from(requestFollowers)
     .innerJoin(mediaRequests, eq(mediaRequests.id, requestFollowers.requestId))
-    .where(and(eq(requestFollowers.accountId, accountId), shownToFollower));
+    .where(
+      and(
+        eq(requestFollowers.accountId, accountId),
+        shownToFollower,
+        stageFilter(stage),
+      ),
+    );
   return row?.count ?? 0;
 }
 

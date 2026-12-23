@@ -49,21 +49,23 @@ export async function SiteHeader({ full = false }: { full?: boolean } = {}) {
           full ? "w-full px-4 sm:px-6 lg:px-8" : "umbra-container",
         )}
       >
-        <Link
-          href="/"
-          className="focus-visible:ring-ring/50 rounded-lg outline-none focus-visible:ring-3"
-        >
-          {/* On a phone the mark stands alone: the row carries the words
-              "search" and "Plex" beside their icons, and the lockup's two lines
-              are the one thing on it that the hero says again below. */}
-          <UmbraWordmark forLabel={t("brand.for")} compact markOnlyBelowSm />
-        </Link>
+        <div className="flex min-w-0 items-center gap-4 xl:gap-8">
+          <Link
+            href="/"
+            className="focus-visible:ring-ring/50 shrink-0 rounded-lg outline-none focus-visible:ring-3"
+          >
+            {/* On a phone the mark stands alone: the row carries the words
+                "search" and "Plex" beside their icons, and has no room for
+                the lockup's two lines as well. */}
+            <UmbraWordmark forLabel={t("brand.for")} compact markOnlyBelowSm />
+          </Link>
 
-        <div className="hidden lg:block">
-          <MainNav isStaff={isStaff} newsUnread={newsUnread} />
+          <div className="hidden lg:block">
+            <MainNav isStaff={isStaff} newsUnread={newsUnread} />
+          </div>
         </div>
 
-        <div className="flex items-center gap-0.5 sm:gap-1">
+        <div className="flex items-center gap-1 sm:gap-1.5">
           {account ? (
             <>
               {/* Search lives here, one keystroke from every page: checking

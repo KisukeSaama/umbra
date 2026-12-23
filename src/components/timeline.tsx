@@ -1,3 +1,4 @@
+import { StepBar } from "@/components/step-bar";
 import type { TranslationKey } from "@/lib/i18n";
 import { getTranslator } from "@/lib/i18n/server";
 import { cn } from "@/lib/utils";
@@ -22,41 +23,34 @@ export async function Timeline({
   const reached = steps.indexOf(status);
   const stopped = reached === -1;
 
+  if (stopped)
+    return (
+      <p className="text-muted-foreground text-sm">
+        {t(`${prefix}.${status}` as TranslationKey)}
+      </p>
+    );
+
   return (
-    <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
-      {stopped ? (
-        <li className="text-muted-foreground text-sm">
-          {t(`${prefix}.${status}` as TranslationKey)}
-        </li>
-      ) : (
-        steps.map((step, index) => (
-          <li key={step} className="flex items-center gap-2">
-            <span
-              className={cn(
-                "size-1.5 rounded-full",
-                index <= reached ? "bg-primary" : "bg-muted-foreground/30",
-              )}
-              aria-hidden
-            />
-            <span
-              className={cn(
-                "text-xs",
-                index === reached
-                  ? "text-foreground font-medium"
-                  : "text-muted-foreground",
-              )}
-            >
-              {t(`${prefix}.${step}` as TranslationKey)}
-            </span>
-            {index < steps.length - 1 ? (
-              <span
-                className="bg-border hidden h-px w-4 sm:block"
-                aria-hidden
-              />
-            ) : null}
+    <div className="space-y-1.5">
+      <StepBar reached={reached} total={steps.length} />
+      {/* On a phone the step it is at stands alone under the bar: three labels
+          in a third of a card each would wrap over one another. */}
+      <ol className="flex gap-1">
+        {steps.map((step, index) => (
+          <li
+            key={step}
+            aria-current={index === reached ? "step" : undefined}
+            className={cn(
+              "min-w-0 text-xs sm:flex-1",
+              index === reached
+                ? "text-foreground font-medium"
+                : "text-muted-foreground max-sm:sr-only",
+            )}
+          >
+            {t(`${prefix}.${step}` as TranslationKey)}
           </li>
-        ))
-      )}
-    </ol>
+        ))}
+      </ol>
+    </div>
   );
 }

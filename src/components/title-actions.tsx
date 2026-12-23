@@ -1,19 +1,27 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { request, requestError } from "@/components/client-api";
-import { CheckIcon, CircleHalfIcon, SpinnerIcon } from "@/components/icons";
+import {
+  CheckIcon,
+  CircleHalfIcon,
+  PlayIcon,
+  SpinnerIcon,
+} from "@/components/icons";
+import { PlexLink } from "@/components/open-plex";
 import { ReportFlow } from "@/components/report-flow";
-import { Button } from "@/components/ui/button";
+import { StepBar } from "@/components/step-bar";
+import { Button, buttonVariants } from "@/components/ui/button";
 import type { RequestStatus } from "@/lib/db/schema";
 import { isOnServer, type Availability } from "@/lib/domain/availability";
 import type { AlternateCut } from "@/lib/domain/cuts";
 import { useLocale, useTranslator } from "@/lib/i18n/client";
 import type { MediaKind } from "@/lib/providers/metadata";
-import { cn } from "@/lib/utils";
+import { REQUEST_STEPS } from "@/lib/requests";
 
 /**
  * What a member can do about a title, and never more than the state allows.
@@ -46,6 +54,7 @@ export function TitleActions({
   crowded = false,
   removedOn = null,
   postponed = false,
+  plex = null,
 }: {
   kind: MediaKind;
   providerId: string;
@@ -63,6 +72,8 @@ export function TitleActions({
   removedOn?: string | null;
   /** The live request for it was put off until there is room. */
   postponed?: boolean;
+  /** Where to watch it, when it is here. */
+  plex?: { web: string; app: string } | null;
 }) {
   const t = useTranslator();
   const locale = useLocale();
@@ -125,54 +136,94 @@ export function TitleActions({
   if (isOnServer(state)) {
     const partial = state === "partial";
     return (
-      <div className="flex flex-wrap items-center gap-3">
-        <span
-          className={cn(
-            "flex items-center gap-1.5 text-sm",
-            partial ? "text-muted-foreground" : "text-primary",
+      <div className="space-y-3">
+        <p className="flex items-center gap-1.5 text-sm font-medium">
+          {partial ? (
+            <CircleHalfIcon />
+          ) : (
+            <CheckIcon className="text-primary" />
           )}
-        >
-          {partial ? <CircleHalfIcon /> : <CheckIcon />}
           {t(partial ? "title.onServerPartly" : "title.onServer")}
-        </span>
-        <ReportFlow
-          variant="outline"
-          preset={{ kind, providerId, title, alternateCut }}
-        />
+        </p>
+        {/* It is here, so the thing to do is watch it. Saying that something
+            is wrong with it comes second, and quieter. */}
+        <div className="flex flex-wrap items-center gap-2">
+          {plex ? (
+            <PlexLink
+              web={plex.web}
+              app={plex.app}
+              className={buttonVariants({
+                size: "lg",
+                className: "w-full sm:w-auto",
+              })}
+            >
+              <PlayIcon />
+              {t("title.openPlex")}
+            </PlexLink>
+          ) : null}
+          <ReportFlow
+            variant="outline"
+            preset={{ kind, providerId, title, alternateCut }}
+          />
+        </div>
       </div>
     );
   }
 
-  if (state === "requested" && own)
+  if (state === "requested" && own) {
+    const reached = (REQUEST_STEPS as readonly string[]).indexOf(own.status);
     return (
-      <div className="flex flex-wrap items-center gap-3">
-        <p className="text-muted-foreground text-sm">
-          {t(postponed ? "title.postponedForYou" : "title.requestedByYou")}
-        </p>
-        {own.status === "requested" ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => void cancel()}
-            disabled={cancelling}
-          >
-            {cancelling ? <SpinnerIcon /> : null}
-            {cancelling ? t("status.cancelling") : t("title.cancelRequest")}
-          </Button>
+      <div className="bg-card ring-foreground/10 max-w-md space-y-3 rounded-xl p-4 ring-1">
+        <div className="flex items-baseline justify-between gap-3">
+          <p className="text-sm font-medium">{t("title.yourRequest")}</p>
+          {reached >= 0 ? (
+            <p className="text-muted-foreground text-sm">
+              {t(`activity.timeline.${REQUEST_STEPS[reached]}`)}
+            </p>
+          ) : null}
+        </div>
+        <StepBar reached={Math.max(reached, 0)} total={REQUEST_STEPS.length} />
+        {postponed ? (
+          <p className="text-muted-foreground text-sm">
+            {t("title.postponedForYou")}
+          </p>
         ) : null}
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/activity"
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            {t("nav.activity")}
+          </Link>
+          {own.status === "requested" ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => void cancel()}
+              disabled={cancelling}
+            >
+              {cancelling ? <SpinnerIcon /> : null}
+              {cancelling ? t("status.cancelling") : t("title.cancelRequest")}
+            </Button>
+          ) : null}
+        </div>
       </div>
     );
+  }
 
   // The one thing to do on the page takes the width of a phone, where a thumb
   // lands on it without aiming; a cursor gets the ordinary size.
   const button = (
     <Button
+      size="lg"
       onClick={() => void ask()}
       disabled={sending}
       className="w-full sm:w-auto"
     >
       {sending ? <SpinnerIcon /> : null}
-      {sending ? t("status.requesting") : t("title.request")}
+      {sending
+        ? t("status.requesting")
+        : t(kind === "movie" ? "title.requestMovie" : "title.requestSeries")}
     </Button>
   );
 

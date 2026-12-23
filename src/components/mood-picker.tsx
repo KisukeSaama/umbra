@@ -1,13 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { formatPosterScore } from "@/components/formatting";
-import { SpinnerIcon } from "@/components/icons";
+import { DiceIcon, SpinnerIcon } from "@/components/icons";
 import { Poster } from "@/components/poster";
+import { QuickRequest } from "@/components/quick-request";
+import { Score } from "@/components/score";
 import { LoadingRegion, TextLine } from "@/components/skeletons";
+import { StatePill } from "@/components/state-pill";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -59,12 +62,6 @@ const SKIPPED_STORAGE_KEY = "umbra-picker-skipped";
 export function MoodPicker() {
   const t = useTranslator();
   const locale = useLocale();
-  function ratingLabel(item: {
-    voteAverage?: number | null;
-    voteCount?: number;
-  }) {
-    return formatPosterScore(item.voteAverage, item.voteCount, locale);
-  }
 
   const [moods, setMoods] = useState<Mood[]>([]);
   const [visualStyles, setVisualStyles] = useState<VisualStyle[]>([]);
@@ -180,20 +177,6 @@ export function MoodPicker() {
             </Button>
           </div>
         </div>
-        {/* The hint describes the two halves, so it follows what came back:
-            it never promises titles on Kisuflix above a selection with none. */}
-        {selection.tonight.length > 0 || selection.ideas.length > 0 ? (
-          <p className="text-muted-foreground text-sm">
-            {t(
-              selection.tonight.length === 0
-                ? "picker.resultHint.noneHere"
-                : selection.ideas.length === 0
-                  ? "picker.resultHint.allHere"
-                  : "picker.resultHint",
-            )}
-          </p>
-        ) : null}
-
         {selection.tonight.length > 0 ? (
           <section>
             <h3 className="mb-3 text-sm font-semibold">
@@ -210,20 +193,22 @@ export function MoodPicker() {
                     href={`/title/${item.kind}/${item.providerId}`}
                     className="group focus-visible:ring-ring/50 block rounded-lg outline-none focus-visible:ring-3"
                   >
-                    <Poster
-                      src={item.posterUrl?.replace("/w342/", "/w500/") ?? null}
-                      alt={item.title}
-                      ratingLabel={ratingLabel(item)}
-                      captioned
-                      sizes="(min-width: 1440px) 210px, (min-width: 640px) 17vw, 33vw"
-                    />
+                    <div className="relative">
+                      <Poster
+                        src={
+                          item.posterUrl?.replace("/w342/", "/w500/") ?? null
+                        }
+                        alt={item.title}
+                        captioned
+                        sizes="(min-width: 1440px) 210px, (min-width: 640px) 17vw, 33vw"
+                      />
+                      <StatePill availability="available" t={t} />
+                    </div>
                     <p className="mt-2 truncate text-sm font-medium group-hover:underline">
                       {item.title}
                     </p>
+                    <PickMeta item={item} />
                   </Link>
-                  <p className="text-primary text-sm">
-                    {t("status.available")}
-                  </p>
                 </li>
               ))}
             </ul>
@@ -235,22 +220,37 @@ export function MoodPicker() {
             <h3 className="mb-3 text-sm font-semibold">{t("section.ideas")}</h3>
             <ul className="grid grid-cols-3 gap-4 sm:grid-cols-6">
               {selection.ideas.map((item) => (
-                <li key={`${item.kind}:${item.providerId}`}>
+                <li
+                  key={`${item.kind}:${item.providerId}`}
+                  className="relative"
+                >
                   <Link
                     href={`/title/${item.kind}/${item.providerId}`}
                     className="group focus-visible:ring-ring/50 block rounded-lg outline-none focus-visible:ring-3"
                   >
-                    <Poster
-                      src={item.posterUrl?.replace("/w342/", "/w500/") ?? null}
-                      alt={item.title}
-                      ratingLabel={ratingLabel(item)}
-                      captioned
-                      sizes="(min-width: 1440px) 210px, (min-width: 640px) 17vw, 33vw"
-                    />
+                    <div className="relative">
+                      <Poster
+                        src={
+                          item.posterUrl?.replace("/w342/", "/w500/") ?? null
+                        }
+                        alt={item.title}
+                        captioned
+                        sizes="(min-width: 1440px) 210px, (min-width: 640px) 17vw, 33vw"
+                      />
+                      <StatePill availability={item.availability} t={t} />
+                    </div>
                     <p className="mt-2 truncate text-sm font-medium group-hover:underline">
                       {item.title}
                     </p>
+                    <PickMeta item={item} />
                   </Link>
+                  {item.availability === "absent" ? (
+                    <QuickRequest
+                      kind={item.kind}
+                      providerId={item.providerId}
+                      title={item.title}
+                    />
+                  ) : null}
                 </li>
               ))}
             </ul>
@@ -271,7 +271,6 @@ export function MoodPicker() {
     values.map((value) => ({
       value,
       label: t(`picker.${axis}.${value}` as TranslationKey),
-      hint: t(`picker.${axis}.${value}.hint` as TranslationKey),
     }));
   // An anime already says where it was made, so the language is not asked.
   const animeOnly = visualStyles.length === 1 && visualStyles[0] === "anime";
@@ -282,138 +281,157 @@ export function MoodPicker() {
     (format === "movie" ? duration : format === "series" ? commitment : true);
 
   return (
-    <div className="space-y-7">
+    <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
       {/* "Surprise me" answers the whole questionnaire at once, so it stands
-          beside the title of it rather than at the end of its first question. */}
-      <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+          under the title of it, beside the questions it spares. */}
+      <header className="space-y-4">
         <div>
-          <h2 className="text-lg font-semibold tracking-tight">
+          <h2 className="text-xl font-semibold tracking-tight">
             {t("picker.title")}
           </h2>
-          <p className="text-muted-foreground mt-1 text-sm">
-            {t("picker.openHint")}
-          </p>
         </div>
         <Button
           variant="secondary"
           onClick={() => void roll({ mode: "surprise" })}
         >
+          <DiceIcon />
           {t("picker.surprise")}
         </Button>
       </header>
-      <Question
-        label={t("picker.format")}
-        options={options("format", FORMATS)}
-        selected={format ? [format] : []}
-        showHint={false}
-        onPick={(value) => {
-          setFormat(value as Format);
-          setDuration(null);
-          setCommitment(null);
-        }}
-      />
-      {format ? (
+      <div className="min-w-0 space-y-6">
         <Question
-          label={t("picker.mood")}
-          note={t("picker.multipleChoices")}
-          options={options("mood", MOODS)}
-          selected={moods}
-          onPick={(raw) => {
-            const value = raw as Mood;
-            setMoods((current) =>
-              value === "any"
-                ? ["any"]
-                : current.includes(value)
+          label={t("picker.format")}
+          options={options("format", FORMATS)}
+          selected={format ? [format] : []}
+          onPick={(value) => {
+            setFormat(value as Format);
+            setDuration(null);
+            setCommitment(null);
+          }}
+        />
+        {format ? (
+          <Question
+            label={t("picker.mood")}
+            note={t("picker.multipleChoices")}
+            options={options("mood", MOODS)}
+            selected={moods}
+            onPick={(raw) => {
+              const value = raw as Mood;
+              setMoods((current) =>
+                value === "any"
+                  ? ["any"]
+                  : current.includes(value)
+                    ? current.filter((item) => item !== value)
+                    : [...current.filter((item) => item !== "any"), value],
+              );
+            }}
+          />
+        ) : null}
+        {format && moods.length > 0 ? (
+          <Question
+            label={t("picker.visualStyle")}
+            note={t("picker.multipleChoices")}
+            options={options("visualStyle", VISUAL_STYLES)}
+            selected={visualStyles}
+            onPick={(raw) => {
+              const value = raw as VisualStyle;
+              setVisualStyles((current) =>
+                current.includes(value)
                   ? current.filter((item) => item !== value)
-                  : [...current.filter((item) => item !== "any"), value],
-            );
-          }}
-        />
-      ) : null}
-      {format && moods.length > 0 ? (
-        <Question
-          label={t("picker.visualStyle")}
-          note={t("picker.multipleChoices")}
-          options={options("visualStyle", VISUAL_STYLES)}
-          selected={visualStyles}
-          showHint={false}
-          onPick={(raw) => {
-            const value = raw as VisualStyle;
-            setVisualStyles((current) =>
-              current.includes(value)
-                ? current.filter((item) => item !== value)
-                : [...current, value],
-            );
-          }}
-        />
-      ) : null}
-      {format && moods.length > 0 && visualStyles.length > 0 ? (
-        <Question
-          label={t("picker.era")}
-          options={options("era", ERAS)}
-          selected={[era]}
-          showHint={false}
-          onPick={(value) => setEra(value as Era)}
-        />
-      ) : null}
-      {format && moods.length > 0 && visualStyles.length > 0 && !animeOnly ? (
-        <Question
-          label={t("picker.origin")}
-          options={options("origin", ORIGINS)}
-          selected={[origin]}
-          showHint={false}
-          onPick={(value) => setOrigin(value as Origin)}
-        />
-      ) : null}
-      {format &&
-      moods.length > 0 &&
-      visualStyles.length > 0 &&
-      format === "movie" ? (
-        <Question
-          label={t("picker.duration")}
-          options={options("duration", DURATIONS)}
-          selected={duration ? [duration] : []}
-          showHint={false}
-          onPick={(value) => setDuration(value as Duration)}
-        />
-      ) : null}
-      {format &&
-      moods.length > 0 &&
-      visualStyles.length > 0 &&
-      format === "series" ? (
-        <Question
-          label={t("picker.commitment")}
-          options={options("commitment", COMMITMENTS)}
-          selected={commitment ? [commitment] : []}
-          showHint={false}
-          onPick={(value) => setCommitment(value as Commitment)}
-        />
-      ) : null}
-      {format ? (
-        <div className="border-border flex flex-wrap gap-2 border-t pt-6">
-          {ready ? (
-            <Button
-              onClick={() =>
-                void roll({
-                  mood: moods,
-                  visualStyle: visualStyles,
-                  format,
-                  duration: duration ?? "any",
-                  commitment: commitment ?? "any",
-                  era,
-                  origin: animeOnly ? "any" : origin,
-                })
-              }
-            >
-              {t("picker.submit")}
+                  : [...current, value],
+              );
+            }}
+          />
+        ) : null}
+        {format && moods.length > 0 && visualStyles.length > 0 ? (
+          <Question
+            label={t("picker.era")}
+            options={options("era", ERAS)}
+            selected={[era]}
+            onPick={(value) => setEra(value as Era)}
+          />
+        ) : null}
+        {format && moods.length > 0 && visualStyles.length > 0 && !animeOnly ? (
+          <Question
+            label={t("picker.origin")}
+            options={options("origin", ORIGINS)}
+            selected={[origin]}
+            onPick={(value) => setOrigin(value as Origin)}
+          />
+        ) : null}
+        {format &&
+        moods.length > 0 &&
+        visualStyles.length > 0 &&
+        format === "movie" ? (
+          <Question
+            label={t("picker.duration")}
+            options={options("duration", DURATIONS)}
+            selected={duration ? [duration] : []}
+            onPick={(value) => setDuration(value as Duration)}
+          />
+        ) : null}
+        {format &&
+        moods.length > 0 &&
+        visualStyles.length > 0 &&
+        format === "series" ? (
+          <Question
+            label={t("picker.commitment")}
+            options={options("commitment", COMMITMENTS)}
+            selected={commitment ? [commitment] : []}
+            onPick={(value) => setCommitment(value as Commitment)}
+          />
+        ) : null}
+        {format ? (
+          <div className="border-border flex flex-wrap gap-2 border-t pt-6">
+            {ready ? (
+              <Button
+                onClick={() =>
+                  void roll({
+                    mood: moods,
+                    visualStyle: visualStyles,
+                    format,
+                    duration: duration ?? "any",
+                    commitment: commitment ?? "any",
+                    era,
+                    origin: animeOnly ? "any" : origin,
+                  })
+                }
+              >
+                {t("picker.submit")}
+              </Button>
+            ) : null}
+            <Button variant="ghost" onClick={restart}>
+              {t("picker.reset")}
             </Button>
-          ) : null}
-          <Button variant="ghost" onClick={restart}>
-            {t("picker.reset")}
-          </Button>
-        </div>
-      ) : null}
+          </div>
+        ) : null}
+      </div>
     </div>
+  );
+}
+
+/** The line under a pick: the one every card in Umbra carries. */
+function PickMeta({
+  item,
+}: {
+  item: {
+    kind: "movie" | "tv";
+    year: number | null;
+    voteAverage?: number | null;
+    voteCount?: number;
+  };
+}) {
+  const t = useTranslator();
+  const locale = useLocale();
+  const score = formatPosterScore(item.voteAverage, item.voteCount, locale);
+  return (
+    <p className="text-muted-foreground flex items-center gap-1 text-xs tabular-nums">
+      <span className="truncate">
+        {item.kind === "movie" ? t("common.movie") : t("common.series")}
+        {item.year ? ` · ${item.year}` : ""}
+      </span>
+      {score ? <Score value={score} /> : null}
+    </p>
   );
 }
 
@@ -423,16 +441,13 @@ function Question({
   options,
   selected,
   onPick,
-  showHint = true,
 }: {
   label: string;
   note?: string;
-  options: { value: string; label: string; hint: string }[];
+  options: { value: string; label: string }[];
   selected: string[];
   onPick: (value: string) => void;
-  showHint?: boolean;
 }) {
-  const hintId = useId();
   return (
     <fieldset className="umbra-fade">
       <legend className="mb-3 text-sm font-medium">
@@ -451,9 +466,6 @@ function Question({
             // The ochre fill is the whole answer on screen, and it is not one a
             // screen reader is told about unless the button says so.
             aria-pressed={selected.includes(option.value)}
-            aria-describedby={
-              showHint && selected.includes(option.value) ? hintId : undefined
-            }
             onClick={() => onPick(option.value)}
             className="rounded-full"
           >
@@ -461,25 +473,11 @@ function Question({
           </Button>
         ))}
       </div>
-      {/* A hint is a sentence, and the Every Age Rule keeps sentences at the
-          body sizes: 13px is for dates and counts. */}
-      {showHint ? (
-        <p
-          id={hintId}
-          aria-live="polite"
-          className="text-muted-foreground mt-2 min-h-5 text-sm"
-        >
-          {options
-            .filter((option) => selected.includes(option.value))
-            .map((option) => option.hint)
-            .join(" ")}
-        </p>
-      ) : null}
     </fieldset>
   );
 }
 
-/** The selection before it is known: its heading row, its hint, one grid of posters. */
+/** The selection before it is known: its heading row, one grid of posters. */
 function SelectionSkeleton({ label }: { label: string }) {
   return (
     <LoadingRegion label={label} className="space-y-6">
@@ -490,7 +488,6 @@ function SelectionSkeleton({ label }: { label: string }) {
           <Skeleton className="h-8 w-20 rounded-lg" />
         </div>
       </div>
-      <TextLine size="sm" className="w-72 max-w-full" />
       <div>
         <TextLine size="sm" className="mb-3 w-32" />
         <ul className="grid grid-cols-3 gap-4 sm:grid-cols-6">

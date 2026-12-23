@@ -17,12 +17,10 @@ import { cn } from "@/lib/utils";
 /**
  * The note the staff pinned to the front of the home page.
  *
- * It sits first under the hero because the notes members missed were the ones
- * that mattered most, the fundraiser above all, and a card in the second row
- * of blocks is read by those who scroll for it. Large, and the only card on
- * the page with a picture of its own: the visual is half of why the staff
- * pinned it, and it takes the wide side of the card from the large breakpoint,
- * the top of it below.
+ * It stands in the opening of the page, beside the search, because the notes
+ * members missed were the ones that mattered most, the fundraiser above all.
+ * On screen without a scroll, and still a card rather than a wall: the text is
+ * cut short, since the title opens the whole note.
  *
  * A fundraiser is laid out for the one thing it asks: what the money is for,
  * a button to the page where it happens, and the fixed line saying that taking
@@ -38,102 +36,75 @@ export async function FeaturedNote({
   const image = announcement.image;
 
   return (
-    <section aria-labelledby="featured-note-title">
-      <article
-        className={cn(
-          "bg-card ring-foreground/10 grid overflow-hidden rounded-2xl ring-1",
-          image && "lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]",
-        )}
-      >
-        {image ? (
-          <div className="bg-muted lg:relative">
-            <NoteImage
-              image={image}
-              eager
-              className="max-h-[22rem] object-cover lg:absolute lg:inset-0 lg:size-full lg:max-h-none"
-            />
-          </div>
-        ) : null}
+    <article
+      aria-labelledby="featured-note-title"
+      className="bg-card ring-foreground/10 overflow-hidden rounded-2xl ring-1"
+    >
+      {image ? (
+        <NoteImage
+          image={image}
+          eager
+          className="h-28 w-full object-cover sm:h-36"
+        />
+      ) : null}
 
-        <div className="flex min-w-0 flex-col gap-5 p-6 sm:p-8">
-          <p className="text-muted-foreground flex flex-wrap items-center gap-x-2 text-sm">
-            <PinIcon aria-hidden />
-            <span className="text-foreground font-medium">
-              {t("news.featured")}
-            </span>
+      <div className="space-y-4 p-5">
+        <Link
+          href={`/news#${announcement.id}`}
+          className="group focus-visible:ring-ring/50 block space-y-1.5 rounded-md outline-none focus-visible:ring-3"
+        >
+          <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
+            <PinIcon className="size-3.5" aria-hidden />
+            {t("news.featured")}
             <span aria-hidden>·</span>
-            <span>
-              {t(`news.category.${announcement.category}` as TranslationKey)}
-            </span>
+            {t(`news.category.${announcement.category}` as TranslationKey)}
           </p>
-
-          <Link
-            href={`/news#${announcement.id}`}
-            className="group focus-visible:ring-ring/50 block space-y-3 rounded-md outline-none focus-visible:ring-3"
+          <h2
+            id="featured-note-title"
+            className="text-xl leading-tight font-semibold tracking-tight text-balance group-hover:underline"
           >
-            <h2
-              id="featured-note-title"
-              className="text-2xl leading-tight font-semibold tracking-tight text-balance group-hover:underline sm:text-3xl"
+            {announcement.title}
+          </h2>
+          {/* A teaser stops mid-sentence, so the marks come off first, the
+              way the home card does it. */}
+          <p className="text-muted-foreground line-clamp-2 text-sm sm:line-clamp-3">
+            {plainText(announcement.content)}
+          </p>
+        </Link>
+
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {announcement.link ? (
+            <a
+              href={announcement.link.url}
+              target="_blank"
+              rel="noreferrer noopener"
+              className={cn(
+                buttonVariants({
+                  // The page already has its lamp, on the way to an idea, so a
+                  // fundraiser is told apart by weight and not by a second one.
+                  variant: funding ? "ink" : "outline",
+                }),
+                "max-w-full",
+              )}
             >
-              {announcement.title}
-            </h2>
-            {/* A teaser stops mid-sentence, so the marks come off first, the
-                way the home card does it. */}
-            <p className="text-muted-foreground line-clamp-6 text-lg whitespace-pre-line">
-              {plainText(announcement.content)}
-            </p>
-          </Link>
-
-          {funding ? (
-            <div className="space-y-3">
-              {announcement.link ? (
-                <a
-                  href={announcement.link.url}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className={cn(
-                    buttonVariants({ size: "lg" }),
-                    "max-w-full self-start",
-                  )}
-                >
-                  <span className="truncate">{linkLabel(announcement, t)}</span>
-                  <ExternalLinkIcon data-icon="inline-end" />
-                </a>
-              ) : null}
-              <FundingNotice t={t} />
-            </div>
-          ) : null}
-
-          <div className="border-border/60 mt-auto flex flex-wrap items-center justify-between gap-3 border-t pt-4">
-            <div className="flex flex-wrap items-center gap-2">
-              {!funding && announcement.link ? (
-                <a
-                  href={announcement.link.url}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className={cn(
-                    buttonVariants({ variant: "outline", size: "sm" }),
-                    "max-w-full",
-                  )}
-                >
-                  <span className="truncate">{linkLabel(announcement, t)}</span>
-                  <ExternalLinkIcon className="shrink-0" />
-                </a>
-              ) : null}
-              <Link
-                href={`/news#${announcement.id}`}
-                className={buttonVariants({ variant: "ghost", size: "sm" })}
-              >
-                {t("news.readMore")}
-              </Link>
-            </div>
-            <AnnouncementReactions
-              announcementId={announcement.id}
-              reactions={announcement.reactions}
-            />
-          </div>
+              <span className="truncate">{linkLabel(announcement, t)}</span>
+              <ExternalLinkIcon data-icon="inline-end" />
+            </a>
+          ) : (
+            <Link
+              href={`/news#${announcement.id}`}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              {t("news.readMore")}
+            </Link>
+          )}
+          <AnnouncementReactions
+            announcementId={announcement.id}
+            reactions={announcement.reactions}
+          />
         </div>
-      </article>
-    </section>
+        {funding ? <FundingNotice t={t} /> : null}
+      </div>
+    </article>
   );
 }

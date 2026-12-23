@@ -16,9 +16,7 @@ export default async function NewsLoading() {
       className="umbra-container py-8 sm:py-12"
     >
       <div className="mb-10 sm:mb-12">
-        <TextLine size="xs" className="mb-3 w-44" />
         <TextLine size="h1" className="w-48" />
-        <TextLine size="base" className="mt-2 w-72 max-w-full" />
       </div>
 
       <div className="bg-card ring-foreground/10 grid overflow-hidden rounded-2xl ring-1 lg:grid-cols-[minmax(0,1fr)_20rem]">

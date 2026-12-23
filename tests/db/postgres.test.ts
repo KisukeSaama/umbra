@@ -523,6 +523,43 @@ describe.skipIf(!hasDatabase)("sharing a request", () => {
     expect(await requests.countRequestsBy(second)).toBe(1);
   });
 
+  it("reads what is on its way apart from what has had its answer", async () => {
+    const { first, requestId } = await askedFilm();
+    const move = (values: Partial<typeof schema.mediaRequests.$inferInsert>) =>
+      db()
+        .update(schema.mediaRequests)
+        .set(values)
+        .where(eq(schema.mediaRequests.id, requestId));
+    const halves = async () => [
+      await requests.countRequestsBy(first, "live"),
+      await requests.countRequestsBy(first, "settled"),
+    ];
+    const arrivals = async () =>
+      (await requests.recentArrivalsFor(first, 8)).length;
+
+    expect(await halves()).toEqual([1, 0]);
+
+    // Put off for lack of room is still waited on.
+    await move({ status: "postponed" });
+    expect(await halves()).toEqual([1, 0]);
+    expect(await arrivals()).toBe(0);
+
+    await move({ status: "available", availableAt: new Date() });
+    expect(await halves()).toEqual([0, 1]);
+    expect(
+      await requests.listRequestsBy(first, {
+        limit: 5,
+        offset: 0,
+        stage: "settled",
+      }),
+    ).toHaveLength(1);
+    expect(await arrivals()).toBe(1);
+
+    // An arrival is news for a week, then the requests page keeps it.
+    await move({ availableAt: new Date(Date.now() - 8 * 86_400_000) });
+    expect(await arrivals()).toBe(0);
+  });
+
   it("tells everyone waiting about each step", async () => {
     const { requestId } = await askedFilm();
     const second = await member(2);

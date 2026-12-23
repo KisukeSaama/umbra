@@ -13,8 +13,9 @@ import { useTranslator } from "@/lib/i18n/client";
  * The ways out of a title: back to where it was opened from, over to Plex, and
  * up to the top.
  *
- * At rest they sit in a row above the title. Once that row has scrolled away,
- * ten seasons down, the same three come back as a dock at the bottom of the
+ * At rest the way back sits above the title and the way to Plex is the main
+ * button under it. Once that has scrolled away, ten seasons down, they come
+ * back together as a dock at the bottom of the
  * screen, where a thumb already is. It is the bottom and not the top because
  * the top already belongs to the header and to the season headings that stick
  * under it, and a third sticky band there would eat the screen the episodes
@@ -56,9 +57,12 @@ export function TitleDock({
 
   return (
     <>
-      <div ref={row} className="flex items-center justify-between gap-3">
-        <BackLink fallback={fallback} />
-        {plexLink(buttonVariants({ variant: "secondary", size: "sm" }))}
+      {/* Over the picture of the title, so it stands on a surface of its own. */}
+      <div ref={row}>
+        <BackLink
+          fallback={fallback}
+          className="bg-background hover:bg-secondary active:bg-secondary ml-0"
+        />
       </div>
 
       <div

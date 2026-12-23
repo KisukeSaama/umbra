@@ -109,16 +109,10 @@ export default async function NewsPage({ searchParams }: PageProps<"/news">) {
 
   return (
     <div className="umbra-container py-8 sm:py-12">
-      <header className="mb-10 sm:mb-12">
-        <p className="text-muted-foreground mb-3 text-xs font-medium tracking-[0.18em] uppercase">
-          {t("news.eyebrow")}
-        </p>
+      <header className="mb-6 sm:mb-8">
         <h1 className="text-3xl tracking-tight sm:text-4xl">
           {t("news.title")}
         </h1>
-        <p className="text-muted-foreground mt-2 max-w-prose">
-          {t("news.subtitle")}
-        </p>
       </header>
 
       {announcements.length === 0 ? (

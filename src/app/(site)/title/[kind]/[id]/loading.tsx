@@ -14,7 +14,7 @@ export default async function TitleLoading() {
   const t = await getTranslator();
 
   return (
-    <div className="umbra-container max-w-6xl space-y-6 py-8 sm:py-12">
+    <div className="umbra-container space-y-6 py-6 sm:py-8">
       <BackLink fallback="/discover" />
       <LoadingRegion
         label={t("common.loading")}

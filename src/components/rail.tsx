@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { useTranslator } from "@/lib/i18n/client";
+import { cn } from "@/lib/utils";
 
 /**
  * A horizontal run of cards.
@@ -29,10 +30,13 @@ import { useTranslator } from "@/lib/i18n/client";
  */
 export function Rail({
   name,
+  arrows = "poster",
   children,
 }: {
   /** Identifies the rail on its page, so its offset can be restored. */
   name: string;
+  /** What the arrows line up with: the middle of a poster, or of the row. */
+  arrows?: "poster" | "center";
   children: React.ReactNode;
 }) {
   const track = useRef<HTMLDivElement>(null);
@@ -88,6 +92,13 @@ export function Rail({
     };
   }, [storageKey]);
 
+  const arrow = cn(
+    "bg-card dark:bg-card ring-foreground/10 absolute hidden rounded-full ring-1 md:flex",
+    arrows === "center"
+      ? "top-[calc(50%-0.25rem)] -translate-y-1/2"
+      : "top-1/3",
+  );
+
   function nudge(direction: -1 | 1) {
     const node = track.current;
     if (!node) return;
@@ -113,7 +124,7 @@ export function Rail({
           size="icon-sm"
           aria-label={t("rail.scrollLeft")}
           onClick={() => nudge(-1)}
-          className="bg-card ring-foreground/10 absolute top-1/3 -left-3 hidden rounded-full ring-1 md:flex"
+          className={cn(arrow, "-left-3")}
         >
           <ChevronLeftIcon />
         </Button>
@@ -125,7 +136,7 @@ export function Rail({
           size="icon-sm"
           aria-label={t("rail.scrollRight")}
           onClick={() => nudge(1)}
-          className="bg-card ring-foreground/10 absolute top-1/3 -right-3 hidden rounded-full ring-1 md:flex"
+          className={cn(arrow, "-right-3")}
         >
           <ChevronRightIcon />
         </Button>

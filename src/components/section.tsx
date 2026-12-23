@@ -20,7 +20,7 @@ export function SectionHeading({
   className?: string;
 }) {
   const heading = (
-    <h2 className="text-lg font-semibold tracking-tight sm:text-xl">
+    <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
       {title}
       {href ? (
         <span className="text-muted-foreground ml-1.5 text-base">&rsaquo;</span>

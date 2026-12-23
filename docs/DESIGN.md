@@ -131,16 +131,12 @@ components:
     rounded: "{rounded.4xl}"
     padding: "2px 8px"
     height: "20px"
-  nav-pill-active:
+  nav-item-active:
     backgroundColor: "transparent"
     textColor: "{colors.ink}"
-    rounded: "{rounded.full}"
-    padding: "8px 16px"
-  nav-pill-idle:
+  nav-item-idle:
     backgroundColor: "transparent"
     textColor: "{colors.muted-ink}"
-    rounded: "{rounded.full}"
-    padding: "8px 16px"
   hero-search:
     backgroundColor: "{colors.sheet}"
     textColor: "{colors.muted-ink}"
@@ -185,19 +181,19 @@ Two tinted neutral fields (warm paper by day, cold near-black by night) crossed 
 one warm accent, deliberately rare. Warm neutrals carry hue 85, cold neutrals hue
 262 to 265.
 
-| Token           | Day                     | Night                    | Use                                                                                                            |
-| --------------- | ----------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| Messenger Ochre | `oklch(0.565 0.125 57)` | `oklch(0.735 0.13 57)`   | primary buttons, one-pixel underline on the active nav item, focus ring tint, the "available on Kisuflix" line |
-| Ochre Wash      | `oklch(0.935 0.022 57)` | `oklch(0.285 0.022 57)`  | accent surface: hover and selected backgrounds. Carries no text beyond ink                                     |
-| Quiet Sand      | `oklch(0.945 0.006 85)` | `oklch(0.26 0.009 262)`  | second neutral layer: secondary buttons, muted surfaces, active admin nav, empty poster frame                  |
-| Moon Blue       | `oklch(0.55 0.09 245)`  | `oklch(0.66 0.09 245)`   | second hero glow at 14 percent, second chart series                                                            |
-| Warm Paper      | `oklch(0.972 0.004 85)` | -                        | the page by day. Barely warm, never white                                                                      |
-| Sheet           | `oklch(1 0 0)`          | `oklch(0.205 0.009 262)` | card and popover surface. The sidebar sits at `oklch(0.185 0.009 262)` at night                                |
-| Night (page)    | -                       | `oklch(0.16 0.008 262)`  | the page after dark                                                                                            |
-| Ink             | `oklch(0.24 0.012 265)` | `oklch(0.95 0.008 85)`   | primary text. A blue-black, never a neutral grey                                                               |
-| Muted Ink       | `oklch(0.52 0.012 265)` | `oklch(0.7 0.012 262)`   | secondary text, placeholders, inactive nav, timestamps, counts                                                 |
-| Hairline        | `oklch(0.9 0.006 85)`   | `oklch(1 0 0 / 9%)`      | borders, input strokes, dividers. A white alpha at night, so it lifts with what sits under it                  |
-| Alert Red       | `oklch(0.58 0.2 25)`    | `oklch(0.65 0.17 25)`    | destructive and error, always a 10 to 20 percent background with the full hue as text                          |
+| Token           | Day                     | Night                    | Use                                                                                                                                     |
+| --------------- | ----------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Messenger Ochre | `oklch(0.565 0.125 57)` | `oklch(0.735 0.13 57)`   | primary buttons, one-pixel underline on the active nav item, focus ring tint, the available check, the steps a request has gone through |
+| Ochre Wash      | `oklch(0.935 0.022 57)` | `oklch(0.285 0.022 57)`  | accent surface: hover and selected backgrounds. Carries no text beyond ink                                                              |
+| Quiet Sand      | `oklch(0.945 0.006 85)` | `oklch(0.26 0.009 262)`  | second neutral layer: secondary buttons, muted surfaces, active admin nav, empty poster frame                                           |
+| Moon Blue       | `oklch(0.55 0.09 245)`  | `oklch(0.66 0.09 245)`   | second hero glow at 14 percent, second chart series                                                                                     |
+| Warm Paper      | `oklch(0.972 0.004 85)` | -                        | the page by day. Barely warm, never white                                                                                               |
+| Sheet           | `oklch(1 0 0)`          | `oklch(0.205 0.009 262)` | card and popover surface. The sidebar sits at `oklch(0.185 0.009 262)` at night                                                         |
+| Night (page)    | -                       | `oklch(0.16 0.008 262)`  | the page after dark                                                                                                                     |
+| Ink             | `oklch(0.24 0.012 265)` | `oklch(0.95 0.008 85)`   | primary text. A blue-black, never a neutral grey                                                                                        |
+| Muted Ink       | `oklch(0.52 0.012 265)` | `oklch(0.7 0.012 262)`   | secondary text, placeholders, inactive nav, timestamps, counts                                                                          |
+| Hairline        | `oklch(0.9 0.006 85)`   | `oklch(1 0 0 / 9%)`      | borders, input strokes, dividers. A white alpha at night, so it lifts with what sits under it                                           |
+| Alert Red       | `oklch(0.58 0.2 25)`    | `oklch(0.65 0.17 25)`    | destructive and error, always a 10 to 20 percent background with the full hue as text                                                   |
 
 **Data colour.** Three further chart hues (green 155, violet 300, gold 90) join
 Messenger Ochre and Moon Blue to make a five hue set, in that order, used by one
@@ -231,18 +227,18 @@ everything readable, JetBrains Mono (ui-monospace) for codes. The serif is set a
 400 with slight negative tracking, so it reads as a printed line rather than a
 marketing headline.
 
-| Role     | Face, weight, size                                                | Where                                                                                      |
-| -------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Display  | Instrument Serif 400, 2.25rem, line-height 1.1, tracking -0.015em | the page h1 only, applied in the base layer; 1.875rem on a phone, 3.75rem on the home hero |
-| Headline | Manrope 600, 1.125rem to 1.25rem, tracking tight                  | section headings, optionally a link with trailing chevron and an aside on the right        |
-| Title    | Manrope 600, 1rem, line-height snug                               | card titles, in small cards too                                                            |
-| Body     | Manrope 400, 1rem, line-height 1.5                                | interface default, set on the card container. Prose 65 to 75ch; container caps at 90rem    |
-| Small    | Manrope 400, 0.8125rem                                            | dates, years, counts, key caps and the state under a card title. Never a sentence          |
-| Label    | Manrope 500, 0.8125rem, tracking 0.18em, uppercase                | eyebrows above page titles, the wordmark at tracking 0.22em                                |
-| Code     | JetBrains Mono 400                                                | job names and identifiers, nothing else                                                    |
+| Role     | Face, weight, size                                                | Where                                                                                                                  |
+| -------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Display  | Instrument Serif 400, 2.25rem, line-height 1.1, tracking -0.015em | the page h1 only, applied in the base layer; 1.875rem on a phone, up to 4.5rem on the home hero and 3.75rem on a title |
+| Headline | Manrope 600, 1.25rem to 1.5rem, tracking tight                    | section headings, optionally a link with trailing chevron and an aside on the right                                    |
+| Title    | Manrope 600, 1rem, line-height snug                               | card titles, in small cards too                                                                                        |
+| Body     | Manrope 400, 1rem, line-height 1.5                                | interface default, set on the card container. Prose 65 to 75ch; container caps at 90rem                                |
+| Small    | Manrope 400, 0.8125rem                                            | dates, years, counts, key caps and the state on a poster. Never a sentence                                             |
+| Label    | Manrope 500, 0.8125rem, tracking 0.18em, uppercase                | eyebrows above page titles, the wordmark at tracking 0.22em                                                            |
+| Code     | JetBrains Mono 400                                                | job names and identifiers, nothing else                                                                                |
 
 Numbers a reader compares vertically or that update in place carry `tabular-nums`:
-the figures strip, the stat strip, storage figures.
+the stat strip, storage figures, scores.
 
 **The Every Age Rule.** Kisuflix is watched by teenagers and by their
 grandparents, and the interface is read by both. Body copy is 16px, the small
@@ -275,8 +271,8 @@ dropdowns, toasts) keep the elevation their primitives ship with.
 hairline or a tonal step instead.
 
 **The Blur Licence Rule.** `backdrop-blur` is licensed only where content scrolls
-underneath: the sticky header (background at 80 percent) and the nav pill (60
-percent). No glass cards, no frosted panels.
+underneath: the sticky header (background at 80 percent), the tab bar and the
+title dock. No glass cards, no frosted panels.
 
 The rule is about glass, not about atmosphere. A picture that is already blurred
 and dimmed, sitting behind the page as a background, is not a frosted surface and
@@ -284,6 +280,11 @@ is allowed once per page. The home hero is built from the posters that
 arrived this week, blurred back under a wash and a fine grain until it is weather
 rather than content, which is why the page feels different in a week where a lot
 arrived. No card may ever do this.
+
+A title page hangs its own picture there instead, sharp and full width
+(`.umbra-banner`), masked away toward the text and toward the foot so words
+always sit on the page's own colour. It is the only picture allowed to fill the
+screen.
 
 ## 5. Components
 
@@ -296,6 +297,7 @@ default, small and icon sizes all come up to 40px: a finger is not a cursor.
 
 - _Primary_: ochre on ochre-foreground, hover to the same ochre at 80 percent.
 - _Outline_: hairline border on the page background, hover to Quiet Sand; at night the surface is the input colour at 30 percent.
+- _Ink_: the foreground on the background, for the second strongest action on a screen whose ochre is already spent. The featured note on the home page uses it.
 - _Secondary_: Quiet Sand, hover to a `color-mix` five percent toward the foreground, so it darkens instead of fading.
 - _Ghost_: a key drawn at rest, never words floating on the page: a five percent wash of the foreground behind an inset hairline at eight percent, its glyph in Muted Ink. Hover (and an open popup) raises the wash to nine percent and the hairline to fourteen, and brings the glyph up to ink with the word; pressing sets the wash at twelve. Mixes of the foreground rather than a fixed surface, so one rule reads on paper and at night. The default for anything that is not the main action. A step that leads nowhere (the spent side of the pagination) drops the key entirely.
 - _Segmented choice_: a set of filters (the stage and order of an administration queue) sits in one track carrying that same wash and hairline; the options inside are bare, and the chosen one is lifted out as a sheet with a hairline and the smallest shadow.
@@ -310,7 +312,7 @@ ordinary cases, here request states and episode states.
 **Page rhythm.** Every page opens the same way, so moving between them does not
 make the content jump: the container pads 32px above on a phone and 48px from
 the small breakpoint, the h1 sits there at the display size, and the blocks
-under it stand 40px apart, 48px from the small breakpoint. The workspace starts
+under it stand 40px apart, 48 to 56px from the small breakpoint. The workspace starts
 at the same height. Inner padding stays on the 4px scale: a sheet is 24px on a
 phone and 32px above, never a size of its own, and no size is written as an
 arbitrary value when the scale has one.
@@ -330,19 +332,18 @@ the three-pixel ring at 50 percent: no glow, no colour change on the field.
 `aria-invalid` shifts border and ring to destructive; disabled fills with the input
 colour at 50 percent, drops to 50 percent opacity, blocks the cursor.
 
-**Navigation.** Member nav: four destinations in a hairline pill with backdrop
-blur, items fully rounded with 12 to 16px horizontal padding; active is foreground
-text plus a one-pixel ochre underline inset to the item padding, inactive is muted
-ink hovering to foreground on Quiet Sand at 60 percent, and the admin entry shows
-only for the administrator and the assistants. Below the large breakpoint it
+**Navigation.** Member nav: four destinations as plain words beside the lockup;
+active is foreground text plus an ochre line on the edge of the header, inactive
+is muted ink hovering to foreground, and the admin entry shows only for the
+administrator and the assistants. Below the large breakpoint it
 does not collapse into a burger and it does not take a second row under the
 header either, which cost a quarter of a phone screen to a sticky band: it
 becomes a tab bar at the foot of the screen, 56px plus the home-indicator
 inset, the same four destinations sharing the width with a glyph over a 13px
 word, the admin entry making five for the staff; a tablet held upright gets it
-too, since the pill, the lockup and the four header actions do not share 768px
+too, since the nav, the lockup and the four header actions do not share 768px
 without something being clipped. Active is the filled glyph,
-ink text and the same one-pixel ochre line, so the pill and the bar read as one
+ink text and the same one-pixel ochre line, so the row and the bar read as one
 nav; the bar blurs, since the page scrolls under it. It publishes its height
 as `--umbra-tabbar`, zero wherever it is absent, and everything that sits at
 the foot of the screen (the title dock, the back-to-top button, the toasts)
@@ -365,14 +366,30 @@ Header: sticky, 64px, bottom border at 60 percent, backdrop blur.
 in a screen, so weight and even library change in one place. Default 16px, never
 pointer events.
 
-**Figures strip.** Three aggregate figures for the last 30 days in one
-hairline-bordered row divided by vertical hairlines, each cell a large tabular
-number over a 12px muted label, under a 12px muted caption naming the period. It
-replaces the hero-metric block: no gradients, icons, trend arrows or cards. When
-every figure is zero the strip removes itself rather than rendering empty state
-theatre.
+**Words before explanations.** A label says what it does, so nothing has to
+explain it: "Watch on Plex", "Request this movie", "My requests". A page title
+carries no sentence under it, an answer in the picker carries no gloss, and a
+section carries a line only when that line is information the member did not
+have. When something is not understood, the label is rewritten or the action is
+brought closer; a subtitle is never the fix.
 
-**Stat strip.** The same shape on the administration side, wrapping to two
+**The word of the day.** The home hero has two halves: on the left the search
+and the way in without an idea, on the right the one thing the server has to
+say, a card with the messenger sitting on it. The featured note takes it, else
+the open poll until it is answered, else the dog stands alone. Never two, and
+never repeated lower down. On a phone it comes under the search, with the dog
+beside the button so it costs no height.
+
+**Server life.** One row on the home page gathers what keeps the server going:
+the poll, the latest note, the room left. The figures of the last 30 days are one
+sentence above it, since nobody acts on them, and a figure at zero is left out.
+
+**Step bar.** Three segments, filled in ochre as far as a request has gone:
+requested, being added, available. It always comes with the name of the step in
+words. A request on hold has no bar on the requests page, only the reason.
+
+**Stat strip.** Administration only: figures in one hairline-bordered row, a
+large tabular number over a muted label, wrapping to two
 columns on a phone and six on a wide screen, each cell drawing its own leading
 hairlines so a last row that is not full leaves no line hanging. It counts work
 waiting, so a zero is shown rather than removed: an empty queue is information.
@@ -402,18 +419,18 @@ rail hides its scrollbar, and a hidden scrollbar with no other affordance leaves
 a keyboard or a trackpad-less mouse nowhere to go. They disappear at the ends
 rather than sitting there disabled, and the rail fades at both edges so it reads
 as continuing rather than as cut off. A shelf with nothing in it removes itself,
-the way the figures strip does. Shelves arrive one after another, opacity and
+the way every section does. Shelves arrive one after another, opacity and
 transform only, 420ms, and never all at once.
 
-**State on the card.** Every title card carries its own state, because the
-question a member arrives with is always the same. On Kisuflix is an ochre
-check on the poster and the words "On Kisuflix" under the title; partly here is
-a half circle and "Partly on Kisuflix"; already asked for is a quiet pill and
-"Requested"; absent is nothing at all. The mark is for the glance and the line
-is for everyone else: a dot in a corner is a code, and a code is only read by
-the people who already know it. That is the one sanctioned ochre on a poster,
-mark and line together, and it counts against the One Lamp budget for the
-screen.
+**State on the card.** Every poster answers the question a member arrives with,
+in one place, its foot. A pill with a glyph and a word for what is known:
+"Available" with an ochre check, "Incomplete" with a half circle, "Requested"
+with a clock. When the title is not here the same spot holds a real button,
+"Request", so a rail explains itself and asking takes one press; the toast that
+confirms it takes it back. The pill is night ink whatever the theme and the
+button is light, so a state never looks pressable. On a shelf where everything
+is here, the pill is left out. The score sits in the line of the year and never
+on the picture.
 
 ## 6. Do's and Don'ts
 
@@ -422,7 +439,7 @@ screen.
 - Give every interactive element its full state set: default, hover, focus-visible, active, disabled, and where relevant loading and invalid.
 - Use skeletons shaped like the content that is coming, never a spinner parked mid-page. They do not pulse: one light passes over every block on the page at once, every three seconds or so, and rests in between (`.umbra-shimmer`). A block that pulses says something is off; a light crossing it says something is on its way.
 - Add every new user-visible string to both dictionaries in `src/lib/i18n/dictionaries.ts`. French is typed against English, so a missing translation fails the build.
-- Let a section remove itself when it has nothing to show, the way the figures strip does.
+- Let a section remove itself when it has nothing to show.
 - Write empty states that name the next action: "no request yet, search for a title".
 
 **Don't**

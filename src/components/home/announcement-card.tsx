@@ -40,7 +40,7 @@ export async function AnnouncementCard({
   return (
     <Card className={className}>
       <CardHeader>
-        <CardTitle>{t("section.announcement")}</CardTitle>
+        <CardTitle>{t("section.latestNote")}</CardTitle>
         {announcement ? (
           <CardAction>
             <Link
@@ -84,7 +84,7 @@ export async function AnnouncementCard({
                 {/* A teaser is a sentence that stops, so the marks come off
                     here rather than being clamped mid-block. The line breaks
                     stay: a list read as one sentence runs its items together. */}
-                <p className="text-muted-foreground line-clamp-5 text-base whitespace-pre-line">
+                <p className="text-muted-foreground line-clamp-4 text-base whitespace-pre-line">
                   {plainText(announcement.content)}
                 </p>
               </Link>

@@ -36,7 +36,7 @@ and keeps both the interface and the security surface small.
 
 **One request per title, however many want it.** A second person asking for a
 title already on the list joins that request rather than opening another: it
-appears on their follow-up page and they hear about each of its steps. The
+appears on their requests page and they hear about each of its steps. The
 administration reads who and how many are waiting on each request and each report,
 because that is what decides what to fetch or fix first. Members see that number
 in one place only: on the page of a title somebody already asked for, under the
@@ -76,9 +76,13 @@ an action exists.
 | State     | What the member sees       | Action                                       |
 | --------- | -------------------------- | -------------------------------------------- |
 | Available | "Available on Kisuflix"    | none                                         |
-| Partial   | "On Kisuflix, partly"      | ask for the rest                             |
+| Partial   | "Incomplete on Kisuflix"   | ask for the rest                             |
 | Requested | "Request already recorded" | "Ask for it too", or none if already waiting |
 | Absent    | the title, and a button    | "Request", then "Request sent"               |
+
+"Request" is a button on the poster itself, on every shelf and in the picker, so
+asking does not need the title's page. A press by mistake is taken back from the
+message that confirms it, under the same rule as any other cancellation.
 
 Members never read the word "server": what is here is "on Kisuflix", the name
 they know the thing by, and the interface addresses them formally in French
@@ -200,7 +204,7 @@ requested, accepted -> postponed -> accepted, rejected
   request, with an optional word for the member either way. A refusal means no:
   a title worth having that there is no room for is postponed instead, since a
   refusal hands it straight back to the next member to ask. A refusal without
-  a word leaves the member's follow-up page, since it says nothing the missing
+  a word leaves the member's requests page, since it says nothing the missing
   title does not; writing a word afterwards brings it back. Reports follow the
   same rule. The title can be
   requested again later, as a new request. The administration may also change
@@ -219,7 +223,7 @@ requested, accepted -> postponed -> accepted, rejected
 
 Accepting a request may carry an optional word from the administration: why it
 will take a while, which season is missing, what is being looked for. It reaches
-the member in the notification of that step and stays on their follow-up page,
+the member in the notification of that step and stays on their requests page,
 and it is erased the moment the title is on the server, by hand or by the
 library sync, because it has nothing left to say then. It goes one way and
 expects no answer: it is the administration speaking, not a conversation, so
@@ -229,10 +233,10 @@ That word can be rewritten, or taken back, for as long as it is displayed, and
 without moving the request: what is being looked for changes, and correcting it
 should not mean pretending the request advanced. Rewriting announces nothing,
 since the member was already told about the step; the new wording is what
-their follow-up page shows from then on.
+their requests page shows from then on.
 
 A request can be left by anyone waiting on it, from the title and from the
-follow-up page, but only while it is still `requested`. Once it is accepted the
+requests page, but only while it is still `requested`. Once it is accepted the
 administrator has decided something, and a member undoing that would be erasing
 a decision rather than their own gesture. Leaving is not deleting, because a
 request can be shared: the others keep waiting, and if the person who opened it
@@ -284,7 +288,7 @@ fetched, so it goes from `acknowledged` straight to settled and never through
 fetched", and the sync settles it once the server holds what was asked for.
 
 Taking a report up may carry the same optional word, for everyone waiting on it,
-under the same rules: it reaches them in the notification and on their follow-up
+under the same rules: it reaches them in the notification and on their requests
 page, and it can be rewritten or taken back afterwards without moving the
 report. It stays when the report closes, whether it is marked fixed, refused or
 settled by the sync, since the last word is the one place the outcome can be
@@ -357,12 +361,27 @@ the same ask twice in the meantime rather than trusting the page it came from.
 
 It is not a fourth kind of thing for the administrator, and it is not a report
 for the member. The row is a report, so there is one queue and one lifecycle;
-the gesture was "ask for this season", so the follow-up page lists it among the
+the gesture was "ask for this season", so the requests page lists it among the
 requests, with the steps a request has and the words a request uses. Listing it
 under "my reports" was the same row told in the wrong voice: nobody who pressed
 that button had reported anything. What stays under "my reports" is what is
 actually a fault, meaning the title is on the server and something about it is
 wrong.
+
+## The home page
+
+It answers four questions, in the order members have them.
+
+1. **What do I watch tonight?** The search, and "I don't know what to watch" for
+   an evening without an idea. Beside them, one word from the server and only
+   one: the featured note, else the open poll until the member has voted.
+2. **Where are my requests?** What arrived in the last seven days first, then
+   what is on its way. Somebody who asked for nothing does not see the row.
+3. **What is new?** The latest arrivals.
+4. **How is the server doing?** The poll, the latest note and the room left in
+   one row, then the week's episodes and what is coming soon.
+
+One shelf of trending titles closes it for whoever is still looking.
 
 ## Following what you asked for
 
@@ -372,13 +391,18 @@ carries a bell that says whether any of it changed. The page does not repeat the
 bell: notifications are read where they arrive, and a second copy of the same
 feed only made the page longer.
 
-What you asked for is one list of two kinds of row, a request for a title and an
+The page is called "My requests", in the nav as in its title. What is still on
+its way comes first with its steps, what has had its answer is a compact list
+under it, and the reports stand beside them. A request on hold is still waited
+on, so it stays in the first list.
+
+What you asked for is made of two kinds of row, a request for a title and an
 ask for a missing season, interleaved by date. They are counted and paged
 together, so a page of ten is ten lines whichever side they came from.
 
 Notifications hold data, never a sentence: a kind, a subject and a little
 payload, resolved into words in the language of whoever opens them. The timelines
-on the follow-up page are drawn from the timestamps on the rows themselves, so
+on the requests page are drawn from the timestamps on the rows themselves, so
 they do not shorten when old notifications are pruned.
 
 ## Finding something to watch
@@ -507,8 +531,8 @@ always comes with a description the staff write for whoever cannot see it.
 Notes went unnoticed, so two things now point at them. The "news" entry of the
 nav carries a dot while a note has gone out since the member last opened the
 feed, with words for screen readers; opening the feed takes it off. And the
-staff can feature one published note at the top of the home page, as the first
-card under the hero, large and with its visual, until a date or until they take
+staff can feature one published note at the top of the home page, beside the
+search, with its visual, until a date or until they take
 it off. One note at a time: featuring another takes the pin off the first, and a
 pin past its date simply stops showing. See
 `docs/adr/0022-uploaded-visuals-and-the-featured-note.md`.

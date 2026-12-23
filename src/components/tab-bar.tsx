@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils";
  * is one row and every destination is under the thumb, which is
  * where every app the members already use keeps them.
  *
- * The same four destinations as the desktop pill, in the same order, with the
+ * The same four destinations as the desktop nav, in the same order, with the
  * admin entry for the staff. Active is the filled glyph, ink text and the
  * one-pixel ochre line the desktop nav draws, so the two are one nav and not
  * two. The bar is licensed to blur, since the page scrolls under it, and it

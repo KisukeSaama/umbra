@@ -17,8 +17,8 @@ const LINES = {
   xs: { box: "h-4", bar: "h-2.5" },
   sm: { box: "h-5", bar: "h-3" },
   base: { box: "h-6", bar: "h-3.5" },
-  /** A section heading: text-lg, text-xl from the small breakpoint up. */
-  h2: { box: "h-7", bar: "h-4.5" },
+  /** A section heading: text-xl, text-2xl from the small breakpoint up. */
+  h2: { box: "h-7 sm:h-8", bar: "h-4.5 sm:h-5" },
   /** A title or person heading: text-3xl leading-snug, text-4xl from the small breakpoint up. */
   title: { box: "h-10 sm:h-12", bar: "h-6 sm:h-7" },
   /** The serif page title: text-3xl, text-4xl from the small breakpoint up. */
@@ -65,14 +65,9 @@ export function LoadingRegion({
   );
 }
 
-/** The header every member page opens with: a serif line and a sentence under it. */
+/** The header every member page opens with: one serif line and nothing under it. */
 export function PageHeaderSkeleton() {
-  return (
-    <div>
-      <TextLine size="h1" className="w-56 max-w-full" />
-      <TextLine size="base" className="mt-1 w-72 max-w-full" />
-    </div>
-  );
+  return <TextLine size="h1" className="w-56 max-w-full" />;
 }
 
 /** A section heading with its rail of title cards, gutter and fade included. */
@@ -82,7 +77,7 @@ export function ShelfSkeleton({ count = 6 }: { count?: number }) {
       <TextLine size="h2" className="mb-4 w-40" />
       <div className="umbra-rail -mx-4 flex gap-4 overflow-hidden px-4 pb-2 sm:mx-0 sm:px-0">
         {Array.from({ length: count }, (_, index) => (
-          <div key={index} className="w-32 shrink-0 sm:w-36">
+          <div key={index} className="w-36 shrink-0 sm:w-44">
             <Skeleton className="aspect-[2/3] w-full rounded-lg" />
             <TextLine size="sm" className="mt-2 w-3/4" />
             <TextLine size="xs" className="w-1/2" />
@@ -101,7 +96,7 @@ export function TitleRowSkeleton({
   poster?: string;
 }) {
   return (
-    <div className="border-border/60 bg-card/40 flex gap-4 rounded-xl border p-3 sm:p-4">
+    <div className="bg-card ring-foreground/10 flex gap-4 rounded-xl p-3 ring-1 sm:gap-5 sm:p-4">
       <Skeleton className={cn("aspect-[2/3] shrink-0 rounded-lg", poster)} />
       <div className="min-w-0 flex-1 space-y-2">
         <TextLine size="base" className="w-1/3" />
@@ -142,28 +137,52 @@ export function PersonSkeleton() {
 }
 
 /**
- * A title before the provider has answered: the banner, the poster, the
- * heading and the paragraph, in the frame the title view draws them in. The
- * negative margins are the view's own, so the banner bleeds through the
- * container padding exactly as the real one will.
+ * The member's own requests, as the row of small cards the home page opens on.
+ */
+export function RequestsRailSkeleton({ count = 5 }: { count?: number }) {
+  return (
+    <div>
+      <TextLine size="h2" className="mb-4 w-40" />
+      <div className="umbra-rail -mx-4 flex gap-4 overflow-hidden px-4 pb-2 sm:mx-0 sm:px-0">
+        {Array.from({ length: count }, (_, index) => (
+          <div
+            key={index}
+            className="bg-card ring-foreground/10 flex w-72 shrink-0 items-center gap-3 rounded-xl p-2.5 pr-4 ring-1 ring-inset"
+          >
+            <Skeleton className="aspect-[2/3] w-12 shrink-0 rounded-md" />
+            <div className="flex-1 space-y-1.5">
+              <TextLine size="sm" className="w-3/4" />
+              <TextLine size="xs" className="w-1/3" />
+              <Skeleton className="h-1 w-full rounded-full" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * A title before the provider has answered: the poster, the heading, the one
+ * thing to do and the paragraph, in the frame the title view draws them in. The
+ * room the picture takes above them is kept, and the picture itself is not
+ * drawn: a grey band the width of the screen promises more than it knows.
  */
 export function TitleSkeleton() {
   return (
-    <div className="space-y-6">
-      <Skeleton className="-mx-4 -mb-6 h-44 rounded-none sm:-mx-6 sm:h-64 lg:-mx-10" />
-      <div className="relative grid grid-cols-[6rem_minmax(0,1fr)] gap-x-4 gap-y-4 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-x-5 sm:gap-y-3">
-        <Skeleton className="aspect-[2/3] w-full rounded-lg sm:row-span-2" />
-        <div className="min-w-0 self-end sm:self-auto">
-          <TextLine size="title" className="w-2/3" />
-          <TextLine size="sm" className="w-1/3" />
-        </div>
-        <div className="col-span-2 min-w-0 space-y-3 sm:col-span-1 sm:col-start-2">
-          <div>
-            <TextLine size="sm" className="w-full" />
-            <TextLine size="sm" className="w-full" />
-            <TextLine size="sm" className="w-3/4" />
-          </div>
-          <Skeleton className="h-9 w-full rounded-lg pointer-coarse:h-10 sm:w-36" />
+    <div className="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-4 gap-y-5 pt-20 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-x-8 sm:pt-28 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-x-10">
+      <Skeleton className="aspect-[2/3] w-full rounded-lg sm:row-span-2" />
+      <div className="min-w-0 self-end">
+        <TextLine size="sm" className="w-24" />
+        <TextLine size="title" className="w-2/3 max-w-md" />
+      </div>
+      <div className="col-span-2 min-w-0 space-y-4 sm:col-span-1 sm:col-start-2">
+        <TextLine size="sm" className="w-48" />
+        <Skeleton className="h-10 w-full rounded-lg sm:w-44" />
+        <div className="max-w-prose">
+          <TextLine size="base" className="w-full" />
+          <TextLine size="base" className="w-full" />
+          <TextLine size="base" className="w-3/4" />
         </div>
       </div>
     </div>

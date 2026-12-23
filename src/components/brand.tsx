@@ -92,7 +92,9 @@ export function UmbraWordmark({
         >
           Umbra
         </span>
-        <span className="text-muted-foreground mt-1 text-xs">{forLabel}</span>
+        <span className="text-muted-foreground mt-1 text-xs whitespace-nowrap">
+          {forLabel}
+        </span>
       </span>
     </span>
   );

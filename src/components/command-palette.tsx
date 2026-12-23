@@ -214,7 +214,13 @@ export function CommandPalette() {
           people who do not live on the web, and the word costs one header
           slot. */}
       <DialogTrigger
-        render={<Button variant="ghost" className="gap-1.5 px-2.5" />}
+        // Shaped like the field it opens where the row has the room for it.
+        render={
+          <Button
+            variant="ghost"
+            className="gap-1.5 px-2.5 xl:w-52 xl:justify-start"
+          />
+        }
         title={t("home.searchHint")}
       >
         <SearchIcon />
@@ -413,7 +419,7 @@ export function SearchField() {
       type="button"
       onClick={() => openPalette()}
       title={t("home.searchHint")}
-      className="bg-card text-muted-foreground ring-foreground/10 hover:text-foreground focus-visible:ring-ring/50 flex h-12 w-full items-center gap-3 rounded-full px-5 text-left text-sm shadow-lg ring-1 transition-colors outline-none focus-visible:ring-3 sm:h-14 sm:px-6"
+      className="bg-card text-muted-foreground ring-foreground/10 hover:text-foreground focus-visible:ring-ring/50 flex h-13 w-full items-center gap-3 rounded-full px-5 text-left text-sm shadow-lg ring-1 transition-colors outline-none focus-visible:ring-3 sm:h-14 sm:px-6"
     >
       <SearchIcon className="size-5 shrink-0" aria-hidden />
       <span className="min-w-0 flex-1 truncate">
@@ -427,6 +433,16 @@ export function SearchField() {
         <kbd>K</kbd>
       </span>
     </button>
+  );
+}
+
+/** The way to the palette from a page whose next step is finding a title. */
+export function SearchButton({ label }: { label: string }) {
+  return (
+    <Button onClick={() => openPalette()}>
+      <SearchIcon />
+      {label}
+    </Button>
   );
 }
 

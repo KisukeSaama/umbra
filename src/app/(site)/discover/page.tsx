@@ -42,16 +42,15 @@ export default async function DiscoverPage({
   const { q } = await searchParams;
 
   return (
-    <div className="umbra-container space-y-10 py-8 sm:space-y-12 sm:py-12">
+    <div className="umbra-container space-y-8 py-8 sm:space-y-12 sm:py-10">
       {typeof q === "string" && q ? <SearchOnArrival query={q} /> : null}
       <header>
         <h1 className="text-3xl tracking-tight sm:text-4xl">
           {t("discover.title")}
         </h1>
-        <p className="text-muted-foreground mt-1">{t("discover.subtitle")}</p>
       </header>
 
-      <section className="bg-card ring-foreground/10 rounded-xl p-6 ring-1 sm:p-8">
+      <section className="bg-card ring-foreground/10 rounded-2xl p-5 ring-1 sm:p-8">
         <MoodPicker />
       </section>
 

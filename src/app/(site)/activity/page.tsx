@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { SearchButton } from "@/components/command-palette";
 import { EmptyNote } from "@/components/empty-note";
-import { FlagIcon, RequestIcon } from "@/components/icons";
+import { CheckIcon, FlagIcon, RequestIcon } from "@/components/icons";
 import { Pagination } from "@/components/pagination";
 import { Poster } from "@/components/poster";
 import { SectionHeading } from "@/components/section";
@@ -10,6 +11,7 @@ import { Timeline } from "@/components/timeline";
 import { Badge } from "@/components/ui/badge";
 import { WithdrawButton } from "@/components/withdraw-button";
 import { requireMemberPage } from "@/lib/auth/session";
+import { askedAt, type FollowUpEntry } from "@/lib/domain/follow-up";
 import {
   countReportsFollowedBy,
   listReportsFollowedBy,
@@ -17,11 +19,12 @@ import {
 } from "@/lib/domain/reports";
 import {
   countRequestsBy,
+  type FollowUpStage,
   listRequestsBy,
   type RequestRow,
 } from "@/lib/domain/requests";
 import { formatDate } from "@/lib/format";
-import type { Locale, TranslationKey } from "@/lib/i18n";
+import type { Locale, TranslationKey, Translator } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
 import {
   mergePage,
@@ -31,6 +34,7 @@ import {
   toSearchParams,
 } from "@/lib/pagination";
 import { isLive, reasonKey } from "@/lib/reports/reasons";
+import { ASK_STEPS, REQUEST_STEPS } from "@/lib/requests";
 import { cn } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -44,8 +48,8 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 const PER_PAGE = 10;
 
-/** Where an ask has got to, in the words a request uses for the same steps. */
-const ASK_STEPS = ["open", "acknowledged", "resolved"] as const;
+/** Finished ones are one line each, and read far less often. */
+const PER_SETTLED_PAGE = 8;
 
 /**
  * Where a request stops disappearing.
@@ -76,7 +80,12 @@ const ASK_STEPS = ["open", "acknowledged", "resolved"] as const;
  * goes one way, and it is gone once the title is on the server or the problem
  * is fixed, where it has nothing left to say.
  *
- * Both lists only grow: a member who has been here a year has a page of
+ * What is still on its way comes first and has the room; what has had its
+ * answer is a compact list under it, and the faults stand in a column of their
+ * own. One list by date buried the request somebody was waiting on under the
+ * ones that had arrived weeks ago.
+ *
+ * The lists only grow: a member who has been here a year has a page of
  * requests nobody rereads. They are cut into pages rather than trimmed, since
  * an old request is exactly what a member comes back to look up.
  */
@@ -87,288 +96,347 @@ export default async function ActivityPage({
   const { t, locale } = await getI18n();
 
   const params = toSearchParams(await searchParams);
-  const [requestCount, askCount, reportCount] = await Promise.all([
-    countRequestsBy(account.id),
-    countReportsFollowedBy(account.id, "ask"),
+  const [live, settled, reportCount] = await Promise.all([
+    readEntries(account.id, "live", params.get("requests"), PER_PAGE),
+    readEntries(account.id, "settled", params.get("done"), PER_SETTLED_PAGE),
     countReportsFollowedBy(account.id, "fault"),
   ]);
-
-  const requestPage = paginate(
-    requestCount + askCount,
-    parsePage(params.get("requests")),
-    PER_PAGE,
-  );
   const reportPage = paginate(
     reportCount,
     parsePage(params.get("reports")),
     PER_PAGE,
   );
-
-  const asked = mergeWindow(requestPage);
-  const [requests, asks, reports] = await Promise.all([
-    listRequestsBy(account.id, asked),
-    listReportsFollowedBy(account.id, { ...asked, nature: "ask" }),
-    listReportsFollowedBy(account.id, {
-      limit: reportPage.perPage,
-      offset: reportPage.offset,
-      nature: "fault",
-    }),
-  ]);
-
-  const entries = mergePage<Entry>(
-    requestPage,
-    [
-      requests.map((request) => ({ kind: "request" as const, request })),
-      asks.map((ask) => ({ kind: "ask" as const, ask })),
-    ],
-    (entry) =>
-      entry.kind === "request" ? entry.request.createdAt : entry.ask.createdAt,
-  );
+  const reports = await listReportsFollowedBy(account.id, {
+    limit: reportPage.perPage,
+    offset: reportPage.offset,
+    nature: "fault",
+  });
+  const askedNothing = live.page.total + settled.page.total === 0;
 
   return (
-    <div className="umbra-container space-y-10 py-8 sm:space-y-12 sm:py-12">
-      <header>
-        <h1 className="text-3xl tracking-tight sm:text-4xl">
-          {t("activity.title")}
-        </h1>
-        <p className="text-muted-foreground mt-1">{t("activity.subtitle")}</p>
+    <div className="umbra-container space-y-8 py-8 sm:space-y-10 sm:py-10">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-3xl tracking-tight sm:text-4xl">
+            {t("activity.title")}
+          </h1>
+        </div>
+        <SearchButton label={t("activity.find")} />
       </header>
 
-      <section id="requests" className="scroll-mt-[var(--umbra-sticky-top)]">
-        <SectionHeading title={t("section.myRequests")} />
-        {entries.length === 0 ? (
-          <EmptyNote icon={RequestIcon}>
-            {t("activity.noRequests")} {t("activity.noRequestsHint")}
-          </EmptyNote>
-        ) : (
-          <ul className="space-y-3">
-            {entries.map((entry) =>
-              entry.kind === "request" ? (
-                <RequestEntry
-                  key={entry.request.id}
-                  request={entry.request}
-                  locale={locale}
-                />
-              ) : (
-                <AskEntry key={entry.ask.id} ask={entry.ask} locale={locale} />
-              ),
+      <div className="grid gap-x-10 gap-y-12 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="min-w-0 space-y-12">
+          <section
+            id="requests"
+            className="scroll-mt-[var(--umbra-sticky-top)]"
+          >
+            <SectionHeading
+              title={t("activity.live")}
+              aside={live.page.total > 0 ? live.page.total : undefined}
+            />
+            {live.entries.length === 0 ? (
+              <EmptyNote icon={RequestIcon}>
+                {askedNothing
+                  ? `${t("activity.noRequests")} ${t("activity.noRequestsHint")}`
+                  : t("activity.noneLive")}
+              </EmptyNote>
+            ) : (
+              <ul className="space-y-3">
+                {live.entries.map((entry) => (
+                  <LiveEntry
+                    key={rowOf(entry).id}
+                    entry={entry}
+                    locale={locale}
+                  />
+                ))}
+              </ul>
             )}
-          </ul>
-        )}
+            <Pagination
+              page={live.page}
+              pathname="/activity"
+              params={params}
+              paramKey="requests"
+              hash="requests"
+              label={t("pagination.requests")}
+            />
+          </section>
 
-        <Pagination
-          page={requestPage}
-          pathname="/activity"
-          params={params}
-          paramKey="requests"
-          hash="requests"
-          label={t("pagination.requests")}
-        />
-      </section>
+          {settled.entries.length > 0 ? (
+            <section id="done" className="scroll-mt-[var(--umbra-sticky-top)]">
+              <SectionHeading
+                title={t("activity.settled")}
+                aside={settled.page.total}
+              />
+              <ul className="divide-border/60 divide-y">
+                {settled.entries.map((entry) => (
+                  <SettledEntry
+                    key={rowOf(entry).id}
+                    entry={entry}
+                    locale={locale}
+                  />
+                ))}
+              </ul>
+              <Pagination
+                page={settled.page}
+                pathname="/activity"
+                params={params}
+                paramKey="done"
+                hash="done"
+                label={t("pagination.settled")}
+              />
+            </section>
+          ) : null}
+        </div>
 
-      <section id="reports" className="scroll-mt-[var(--umbra-sticky-top)]">
-        <SectionHeading title={t("section.myReports")} />
-        {reports.length === 0 ? (
-          <EmptyNote icon={FlagIcon}>
-            {t("report.none")} {t("report.noneHint")}
-          </EmptyNote>
-        ) : (
-          <ul className="divide-border/60 divide-y">
-            {reports.map((report) => (
-              <li
-                key={report.id}
-                id={report.id}
-                className="group has-[a:focus-visible]:ring-ring/50 relative flex scroll-mt-[calc(var(--umbra-sticky-top)+0.5rem)] flex-wrap items-baseline gap-x-3 gap-y-1 rounded-md py-3 has-[a:focus-visible]:ring-3"
-              >
-                <TitleLink href={titleHref(report.media)}>
-                  {report.media.title}
-                </TitleLink>
-                <span className="text-muted-foreground text-sm">
-                  {t(reasonKey(report))}
-                  {report.seasonNumber !== null
-                    ? ` · ${t("report.season", { number: report.seasonNumber })}`
-                    : ""}
-                  {report.episodeNumber !== null
-                    ? ` · ${t("report.episode", { number: report.episodeNumber })}`
-                    : ""}
-                </span>
-                <Badge
-                  variant={
-                    report.status === "resolved"
-                      ? "secondary"
-                      : report.status === "rejected" ||
-                          report.status === "duplicate"
-                        ? "outline"
-                        : "default"
-                  }
-                  className="ml-auto"
-                >
-                  {t(`report.status.${report.status}` as TranslationKey)}
-                </Badge>
-                {report.adminNote ? (
-                  <Note className="w-full">{report.adminNote}</Note>
-                ) : null}
-                <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-1">
-                  <p className="text-muted-foreground text-xs">
-                    {t("report.reportedOn", {
-                      date: formatDate(report.createdAt, locale),
-                    })}
-                  </p>
-                  {isLive(report.status) ? (
-                    <Above>
-                      <WithdrawButton
-                        endpoint={`/api/reports/${report.id}`}
-                        label="report.withdraw"
-                        done="status.reportWithdrawn"
-                      />
-                    </Above>
-                  ) : null}
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        <Pagination
-          page={reportPage}
-          pathname="/activity"
-          params={params}
-          paramKey="reports"
-          hash="reports"
-          label={t("pagination.reports")}
-        />
-      </section>
+        <section
+          id="reports"
+          className="min-w-0 scroll-mt-[var(--umbra-sticky-top)]"
+        >
+          <SectionHeading title={t("section.myReports")} />
+          {reports.length === 0 ? (
+            <EmptyNote icon={FlagIcon}>
+              {t("report.none")} {t("report.noneHint")}
+            </EmptyNote>
+          ) : (
+            <ul className="space-y-3">
+              {reports.map((report) => (
+                <ReportEntry key={report.id} report={report} locale={locale} />
+              ))}
+            </ul>
+          )}
+          <Pagination
+            page={reportPage}
+            pathname="/activity"
+            params={params}
+            paramKey="reports"
+            hash="reports"
+            label={t("pagination.reports")}
+          />
+        </section>
+      </div>
     </div>
   );
 }
 
-/** One line of "what you asked for", whichever table it came out of. */
-type Entry =
-  { kind: "request"; request: RequestRow } | { kind: "ask"; ask: ReportRow };
+/**
+ * One page of one half of what this member asked for: the requests and the asks
+ * read separately, each far enough to cut the page out of the two.
+ */
+async function readEntries(
+  accountId: string,
+  stage: FollowUpStage,
+  asked: string | null,
+  perPage: number,
+) {
+  const [requestCount, askCount] = await Promise.all([
+    countRequestsBy(accountId, stage),
+    countReportsFollowedBy(accountId, "ask", stage),
+  ]);
+  const page = paginate(requestCount + askCount, parsePage(asked), perPage);
+  const window = { ...mergeWindow(page), stage };
+  const [requests, asks] = await Promise.all([
+    listRequestsBy(accountId, window),
+    listReportsFollowedBy(accountId, { ...window, nature: "ask" }),
+  ]);
+  return {
+    page,
+    entries: mergePage<FollowUpEntry>(
+      page,
+      [
+        requests.map((request) => ({ kind: "request" as const, request })),
+        asks.map((ask) => ({ kind: "ask" as const, ask })),
+      ],
+      askedAt,
+    ),
+  };
+}
 
-/** A title that is not on the server, asked for as a whole. */
-async function RequestEntry({
-  request,
+function rowOf(entry: FollowUpEntry): RequestRow | ReportRow {
+  return entry.kind === "request" ? entry.request : entry.ask;
+}
+
+/** Which part of the title an ask is about; a request is about all of it. */
+function placeOf(entry: FollowUpEntry, t: Translator): string | null {
+  if (entry.kind === "request") return null;
+  const { ask } = entry;
+  return [
+    ask.seasonNumber !== null
+      ? t("report.season", { number: ask.seasonNumber })
+      : null,
+    ask.episodeNumber !== null
+      ? t("report.episode", { number: ask.episodeNumber })
+      : null,
+    t(reasonKey(ask)),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** Something still on its way, given the room its steps and its word need. */
+async function LiveEntry({
+  entry,
   locale,
 }: {
-  request: RequestRow;
+  entry: FollowUpEntry;
   locale: Locale;
 }) {
   const { t } = await getI18n();
+  const row = rowOf(entry);
+  const request = entry.kind === "request";
+  const place = placeOf(entry, t);
+  // A request is taken back only while nobody acted on it, an ask while it is
+  // live. The domain checks again.
+  const leavable = request
+    ? row.status === "requested"
+    : isLive(entry.ask.status);
 
-  return (
-    <EntryCard
-      id={request.id}
-      href={titleHref(request.media)}
-      posterUrl={request.media.posterUrl}
-      title={request.media.title}
-      year={request.media.year}
-    >
-      <Timeline
-        status={request.status}
-        steps={["requested", "accepted", "available"]}
-        prefix="activity.timeline"
-      />
-      {request.adminNote ? <Note>{request.adminNote}</Note> : null}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <p className="text-muted-foreground text-xs">
-          {t("activity.requestedOn", {
-            date: formatDate(request.createdAt, locale),
-          })}
-        </p>
-        {request.status === "requested" ? (
-          <Above>
-            <WithdrawButton
-              endpoint={`/api/requests/${request.id}`}
-              label="title.cancelRequest"
-              done="status.requestCancelled"
-            />
-          </Above>
-        ) : null}
-      </div>
-    </EntryCard>
-  );
-}
-
-/**
- * A part of a title that is not on the server yet, asked for from the season it
- * belongs to. A report row underneath, and never named as one here: the line
- * says which season it is about, and follows the steps a request follows.
- */
-async function AskEntry({ ask, locale }: { ask: ReportRow; locale: Locale }) {
-  const { t } = await getI18n();
-
-  return (
-    <EntryCard
-      id={ask.id}
-      href={titleHref(ask.media)}
-      posterUrl={ask.media.posterUrl}
-      title={ask.media.title}
-      year={ask.media.year}
-    >
-      <p className="text-muted-foreground text-sm">
-        {ask.seasonNumber !== null
-          ? `${t("report.season", { number: ask.seasonNumber })} · `
-          : ""}
-        {ask.episodeNumber !== null
-          ? `${t("report.episode", { number: ask.episodeNumber })} · `
-          : ""}
-        {t(reasonKey(ask))}
-      </p>
-      <Timeline status={ask.status} steps={ASK_STEPS} prefix="ask.timeline" />
-      {ask.adminNote ? <Note>{ask.adminNote}</Note> : null}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <p className="text-muted-foreground text-xs">
-          {t("activity.requestedOn", {
-            date: formatDate(ask.createdAt, locale),
-          })}
-        </p>
-        {isLive(ask.status) ? (
-          <Above>
-            <WithdrawButton
-              endpoint={`/api/reports/${ask.id}`}
-              label="title.cancelRequest"
-              done="status.requestCancelled"
-            />
-          </Above>
-        ) : null}
-      </div>
-    </EntryCard>
-  );
-}
-
-/** The one shape both kinds of ask take, so a mixed list reads as one list. */
-function EntryCard({
-  id,
-  href,
-  posterUrl,
-  title,
-  year,
-  children,
-}: {
-  id: string;
-  href: string;
-  posterUrl: string | null;
-  title: string;
-  year: number | null;
-  children: React.ReactNode;
-}) {
   return (
     <li
-      id={id}
-      className="group border-border/60 bg-card/40 hover:bg-card/70 has-[a:focus-visible]:ring-ring/50 relative flex scroll-mt-[calc(var(--umbra-sticky-top)+0.5rem)] gap-4 rounded-xl border p-3 transition-colors has-[a:focus-visible]:ring-3 sm:p-4"
+      id={row.id}
+      className="group bg-card ring-foreground/10 has-[a:focus-visible]:ring-ring/50 relative flex scroll-mt-[calc(var(--umbra-sticky-top)+0.5rem)] gap-4 rounded-xl p-3 ring-1 has-[a:focus-visible]:ring-3 sm:gap-5 sm:p-4"
     >
       <div className="w-16 shrink-0 sm:w-20">
-        <Poster src={posterUrl} alt={title} sizes="5rem" />
+        <Poster src={row.media.posterUrl} alt={row.media.title} sizes="5rem" />
       </div>
-      <div className="min-w-0 flex-1 space-y-2">
-        <div className="flex flex-wrap items-baseline gap-x-2">
-          <TitleLink href={href}>{title}</TitleLink>
-          {year ? (
-            <span className="text-muted-foreground text-sm">{year}</span>
+      <div className="flex min-w-0 flex-1 flex-col gap-3">
+        <div>
+          <div className="flex flex-wrap items-baseline gap-x-2">
+            <TitleLink href={titleHref(row.media)}>{row.media.title}</TitleLink>
+            {row.media.year ? (
+              <span className="text-muted-foreground text-sm">
+                {row.media.year}
+              </span>
+            ) : null}
+          </div>
+          {place ? (
+            <p className="text-muted-foreground text-sm">{place}</p>
           ) : null}
         </div>
-        {children}
+        <Timeline
+          status={row.status}
+          steps={request ? REQUEST_STEPS : ASK_STEPS}
+          prefix={request ? "activity.timeline" : "ask.timeline"}
+        />
+        {row.adminNote ? <Note>{row.adminNote}</Note> : null}
+        <div className="mt-auto flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <p className="text-muted-foreground text-xs">
+            {t("activity.requestedOn", {
+              date: formatDate(row.createdAt, locale),
+            })}
+          </p>
+          {leavable ? (
+            <Above>
+              <WithdrawButton
+                endpoint={`/api/${request ? "requests" : "reports"}/${row.id}`}
+                label="title.cancelRequest"
+                done="status.requestCancelled"
+              />
+            </Above>
+          ) : null}
+        </div>
+      </div>
+    </li>
+  );
+}
+
+/** Something that has had its answer: one line, with the answer at the end. */
+async function SettledEntry({
+  entry,
+  locale,
+}: {
+  entry: FollowUpEntry;
+  locale: Locale;
+}) {
+  const { t } = await getI18n();
+  const row = rowOf(entry);
+  const arrived = row.status === "available" || row.status === "resolved";
+  const place = placeOf(entry, t);
+
+  return (
+    <li
+      id={row.id}
+      className="group has-[a:focus-visible]:ring-ring/50 relative flex scroll-mt-[calc(var(--umbra-sticky-top)+0.5rem)] items-center gap-3 rounded-md py-2.5 has-[a:focus-visible]:ring-3"
+    >
+      <div className="w-10 shrink-0">
+        <Poster
+          src={row.media.posterUrl}
+          alt={row.media.title}
+          sizes="2.5rem"
+          className="rounded-md"
+        />
+      </div>
+      <div className="min-w-0 flex-1">
+        <TitleLink href={titleHref(row.media)}>{row.media.title}</TitleLink>
+        <p className="text-muted-foreground text-xs">
+          {place ? `${place} · ` : ""}
+          {t("activity.requestedOn", {
+            date: formatDate(row.createdAt, locale),
+          })}
+        </p>
+        {row.adminNote ? <Note className="mt-1.5">{row.adminNote}</Note> : null}
+      </div>
+      <span
+        className={cn(
+          "flex shrink-0 items-center gap-1 text-xs",
+          arrived ? "text-foreground" : "text-muted-foreground",
+        )}
+      >
+        {arrived ? <CheckIcon className="text-primary size-3" /> : null}
+        {t(
+          `${entry.kind === "request" ? "activity" : "ask"}.timeline.${row.status}` as TranslationKey,
+        )}
+      </span>
+    </li>
+  );
+}
+
+/** A fault: something is here, and something about it is wrong. */
+async function ReportEntry({
+  report,
+  locale,
+}: {
+  report: ReportRow;
+  locale: Locale;
+}) {
+  const { t } = await getI18n();
+  const live = isLive(report.status);
+
+  return (
+    <li
+      id={report.id}
+      className="group bg-card ring-foreground/10 has-[a:focus-visible]:ring-ring/50 relative scroll-mt-[calc(var(--umbra-sticky-top)+0.5rem)] space-y-2 rounded-xl p-4 ring-1 has-[a:focus-visible]:ring-3"
+    >
+      <div>
+        <TitleLink href={titleHref(report.media)}>
+          {report.media.title}
+        </TitleLink>
+        <p className="text-muted-foreground text-sm">
+          {t(reasonKey(report))}
+          {report.seasonNumber !== null
+            ? ` · ${t("report.season", { number: report.seasonNumber })}`
+            : ""}
+          {report.episodeNumber !== null
+            ? ` · ${t("report.episode", { number: report.episodeNumber })}`
+            : ""}
+        </p>
+      </div>
+      {report.adminNote ? <Note>{report.adminNote}</Note> : null}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <Badge variant={live ? "secondary" : "outline"}>
+          {t(`report.status.${report.status}` as TranslationKey)}
+        </Badge>
+        <p className="text-muted-foreground text-xs">
+          {formatDate(report.createdAt, locale)}
+        </p>
+        {live ? (
+          <Above className="ml-auto">
+            <WithdrawButton
+              endpoint={`/api/reports/${report.id}`}
+              label="report.withdraw"
+              done="status.reportWithdrawn"
+            />
+          </Above>
+        ) : null}
       </div>
     </li>
   );
@@ -402,8 +470,14 @@ function TitleLink({
 }
 
 /** What stays pressable on its own above a line that opens a title. */
-function Above({ children }: { children: React.ReactNode }) {
-  return <div className="relative z-10">{children}</div>;
+function Above({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return <div className={cn("relative z-10", className)}>{children}</div>;
 }
 
 /** A word from the administration, on a request, an ask or a report. */
