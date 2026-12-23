@@ -211,6 +211,7 @@ export default async function AdminRequestsPage({
         <div>
           <QueueSelectPage />
           <QueueTable
+            selectPage={<QueueSelectPage head />}
             columns={weighed ? "weighed" : "requests"}
             heads={[
               t("admin.table.title"),

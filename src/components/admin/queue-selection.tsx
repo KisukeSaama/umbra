@@ -245,20 +245,27 @@ export function QueueSelectToggle() {
       variant="ghost"
       aria-pressed={active}
       aria-label={t("admin.queue.selectMode")}
+      title={t("admin.queue.selectMode")}
       className={cn(
         TOOL,
-        "aria-pressed:bg-foreground aria-pressed:text-background aria-pressed:[&_svg]:text-background",
+        "aria-pressed:bg-foreground aria-pressed:text-background aria-pressed:[&_svg]:text-background!",
       )}
       onClick={() => (active ? clear() : setActive(true))}
     >
       <FollowUpIcon />
-      <span className="hidden sm:inline">{t("admin.queue.selectMode")}</span>
+      <span className="hidden sm:max-lg:inline 2xl:inline">
+        {t("admin.queue.selectMode")}
+      </span>
     </Button>
   );
 }
 
-/** The box above the list that ticks, or unticks, every row of the page. */
-export function QueueSelectPage() {
+/**
+ * The box that ticks, or unticks, every row of the page. In the head of the
+ * table where there is one, over the boxes it answers for; on a line of its own
+ * above the list where there is not.
+ */
+export function QueueSelectPage({ head = false }: { head?: boolean }) {
   const t = useTranslator();
   const { active, rows, selected, setPage } = useSelection();
   if (!active) return null;
@@ -266,7 +273,13 @@ export function QueueSelectPage() {
   const some = selected.size > 0 && !all;
 
   return (
-    <label className="text-muted-foreground mb-3 flex w-fit cursor-pointer items-center gap-3.5 text-sm pointer-coarse:min-h-11">
+    <label
+      className={
+        head
+          ? "-m-3 flex cursor-pointer p-3"
+          : "text-muted-foreground mb-3 flex w-fit cursor-pointer items-center gap-3.5 text-sm xl:hidden pointer-coarse:min-h-11"
+      }
+    >
       <input
         type="checkbox"
         className="accent-primary size-4"
@@ -277,7 +290,9 @@ export function QueueSelectPage() {
         disabled={rows.size === 0}
         onChange={() => setPage(!all)}
       />
-      {t("admin.queue.selectPage")}
+      <span className={head ? "sr-only" : undefined}>
+        {t("admin.queue.selectPage")}
+      </span>
     </label>
   );
 }

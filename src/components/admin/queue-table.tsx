@@ -33,15 +33,21 @@ const COLUMNS = {
  * what lines them up whatever is in them. Where there is no room for columns
  * the same facts fold into one line under the title, and on a phone the
  * buttons take the width below.
+ *
+ * The names stay on screen with the rows, under the bar that sorts them: see
+ * `PinnedBar`.
  */
 export function QueueTable({
   columns,
   heads,
+  selectPage,
   children,
 }: {
   columns: keyof typeof COLUMNS;
   /** The names of the columns between the poster and the buttons. */
   heads: [main: string, ...facts: string[]];
+  /** The box that ticks the page, over the boxes of the rows. */
+  selectPage?: ReactNode;
   children: ReactNode;
 }) {
   const [main, ...facts] = heads;
@@ -55,9 +61,9 @@ export function QueueTable({
     >
       <div
         role="row"
-        className="text-muted-foreground bg-background border-border/70 sticky top-16 z-10 col-span-full hidden grid-cols-subgrid items-center border-b py-2.5 text-sm xl:grid"
+        className="text-muted-foreground in-data-bar-stuck:bg-background border-border/70 sticky top-[calc(4rem+var(--umbra-bar,0px))] z-10 col-span-full hidden grid-cols-subgrid items-center border-b py-2.5 text-sm xl:grid"
       >
-        <span aria-hidden />
+        <span className="flex min-h-5 items-center">{selectPage}</span>
         <span role="columnheader">{main}</span>
         {facts.map((name) => (
           <span

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { FilterLink, Filters } from "@/components/admin/filters";
 import { PageAction } from "@/components/admin/page-action";
+import { PinnedBar } from "@/components/admin/pinned-bar";
 import { SearchBox } from "@/components/admin/search-box";
 import { ShowRow } from "@/components/admin/series/show-row";
 import { TrackSeries } from "@/components/admin/track-series";
@@ -88,11 +89,19 @@ export default async function AdminSeriesPage({
   return (
     <>
       <PageAction>
+        <SearchBox
+          pathname={PATHNAME}
+          query={params.toString()}
+          search={name}
+          placeholder={t("admin.series.name")}
+          label={t("admin.series.find")}
+          className="w-full sm:w-64"
+        />
         <TrackSeries />
       </PageAction>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 pb-2">
-        <Filters label={t("admin.series.filter")}>
+      <PinnedBar className="flex flex-wrap items-center gap-x-4 gap-y-3 lg:py-2">
+        <Filters label={t("admin.series.filter")} className="mr-auto">
           {TRACKER_FILTERS.map((one) => (
             <FilterLink
               key={one}
@@ -104,26 +113,20 @@ export default async function AdminSeriesPage({
             </FilterLink>
           ))}
         </Filters>
-        <div className="flex min-w-0 flex-1 items-center gap-2 max-xl:basis-full xl:justify-end">
-          <SearchBox
-            pathname={PATHNAME}
-            query={params.toString()}
-            search={name}
-            placeholder={t("admin.series.name")}
-            label={t("admin.series.find")}
-          />
-          <Pagination
-            page={page}
-            pathname={PATHNAME}
-            params={params}
-            label={t("pagination.series")}
-            compact
-          />
-        </div>
-      </div>
+        <Pagination
+          page={page}
+          pathname={PATHNAME}
+          params={params}
+          label={t("pagination.series")}
+          compact
+        />
+      </PinnedBar>
 
       {/* The two anchors the page has always had: other screens link to them. */}
-      <div id="tasks" className="scroll-mt-36 space-y-10 lg:scroll-mt-24">
+      <div
+        id="tasks"
+        className="scroll-mt-36 space-y-10 lg:scroll-mt-[calc(5rem+var(--umbra-bar,3.75rem))]"
+      >
         {late.length > 0 ? (
           <ul className="divide-border/70 border-border/70 divide-y border-y">
             {rows(late)}
@@ -132,7 +135,7 @@ export default async function AdminSeriesPage({
         {quiet.length > 0 ? (
           <ul
             id="series"
-            className="grid scroll-mt-36 lg:scroll-mt-24 xl:grid-cols-2 xl:gap-x-12"
+            className="grid scroll-mt-36 lg:scroll-mt-[calc(5rem+var(--umbra-bar,3.75rem))] xl:grid-cols-2 xl:gap-x-12"
           >
             {rows(quiet)}
           </ul>

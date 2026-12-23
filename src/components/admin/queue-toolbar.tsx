@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 
 import { FilterLink, Filters } from "@/components/admin/filters";
 import { QueueOrderMenu } from "@/components/admin/queue-order";
+import { PageAction } from "@/components/admin/page-action";
+import { PinnedBar } from "@/components/admin/pinned-bar";
 import { SearchBox } from "@/components/admin/search-box";
 import { getI18n } from "@/lib/i18n/server";
 import {
@@ -38,8 +40,11 @@ const STAGE_KEYS = {
  * page is reached from where the reader already is, without scrolling past
  * every row first. The bar at the foot of the list stays for whoever did.
  *
- * Until the two fit side by side the stages take a line of their own, on a
- * phone whatever their counts, and what narrows or sorts them takes the next.
+ * The bar stays under the header while the rows go by, so a stage, an order or
+ * the next page is one press away from any row. It is kept to one line for that
+ * reason, which is why the search stands on the line of the section's name, as
+ * it does over the accounts; "/" reaches it from anywhere. Where one line is
+ * not enough, what sorts the stages goes under them.
  */
 export async function QueueToolbar({
   stage,
@@ -86,39 +91,45 @@ export async function QueueToolbar({
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-3 pb-2">
-      <Filters label={t("admin.queue.stages")}>
-        {stages.map((one) => (
-          <FilterLink
-            key={one}
-            href={href({ stage: one })}
-            active={one === stage}
-            count={counts[one] ?? 0}
-          >
-            {t(STAGE_KEYS[one])}
-          </FilterLink>
-        ))}
-      </Filters>
-
-      <div className="flex min-w-0 flex-1 items-center gap-2 max-2xl:basis-full 2xl:justify-end">
+    <>
+      <PageAction>
         <SearchBox
           pathname={pathname}
           query={params.toString()}
           search={search}
           placeholder={t("admin.queue.searchPlaceholder")}
           label={t("admin.queue.search")}
+          className="w-full sm:w-80 sm:max-w-none"
         />
-        <QueueOrderMenu
-          order={order}
-          hrefs={{
-            oldest: href({ order: "oldest" }),
-            recent: href({ order: "recent" }),
-            wanted: href({ order: "wanted" }),
-          }}
-        />
-        {select}
-        {pager}
-      </div>
-    </div>
+      </PageAction>
+
+      <PinnedBar className="flex flex-wrap items-center gap-x-4 gap-y-3 lg:py-2 xl:shadow-none!">
+        <Filters label={t("admin.queue.stages")} className="mr-auto">
+          {stages.map((one) => (
+            <FilterLink
+              key={one}
+              href={href({ stage: one })}
+              active={one === stage}
+              count={counts[one] ?? 0}
+            >
+              {t(STAGE_KEYS[one])}
+            </FilterLink>
+          ))}
+        </Filters>
+
+        <div className="flex min-w-0 items-center gap-2">
+          <QueueOrderMenu
+            order={order}
+            hrefs={{
+              oldest: href({ order: "oldest" }),
+              recent: href({ order: "recent" }),
+              wanted: href({ order: "wanted" }),
+            }}
+          />
+          {select}
+          {pager}
+        </div>
+      </PinnedBar>
+    </>
   );
 }

@@ -119,7 +119,7 @@ export function ShowRow({
         href={href}
         tabIndex={-1}
         aria-hidden
-        className={cn("self-start", !late && "row-span-2")}
+        className={cn(!late && "row-span-2 self-start")}
       >
         <Poster
           src={show.posterUrl}
