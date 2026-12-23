@@ -232,24 +232,24 @@ body:has([data-umbra-top="night"]) .umbra-header {
 
 /*
  * The night itself, over the whole page and not in a black area by day, which
- * keeps the plain black of the coat. The greys take a breath of the blue of a sky an
- * hour after sunset, so the page is an evening and not a switched-off screen.
+ * keeps the plain black of the coat. The same greys, a step lighter, so the page is
+ * an evening and not a switched-off screen, and the sky holds the colour.
  * The ink stays cream, like something read under a lamp.
  */
 html.dark,
 html.dark .dark,
 html.dark .umbra-paper,
 html.dark body:has([data-umbra-top="night"]) .umbra-header {
-  --background: oklch(0.18 0.012 268);
-  --card: oklch(0.23 0.014 268);
-  --popover: oklch(0.262 0.018 268);
-  --secondary: oklch(0.294 0.02 268);
-  --muted: oklch(0.294 0.02 268);
-  --muted-foreground: oklch(0.745 0.012 268);
-  --accent: oklch(0.324 0.023 268);
-  --border: oklch(0.9 0.035 268 / 13%);
-  --input: oklch(0.9 0.035 268 / 16%);
-  --field: oklch(0.59 0.018 268);
+  --background: oklch(0.188 0.003 10);
+  --card: oklch(0.236 0.003 10);
+  --popover: oklch(0.266 0.003 10);
+  --secondary: oklch(0.298 0.003 10);
+  --muted: oklch(0.298 0.003 10);
+  --muted-foreground: oklch(0.75 0.008 70);
+  --accent: oklch(0.33 0.003 10);
+  --border: oklch(0.95 0.008 80 / 13%);
+  --input: oklch(0.95 0.008 80 / 16%);
+  --field: oklch(0.595 0.007 60);
 }
 
 /*
@@ -288,39 +288,39 @@ html:not(.dark) .umbra-sun:not(.umbra-sky) {
 }
 
 /*
- * The same room after sunset: the blue grey of a late sky. The orange is never dimmed to
+ * The same room after sunset: the grey of a late sky. The orange is never dimmed to
  * cover ground, which would make it brown: it stays bright and small, the
  * collar along the slant, the button that matters, a glyph, a state.
  */
 html.dark .umbra-sun,
 html.dark body:has([data-umbra-top="sun"]) .umbra-header {
-  --background: oklch(0.205 0.018 268);
+  --background: oklch(0.212 0.003 10);
   --foreground: oklch(0.935 0.008 80);
-  --card: oklch(0.254 0.02 268);
+  --card: oklch(0.256 0.003 10);
   --card-foreground: oklch(0.935 0.008 80);
-  --popover: oklch(0.254 0.02 268);
+  --popover: oklch(0.256 0.003 10);
   --popover-foreground: oklch(0.935 0.008 80);
   --primary: oklch(0.735 0.155 57);
   --primary-foreground: oklch(0.19 0.006 45);
   --primary-ink: oklch(0.775 0.143 60);
-  --secondary: oklch(0.312 0.024 268);
+  --secondary: oklch(0.315 0.003 10);
   --secondary-foreground: oklch(0.935 0.008 80);
-  --muted: oklch(0.312 0.024 268);
-  --muted-foreground: oklch(0.765 0.013 268);
-  --accent: oklch(0.337 0.029 268);
+  --muted: oklch(0.315 0.003 10);
+  --muted-foreground: oklch(0.77 0.008 70);
+  --accent: oklch(0.342 0.003 10);
   --accent-foreground: oklch(0.935 0.008 80);
-  --border: oklch(0.9 0.035 268 / 14%);
-  --input: oklch(0.9 0.035 268 / 17%);
-  --field: oklch(0.605 0.02 268);
+  --border: oklch(0.95 0.008 80 / 14%);
+  --input: oklch(0.95 0.008 80 / 17%);
+  --field: oklch(0.61 0.007 60);
   --ring: oklch(0.775 0.143 60);
 }
 /* A black sheet lying in it would be a hole: at night it is the higher one. */
 html.dark .umbra-sun .umbra-night,
 html.dark .umbra-sun .umbra-paper {
-  --background: oklch(0.254 0.02 268);
-  --card: oklch(0.254 0.02 268);
-  --secondary: oklch(0.312 0.024 268);
-  --muted: oklch(0.312 0.024 268);
+  --background: oklch(0.256 0.003 10);
+  --card: oklch(0.256 0.003 10);
+  --secondary: oklch(0.315 0.003 10);
+  --muted: oklch(0.315 0.003 10);
 }
 
 @layer base {
@@ -388,7 +388,7 @@ html.dark .umbra-sun .umbra-paper {
     background-color: oklch(0.97 0.006 65);
   }
   html.dark:has([data-umbra-alone]) {
-    background-color: oklch(0.205 0.018 268);
+    background-color: oklch(0.212 0.003 10);
   }
   html {
     @apply font-sans;
@@ -669,7 +669,7 @@ html.dark .umbra-sun .umbra-paper {
     html.dark .umbra-sky::before {
       --words-end: 30%;
       opacity: 1;
-      filter: brightness(1.2);
+      filter: brightness(1.15) saturate(2.2) sepia(0.16) hue-rotate(-12deg);
     }
   }
   /*
@@ -719,7 +719,7 @@ html.dark .umbra-sun .umbra-paper {
   html.dark .umbra-sun.umbra-sky {
     background-image: radial-gradient(
       64rem 36rem at 78% 0,
-      oklch(0.6 0.022 268 / 26%),
+      oklch(0.62 0.022 45 / 20%),
       transparent 72%
     );
   }
@@ -727,12 +727,12 @@ html.dark .umbra-sun .umbra-paper {
     background-image:
       radial-gradient(
         70rem 44rem at 82% 26rem,
-        oklch(0.6 0.022 268 / 15%),
+        oklch(0.62 0.016 45 / 12%),
         transparent 70%
       ),
       radial-gradient(
         56rem 40rem at 0 58rem,
-        oklch(0.6 0.02 268 / 10%),
+        oklch(0.6 0.006 268 / 9%),
         transparent 70%
       );
     background-repeat: no-repeat;
@@ -746,8 +746,8 @@ html.dark .umbra-sun .umbra-paper {
       .umbra-sun .umbra-night
     ) {
     background-image:
-      linear-gradient(oklch(0.92 0.016 268 / 13%), transparent 1px),
-      linear-gradient(oklch(0.8 0.02 268 / 7%), transparent min(14rem, 100%));
+      linear-gradient(oklch(0.95 0.003 10 / 12%), transparent 1px),
+      linear-gradient(oklch(0.95 0.003 10 / 4%), transparent min(14rem, 100%));
   }
   /*
    * The landscape ends in its own mist. The colour of the area and its picture
@@ -761,7 +761,7 @@ html.dark .umbra-sun .umbra-paper {
     background:
       radial-gradient(
         64rem 16rem at 78% 0,
-        oklch(0.6 0.022 268 / 26%),
+        oklch(0.62 0.022 45 / 20%),
         transparent
       ),
       linear-gradient(var(--background) 45%, transparent 98%);
@@ -944,7 +944,7 @@ html.dark {
   color-scheme: dark;
   /* What is lit without being the thing to press: where you are, what can be
      asked for on each poster of a rail. Orange words on grey. */
-  --umbra-lit: oklch(0.297 0.026 268);
+  --umbra-lit: oklch(0.302 0.003 10);
   --umbra-lit-ink: oklch(0.775 0.143 60);
 }
 .dark {
