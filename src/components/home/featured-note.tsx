@@ -52,7 +52,7 @@ export function FeaturedNote({
   return (
     <article
       aria-labelledby="featured-note-title"
-      className="dark umbra-night dark:bg-card! flex min-w-0 flex-col overflow-hidden rounded-3xl sm:flex-row"
+      className="dark umbra-night umbra-notice flex min-w-0 flex-col overflow-hidden rounded-3xl sm:flex-row"
     >
       {image ? (
         <NoteImage
