@@ -2,7 +2,12 @@
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 
-import { createTranslator, type Locale, type Translator } from "@/lib/i18n";
+import {
+  createTranslator,
+  DEFAULT_SERVER_NAME,
+  type Locale,
+  type Translator,
+} from "@/lib/i18n";
 
 /**
  * Language for client components.
@@ -11,16 +16,24 @@ import { createTranslator, type Locale, type Translator } from "@/lib/i18n";
  * component has to guess or re-detect.
  */
 const LocaleContext = createContext<Locale>("en");
+/** The name of the Plex server, read from the environment on the server side. */
+const ServerNameContext = createContext(DEFAULT_SERVER_NAME);
 
 export function LocaleProvider({
   locale,
+  serverName,
   children,
 }: {
   locale: Locale;
+  serverName: string;
   children: ReactNode;
 }) {
   return (
-    <LocaleContext.Provider value={locale}>{children}</LocaleContext.Provider>
+    <LocaleContext.Provider value={locale}>
+      <ServerNameContext.Provider value={serverName}>
+        {children}
+      </ServerNameContext.Provider>
+    </LocaleContext.Provider>
   );
 }
 
@@ -30,5 +43,6 @@ export function useLocale(): Locale {
 
 export function useTranslator(): Translator {
   const locale = useLocale();
-  return useMemo(() => createTranslator(locale), [locale]);
+  const server = useContext(ServerNameContext);
+  return useMemo(() => createTranslator(locale, server), [locale, server]);
 }

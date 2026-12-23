@@ -22,6 +22,7 @@ export function WaitingList({
   names,
   title,
   lead,
+  brief = false,
 }: {
   /** In the order they came, so the first is whoever asked first. */
   names: string[];
@@ -29,6 +30,8 @@ export function WaitingList({
   title: string;
   /** Written before the names, and only when there are any. */
   lead?: string;
+  /** In a column: the first name and how many others, as a figure. */
+  brief?: boolean;
 }) {
   const t = useTranslator();
   if (names.length === 0) return null;
@@ -46,8 +49,22 @@ export function WaitingList({
     <>
       {lead}
       <Dialog>
-        <DialogTrigger className="hover:text-foreground focus-visible:ring-ring/50 rounded-sm underline-offset-3 outline-none hover:underline focus-visible:ring-3">
-          {t("admin.waitingOthers", { name: first, count: others.length })}
+        <DialogTrigger className="hover:text-foreground focus-visible:ring-ring/50 rounded-sm max-w-full truncate text-left underline-offset-3 outline-none hover:underline focus-visible:ring-3">
+          {brief ? (
+            <>
+              <span aria-hidden>
+                {first} +{others.length}
+              </span>
+              <span className="sr-only">
+                {t("admin.waitingOthers", {
+                  name: first,
+                  count: others.length,
+                })}
+              </span>
+            </>
+          ) : (
+            t("admin.waitingOthers", { name: first, count: others.length })
+          )}
         </DialogTrigger>
         <DialogContent>
           <DialogHeader>

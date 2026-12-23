@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, desc, eq, gt, lt, sql } from "drizzle-orm";
+import { and, desc, eq, lt, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { jobRuns, jobState } from "@/lib/db/schema";
@@ -41,6 +41,8 @@ import {
   summariseSeriesFailures,
   type RunFailure,
 } from "@/lib/jobs/failure";
+import { JOB_NAMES, type JobName } from "@/lib/jobs/names";
+import { paceOf } from "@/lib/jobs/pace";
 
 /**
  * Scheduled work.
@@ -50,18 +52,6 @@ import {
  * moment, so a missed schedule is caught up by the next pass rather than lost
  * (see `docs/architecture.md`).
  */
-
-export const JOB_NAMES = [
-  "library-sync",
-  "series-sync",
-  "episode-reconcile",
-  "storage-snapshot",
-  "storage-scan",
-  "taste-profile",
-  "membership-sweep",
-  "housekeeping",
-] as const;
-export type JobName = (typeof JOB_NAMES)[number];
 
 export type JobOutcome = {
   job: JobName;
@@ -297,30 +287,6 @@ async function closeStaleRuns(job: JobName | typeof SYNC_CYCLE) {
 }
 
 /**
- * Is a cycle under way?
- *
- * What the synchronisation page follows. Asked of the cycle rather than of its
- * steps, which leave a gap between one and the next where nothing is running
- * and the cycle is nonetheless far from over. A cycle left behind by a restart
- * goes quiet, and five minutes of silence is what keeps a crash from blocking
- * the button forever.
- */
-export async function syncCycleRunning(): Promise<boolean> {
-  const stale = new Date(Date.now() - STALE_AFTER_MS);
-  const [row] = await db()
-    .select({ count: sql<number>`count(*)::int` })
-    .from(jobRuns)
-    .where(
-      and(
-        eq(jobRuns.jobName, SYNC_CYCLE),
-        eq(jobRuns.status, "running"),
-        gt(jobRuns.heartbeatAt, stale),
-      ),
-    );
-  return (row?.count ?? 0) > 0;
-}
-
-/**
  * The disk walk, on demand.
  *
  * Same bookkeeping as the scheduled pass, because it is the same work: it
@@ -330,8 +296,7 @@ export async function syncCycleRunning(): Promise<boolean> {
 export async function runStorageScan(): Promise<JobOutcome> {
   return runJob("storage-scan", async (report) => {
     await recordStorageSnapshot();
-    const tree = await scanStorageTree(report);
-    return tree?.fileCount ?? 0;
+    return STEPS["storage-scan"](report);
   });
 }
 
@@ -367,11 +332,17 @@ async function due(job: JobName, hours: number): Promise<boolean> {
  *
  * Null when a cycle is already under way. Otherwise the row exists by the time
  * this resolves, and `finished` settles once the last step has.
+ *
+ * Given a step, it runs that one alone, and still holds the cycle's row while
+ * it does: the steps read what the ones before them wrote, so one of them
+ * halfway through under a whole cycle is the overlap the row exists to refuse.
  */
-export async function startSyncCycle(): Promise<{
+export async function startSyncCycle(only?: JobName): Promise<{
   finished: Promise<JobOutcome[]>;
 } | null> {
   await closeStaleRuns(SYNC_CYCLE);
+  // The disk walk can be under way without a cycle, from the storage page.
+  if (only && (await runningJob(only))) return null;
 
   const [run] = await db()
     .insert(jobRuns)
@@ -380,7 +351,7 @@ export async function startSyncCycle(): Promise<{
     .returning({ id: jobRuns.id });
   if (!run) return null;
 
-  return { finished: finishCycle(run.id) };
+  return { finished: finishCycle(run.id, only) };
 }
 
 /** One full cycle, awaited: what the scheduled route runs. */
@@ -395,12 +366,17 @@ export async function runSyncCycle(): Promise<JobOutcome[] | null> {
  * A step that fails says so on its own row and the cycle goes on; the cycle
  * itself only fails when something outside any step throws.
  */
-async function finishCycle(runId: string): Promise<JobOutcome[]> {
+async function finishCycle(
+  runId: string,
+  only?: JobName,
+): Promise<JobOutcome[]> {
   // The steps beat on their own rows; this is the cycle's, which also covers
   // the moments between two steps.
   const stopBeating = beat(runId, SYNC_CYCLE);
   try {
-    const outcomes = await runSteps();
+    const outcomes = only
+      ? [await runJob(only, STEPS[only])]
+      : await runSteps();
     await db()
       .update(jobRuns)
       .set({
@@ -426,6 +402,138 @@ async function finishCycle(runId: string): Promise<JobOutcome[]> {
 }
 
 /**
+ * What each step does, keyed so that one can be run on its own.
+ *
+ * The keys are a record, but the order is `JOB_NAMES`, which is the order they
+ * depend on each other in.
+ */
+const STEPS: Record<JobName, (report: Report) => Promise<number>> = {
+  "library-sync": async () => {
+    const { items, episodes } = await syncLibrary();
+    // Before anything reads presence: a re-cut the media server matched to
+    // nothing is not on the server as far as every rule below is concerned.
+    await linkUnmatchedCuts();
+    await linkSeriesToLibrary();
+    await closeRequestsPresentInLibrary();
+    // A title deleted since it arrived frees itself for the next ask.
+    await retireRequestsGoneFromLibrary();
+    await notifyArrivedRequests();
+    // A missing episode is answered by the index, so this is the pass that
+    // can watch it arrive.
+    await closeReportsSolvedByLibrary();
+    /*
+     * Posters, genres and scores come last and cannot fail the step.
+     *
+     * What this step stamps is the moment the index and the server agreed,
+     * which is what decides how long an answered ask speaks for the index
+     * (see `@/lib/domain/settled`). A poster that did not arrive has no
+     * business holding that stamp back, and holding it back is what would
+     * make an ask trusted for as long as the provider stayed unreachable.
+     */
+    try {
+      await enrichLibraryPosters();
+    } catch (error) {
+      console.warn("[jobs] library-sync enrichment skipped", error);
+    }
+    return items + episodes;
+  },
+
+  "series-sync": async () => {
+    // Accepting a series is what starts its tracking, and that call can fail
+    // while the decision stands. This is where those catch up.
+    await trackAcceptedSeries();
+
+    /*
+     * One series the provider no longer answers for must not hold back the
+     * others, so its failure is its own: the attempt is stamped, which sends
+     * it to the back of the queue for half a day, and the loop goes on. The
+     * step still fails, naming it, because only an administrator can decide
+     * what becomes of a series that is gone.
+     *
+     * A failure of the whole service is not one series' and is not caught
+     * here: a 429, a gateway refusal, a provider down or out of reach ends
+     * the loop and fails the step, and no series is stamped for it.
+     */
+    const due = await seriesDueForSync();
+    const { done, refused } = await eachInIsolation(
+      due,
+      (series) => syncSeriesEpisodes(series.id, series.providerId),
+      async (series, error) => {
+        console.warn(
+          `[jobs] series-sync skipped providerId=${series.providerId}`,
+          error,
+        );
+        await markSeriesSyncAttempted(series.id);
+      },
+    );
+    if (refused.length > 0)
+      throw new StepFailure(summariseSeriesFailures(refused, due.length));
+    return done;
+  },
+
+  "episode-reconcile": async () => {
+    const result = await reconcileEpisodes();
+    // Season and series reports read the calendar, so they can only settle
+    // once reconciliation has just refreshed it.
+    await closeReportsSolvedByCalendar();
+    await notifyResolvedReports();
+    return result.tasksOpened;
+  },
+
+  "storage-snapshot": async () => {
+    const snapshot = await recordStorageSnapshot();
+    return snapshot ? 1 : 0;
+  },
+
+  // What fills the disk.
+  "storage-scan": async (report) => {
+    const tree = await scanStorageTree(report);
+    return tree?.fileCount ?? 0;
+  },
+
+  /*
+   * Rebuilt from a rolling window on every run rather than accumulated. One
+   * account failing does not stop the others: a profile is a nicety, not a
+   * record.
+   */
+  "taste-profile": async () => {
+    const people = await accountsForTaste();
+    let refreshed = 0;
+    for (const person of people) {
+      try {
+        await refreshTasteProfile(person);
+        refreshed += 1;
+      } catch (error) {
+        console.warn("[jobs] taste profile skipped", error);
+      }
+    }
+    return refreshed;
+  },
+
+  /*
+   * Access follows the server, and this is the pass that says so between two
+   * sign-ins. Its own step, because it reaches plex.tv and must be able to fail
+   * on its own: a gateway that is down has nothing to do with the deletions
+   * below, and must not stop them.
+   */
+  "membership-sweep": async () => revokeDepartedMembers(),
+
+  /*
+   * Everything that grows without bound, and nothing else. It has its own step
+   * so a failed deletion shows up as a failed deletion, instead of hiding
+   * inside a run that was about something entirely different.
+   */
+  housekeeping: async () => {
+    let removed = await purgeNotifications();
+    removed += await purgeExpired();
+    // The visuals no note names any more: a note deleted, a picture
+    // replaced, or one dropped in the composer and never saved.
+    removed += await sweepOrphanUploads();
+    return removed;
+  },
+};
+
+/**
  * Every step, in dependency order.
  *
  * A failing step does not stop the others: a metadata provider being down must
@@ -433,166 +541,25 @@ async function finishCycle(runId: string): Promise<JobOutcome[]> {
  */
 async function runSteps(): Promise<JobOutcome[]> {
   const outcomes: JobOutcome[] = [];
-
-  outcomes.push(
-    await runJob("library-sync", async () => {
-      const { items, episodes } = await syncLibrary();
-      // Before anything reads presence: a re-cut the media server matched to
-      // nothing is not on the server as far as every rule below is concerned.
-      await linkUnmatchedCuts();
-      await linkSeriesToLibrary();
-      await closeRequestsPresentInLibrary();
-      // A title deleted since it arrived frees itself for the next ask.
-      await retireRequestsGoneFromLibrary();
-      await notifyArrivedRequests();
-      // A missing episode is answered by the index, so this is the pass that
-      // can watch it arrive.
-      await closeReportsSolvedByLibrary();
-      /*
-       * Posters, genres and scores come last and cannot fail the step.
-       *
-       * What this step stamps is the moment the index and the server agreed,
-       * which is what decides how long an answered ask speaks for the index
-       * (see `@/lib/domain/settled`). A poster that did not arrive has no
-       * business holding that stamp back, and holding it back is what would
-       * make an ask trusted for as long as the provider stayed unreachable.
-       */
-      try {
-        await enrichLibraryPosters();
-      } catch (error) {
-        console.warn("[jobs] library-sync enrichment skipped", error);
-      }
-      return items + episodes;
-    }),
-  );
-
-  outcomes.push(
-    await runJob("series-sync", async () => {
-      // Accepting a series is what starts its tracking, and that call can fail
-      // while the decision stands. This is where those catch up.
-      await trackAcceptedSeries();
-
-      /*
-       * One series the provider no longer answers for must not hold back the
-       * others, so its failure is its own: the attempt is stamped, which sends
-       * it to the back of the queue for half a day, and the loop goes on. The
-       * step still fails, naming it, because only an administrator can decide
-       * what becomes of a series that is gone.
-       *
-       * A failure of the whole service is not one series' and is not caught
-       * here: a 429, a gateway refusal, a provider down or out of reach ends
-       * the loop and fails the step, and no series is stamped for it.
-       */
-      const due = await seriesDueForSync();
-      const { done, refused } = await eachInIsolation(
-        due,
-        (series) => syncSeriesEpisodes(series.id, series.providerId),
-        async (series, error) => {
-          console.warn(
-            `[jobs] series-sync skipped providerId=${series.providerId}`,
-            error,
-          );
-          await markSeriesSyncAttempted(series.id);
-        },
-      );
-      if (refused.length > 0)
-        throw new StepFailure(summariseSeriesFailures(refused, due.length));
-      return done;
-    }),
-  );
-
-  outcomes.push(
-    await runJob("episode-reconcile", async () => {
-      const result = await reconcileEpisodes();
-      // Season and series reports read the calendar, so they can only settle
-      // once reconciliation has just refreshed it.
-      await closeReportsSolvedByCalendar();
-      await notifyResolvedReports();
-      return result.tasksOpened;
-    }),
-  );
-
-  outcomes.push(
-    await runJob("storage-snapshot", async () => {
-      const snapshot = await recordStorageSnapshot();
-      return snapshot ? 1 : 0;
-    }),
-  );
-
-  /*
-   * What fills the disk.
-   *
-   * Walking the volumes costs minutes, and the answer moves by the day rather
-   * than by the half hour, so the step is due on a clock of its own. It is a
-   * date compared against now like everything else here: a week of downtime
-   * costs one late walk, not seven.
-   *
-   * The question is asked out here rather than inside the step, and this is
-   * not a matter of taste: a step that returns without working returns a
-   * success, a success stamps `last_success_at`, and a stamp refreshed every
-   * half hour means the six hours never elapse. The walk then happened once
-   * and never again.
-   */
-  outcomes.push(
-    (await due("storage-scan", SCAN_INTERVAL_HOURS))
-      ? await runJob("storage-scan", async (report) => {
-          const tree = await scanStorageTree(report);
-          return tree?.fileCount ?? 0;
-        })
-      : { job: "storage-scan", items: 0, skipped: true },
-  );
-
-  /*
-   * Taste profiles.
-   *
-   * Rebuilt from a rolling window on every run rather than accumulated. One
-   * account failing does not stop the others: a profile is a nicety, not a
-   * record.
-   */
-  outcomes.push(
-    await runJob("taste-profile", async () => {
-      const people = await accountsForTaste();
-      let refreshed = 0;
-      for (const person of people) {
-        try {
-          await refreshTasteProfile(person);
-          refreshed += 1;
-        } catch (error) {
-          console.warn("[jobs] taste profile skipped", error);
-        }
-      }
-      return refreshed;
-    }),
-  );
-
-  /*
-   * Housekeeping.
-   *
-   * Everything that grows without bound, and nothing else. It has its own step
-   * so a failed deletion shows up as a failed deletion, instead of hiding
-   * inside a run that was about something entirely different.
-   */
-  /*
-   * Access follows the server, and this is the pass that says so between two
-   * sign-ins. Its own step, because it reaches plex.tv and must be able to fail
-   * on its own: a gateway that is down has nothing to do with the deletions
-   * below, and must not stop them.
-   */
-  outcomes.push(
-    await runJob("membership-sweep", async () => revokeDepartedMembers()),
-  );
-
-  outcomes.push(
-    await runJob("housekeeping", async () => {
-      let removed = await purgeNotifications();
-      removed += await purgeExpired();
-      // The visuals no note names any more: a note deleted, a picture
-      // replaced, or one dropped in the composer and never saved.
-      removed += await sweepOrphanUploads();
-      return removed;
-    }),
-  );
-
+  for (const job of JOB_NAMES) {
+    /*
+     * Walking the volumes costs minutes, and the answer moves by the day rather
+     * than by the half hour, so the step is due on a clock of its own. It is a
+     * date compared against now like everything else here: a week of downtime
+     * costs one late walk, not seven.
+     *
+     * The question is asked out here rather than inside the step, and this is
+     * not a matter of taste: a step that returns without working returns a
+     * success, a success stamps `last_success_at`, and a stamp refreshed every
+     * half hour means the six hours never elapse. The walk then happened once
+     * and never again.
+     */
+    if (job === "storage-scan" && !(await due(job, SCAN_INTERVAL_HOURS))) {
+      outcomes.push({ job, items: 0, skipped: true });
+      continue;
+    }
+    outcomes.push(await runJob(job, STEPS[job]));
+  }
   return outcomes;
 }
 
@@ -629,67 +596,177 @@ async function purgeExpired(): Promise<number> {
   return removed;
 }
 
+/** How many of its last runs a step is read on. */
+export const HISTORY_RUNS = 12;
+
+export type JobRun = {
+  status: "running" | "success" | "failure";
+  startedAt: Date;
+  finishedAt: Date | null;
+  /** What it went through: titles, episodes, files, rows deleted. */
+  items: number;
+  /** Why it failed, as a key the page words and its detail. */
+  error: RunFailure | null;
+};
+
 export type JobStatusRow = {
   jobName: JobName;
-  lastSuccessAt: Date | null;
-  lastStatus: string | null;
-  lastRunAt: Date | null;
-  /** Why the last run failed, as a key the page words and its detail. */
-  lastError: RunFailure | null;
-  /** How long the last run took, in milliseconds, when it finished. */
-  lastDurationMs: number | null;
-  /** What the last run went through: titles, episodes, files, rows deleted. */
-  lastItems: number | null;
+  running: boolean;
   /** Where the step is, while it is still running. Null the rest of the time. */
   progress: JobProgress | null;
+  /** The last run that ended, whichever way. */
+  last: JobRun | null;
+  /** When it started failing. Null when its last run went well. */
+  failingSince: Date | null;
+  /** The last runs, newest first, the one under way included. */
+  runs: JobRun[];
+};
+
+export type SyncStatus = {
+  /** In the order they run. */
+  steps: JobStatusRow[];
+  /** The cycle on its feet, or the step started alone. */
+  cycle: { startedAt: Date } | null;
+  /** When the last whole pass ended. */
+  lastPassAt: Date | null;
+  nextPassAt: Date | null;
+  /** Passes were regular and have stopped coming. */
+  stalled: boolean;
 };
 
 /**
  * What the synchronisation page shows.
  *
- * The last run of each step, asked for as such. Reading the last fifty rows and
- * picking through them is not the same thing: a cycle writes one row per step
- * every half hour, so fifty rows is about three hours, and the disk walk runs
- * every six. Half the time its card would have no last run, no duration and no
- * count, for a step that had not come round yet.
+ * The last runs of each step, asked for step by step. Reading the last hundred
+ * rows and picking through them is not the same thing: a cycle writes one row
+ * per step every half hour and the disk walk runs every six, so half the time
+ * its line would be empty for a step that had not come round yet.
+ *
+ * A step run on its own holds the cycle's row too and counts one, so those are
+ * left out: a pass is one that went through all of them.
  */
-export async function jobStatus(): Promise<JobStatusRow[]> {
-  const states = await db().select().from(jobState);
-  const lastRuns = await db().execute<{
-    job_name: string;
-    status: string;
-    started_at: Date;
-    finished_at: Date | null;
-    items_processed: number;
-    error: string | null;
-  }>(sql`
-    SELECT DISTINCT ON (job_name)
-           job_name, status, started_at, finished_at, items_processed, error
-      FROM job_run
-     ORDER BY job_name, started_at DESC
-  `);
+export async function syncStatus(now = new Date()): Promise<SyncStatus> {
+  const [states, rows] = await Promise.all([
+    db().select().from(jobState),
+    db().execute<{
+      job_name: string;
+      status: JobRun["status"];
+      started_at: string | Date;
+      finished_at: string | Date | null;
+      heartbeat_at: string | Date;
+      items_processed: number;
+      error: string | null;
+      failing_since: string | Date | null;
+    }>(sql`
+      SELECT r.job_name, r.status, r.started_at, r.finished_at, r.heartbeat_at,
+             r.items_processed, r.error, f.failing_since
+        FROM unnest(${sql.param([...JOB_NAMES, SYNC_CYCLE])}::text[]) AS n(job_name)
+       CROSS JOIN LATERAL (
+         SELECT * FROM job_run j
+          WHERE j.job_name = n.job_name
+            AND NOT (j.job_name = ${SYNC_CYCLE} AND j.status = 'success'
+                     AND j.items_processed = 1)
+          ORDER BY j.started_at DESC
+          LIMIT ${HISTORY_RUNS}
+       ) AS r
+       CROSS JOIN LATERAL (
+         SELECT min(j.started_at) AS failing_since FROM job_run j
+          WHERE j.job_name = n.job_name
+            AND j.status = 'failure'
+            AND j.started_at > coalesce(
+                  (SELECT max(s.started_at) FROM job_run s
+                    WHERE s.job_name = n.job_name AND s.status = 'success'),
+                  '-infinity')
+       ) AS f
+       ORDER BY r.started_at DESC
+    `),
+  ]);
 
-  return JOB_NAMES.map((jobName) => {
+  const history = new Map<string, JobRun[]>();
+  const failing = new Map<string, Date>();
+  for (const row of rows) {
+    // Gone quiet: whatever was doing this was interrupted. The next cycle
+    // closes the row, the page says so already.
+    const lost =
+      row.status === "running" &&
+      now.getTime() - new Date(row.heartbeat_at).getTime() > STALE_AFTER_MS;
+    const runs = history.get(row.job_name) ?? [];
+    runs.push({
+      status: lost ? "failure" : row.status,
+      startedAt: new Date(row.started_at),
+      finishedAt: row.finished_at ? new Date(row.finished_at) : null,
+      items: row.items_processed,
+      error: lost
+        ? { key: "admin.jobs.failure.interrupted" }
+        : decodeFailure(row.error),
+    });
+    history.set(row.job_name, runs);
+    const since = row.failing_since ?? (lost ? row.started_at : null);
+    if (since) failing.set(row.job_name, new Date(since));
+  }
+
+  const steps = JOB_NAMES.map((jobName): JobStatusRow => {
+    const runs = history.get(jobName) ?? [];
+    const running = runs[0]?.status === "running";
     const state = states.find((row) => row.jobName === jobName);
-    const run = lastRuns.find((row) => row.job_name === jobName);
     return {
       jobName,
-      lastSuccessAt: state?.lastSuccessAt ?? null,
-      lastStatus: run?.status ?? null,
-      lastRunAt: run?.started_at ?? null,
-      lastError: decodeFailure(run?.error ?? null),
-      lastDurationMs:
-        run?.finished_at && run.started_at
-          ? new Date(run.finished_at).getTime() -
-            new Date(run.started_at).getTime()
-          : null,
-      lastItems: run?.items_processed ?? null,
+      running,
       // The note only means anything while the step is on its feet: a cursor
       // left behind by a run that ended is stale, not progress.
-      progress:
-        run?.status === "running"
-          ? ((state?.cursor as JobProgress | null) ?? null)
-          : null,
+      progress: running
+        ? ((state?.cursor as JobProgress | null | undefined) ?? null)
+        : null,
+      last: runs.find((run) => run.status !== "running") ?? null,
+      failingSince: failing.get(jobName) ?? null,
+      runs,
     };
   });
+
+  const cycles = history.get(SYNC_CYCLE) ?? [];
+  const passes = cycles.filter((run) => run.status !== "running");
+  // The library step runs in every pass, so it stands in for the cycles until
+  // there are enough of those to read a rhythm from.
+  const library = steps[0].runs.filter((run) => run.status !== "running");
+  const beats = passes.length > 3 ? passes : library;
+  const pace = paceOf(
+    beats.map((run) => run.startedAt),
+    now,
+  );
+  return {
+    steps,
+    cycle: cycles[0]?.status === "running" ? cycles[0] : null,
+    lastPassAt: (passes[0] ?? library[0])?.finishedAt ?? null,
+    nextPassAt: pace.nextAt,
+    stalled: pace.stalled,
+  };
+}
+
+/**
+ * Each step in two facts, for the line the desk gives the synchronisation: is
+ * it on its feet, and when did it last work.
+ */
+export async function jobStatus(): Promise<
+  {
+    jobName: JobName;
+    lastStatus: JobRun["status"] | null;
+    lastSuccessAt: Date | null;
+  }[]
+> {
+  const [states, latest] = await Promise.all([
+    db().select().from(jobState),
+    db()
+      .selectDistinctOn([jobRuns.jobName], {
+        jobName: jobRuns.jobName,
+        status: jobRuns.status,
+      })
+      .from(jobRuns)
+      .orderBy(jobRuns.jobName, desc(jobRuns.startedAt)),
+  ]);
+  return JOB_NAMES.map((jobName) => ({
+    jobName,
+    lastStatus: latest.find((run) => run.jobName === jobName)?.status ?? null,
+    lastSuccessAt:
+      states.find((state) => state.jobName === jobName)?.lastSuccessAt ?? null,
+  }));
 }

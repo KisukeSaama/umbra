@@ -1,6 +1,6 @@
 import "server-only";
 
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { isUniqueViolation } from "@/lib/db/errors";
@@ -31,7 +31,6 @@ export type SearchSiteInput = {
   url: string;
   queryParam: string;
   params: SearchSiteParam[];
-  position: number;
   enabled: boolean;
 };
 
@@ -66,7 +65,11 @@ export async function createSearchSite(input: SearchSiteInput) {
   try {
     const [row] = await db()
       .insert(searchSites)
-      .values(normalise(input))
+      .values({
+        ...normalise(input),
+        // Last in line: the site already on every button keeps its place.
+        position: sql`(SELECT coalesce(max(position), -1) + 1 FROM search_site)`,
+      })
       .returning({ id: searchSites.id });
     return row;
   } catch (error) {
@@ -95,6 +98,39 @@ export async function updateSearchSite(
   }
   if (!row) throw new NotFoundError("error.searchSiteNotFound");
   return row;
+}
+
+/**
+ * Puts the sites in this order.
+ *
+ * The whole order is written at once, in one statement, rather than one
+ * position at a time: two sites holding the same number would fall back on
+ * their names, and the button in the queues would change without anybody
+ * having moved it. A site the list does not name, added meanwhile from another
+ * screen, goes after the ones it does.
+ */
+export async function reorderSearchSites(ids: string[]) {
+  const listed = sql.join(
+    ids.map((id, index) => sql`(${id}::uuid, ${index}::int)`),
+    sql`, `,
+  );
+  await db().execute(sql`
+    WITH listed (id, place) AS (VALUES ${listed}),
+         ranked AS (
+           SELECT site.id,
+                  row_number() OVER (
+                    ORDER BY listed.place NULLS LAST, site.position, site.name
+                  )::int - 1 AS place
+             FROM search_site AS site
+             LEFT JOIN listed ON listed.id = site.id
+         )
+    UPDATE search_site AS site
+       SET position = ranked.place, updated_at = now()
+      FROM ranked
+     WHERE ranked.id = site.id
+       AND site.position <> ranked.place
+  `);
+  return { ok: true };
 }
 
 export async function deleteSearchSite(id: string) {

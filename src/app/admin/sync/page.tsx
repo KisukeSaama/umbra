@@ -3,181 +3,268 @@ import type { Metadata } from "next";
 import { ActionButton } from "@/components/admin/action-button";
 import { AutoRefresh } from "@/components/admin/auto-refresh";
 import { formatDuration } from "@/components/admin/duration";
-import {
-  CheckCircleIcon,
-  ClockIcon,
-  ErrorCircleIcon,
-  SpinnerIcon,
-} from "@/components/icons";
-import { Card, CardContent } from "@/components/ui/card";
+import { AdminArea } from "@/components/admin/area";
+import { BIG_BUTTON, PageAction } from "@/components/admin/page-action";
+import { Headline } from "@/components/admin/sync/headline";
+import { RunTicks } from "@/components/admin/sync/run-ticks";
+import { when } from "@/components/admin/sync/when";
+import { SpinnerIcon } from "@/components/icons";
 import { requireStaffPage } from "@/lib/auth/session";
 import { formatBytes, formatDateTime } from "@/lib/format";
-import type { TranslationKey } from "@/lib/i18n";
+import type { Locale, Translator } from "@/lib/i18n";
 import { getI18n, getTranslator } from "@/lib/i18n/server";
-import { jobStatus, syncCycleRunning, type JobStatusRow } from "@/lib/jobs";
+import { syncStatus, type JobProgress, type JobStatusRow } from "@/lib/jobs";
+import { cn } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslator();
   return { title: t("meta.admin", { section: t("admin.nav.sync") }) };
 }
 
+/** A pass takes minutes, and its steps seconds. */
+const WORKING_REFRESH_MS = 2500;
+/** At rest only the "18 min ago" moves. */
+const RESTING_REFRESH_MS = 60_000;
+
+type Words = { t: Translator; locale: Locale; now: Date };
+
 /**
  * Synchronisation.
  *
- * Job names and timestamps answer a question only the person who wrote them
- * could ask. What an administrator wants to know is plainer: what does this
- * machine do on its own, did it work, and when.
+ * Did it work, when is the next one, what is broken: one sentence answers, the
+ * step that fails is open under it, and the others are lines of one table that
+ * is read down a column at a time. The sentence stands on black, the one place
+ * of the page, and turns red only for a failure.
  *
- * So every step is named in words, says what it is for, and reports its last
- * attempt as a sentence. The identifier stays, small and in monospace, because
- * it is what appears in the logs.
- *
- * Nothing here is an uptime indicator: if this page answered, Umbra is up.
+ * The marks at the end of a line are the runs of that step. Nothing here is an
+ * uptime indicator: if this page answered, Umbra is up.
  */
 export default async function AdminSyncPage() {
   await requireStaffPage();
   const { t, locale } = await getI18n();
-  const [jobs, cycling] = await Promise.all([jobStatus(), syncCycleRunning()]);
-  const failing = jobs.filter((job) => job.lastStatus === "failure");
-  // The cycle covers the gaps between its steps; a step running on its own,
-  // the disk walk started from the storage page, counts as well.
-  const working = cycling || jobs.some((job) => job.lastStatus === "running");
+  const now = new Date();
+  const status = await syncStatus(now);
+  const words = { t, locale, now };
+
+  const cycling = status.cycle !== null;
+  const running = status.steps.find((step) => step.running);
+  const failing = status.steps.filter((step) => step.failingSince);
+  const healthy = status.steps.filter((step) => !step.failingSince);
 
   return (
     <>
-      {/* A cycle takes minutes. Left open, or opened again halfway through,
-          this page follows it rather than freezing on the moment it was
-          rendered. */}
-      <AutoRefresh active={working} />
+      {/* Left open, or opened again halfway through, the page follows the work
+          rather than freezing on the moment it was rendered. */}
+      <AutoRefresh
+        active
+        everyMs={cycling || running ? WORKING_REFRESH_MS : RESTING_REFRESH_MS}
+      />
 
-      <Card>
-        <CardContent className="flex flex-wrap items-center justify-between gap-4">
-          <p className="text-muted-foreground max-w-prose text-sm">
-            {t("admin.sync.explain")}
-          </p>
-          <ActionButton url="/api/admin/jobs/run" method="POST" size="sm">
-            {t("admin.jobs.runNow")}
+      <AdminArea tone="night">
+        <PageAction>
+          <ActionButton
+            url="/api/admin/jobs/run"
+            method="POST"
+            size="lg"
+            // Trying again what fails comes first, and is the orange one.
+            variant={failing.length > 0 ? "secondary" : "default"}
+            disabled={cycling}
+            className={BIG_BUTTON}
+          >
+            {cycling ? <SpinnerIcon /> : null}
+            {t(cycling ? "admin.jobs.running" : "admin.jobs.runNow")}
           </ActionButton>
-        </CardContent>
-      </Card>
+        </PageAction>
 
-      {failing.length > 0 ? (
-        <p className="bg-destructive/10 text-destructive rounded-xl px-4 py-3 text-sm">
-          {t("admin.sync.failing", { count: failing.length })}
-        </p>
-      ) : null}
+        <Headline
+          status={status}
+          progress={running ? progressWords(running.progress, t, locale) : null}
+          {...words}
+        />
 
-      <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
-        {jobs.map((job) => (
-          <JobCard key={job.jobName} job={job} locale={locale} t={t} />
+        {failing.length > 0 ? (
+          <ul className="divide-border border-border mt-10 divide-y border-t">
+            {failing.map((step) => (
+              <FailingStep
+                key={step.jobName}
+                step={step}
+                // Alone, its effect is already the sentence above.
+                effect={failing.length > 1 || status.stalled}
+                blocked={cycling}
+                {...words}
+              />
+            ))}
+          </ul>
+        ) : null}
+      </AdminArea>
+
+      <ul className="divide-border/70 border-border/70 divide-y border-y">
+        {healthy.map((step) => (
+          <StepLine
+            key={step.jobName}
+            step={step}
+            // Not reached yet by the pass under way.
+            waiting={
+              running !== undefined &&
+              cycling &&
+              !step.running &&
+              !(step.last && step.last.startedAt >= status.cycle!.startedAt) &&
+              status.steps.indexOf(step) > status.steps.indexOf(running)
+            }
+            {...words}
+          />
         ))}
-      </div>
+      </ul>
     </>
   );
 }
 
-function JobCard({
-  job,
-  locale,
+/** One step that works: its name, what it did, when, how long, its past. */
+function StepLine({
+  step,
+  waiting,
   t,
-}: {
-  job: JobStatusRow;
-  locale: "en" | "fr";
-  t: (key: TranslationKey, values?: Record<string, string | number>) => string;
-}) {
+  locale,
+  now,
+}: Words & { step: JobStatusRow; waiting: boolean }) {
+  const { jobName, last, running, progress } = step;
   return (
-    <Card className="gap-2">
-      <CardContent className="space-y-2">
-        <div className="flex items-start gap-2">
-          <JobState status={job.lastStatus} />
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium">
-              {t(`admin.job.${job.jobName}` as TranslationKey)}
-            </p>
-            <p className="text-muted-foreground text-xs">
-              {t(`admin.job.${job.jobName}.hint` as TranslationKey)}
-            </p>
-          </div>
-        </div>
-
-        {/* A step on its feet says where it is rather than what it did last
-            time: the last success is history the moment a new run starts. */}
-        {job.lastStatus === "running" ? (
-          <p className="text-primary text-sm">
-            {t("admin.jobs.status.running")}
-            {job.progress ? (
-              <span className="text-muted-foreground">
-                {" · "}
-                {t("admin.jobs.items", { count: job.progress.items })}
-                {job.progress.bytes
-                  ? ` · ${formatBytes(job.progress.bytes, locale)}`
-                  : ""}
-                {job.progress.where ? ` · ${job.progress.where}` : ""}
-              </span>
-            ) : null}
-          </p>
+    <li
+      className={cn(
+        "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-0.5 py-3.5 transition-opacity duration-300 sm:min-h-14 xl:grid-cols-[14rem_minmax(0,1fr)_7rem_4.5rem_auto]",
+        waiting && "opacity-50",
+      )}
+    >
+      <p className="text-base font-medium" title={jobName}>
+        {t(`admin.job.${jobName}`)}
+      </p>
+      <p
+        className={cn(
+          "text-sm max-xl:row-start-2",
+          !running && "text-muted-foreground xl:text-foreground",
+        )}
+      >
+        {running ? (
+          <span className="text-primary inline-flex items-center gap-2">
+            <SpinnerIcon className="size-4" />
+            {progressWords(progress, t, locale) ?? t("admin.jobs.running")}
+          </span>
+        ) : last ? (
+          outcome(step, t, locale)
+        ) : (
+          t("admin.jobs.never")
+        )}
+      </p>
+      <p className="text-muted-foreground text-right text-sm tabular-nums max-xl:row-start-2">
+        {last ? (
+          <time
+            dateTime={last.startedAt.toISOString()}
+            title={formatDateTime(last.startedAt, locale)}
+          >
+            {when(last.startedAt, t, locale, now)}
+          </time>
         ) : null}
-
-        <p className="text-muted-foreground text-sm">
-          {job.lastSuccessAt ? (
-            <>
-              {t("admin.jobs.lastSuccess")}{" "}
-              <span className="text-foreground tabular-nums">
-                {formatDateTime(job.lastSuccessAt, locale)}
-              </span>
-            </>
-          ) : (
-            t("admin.jobs.never")
-          )}
-        </p>
-
-        {job.lastItems !== null || job.lastDurationMs !== null ? (
-          <p className="text-muted-foreground text-xs tabular-nums">
-            {[
-              job.lastItems !== null
-                ? t("admin.jobs.items", { count: job.lastItems })
-                : null,
-              job.lastDurationMs !== null
-                ? t("admin.jobs.took", {
-                    value: formatDuration(job.lastDurationMs, t),
-                  })
-                : null,
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-        ) : null}
-
-        {/* Worded here, in the reader's language; the technical detail stays
-            as recorded, in monospace, because it is what matches the logs. */}
-        {job.lastError ? (
-          <div className="bg-destructive/10 text-destructive space-y-1 rounded-lg px-2.5 py-2 text-xs break-words">
-            <p>{t(job.lastError.key, job.lastError.values)}</p>
-            {job.lastError.detail ? (
-              <p className="font-mono">{job.lastError.detail}</p>
-            ) : null}
-          </div>
-        ) : null}
-
-        <p className="text-muted-foreground font-mono text-xs">{job.jobName}</p>
-      </CardContent>
-    </Card>
+      </p>
+      <p className="text-muted-foreground text-right text-sm tabular-nums max-xl:hidden">
+        {last?.finishedAt ? took(last, t) : null}
+      </p>
+      <div className="flex justify-end max-xl:col-start-2 max-xl:row-start-1">
+        <RunTicks runs={step.runs} t={t} locale={locale} />
+      </div>
+    </li>
   );
 }
 
-/**
- * How the last attempt went, as a glyph.
- *
- * Written as a component rather than as a function returning one, so the same
- * element type survives a re-render instead of being remounted every time the
- * card is drawn.
- */
-function JobState({ status }: { status: string | null }) {
-  if (status === "failure")
-    return <ErrorCircleIcon className="text-destructive mt-0.5" />;
-  if (status === "running")
-    return <SpinnerIcon className="text-muted-foreground mt-0.5" />;
-  if (status === "success")
-    return <CheckCircleIcon className="text-primary mt-0.5" />;
-  return <ClockIcon className="text-muted-foreground mt-0.5" />;
+/** One that does not: since when, why, and the way to try it again. */
+function FailingStep({
+  step,
+  effect,
+  blocked,
+  t,
+  locale,
+}: Words & { step: JobStatusRow; effect: boolean; blocked: boolean }) {
+  const { jobName, last, failingSince, running } = step;
+  return (
+    <li className="grid gap-x-8 gap-y-4 py-6 sm:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[15rem_minmax(0,1fr)_auto]">
+      <div className="space-y-1">
+        <p className="umbra-heading-3" title={jobName}>
+          {t(`admin.job.${jobName}`)}
+        </p>
+        {failingSince ? (
+          <p className="text-muted-foreground text-sm">
+            {t("admin.sync.failingSince", {
+              when: formatDateTime(failingSince, locale),
+            })}
+          </p>
+        ) : null}
+      </div>
+      <div className="min-w-0 space-y-1.5 sm:max-lg:row-start-2">
+        {effect ? (
+          <p className="text-destructive text-base font-medium">
+            {t(`admin.job.${jobName}.effect`)}
+          </p>
+        ) : null}
+        {last?.error ? (
+          <p className="max-w-[62ch] text-base text-pretty">
+            {t(last.error.key, last.error.values)}
+          </p>
+        ) : null}
+        {/* As recorded: it is what matches the logs. */}
+        {last?.error?.detail ? (
+          <p className="text-muted-foreground font-mono text-xs break-words">
+            {last.error.detail}
+          </p>
+        ) : null}
+      </div>
+      <div className="flex items-center justify-between gap-4 sm:max-lg:row-span-2 sm:flex-col sm:items-end">
+        <RunTicks runs={step.runs} t={t} locale={locale} />
+        <ActionButton
+          url="/api/admin/jobs/run"
+          method="POST"
+          body={{ job: jobName }}
+          size="lg"
+          disabled={blocked || running}
+          className={BIG_BUTTON}
+        >
+          {running ? <SpinnerIcon /> : null}
+          {t(running ? "admin.jobs.running" : "admin.sync.retry")}
+        </ActionButton>
+      </div>
+    </li>
+  );
+}
+
+function took(run: NonNullable<JobStatusRow["last"]>, t: Translator) {
+  return formatDuration(run.finishedAt!.getTime() - run.startedAt.getTime(), t);
+}
+
+/** What the last run did, in the words of that step. */
+function outcome(
+  { jobName, last }: JobStatusRow,
+  t: Translator,
+  locale: Locale,
+) {
+  const items = last?.items ?? 0;
+  return items === 0
+    ? t(`admin.job.${jobName}.none`)
+    : t(`admin.job.${jobName}.done`, {
+        count: items,
+        value: new Intl.NumberFormat(locale).format(items),
+      });
+}
+
+/** Where a step is. Only the disk walk has much to say about it. */
+function progressWords(
+  progress: JobProgress | null,
+  t: Translator,
+  locale: Locale,
+): string | null {
+  if (!progress) return null;
+  return [
+    t("admin.storage.scanProgress", { count: progress.items }),
+    progress.bytes ? formatBytes(progress.bytes, locale) : null,
+    progress.where,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }

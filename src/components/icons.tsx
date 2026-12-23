@@ -16,34 +16,42 @@ import {
   CircleNotch,
   Clock,
   Compass,
+  Detective,
   DiceFive,
+  DotsThree,
   File,
   FilmSlate,
   Flag,
   FolderSimple,
+  Ghost,
   HandHeart,
   HardDrives,
+  Heart,
   House,
   ImageSquare,
   Info,
+  LinkSimple,
   List,
+  ListBullets,
   ListChecks,
   MagnifyingGlass,
+  MaskSad,
   Megaphone,
-  Monitor,
+  Mountains,
   NotePencil,
-  Moon,
   Play,
   PushPin,
   Plus,
+  RocketLaunch,
   Scissors,
   SignOut,
+  SmileyWink,
   Sparkle,
   SquaresFour,
+  Stack,
   Star,
-  Sun,
-  TextAa,
   Television,
+  TextB,
   ThumbsDown,
   ThumbsUp,
   Trash,
@@ -52,7 +60,6 @@ import {
   UserCircle,
   Users,
   Warning,
-  Wrench,
   X,
   XCircle,
 } from "@phosphor-icons/react/dist/ssr";
@@ -104,10 +111,6 @@ export const ArrowUpIcon = icon(ArrowUp, "bold");
 export const CloseIcon = icon(X, "bold");
 export const SignOutIcon = icon(SignOut, "regular");
 export const PersonIcon = icon(UserCircle);
-export const SunIcon = icon(Sun, "regular");
-export const TextSizeIcon = icon(TextAa, "regular");
-export const MoonIcon = icon(Moon, "regular");
-export const DisplayIcon = icon(Monitor, "regular");
 export const AnnounceIcon = icon(Megaphone);
 export const DiskIcon = icon(HardDrives);
 export const ExternalLinkIcon = icon(ArrowSquareOut, "regular");
@@ -122,7 +125,6 @@ export const CompassIcon = icon(Compass);
 export const HouseIcon = icon(House);
 export const FollowUpIcon = icon(ListChecks);
 export const SparkleIcon = icon(Sparkle);
-export const MovieIcon = icon(FilmSlate);
 export const SeriesIcon = icon(Television);
 export const PollIcon = icon(ChartBar);
 export const DashboardIcon = icon(SquaresFour);
@@ -131,13 +133,13 @@ export const AccountsIcon = icon(Users);
 export const SyncIcon = icon(ArrowsClockwise, "regular");
 export const MenuIcon = icon(List, "regular");
 export const PlusIcon = icon(Plus, "bold");
+export const MoreIcon = icon(DotsThree, "bold");
 export const TrashIcon = icon(Trash, "regular");
 export const FolderIcon = icon(FolderSimple, "regular");
 export const FileIcon = icon(File, "regular");
 export const PlayIcon = icon(Play, "fill");
 export const CutIcon = icon(Scissors);
 export const ClockIcon = icon(Clock, "regular");
-export const WrenchIcon = icon(Wrench);
 export const HandHeartIcon = icon(HandHeart);
 export const ThumbsUpIcon = icon(ThumbsUp, "regular");
 export const ThumbsDownIcon = icon(ThumbsDown, "regular");
@@ -148,6 +150,22 @@ export const NoteIcon = icon(NotePencil, "regular");
 export const ImageIcon = icon(ImageSquare);
 export const PinIcon = icon(PushPin, "regular");
 export const UploadIcon = icon(UploadSimple, "regular");
+export const BoldIcon = icon(TextB, "bold");
+export const BulletsIcon = icon(ListBullets, "regular");
+export const LinkIcon = icon(LinkSimple, "regular");
+
+/* The answers of the picker, drawn large on a card, so they are filled. */
+export const ShortIcon = icon(Clock, "fill");
+export const LongIcon = icon(Stack, "fill");
+export const MovieIcon = icon(FilmSlate, "fill");
+export const TelevisionIcon = icon(Television, "fill");
+export const ComedyIcon = icon(SmileyWink, "fill");
+export const ThrillerIcon = icon(Detective, "fill");
+export const HorrorIcon = icon(Ghost, "fill");
+export const AdventureIcon = icon(Mountains, "fill");
+export const RomanceIcon = icon(Heart, "fill");
+export const SpaceIcon = icon(RocketLaunch, "fill");
+export const DramaIcon = icon(MaskSad, "fill");
 
 /** Waiting. The only icon that carries motion. */
 export function SpinnerIcon({ className, ...props }: IconProps) {

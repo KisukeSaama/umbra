@@ -16,7 +16,6 @@ const schema = z.object({
   url: z.string().min(1).max(500).optional(),
   queryParam: z.string().min(1).max(60).optional(),
   params: z.array(param).max(20).optional(),
-  position: z.number().int().min(0).max(999).optional(),
   enabled: z.boolean().optional(),
 });
 

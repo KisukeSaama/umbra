@@ -7,7 +7,7 @@ import { request, requestError } from "@/components/client-api";
 import { ThumbsDownIcon, ThumbsUpIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import type { ReactionValue } from "@/lib/db/schema";
-import { useLocale, useTranslator } from "@/lib/i18n/client";
+import { useTranslator } from "@/lib/i18n/client";
 import {
   applyReaction,
   nextReaction,
@@ -16,7 +16,11 @@ import {
 import { cn } from "@/lib/utils";
 
 /**
- * A thumb up and a thumb down under a note, each with its count.
+ * A thumb up and a thumb down under a note, each with its count once it has
+ * one: a zero beside a thumb only says that nobody cared.
+ *
+ * Quiet on purpose. It is the least a member can say back, so it stands beside
+ * the note as two glyphs rather than as two more buttons.
  *
  * The numbers move as soon as a thumb is pressed and fall back if the server
  * refuses. Who pressed what is never shown here: members read counts only.
@@ -29,7 +33,6 @@ export function AnnouncementReactions({
   reactions: ReactionTally;
 }) {
   const t = useTranslator();
-  const locale = useLocale();
 
   const [tally, setTally] = useState(serverTally);
   const [pending, setPending] = useState(false);
@@ -55,7 +58,7 @@ export function AnnouncementReactions({
       setTally(body.reactions);
     } catch (error) {
       setTally(previous);
-      toast.error(requestError(locale, error));
+      toast.error(requestError(t, error));
     } finally {
       setPending(false);
     }
@@ -80,7 +83,7 @@ export function AnnouncementReactions({
     <div
       role="group"
       aria-label={t("news.reactions")}
-      className="flex items-center gap-1"
+      className="flex items-center gap-0.5"
     >
       {thumbs.map(({ value, Icon, count, label }) => {
         const held = tally.own === value;
@@ -88,17 +91,22 @@ export function AnnouncementReactions({
           <Button
             key={value}
             type="button"
-            variant={held ? "secondary" : "ghost"}
+            variant="ghost"
             size="sm"
             aria-pressed={held}
-            aria-label={t(label)}
+            aria-label={count > 0 ? `${t(label)} (${count})` : t(label)}
             title={t(label)}
             disabled={pending}
             onClick={() => void react(value)}
-            className={cn("tabular-nums", held && "text-primary")}
+            className={cn(
+              "min-w-10 px-2.5 tabular-nums pointer-coarse:h-11 pointer-coarse:min-w-11",
+              held
+                ? "text-primary [&_svg:not([class*='text-'])]:text-primary hover:text-primary"
+                : "text-muted-foreground bg-transparent inset-ring-0",
+            )}
           >
             <Icon weight={held ? "fill" : undefined} />
-            {count}
+            {count > 0 ? count : null}
           </Button>
         );
       })}

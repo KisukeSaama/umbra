@@ -73,3 +73,10 @@ export const featureSchema = z.object({
       message: "error.featureEndPast",
     }),
 });
+
+/** The question a note asks, its answers, and the moment it closes by itself. */
+export const pollSchema = z.object({
+  question: z.string().min(2).max(200),
+  options: z.array(z.string().min(1).max(80)).min(2).max(8),
+  endsAt: z.coerce.date().nullish(),
+});

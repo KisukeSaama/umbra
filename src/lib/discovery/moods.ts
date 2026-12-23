@@ -94,6 +94,20 @@ export function excludedGenresFor(mood: Mood, kind: MediaKind): number[] {
   return [];
 }
 
+/**
+ * The moods television has no genre for, by the keyword that names them. Drama
+ * and Mystery were the nearest genres, and answered "romance" with a police
+ * procedural.
+ */
+const TV_KEYWORDS: Partial<Record<Mood, string>> = {
+  horror: "horror",
+  love: "romance",
+};
+
+export function keywordFor(mood: Mood, kind: MediaKind): string | undefined {
+  return kind === "tv" ? TV_KEYWORDS[mood] : undefined;
+}
+
 export function matchesQuery(
   item: {
     kind: MediaKind;
@@ -125,6 +139,32 @@ export function matchesQuery(
   return true;
 }
 
+/**
+ * The same question narrowed to titles that are all the moods at once, or
+ * nothing when there is only one. Genres are a union in a query, so without it
+ * "a comedy and a romance" was answered by either, and a title that is both
+ * only turned up by luck.
+ */
+export function everyMood(
+  query: DiscoverQuery,
+  moods: Mood[],
+): DiscoverQuery | null {
+  const asked = moods.filter(
+    (mood) => mood !== "any" && !keywordFor(mood, query.kind),
+  );
+  if (asked.length < 2) return null;
+  return {
+    ...query,
+    genreIds: [],
+    requireGenreIds: [
+      ...new Set([
+        ...(query.requireGenreIds ?? []),
+        ...asked.map((mood) => genresFor(mood, query.kind)[0]),
+      ]),
+    ],
+  };
+}
+
 export function discoverQueriesFor(choice: PickerChoice): DiscoverQuery[] {
   const moods = choice.moods.includes("any") ? ["any" as const] : choice.moods;
   const styles =
@@ -133,8 +173,17 @@ export function discoverQueriesFor(choice: PickerChoice): DiscoverQuery[] {
       : choice.visualStyles;
 
   return kindsFor(choice.format).flatMap((kind) => {
+    // A keyword narrows whatever genres stand beside it, so "a comedy and a
+    // romance" is asked as a romantic comedy. One keyword per query: with two,
+    // the first one pressed is the one that names the evening.
+    const named = moods.find((mood) => keywordFor(mood, kind));
+    const keyword = named && keywordFor(named, kind);
     const genreIds = [
-      ...new Set(moods.flatMap((mood) => genresFor(mood, kind))),
+      ...new Set(
+        moods
+          .filter((mood) => !keywordFor(mood, kind))
+          .flatMap((mood) => genresFor(mood, kind)),
+      ),
     ];
     const excluded = [
       ...new Set(moods.flatMap((mood) => excludedGenresFor(mood, kind))),
@@ -152,14 +201,7 @@ export function discoverQueriesFor(choice: PickerChoice): DiscoverQuery[] {
         : {}),
       ...languagesFor(style, choice.origin ?? "any"),
       ...eraYears(choice.era ?? "any"),
-      ...(kind === "tv" &&
-      moods.length === 1 &&
-      (moods[0] === "horror" || moods[0] === "love")
-        ? {
-            keyword: moods[0] === "horror" ? "horror" : "romance",
-            genreIds: [],
-          }
-        : {}),
+      ...(keyword ? { keyword } : {}),
       sortBy: "rating" as const,
       ...(kind === "tv" && choice.commitment === "short"
         ? { shortSeries: true }

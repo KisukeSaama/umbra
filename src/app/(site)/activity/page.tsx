@@ -1,15 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
-import { EmptyNote } from "@/components/empty-note";
-import { FlagIcon, RequestIcon } from "@/components/icons";
+import { UmbraFigure } from "@/components/brand";
+import { SearchButton } from "@/components/command-palette";
+import {
+  CheckIcon,
+  ClockIcon,
+  PlayIcon,
+  SparkleIcon,
+} from "@/components/icons";
+import { PlexLink } from "@/components/open-plex";
 import { Pagination } from "@/components/pagination";
 import { Poster } from "@/components/poster";
-import { SectionHeading } from "@/components/section";
-import { Timeline } from "@/components/timeline";
-import { Badge } from "@/components/ui/badge";
+import { SunArea } from "@/components/sun-area";
+import { StepBar } from "@/components/step-bar";
+import { buttonVariants } from "@/components/ui/button";
 import { WithdrawButton } from "@/components/withdraw-button";
 import { requireMemberPage } from "@/lib/auth/session";
+import { titlePlexLinks } from "@/lib/domain/catalog";
+import { askedAt, type FollowUpEntry } from "@/lib/domain/follow-up";
 import {
   countReportsFollowedBy,
   listReportsFollowedBy,
@@ -17,11 +27,13 @@ import {
 } from "@/lib/domain/reports";
 import {
   countRequestsBy,
+  type FollowUpStage,
   listRequestsBy,
+  recentArrivalsFor,
   type RequestRow,
 } from "@/lib/domain/requests";
 import { formatDate } from "@/lib/format";
-import type { Locale, TranslationKey } from "@/lib/i18n";
+import type { Locale, TranslationKey, Translator } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
 import {
   mergePage,
@@ -31,6 +43,7 @@ import {
   toSearchParams,
 } from "@/lib/pagination";
 import { isLive, reasonKey } from "@/lib/reports/reasons";
+import { ASK_STEPS, REQUEST_STEPS } from "@/lib/requests";
 import { cn } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -39,13 +52,19 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Entries per section. The two lists page on their own parameter, so stepping
- * back through old requests does not scroll the reports away underneath.
+ * Entries per section. The lists page on their own parameter, so stepping back
+ * through old requests does not scroll the reports away underneath.
  */
 const PER_PAGE = 10;
 
-/** Where an ask has got to, in the words a request uses for the same steps. */
-const ASK_STEPS = ["open", "acknowledged", "resolved"] as const;
+/** Finished ones are read far less often, and stand in the narrow column. */
+const PER_SETTLED_PAGE = 5;
+
+/** What landed this week, before what is still on its way. */
+const MAX_ARRIVALS = 6;
+
+/** How long a season that came in is still news, as a title is. */
+const ARRIVED_MS = 7 * 24 * 60 * 60 * 1000;
 
 /**
  * Where a request stops disappearing.
@@ -54,10 +73,12 @@ const ASK_STEPS = ["open", "acknowledged", "resolved"] as const;
  * at: following a line in the bell lands on the request or the report it is
  * about rather than at the top of the page.
  *
- * Asking for something does not end at "request sent". This page is the other
- * end of it: what you asked for and what you reported, on one screen. The
- * notifications stay in the bell, which is where they are already read: a
- * second copy of the same feed here would only make the page longer.
+ * The page answers "where are my things", and it answers like an order being
+ * followed: one list, one line a title, the same thing always in the same place.
+ * What it is on the left, where it has got to in the middle, what can be done
+ * about it on the right. What has landed comes first, with the way to watch it,
+ * then what is on its way, then what waits for room, where nothing is moving.
+ * What was reported and what is over stand beside it, out of the way.
  *
  * "What you asked for" is one list of two shapes. A missing title is a request
  * row, a missing season is a report row, because the administration works one
@@ -65,7 +86,7 @@ const ASK_STEPS = ["open", "acknowledged", "resolved"] as const;
  * that gesture was a report, so listing it under "my reports" answered a
  * question nobody had asked. Both are read separately and interleaved by date,
  * and the reports section keeps what is actually a fault: something is here and
- * something about it is wrong.
+ * something about it is wrong. Somebody who reported nothing never sees it.
  *
  * It is also where a gesture can be taken back, as long as nobody has acted on
  * it. What "nobody has acted on it" means is decided by the domain; the page
@@ -76,9 +97,8 @@ const ASK_STEPS = ["open", "acknowledged", "resolved"] as const;
  * goes one way, and it is gone once the title is on the server or the problem
  * is fixed, where it has nothing left to say.
  *
- * Both lists only grow: a member who has been here a year has a page of
- * requests nobody rereads. They are cut into pages rather than trimmed, since
- * an old request is exactly what a member comes back to look up.
+ * The lists only grow, so they are cut into pages rather than trimmed: an old
+ * request is exactly what a member comes back to look up.
  */
 export default async function ActivityPage({
   searchParams,
@@ -87,290 +107,522 @@ export default async function ActivityPage({
   const { t, locale } = await getI18n();
 
   const params = toSearchParams(await searchParams);
-  const [requestCount, askCount, reportCount] = await Promise.all([
-    countRequestsBy(account.id),
-    countReportsFollowedBy(account.id, "ask"),
+  const [arrivals, live, settled, reportCount] = await Promise.all([
+    readArrivals(account.id),
+    readEntries(account.id, "live", params.get("requests"), PER_PAGE),
+    readEntries(account.id, "settled", params.get("done"), PER_SETTLED_PAGE),
     countReportsFollowedBy(account.id, "fault"),
   ]);
-
-  const requestPage = paginate(
-    requestCount + askCount,
-    parsePage(params.get("requests")),
-    PER_PAGE,
-  );
   const reportPage = paginate(
     reportCount,
     parsePage(params.get("reports")),
     PER_PAGE,
   );
+  const reports = await listReportsFollowedBy(account.id, {
+    limit: reportPage.perPage,
+    offset: reportPage.offset,
+    nature: "fault",
+  });
 
-  const asked = mergeWindow(requestPage);
-  const [requests, asks, reports] = await Promise.all([
-    listRequestsBy(account.id, asked),
-    listReportsFollowedBy(account.id, { ...asked, nature: "ask" }),
-    listReportsFollowedBy(account.id, {
-      limit: reportPage.perPage,
-      offset: reportPage.offset,
-      nature: "fault",
-    }),
-  ]);
+  // What landed is said on the first page only, and not again among the past.
+  const first = live.page.page === 1;
+  const shown = new Set(arrivals.map((entry) => rowOf(entry).id));
+  const past = settled.entries.filter((entry) => !shown.has(rowOf(entry).id));
+  const current = [
+    ...(first ? arrivals : []),
+    ...live.entries.filter((entry) => !onHold(entry)),
+    ...live.entries.filter(onHold),
+  ];
+  const beside =
+    reports.length > 0 || past.length > 0 || settled.page.pageCount > 1;
 
-  const entries = mergePage<Entry>(
-    requestPage,
-    [
-      requests.map((request) => ({ kind: "request" as const, request })),
-      asks.map((ask) => ({ kind: "ask" as const, ask })),
-    ],
-    (entry) =>
-      entry.kind === "request" ? entry.request.createdAt : entry.ask.createdAt,
-  );
+  if (live.page.total + settled.page.total + reportCount === 0)
+    return <NothingAsked />;
 
   return (
-    <div className="umbra-container space-y-10 py-8 sm:space-y-12 sm:py-12">
-      <header>
-        <h1 className="text-3xl tracking-tight sm:text-4xl">
-          {t("activity.title")}
-        </h1>
-        <p className="text-muted-foreground mt-1">{t("activity.subtitle")}</p>
-      </header>
+    <>
+      <Band />
 
-      <section id="requests" className="scroll-mt-[var(--umbra-sticky-top)]">
-        <SectionHeading title={t("section.myRequests")} />
-        {entries.length === 0 ? (
-          <EmptyNote icon={RequestIcon}>
-            {t("activity.noRequests")} {t("activity.noRequestsHint")}
-          </EmptyNote>
-        ) : (
-          <ul className="space-y-3">
-            {entries.map((entry) =>
-              entry.kind === "request" ? (
-                <RequestEntry
-                  key={entry.request.id}
-                  request={entry.request}
+      <div
+        className={cn(
+          "umbra-container relative z-10 -mt-[calc(var(--umbra-slant)+9rem)] grid items-start gap-4 pb-8 sm:gap-5 sm:pb-10",
+          beside && "lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]",
+        )}
+      >
+        <section
+          id="requests"
+          aria-label={t("activity.title")}
+          className={cn(SHEET, "scroll-mt-[var(--umbra-sticky-top)] py-2")}
+        >
+          {current.length > 0 ? (
+            <ul className="divide-foreground/10 divide-y">
+              {current.map((entry) => (
+                <CurrentEntry
+                  key={rowOf(entry).id}
+                  entry={entry}
                   locale={locale}
                 />
-              ) : (
-                <AskEntry key={entry.ask.id} ask={entry.ask} locale={locale} />
-              ),
-            )}
-          </ul>
-        )}
+              ))}
+            </ul>
+          ) : (
+            <p className="py-6 text-base">{t("activity.noneLive")}</p>
+          )}
+          <Pagination
+            page={live.page}
+            pathname="/activity"
+            params={params}
+            paramKey="requests"
+            hash="requests"
+            label={t("pagination.requests")}
+          />
+        </section>
 
-        <Pagination
-          page={requestPage}
-          pathname="/activity"
-          params={params}
-          paramKey="requests"
-          hash="requests"
-          label={t("pagination.requests")}
-        />
-      </section>
-
-      <section id="reports" className="scroll-mt-[var(--umbra-sticky-top)]">
-        <SectionHeading title={t("section.myReports")} />
-        {reports.length === 0 ? (
-          <EmptyNote icon={FlagIcon}>
-            {t("report.none")} {t("report.noneHint")}
-          </EmptyNote>
-        ) : (
-          <ul className="divide-border/60 divide-y">
-            {reports.map((report) => (
-              <li
-                key={report.id}
-                id={report.id}
-                className="group has-[a:focus-visible]:ring-ring/50 relative flex scroll-mt-[calc(var(--umbra-sticky-top)+0.5rem)] flex-wrap items-baseline gap-x-3 gap-y-1 rounded-md py-3 has-[a:focus-visible]:ring-3"
+        {beside ? (
+          <div className="grid gap-4 sm:gap-5">
+            {reports.length > 0 ? (
+              <section
+                id="reports"
+                className={cn(
+                  SHEET,
+                  "scroll-mt-[var(--umbra-sticky-top)] pt-5 pb-2",
+                )}
               >
-                <TitleLink href={titleHref(report.media)}>
-                  {report.media.title}
-                </TitleLink>
-                <span className="text-muted-foreground text-sm">
-                  {t(reasonKey(report))}
-                  {report.seasonNumber !== null
-                    ? ` · ${t("report.season", { number: report.seasonNumber })}`
-                    : ""}
-                  {report.episodeNumber !== null
-                    ? ` · ${t("report.episode", { number: report.episodeNumber })}`
-                    : ""}
-                </span>
-                <Badge
-                  variant={
-                    report.status === "resolved"
-                      ? "secondary"
-                      : report.status === "rejected" ||
-                          report.status === "duplicate"
-                        ? "outline"
-                        : "default"
-                  }
-                  className="ml-auto"
-                >
-                  {t(`report.status.${report.status}` as TranslationKey)}
-                </Badge>
-                {report.adminNote ? (
-                  <Note className="w-full">{report.adminNote}</Note>
-                ) : null}
-                <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-1">
-                  <p className="text-muted-foreground text-xs">
-                    {t("report.reportedOn", {
-                      date: formatDate(report.createdAt, locale),
-                    })}
-                  </p>
-                  {isLive(report.status) ? (
-                    <Above>
-                      <WithdrawButton
-                        endpoint={`/api/reports/${report.id}`}
-                        label="report.withdraw"
-                        done="status.reportWithdrawn"
-                      />
-                    </Above>
-                  ) : null}
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+                <h2 className="umbra-heading-3 mb-1">
+                  {t("section.myReports")}
+                </h2>
+                <ul className="divide-foreground/10 divide-y">
+                  {reports.map((report) => (
+                    <ReportEntry
+                      key={report.id}
+                      report={report}
+                      locale={locale}
+                    />
+                  ))}
+                </ul>
+                <Pagination
+                  page={reportPage}
+                  pathname="/activity"
+                  params={params}
+                  paramKey="reports"
+                  hash="reports"
+                  label={t("pagination.reports")}
+                />
+              </section>
+            ) : null}
 
-        <Pagination
-          page={reportPage}
-          pathname="/activity"
-          params={params}
-          paramKey="reports"
-          hash="reports"
-          label={t("pagination.reports")}
-        />
-      </section>
-    </div>
+            {past.length > 0 || settled.page.pageCount > 1 ? (
+              <section
+                id="done"
+                className={cn(
+                  SHEET,
+                  "scroll-mt-[var(--umbra-sticky-top)] pt-5 pb-2",
+                )}
+              >
+                <h2 className="umbra-heading-3 mb-1">
+                  {t("activity.settled")}
+                </h2>
+                <ul className="divide-foreground/10 divide-y">
+                  {past.map((entry) => (
+                    <SettledEntry
+                      key={rowOf(entry).id}
+                      entry={entry}
+                      locale={locale}
+                    />
+                  ))}
+                </ul>
+                <Pagination
+                  page={settled.page}
+                  pathname="/activity"
+                  params={params}
+                  paramKey="done"
+                  hash="done"
+                  label={t("pagination.settled")}
+                />
+              </section>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+    </>
   );
 }
 
-/** One line of "what you asked for", whichever table it came out of. */
-type Entry =
-  { kind: "request"; request: RequestRow } | { kind: "ask"; ask: ReportRow };
+/** The sheet a list lies on, the one the home page has for the same subject. */
+const SHEET =
+  "bg-card ring-foreground/10 min-w-0 rounded-3xl px-4 ring-1 sm:px-7";
 
-/** A title that is not on the server, asked for as a whole. */
-async function RequestEntry({
-  request,
-  locale,
-}: {
-  request: RequestRow;
-  locale: Locale;
-}) {
+/** The name of the page and the way to ask for more, the list coming over it. */
+async function Band() {
   const { t } = await getI18n();
-
   return (
-    <EntryCard
-      id={request.id}
-      href={titleHref(request.media)}
-      posterUrl={request.media.posterUrl}
-      title={request.media.title}
-      year={request.media.year}
-    >
-      <Timeline
-        status={request.status}
-        steps={["requested", "accepted", "available"]}
-        prefix="activity.timeline"
-      />
-      {request.adminNote ? <Note>{request.adminNote}</Note> : null}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <p className="text-muted-foreground text-xs">
-          {t("activity.requestedOn", {
-            date: formatDate(request.createdAt, locale),
-          })}
-        </p>
-        {request.status === "requested" ? (
-          <Above>
-            <WithdrawButton
-              endpoint={`/api/requests/${request.id}`}
-              label="title.cancelRequest"
-              done="status.requestCancelled"
-            />
-          </Above>
-        ) : null}
+    <SunArea>
+      <div className="umbra-container grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 pt-3 pb-[calc(var(--umbra-slant)+9rem)] sm:pt-5">
+        <div className="flex flex-col items-start gap-3 self-center py-4 sm:flex-row sm:items-center sm:gap-6">
+          <h1 className="umbra-title-2">{t("activity.title")}</h1>
+          <SearchButton label={t("activity.find")} />
+        </div>
+        <UmbraFigure
+          alt=""
+          sizes="(min-width: 1024px) 10rem, 6rem"
+          className="-mb-1 w-24 self-end sm:w-28 lg:mr-10 lg:w-36"
+        />
       </div>
-    </EntryCard>
+    </SunArea>
+  );
+}
+
+/** Before the first request: the same page, its sheet asking the question. */
+async function NothingAsked() {
+  const { t } = await getI18n();
+  return (
+    <>
+      <Band />
+      <div className="umbra-container relative z-10 -mt-[calc(var(--umbra-slant)+9rem)] pb-10">
+        <div className={cn(SHEET, "py-10 sm:py-14")}>
+          <p className="umbra-heading-2 text-balance">
+            {t("activity.noRequests")}
+          </p>
+          <Link
+            href="/discover"
+            className={cn(buttonVariants({ size: "lg" }), "mt-5")}
+          >
+            <SparkleIcon />
+            {t("picker.open")}
+          </Link>
+        </div>
+      </div>
+    </>
   );
 }
 
 /**
- * A part of a title that is not on the server yet, asked for from the season it
- * belongs to. A report row underneath, and never named as one here: the line
- * says which season it is about, and follows the steps a request follows.
+ * What this member asked for that landed this week, titles and seasons alike,
+ * newest first.
  */
-async function AskEntry({ ask, locale }: { ask: ReportRow; locale: Locale }) {
-  const { t } = await getI18n();
+async function readArrivals(accountId: string): Promise<FollowUpEntry[]> {
+  const [requests, asks] = await Promise.all([
+    recentArrivalsFor(accountId, MAX_ARRIVALS),
+    listReportsFollowedBy(accountId, {
+      limit: 20,
+      offset: 0,
+      nature: "ask",
+      stage: "settled",
+    }),
+  ]);
+  const since = Date.now() - ARRIVED_MS;
+  const seasons = asks.filter(
+    (ask) =>
+      ask.status === "resolved" && (ask.closedAt?.getTime() ?? 0) > since,
+  );
+  return [
+    ...requests.map((request) => ({
+      at: request.updatedAt,
+      entry: { kind: "request" as const, request },
+    })),
+    ...seasons.map((ask) => ({
+      at: ask.closedAt ?? ask.createdAt,
+      entry: { kind: "ask" as const, ask },
+    })),
+  ]
+    .sort((a, b) => b.at.getTime() - a.at.getTime())
+    .slice(0, MAX_ARRIVALS)
+    .map(({ entry }) => entry);
+}
 
+/**
+ * One page of one half of what this member asked for: the requests and the asks
+ * read separately, each far enough to cut the page out of the two.
+ */
+async function readEntries(
+  accountId: string,
+  stage: FollowUpStage,
+  asked: string | null,
+  perPage: number,
+) {
+  const [requestCount, askCount] = await Promise.all([
+    countRequestsBy(accountId, stage),
+    countReportsFollowedBy(accountId, "ask", stage),
+  ]);
+  const page = paginate(requestCount + askCount, parsePage(asked), perPage);
+  const window = { ...mergeWindow(page), stage };
+  const [requests, asks] = await Promise.all([
+    listRequestsBy(accountId, window),
+    listReportsFollowedBy(accountId, { ...window, nature: "ask" }),
+  ]);
+  return {
+    page,
+    entries: mergePage<FollowUpEntry>(
+      page,
+      [
+        requests.map((request) => ({ kind: "request" as const, request })),
+        asks.map((ask) => ({ kind: "ask" as const, ask })),
+      ],
+      askedAt,
+    ),
+  };
+}
+
+function rowOf(entry: FollowUpEntry): RequestRow | ReportRow {
+  return entry.kind === "request" ? entry.request : entry.ask;
+}
+
+/** The season and the episode a report points at, when it points at one. */
+function placeOnly(report: ReportRow, t: Translator): string | null {
+  const parts = [
+    report.seasonNumber !== null
+      ? t("report.season", { number: report.seasonNumber })
+      : null,
+    report.episodeNumber !== null
+      ? t("report.episode", { number: report.episodeNumber })
+      : null,
+  ].filter(Boolean);
+  return parts.length > 0 ? parts.join(" · ") : null;
+}
+
+/** The part of the title that was asked for; a request is about all of it. */
+function seasonOf(entry: FollowUpEntry, t: Translator): string | null {
+  return entry.kind === "request" ? null : placeOnly(entry.ask, t);
+}
+
+/** The same, with what was missing about it. */
+function placeOf(entry: FollowUpEntry, t: Translator): string | null {
+  if (entry.kind === "request") return null;
+  return [placeOnly(entry.ask, t), t(reasonKey(entry.ask))]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+function onHold(entry: FollowUpEntry): boolean {
+  return rowOf(entry).status === "postponed";
+}
+
+/**
+ * Taking it back. A request only while nobody acted on it, an ask while it is
+ * live. The domain checks again.
+ */
+function Withdraw({ entry }: { entry: FollowUpEntry }) {
+  const row = rowOf(entry);
+  const request = entry.kind === "request";
+  if (request ? row.status !== "requested" : !isLive(entry.ask.status))
+    return null;
   return (
-    <EntryCard
-      id={ask.id}
-      href={titleHref(ask.media)}
-      posterUrl={ask.media.posterUrl}
-      title={ask.media.title}
-      year={ask.media.year}
-    >
-      <p className="text-muted-foreground text-sm">
-        {ask.seasonNumber !== null
-          ? `${t("report.season", { number: ask.seasonNumber })} · `
-          : ""}
-        {ask.episodeNumber !== null
-          ? `${t("report.episode", { number: ask.episodeNumber })} · `
-          : ""}
-        {t(reasonKey(ask))}
-      </p>
-      <Timeline status={ask.status} steps={ASK_STEPS} prefix="ask.timeline" />
-      {ask.adminNote ? <Note>{ask.adminNote}</Note> : null}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <p className="text-muted-foreground text-xs">
-          {t("activity.requestedOn", {
-            date: formatDate(ask.createdAt, locale),
-          })}
-        </p>
-        {isLive(ask.status) ? (
-          <Above>
-            <WithdrawButton
-              endpoint={`/api/reports/${ask.id}`}
-              label="title.cancelRequest"
-              done="status.requestCancelled"
-            />
-          </Above>
-        ) : null}
-      </div>
-    </EntryCard>
+    <WithdrawButton
+      endpoint={`/api/${request ? "requests" : "reports"}/${row.id}`}
+      label="common.cancel"
+      done="status.requestCancelled"
+      title={row.media.title}
+    />
   );
 }
 
-/** The one shape both kinds of ask take, so a mixed list reads as one list. */
-function EntryCard({
-  id,
-  href,
-  posterUrl,
-  title,
-  year,
+/**
+ * One title being followed. Four places, the same on every line: the poster, the
+ * title, the state, the act. On a phone the last two go under the title.
+ */
+async function CurrentEntry({
+  entry,
+  locale,
+}: {
+  entry: FollowUpEntry;
+  locale: Locale;
+}) {
+  const { t } = await getI18n();
+  const row = rowOf(entry);
+  const { media } = row;
+  const request = entry.kind === "request";
+  const steps: readonly string[] = request ? REQUEST_STEPS : ASK_STEPS;
+  const reached = steps.indexOf(row.status);
+  const here = reached === steps.length - 1;
+  const held = onHold(entry);
+  const plex = here ? await titlePlexLinks(media.kind, media.providerId) : null;
+
+  return (
+    <Row row={row} poster="w-14">
+      <div className="grid min-w-0 flex-1 items-center gap-x-6 gap-y-2.5 self-center sm:grid-cols-[minmax(0,1fr)_11rem_10.5rem]">
+        <div className="min-w-0">
+          <TitleLink media={media} />
+          <p className="text-muted-foreground text-sm">
+            {[
+              here ? seasonOf(entry, t) : placeOf(entry, t),
+              t("activity.requestedOn", {
+                date: formatDate(row.createdAt, locale),
+              }),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+          {row.adminNote ? <Note>{row.adminNote}</Note> : null}
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:contents">
+          {" "}
+          {here ? (
+            <p className="bg-primary text-primary-foreground flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium">
+              <CheckIcon className="size-3.5" aria-hidden />
+              {t("home.arrived")}
+            </p>
+          ) : held ? (
+            <p
+              title={t("activity.onHoldNote")}
+              className="flex items-center gap-1.5 text-sm font-medium"
+            >
+              <ClockIcon className="size-4 shrink-0" aria-hidden />
+              {t("activity.onHold")}
+            </p>
+          ) : (
+            <div className="w-36 text-sm font-medium sm:w-40">
+              {t(
+                `${request ? "activity" : "ask"}.timeline.${row.status}` as TranslationKey,
+              )}
+              <StepBar
+                reached={reached}
+                total={steps.length}
+                className="mt-1.5"
+              />
+            </div>
+          )}
+          <Above className="empty:hidden sm:justify-self-end">
+            {plex ? (
+              <PlexLink
+                web={plex.web}
+                app={plex.app}
+                className={buttonVariants({ variant: "secondary" })}
+              >
+                <PlayIcon />
+                {t("title.openPlex")}
+              </PlexLink>
+            ) : null}
+            {here ? null : <Withdraw entry={entry} />}
+          </Above>
+        </div>{" "}
+      </div>
+    </Row>
+  );
+}
+
+/** Something that has had its answer: the title, and the answer under it. */
+async function SettledEntry({
+  entry,
+  locale,
+}: {
+  entry: FollowUpEntry;
+  locale: Locale;
+}) {
+  const { t } = await getI18n();
+  const row = rowOf(entry);
+  const arrived = row.status === "available" || row.status === "resolved";
+  const place = seasonOf(entry, t);
+
+  return (
+    <Row row={row} poster="w-11">
+      <div className="min-w-0 flex-1 self-center">
+        <TitleLink media={row.media} note={place} />
+        <State done={arrived}>
+          {t(
+            `${entry.kind === "request" ? "activity" : "ask"}.timeline.${row.status}` as TranslationKey,
+          )}
+          <Asked on={row.createdAt} locale={locale} />
+        </State>
+        {row.adminNote ? <Note>{row.adminNote}</Note> : null}
+      </div>
+    </Row>
+  );
+}
+
+/** A fault: something is here, and something about it is wrong. */
+async function ReportEntry({
+  report,
+  locale,
+}: {
+  report: ReportRow;
+  locale: Locale;
+}) {
+  const { t } = await getI18n();
+  const live = isLive(report.status);
+
+  return (
+    <Row row={report} poster="w-11">
+      <div className="min-w-0 flex-1">
+        <TitleLink media={report.media} note={placeOnly(report, t)} />
+        <p className="mt-0.5 text-sm text-pretty">{t(reasonKey(report))}</p>
+        {report.adminNote ? <Note>{report.adminNote}</Note> : null}
+        <div className="mt-1 flex items-baseline gap-3">
+          <State done={report.status === "resolved"}>
+            {t(`report.status.${report.status}` as TranslationKey)}
+            <Asked on={report.createdAt} locale={locale} />
+          </State>
+          {live ? (
+            <Above className="ml-auto">
+              <WithdrawButton
+                endpoint={`/api/reports/${report.id}`}
+                label="report.withdraw"
+                done="status.reportWithdrawn"
+                title={report.media.title}
+              />
+            </Above>
+          ) : null}
+        </div>
+      </div>
+    </Row>
+  );
+}
+
+/** The line every list of this page is made of: a poster, and what is said. */
+function Row({
+  row,
+  poster,
+  className,
   children,
 }: {
-  id: string;
-  href: string;
-  posterUrl: string | null;
-  title: string;
-  year: number | null;
-  children: React.ReactNode;
+  row: RequestRow | ReportRow;
+  /** Width of the poster column. */
+  poster: string;
+  className?: string;
+  children: ReactNode;
 }) {
   return (
     <li
-      id={id}
-      className="group border-border/60 bg-card/40 hover:bg-card/70 has-[a:focus-visible]:ring-ring/50 relative flex scroll-mt-[calc(var(--umbra-sticky-top)+0.5rem)] gap-4 rounded-xl border p-3 transition-colors has-[a:focus-visible]:ring-3 sm:p-4"
+      id={row.id}
+      className={cn(
+        "group has-[a:focus-visible]:ring-ring/50 relative flex scroll-mt-[calc(var(--umbra-sticky-top)+1rem)] gap-4 py-3.5 has-[a:focus-visible]:rounded-lg has-[a:focus-visible]:ring-3",
+        className,
+      )}
     >
-      <div className="w-16 shrink-0 sm:w-20">
-        <Poster src={posterUrl} alt={title} sizes="5rem" />
+      <div className={cn("shrink-0", poster)}>
+        <Poster
+          src={row.media.posterUrl}
+          alt={row.media.title}
+          captioned
+          sizes="4rem"
+          className="rounded-md"
+        />
       </div>
-      <div className="min-w-0 flex-1 space-y-2">
-        <div className="flex flex-wrap items-baseline gap-x-2">
-          <TitleLink href={href}>{title}</TitleLink>
-          {year ? (
-            <span className="text-muted-foreground text-sm">{year}</span>
-          ) : null}
-        </div>
-        {children}
-      </div>
+      {children}
     </li>
+  );
+}
+
+/** Where a settled thing ended, on one quiet line. */
+function State({ done, children }: { done: boolean; children: ReactNode }) {
+  return (
+    <p className="text-muted-foreground flex flex-wrap items-baseline gap-x-2 text-sm">
+      {done ? (
+        <CheckIcon className="text-primary size-3 self-center" aria-hidden />
+      ) : null}
+      {children}
+    </p>
+  );
+}
+
+/** The day it was asked: a glance fact, whose verb is only read aloud. */
+async function Asked({ on, locale }: { on: Date; locale: Locale }) {
+  const { t } = await getI18n();
+  const date = formatDate(on, locale);
+  const spoken = t("activity.requestedOn", { date });
+  return (
+    <span className="text-muted-foreground text-sm" title={spoken}>
+      <span aria-hidden>{date}</span>
+      <span className="sr-only">{spoken}</span>
+    </span>
   );
 }
 
@@ -385,38 +637,47 @@ function titleHref(media: { kind: string; providerId: string }) {
  * sits above it in `Above`, so taking a request back never opens the title.
  */
 function TitleLink({
-  href,
-  children,
+  media,
+  note,
 }: {
-  href: string;
-  children: React.ReactNode;
+  media: RequestRow["media"];
+  /** Which part of it, when it is not all of it. The year otherwise. */
+  note?: string | null;
 }) {
+  const aside = note === undefined ? media.year : note;
   return (
-    <Link
-      href={href}
-      className="font-medium outline-none group-hover:underline after:absolute after:inset-0 after:rounded-[inherit]"
-    >
-      {children}
-    </Link>
+    <p className="leading-snug font-semibold text-pretty">
+      <Link
+        href={titleHref(media)}
+        className="outline-none group-hover:underline after:absolute after:inset-0 after:rounded-[inherit]"
+      >
+        {media.title}
+      </Link>
+      {aside ? (
+        <span className="text-muted-foreground ml-2 font-sans text-sm font-normal tracking-normal whitespace-nowrap">
+          {aside}
+        </span>
+      ) : null}
+    </p>
   );
 }
 
 /** What stays pressable on its own above a line that opens a title. */
-function Above({ children }: { children: React.ReactNode }) {
-  return <div className="relative z-10">{children}</div>;
-}
-
-/** A word from the administration, on a request, an ask or a report. */
-async function Note({
+function Above({
   children,
   className,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
 }) {
+  return <div className={cn("relative z-10", className)}>{children}</div>;
+}
+
+/** A word from the administration, on a request, an ask or a report. */
+async function Note({ children }: { children: ReactNode }) {
   const { t } = await getI18n();
   return (
-    <p className={cn("border-border/60 border-l pl-3 text-sm", className)}>
+    <p className="mt-1 max-w-[56ch] text-sm text-pretty">
       <span className="text-muted-foreground">{t("activity.note")}</span>{" "}
       {children}
     </p>

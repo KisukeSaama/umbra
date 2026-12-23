@@ -23,7 +23,9 @@ const schema = z.object({
 export async function POST(request: NextRequest) {
   return route(async () => {
     const account = await requireStaff();
-    checkRate("admin", account.id, perMinute(5));
+    // A selection across libraries asks once per folder, and deleting it asks
+    // once per folder too: the two share a cap, not a bucket.
+    checkRate("storage-weigh", account.id, perMinute(30));
     const { volume, path, names } = await jsonBody(request, schema);
     return weighStorageEntries(volume, path, names);
   });

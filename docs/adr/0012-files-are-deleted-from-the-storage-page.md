@@ -39,7 +39,8 @@ where the libraries sit, `Movies`, `Series`, and one click there would take
 one whole. A deletion happens inside a library, never of one. Batches are
 bounded and rate limited.
 A deletion records a storage snapshot at once, so the gauge says what just
-happened; the map waits for the next scan.
+happened, and what was deleted leaves the stored map with it: a title that is
+gone must not stay at the top of the list of what could go.
 
 Playback is the file as it is on disk, with range requests so the player can
 seek. Umbra does not transcode: the media server next door does, and doing it

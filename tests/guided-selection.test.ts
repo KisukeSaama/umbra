@@ -7,16 +7,20 @@ const mocks = vi.hoisted(() => ({
   random: vi.fn(),
   available: vi.fn(),
   genres: vi.fn(),
+  rows: vi.fn(),
 }));
 vi.mock("@/lib/db", () => ({
   db: () => ({
     select: () => ({
-      from: () => ({ where: () => ({ limit: async () => [] }) }),
+      from: (table: unknown) => ({
+        where: () => mocks.rows(table),
+      }),
     }),
   }),
 }));
 vi.mock("@/lib/domain/catalog", () => ({
   decorate: async (items: unknown[]) => items,
+  titlePlexLinks: async () => null,
 }));
 vi.mock("@/lib/domain/library", () => ({
   randomAvailableByGenres: mocks.random,
@@ -47,6 +51,78 @@ describe("guided selection constraints on both halves", () => {
     mocks.random.mockResolvedValue([]);
     mocks.discover.mockResolvedValue([]);
     mocks.genres.mockResolvedValue([35]);
+    mocks.rows.mockImplementation(() => ({ limit: async () => [] }));
+  });
+
+  const open = {
+    moods: ["any" as const],
+    visualStyles: ["anime" as const, "cartoon" as const, "live" as const],
+    format: "movie" as const,
+    duration: "any" as const,
+  };
+
+  it("never suggests what the member has already watched", async () => {
+    vi.spyOn(plexLibrary, "watchHistory").mockResolvedValue([
+      { ratingKey: "seen", grandparentRatingKey: null, kind: "movie" },
+    ]);
+    mocks.rows.mockImplementation(() =>
+      Object.assign(
+        Promise.resolve([
+          {
+            ratingKey: "seen",
+            kind: "movie",
+            tmdbId: "1",
+            cutProviderId: null,
+          },
+        ]),
+        { limit: async () => [{ plexAccountId: "42" }] },
+      ),
+    );
+    mocks.random.mockResolvedValue(
+      ["1", "2"].map((id) => ({ providerId: id, ratingKey: id })),
+    );
+    const selection = await guidedSelection(open, "fr", "account");
+    expect(selection.tonight.map((item) => item.providerId)).toEqual(["2"]);
+  });
+
+  it("finds what the server holds of a mood only a keyword can name", async () => {
+    mocks.discover.mockImplementation(async ({ page }) => [
+      { providerId: String(page), kind: "tv", availability: "available" },
+    ]);
+    mocks.available.mockImplementation(async (_kind, ids: string[]) =>
+      ids.includes("4") ? [{ providerId: "4", ratingKey: "4" }] : [],
+    );
+    const selection = await guidedSelection({
+      ...open,
+      moods: ["horror"],
+      format: "series",
+    });
+    expect(selection.tonight.map((item) => item.providerId)).toEqual(["4"]);
+  });
+
+  it("says enough about the first pick to decide on it", async () => {
+    mocks.random.mockResolvedValue([{ providerId: "1", ratingKey: "1" }]);
+    mocks.details.mockResolvedValue({
+      overview: "A story.",
+      backdropPath: "/b.jpg",
+      runtime: 118,
+      genres: [{ id: 35, name: "Comedy" }],
+    });
+    const { lead } = await guidedSelection(open);
+    expect(lead).toMatchObject({
+      providerId: "1",
+      overview: "A story.",
+      runtime: 118,
+      genres: ["Comedy"],
+    });
+  });
+
+  it("keeps its answers when the details of the first one are refused", async () => {
+    mocks.random.mockResolvedValue([{ providerId: "1", ratingKey: "1" }]);
+    mocks.details.mockRejectedValue(new Error("refused"));
+    const selection = await guidedSelection(open);
+    expect(selection.lead).toBeNull();
+    expect(selection.tonight).toHaveLength(1);
   });
 
   it.each(["movie", "series", "either"] as const)(
@@ -163,11 +239,11 @@ describe("guided selection constraints on both halves", () => {
       "4",
     ]);
     // Only the row the enrichment pass has not reached costs a call.
-    expect(mocks.details).toHaveBeenCalledTimes(1);
+    expect(mocks.details.mock.calls.map(([, id]) => id)).not.toContain("2");
     expect(mocks.random).toHaveBeenCalledWith(
       "movie",
       [18],
-      12,
+      60,
       [16],
       [],
       [],
@@ -251,7 +327,7 @@ describe("guided selection constraints on both halves", () => {
       "account",
       true,
     );
-    expect(mocks.random).toHaveBeenCalledWith("movie", [], 12, [], [], [], {});
+    expect(mocks.random).toHaveBeenCalledWith("movie", [], 60, [], [], [], {});
     expect(mocks.discover).toHaveBeenCalledWith(
       expect.objectContaining({ genreIds: [] }),
     );
@@ -268,7 +344,7 @@ describe("guided selection constraints on both halves", () => {
     expect(mocks.random).toHaveBeenCalledWith(
       "movie",
       [18],
-      12,
+      60,
       expect.any(Array),
       [],
       [],

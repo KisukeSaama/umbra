@@ -155,12 +155,14 @@ The title page asks for it when a season is opened, so a show with forty seasons
 costs one call rather than forty. Sixty a minute. An episode the server holds and
 the provider does not list is still reported as on the server.
 
-**`GET /api/discover/picks?mood=&anime=&format=&duration=`** (member). The guided
-picker, twenty a minute. All four are closed enums, validated here and not only
-offered in the interface. `anime` is `without`, `with` or `only`: a mood says
-what a title is about, this says whether it is drawn and made in Japan. Answers
-`{ "tonight": [...], "ideas": [...] }`: what is already on the server, and what
-can be asked for.
+**`GET /api/discover/picks?mood=&visualStyle=&format=&duration=&commitment=&era=&origin=`**
+(member). The guided picker, forty a minute since every mood pressed asks again.
+`mood` and `visualStyle` repeat, and every value is a closed enum validated here
+and not only offered in the interface. `mode=surprise` stands for no answer at
+all, `exclude=movie:1` repeats for what was already shown, and `auto=1` marks the
+selection the page opens on, which is not counted as a roll. Answers
+`{ "lead": {...} | null, "tonight": [...], "ideas": [...] }`: what is said about
+the first title, what is already on the server, and what can be asked for.
 
 **`GET /api/notifications`** (member): `{ "items": [...], "unread": 3 }`. A
 payload holds data, never a sentence: the client resolves the wording. Sixty a
@@ -206,12 +208,14 @@ access or take anything away for good.
 | `DELETE /api/admin/polls/{id}`         |                                                                                    | Removes the question from its note, votes included                                                                                                                                                                                                                                                           |
 | `PATCH /api/admin/accounts/{id}`       | `{ role }`                                                                         | Names or unnames an assistant. Access is not set here: it follows the share on plex.tv. `role` accepts `member` and `assistant` only, and it refuses to act on yourself or on the administrator                                                                                                              |
 | `PATCH /api/admin/accounts/{id}/note`  | `{ staffNote }`                                                                    | Writes the staff's reminder of who an account is, at most 200 characters; empty or `null` erases it. Open to assistants. Never shown to the member                                                                                                                                                           |
-| `POST /api/admin/jobs/run`             |                                                                                    | Starts a sync cycle and answers `{ started: true }` without waiting for it. 409 with `error.syncRunning` when one is already on its feet                                                                                                                                                                     |
+| `POST /api/admin/jobs/run`             | `{ job? }`                                                                         | Starts a sync cycle, or the one step `job` names, and answers `{ started: true }` without waiting for it. 409 with `error.syncRunning` when a cycle, or that step, is already on its feet                                                                                                                    |
 | `POST /api/admin/storage/scan`         |                                                                                    | Starts a measurement and a full walk of the configured volumes, and answers `{ started: true }`. Minutes of work, so the run is the record, not the response. 409 with `error.scanRunning`                                                                                                                   |
 | `GET /api/admin/storage/scan`          |                                                                                    | Where that walk is: `{ running, startedAt, progress }`, polled by the page while it runs                                                                                                                                                                                                                     |
+| `GET /api/admin/storage/titles`        | `?order=&kind=&limit=`                                                             | The heaviest titles of the last measurement, matched with the library and the requests. At most 600                                                                                                                                                                                                          |
 | `POST /api/admin/search-sites`         | `{ name, url, queryParam, params[], position?, enabled? }`                         | Adds a search page the queues can open. `url` must be http or https, `params` is `{ key, value }[]`, and a name already taken is a 409. The terms are written by Umbra, never configured                                                                                                                     |
 | `PATCH /api/admin/search-sites/{id}`   | partial                                                                            | Edits a site, reorders it, enables or disables it                                                                                                                                                                                                                                                            |
 | `DELETE /api/admin/search-sites/{id}`  |                                                                                    | Deletes a site                                                                                                                                                                                                                                                                                               |
+| `PUT /api/admin/search-sites/order`    | `{ ids: [...] }`                                                                   | The whole order at once; the first enabled one is the button of the queues                                                                                                                                                                                                                                   |
 
 ### The request queue
 

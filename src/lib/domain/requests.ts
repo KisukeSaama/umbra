@@ -23,21 +23,6 @@ import { queueSearchTerms, type QueueOrder } from "@/lib/queue";
 import type { MediaKind } from "@/lib/providers/metadata";
 import { posterUrl, tmdbProvider } from "@/lib/providers/tmdb";
 
-/**
- * A request the administration still has something to do about.
- *
- * The mirror of `LIVE_REPORT_STATUSES`. A report taken up stays in the queue
- * until it is closed, and so does an accepted request: dropped the moment it
- * is accepted, the row would disappear exactly when the work starts, and what
- * is in hand could only be found again by opening the section and reading
- * every line ever written. Being worked on is not being done.
- *
- * A request put off for lack of room is left out: nothing can be done about it
- * until there is room, and it waits under a stage of its own rather than
- * swelling the figure of what needs a hand today.
- */
-export const LIVE_REQUEST_STATUSES = ["requested", "accepted"] as const;
-
 export type RequestRow = {
   id: string;
   status: RequestStatus;
@@ -325,6 +310,32 @@ export async function followedRequestFor(
     )
     .limit(1);
   return row ?? null;
+}
+
+/**
+ * Which of these titles the member already waits for, as `movie:1`.
+ *
+ * Asked by the search, where a title they asked for yesterday must say so
+ * rather than offer to be asked for again.
+ */
+export async function requestedByMember(
+  accountId: string,
+  providerIds: string[],
+): Promise<Set<string>> {
+  if (providerIds.length === 0) return new Set();
+  const rows = await db()
+    .select({ providerId: media.providerId, mediaType: media.mediaType })
+    .from(requestFollowers)
+    .innerJoin(mediaRequests, eq(mediaRequests.id, requestFollowers.requestId))
+    .innerJoin(media, eq(media.id, mediaRequests.mediaId))
+    .where(
+      and(
+        eq(requestFollowers.accountId, accountId),
+        inArray(media.providerId, providerIds),
+        notInArray(mediaRequests.status, [...CLOSED_REQUEST_STATUSES]),
+      ),
+    );
+  return new Set(rows.map((row) => `${row.mediaType}:${row.providerId}`));
 }
 
 /**
@@ -617,15 +628,6 @@ export async function inProgressRequests(
     const request = toRequestRow(row);
     return { id: request.id, media: request.media };
   });
-}
-
-/** Requests still on the desk, for the figure the navigation carries. */
-export async function countLiveRequests(): Promise<number> {
-  const [row] = await db()
-    .select({ count: sql<number>`count(*)::int` })
-    .from(mediaRequests)
-    .where(inArray(mediaRequests.status, [...LIVE_REQUEST_STATUSES]));
-  return row?.count ?? 0;
 }
 
 /** How many requests the queue holds, for the pager above it. */
@@ -992,10 +994,29 @@ export async function notifyArrivedRequests(): Promise<number> {
   return result.count ?? 0;
 }
 
+/**
+ * Which half of a member's follow-up is being read: what is still on its way,
+ * or what has had its answer. A request put off for lack of room is still
+ * waited on, so it belongs to the first half.
+ */
+export type FollowUpStage = "live" | "settled";
+
+const SETTLED_REQUEST_STATUSES = [
+  "available",
+  ...CLOSED_REQUEST_STATUSES,
+] as const satisfies readonly RequestStatus[];
+
+function stageFilter(stage?: FollowUpStage) {
+  if (!stage) return undefined;
+  return stage === "settled"
+    ? inArray(mediaRequests.status, [...SETTLED_REQUEST_STATUSES])
+    : notInArray(mediaRequests.status, [...SETTLED_REQUEST_STATUSES]);
+}
+
 /** The requests one member is waiting on, whether they opened them or joined. */
 export async function listRequestsBy(
   accountId: string,
-  window?: { limit: number; offset: number },
+  window?: { limit: number; offset: number; stage?: FollowUpStage },
 ): Promise<RequestRow[]> {
   const query = db()
     .select(REQUEST_COLUMNS)
@@ -1003,7 +1024,13 @@ export async function listRequestsBy(
     .innerJoin(mediaRequests, eq(mediaRequests.id, requestFollowers.requestId))
     .innerJoin(media, eq(media.id, mediaRequests.mediaId))
     .leftJoin(accounts, eq(accounts.id, mediaRequests.requestedBy))
-    .where(and(eq(requestFollowers.accountId, accountId), shownToFollower))
+    .where(
+      and(
+        eq(requestFollowers.accountId, accountId),
+        shownToFollower,
+        stageFilter(window?.stage),
+      ),
+    )
     .orderBy(desc(mediaRequests.createdAt))
     .$dynamic();
 
@@ -1024,13 +1051,53 @@ export async function listRequestsBy(
  */
 const shownToFollower = sql`not (${mediaRequests.status} = 'rejected' and ${mediaRequests.adminNote} is null)`;
 
+/** How long an arrival is still news on the home page. */
+const ARRIVED_DAYS = 7;
+
+/**
+ * What one member asked for that landed lately, newest first.
+ *
+ * The end of the wait is the one step they care about, so the home page says it
+ * for a week and then leaves it to the follow-up page.
+ */
+export async function recentArrivalsFor(
+  accountId: string,
+  limit: number,
+): Promise<RequestRow[]> {
+  const rows = await db()
+    .select(REQUEST_COLUMNS)
+    .from(requestFollowers)
+    .innerJoin(mediaRequests, eq(mediaRequests.id, requestFollowers.requestId))
+    .innerJoin(media, eq(media.id, mediaRequests.mediaId))
+    .leftJoin(accounts, eq(accounts.id, mediaRequests.requestedBy))
+    .where(
+      and(
+        eq(requestFollowers.accountId, accountId),
+        eq(mediaRequests.status, "available"),
+        sql`${mediaRequests.availableAt} > now() - make_interval(days => ${ARRIVED_DAYS})`,
+      ),
+    )
+    .orderBy(desc(mediaRequests.availableAt))
+    .limit(limit);
+  return rows.map(toRequestRow);
+}
+
 /** How many requests this account's follow-up page lists. */
-export async function countRequestsBy(accountId: string): Promise<number> {
+export async function countRequestsBy(
+  accountId: string,
+  stage?: FollowUpStage,
+): Promise<number> {
   const [row] = await db()
     .select({ count: sql<number>`count(*)::int` })
     .from(requestFollowers)
     .innerJoin(mediaRequests, eq(mediaRequests.id, requestFollowers.requestId))
-    .where(and(eq(requestFollowers.accountId, accountId), shownToFollower));
+    .where(
+      and(
+        eq(requestFollowers.accountId, accountId),
+        shownToFollower,
+        stageFilter(stage),
+      ),
+    );
   return row?.count ?? 0;
 }
 

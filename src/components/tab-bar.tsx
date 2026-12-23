@@ -24,10 +24,12 @@ import { cn } from "@/lib/utils";
  * is one row and every destination is under the thumb, which is
  * where every app the members already use keeps them.
  *
- * The same four destinations as the desktop pill, in the same order, with the
- * admin entry for the staff. Active is the filled glyph, ink text and the
- * one-pixel ochre line the desktop nav draws, so the two are one nav and not
- * two. The bar is licensed to blur, since the page scrolls under it, and it
+ * Four tabs share the width evenly. The fifth, for the staff, leaves too little
+ * for the longest word at that rate, so there each takes what its word needs.
+ *
+ * The same four destinations as the desktop nav, in the same order, with the
+ * admin entry for the staff. The one you are on stands on the collar's orange,
+ * which is seen at arm's length where a line two pixels high was not. The bar is licensed to blur, since the page scrolls under it, and it
  * sets `--umbra-tabbar` on the body through the stylesheet, so the title dock
  * and the toasts step over it without being told.
  */
@@ -60,7 +62,7 @@ export function TabBar({
   return (
     <nav
       aria-label={t("nav.primary")}
-      className="umbra-tabbar border-border/60 bg-background/80 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+      className="umbra-tabbar border-border/60 bg-background/94 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
     >
       <ul className="flex h-14 items-stretch">
         {tabs.map((tab) => {
@@ -68,36 +70,38 @@ export function TabBar({
             tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href);
           const Icon = tab.icon;
           return (
-            <li key={tab.href} className="min-w-0 flex-1">
+            <li
+              key={tab.href}
+              className={cn("min-w-0", isStaff ? "flex-auto" : "flex-1")}
+            >
               <Link
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "focus-visible:ring-ring/50 relative flex h-full flex-col items-center justify-center gap-1 px-1 text-xs transition-colors outline-none focus-visible:ring-3 focus-visible:ring-inset",
+                  "focus-visible:ring-ring/50 relative flex h-full flex-col items-center justify-center gap-0.5 px-1 text-xs transition-colors outline-none focus-visible:ring-3 focus-visible:ring-inset",
                   active
-                    ? "text-foreground"
+                    ? "text-foreground font-medium"
                     : "text-muted-foreground active:text-foreground",
                 )}
               >
-                <span className="relative">
+                <span
+                  className={cn(
+                    "relative flex h-7 w-13 items-center justify-center rounded-full transition-colors",
+                    active && "bg-primary text-primary-foreground",
+                  )}
+                >
                   <Icon
                     className="size-6"
                     weight={active ? "fill" : "light"}
                     aria-hidden
                   />
                   {tab.href === "/news" && unread ? (
-                    <NewsDot className="absolute -top-0.5 -right-1 ml-0 size-2" />
+                    <NewsDot className="absolute top-0.5 right-3 ml-0 size-2" />
                   ) : null}
                 </span>
                 <span className="max-w-full truncate leading-none">
                   {t(tab.key)}
                 </span>
-                {active ? (
-                  <span
-                    className="bg-primary absolute bottom-1.5 h-px w-6 rounded-full"
-                    aria-hidden
-                  />
-                ) : null}
               </Link>
             </li>
           );

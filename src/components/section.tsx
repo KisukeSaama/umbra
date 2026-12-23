@@ -20,10 +20,10 @@ export function SectionHeading({
   className?: string;
 }) {
   const heading = (
-    <h2 className="text-lg font-semibold tracking-tight sm:text-xl">
+    <h2 className="umbra-heading-2 text-balance">
       {title}
       {href ? (
-        <span className="text-muted-foreground ml-1.5 text-base">&rsaquo;</span>
+        <span className="text-muted-foreground ml-2 font-sans">&rsaquo;</span>
       ) : null}
     </h2>
   );

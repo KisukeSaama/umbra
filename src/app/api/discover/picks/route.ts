@@ -37,7 +37,7 @@ const schema = z.object({
 export async function GET(request: NextRequest) {
   return route(async () => {
     const account = await requireMember();
-    checkRate("picks", account.id, perMinute(20));
+    checkRate("picks", account.id, perMinute(40));
 
     const params = request.nextUrl.searchParams;
     const mode = z

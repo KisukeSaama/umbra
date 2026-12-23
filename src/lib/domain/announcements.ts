@@ -233,9 +233,17 @@ export async function countPublishedAnnouncements(): Promise<number> {
 export async function latestAnnouncement(
   accountId?: string,
   except?: string,
+  /** The question already on screen: the note that only carries it is skipped. */
+  exceptPollId?: string,
 ): Promise<AnnouncementView | null> {
-  const [row] = await publishedAnnouncements(1, accountId, 0, except);
-  return row ?? null;
+  // One question is open at a time, so at most one note is skipped for it.
+  const rows = await publishedAnnouncements(
+    exceptPollId ? 2 : 1,
+    accountId,
+    0,
+    except,
+  );
+  return rows.find((row) => !row.poll || row.poll.id !== exceptPollId) ?? null;
 }
 
 /**
@@ -371,24 +379,21 @@ async function withPolls(
   }));
 }
 
-/** Everything the administration edits, drafts included. */
-export async function listAllAnnouncements(
-  /** The slice to read, when the caller pages. Everything, when it does not. */
-  window?: { limit: number; offset: number },
-): Promise<(AnnouncementView & { published: boolean; createdAt: Date })[]> {
-  const query = db()
-    .select({
-      ...listedColumns,
-      published: announcements.published,
-      createdAt: announcements.createdAt,
-    })
-    .from(announcements)
-    .orderBy(desc(announcements.createdAt));
+/** A note as the administration reads it, drafts included. */
+export type StaffAnnouncement = AnnouncementView & {
+  published: boolean;
+  createdAt: Date;
+};
 
-  const rows = await (window
-    ? query.limit(window.limit).offset(window.offset)
-    : query);
+const staffColumns = {
+  ...listedColumns,
+  published: announcements.published,
+  createdAt: announcements.createdAt,
+};
 
+async function staffViews(
+  rows: (ListedRow & { published: boolean; createdAt: Date })[],
+): Promise<StaffAnnouncement[]> {
   const views = await withPolls(rows);
   return views.map((view, index) => ({
     ...view,
@@ -397,13 +402,57 @@ export async function listAllAnnouncements(
   }));
 }
 
-/** How many notes there are, drafts included, for the pager above them. */
-export async function countAllAnnouncements(): Promise<number> {
-  const [row] = await db()
-    .select({ count: sql<number>`count(*)::int` })
-    .from(announcements);
-  return row?.count ?? 0;
+/** What is written and waits for somebody to send it, last written first. */
+export async function draftAnnouncements(): Promise<StaffAnnouncement[]> {
+  const rows = await db()
+    .select(staffColumns)
+    .from(announcements)
+    .where(eq(announcements.published, false))
+    .orderBy(desc(announcements.createdAt));
+  return staffViews(rows);
 }
+
+/** One note to correct, wherever in the history it is. */
+export async function announcementToEdit(
+  id: string,
+): Promise<StaffAnnouncement | null> {
+  const rows = await db()
+    .select(staffColumns)
+    .from(announcements)
+    .where(eq(announcements.id, id))
+    .limit(1);
+  return (await staffViews(rows))[0] ?? null;
+}
+
+/**
+ * What went out, newest first, with how many members had it in front of them.
+ *
+ * The reach is a count and never a list: `news_seen_at` is the date of the
+ * newest note somebody's feed showed them, so everyone past this note's own
+ * date has seen it. Who they are is not asked, not even here.
+ */
+export async function publishedHistory(window: {
+  limit: number;
+  offset: number;
+}): Promise<(StaffAnnouncement & { seenBy: number })[]> {
+  const rows = await db()
+    .select({
+      ...staffColumns,
+      seenBy: sql<number>`(
+        SELECT count(*)::int FROM account AS reader
+         WHERE reader.news_seen_at >= ${announcements.publishedAt})`,
+    })
+    .from(announcements)
+    .where(eq(announcements.published, true))
+    .orderBy(desc(announcements.publishedAt), desc(announcements.id))
+    .limit(window.limit)
+    .offset(window.offset);
+
+  const views = await staffViews(rows);
+  return views.map((view, index) => ({ ...view, seenBy: rows[index].seenBy }));
+}
+
+type PollInput = { question: string; options: string[]; endsAt?: Date | null };
 
 export type AnnouncementInput = {
   title: string;
@@ -414,7 +463,7 @@ export type AnnouncementInput = {
   embed?: EmbedInput | null;
   image?: ImageInput | null;
   featured?: FeatureInput | null;
-  poll?: { question: string; options: string[]; endsAt?: Date | null } | null;
+  poll?: PollInput | null;
 };
 
 export async function createAnnouncement(input: AnnouncementInput) {
@@ -489,6 +538,8 @@ export async function updateAnnouncement(
     embed: EmbedInput | null;
     image: ImageInput | null;
     featured: FeatureInput | null;
+    /** Only on a note that never went out: nobody has answered it yet. */
+    poll: PollInput | null;
   }>,
 ) {
   const [existing] = await db()
@@ -510,7 +561,11 @@ export async function updateAnnouncement(
       ? new Date()
       : (existing.publishedAt ?? null);
 
-  const { link, embed, image, featured, ...columns } = input;
+  const { link, embed, image, featured, poll: question, ...columns } = input;
+  // Votes are cast on a wording, so a question is only rewritten before
+  // anybody could have read it.
+  if (question !== undefined && existing.publishedAt)
+    throw new BadRequestError("error.badRequest");
   const linkUrl =
     link === undefined ? existing.linkUrl : link?.url.trim() || null;
   assertFundingLink(input.category ?? existing.category, linkUrl);
@@ -541,6 +596,15 @@ export async function updateAnnouncement(
         .where(eq(announcements.id, id))
         .returning({ id: announcements.id });
       if (featured) await pin(tx, id, featured.until);
+      if (question !== undefined) {
+        await tx.delete(polls).where(eq(polls.announcementId, id));
+        // Closed until the note goes out, a few lines below.
+        if (question)
+          await attachPoll(
+            { announcementId: id, ...question, active: false },
+            tx,
+          );
+      }
       return updated;
     })
     .catch(featureConflict);

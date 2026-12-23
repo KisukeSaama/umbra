@@ -1,46 +1,39 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { NoteIcon, SpinnerIcon } from "@/components/icons";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { translateError } from "@/lib/i18n";
-import { useLocale, useTranslator } from "@/lib/i18n/client";
+import { request, requestError } from "@/components/client-api";
+import { useTranslator } from "@/lib/i18n/client";
+import { cn } from "@/lib/utils";
 
 /** How close to the limit the box starts counting, rather than counting always. */
 const COUNT_FROM = 40;
 
 /**
- * The staff's note on an account, read and written in its row.
+ * The staff's note on an account, read and written in its place in the row.
  *
- * Written in place rather than in a dialog: it decides nothing and confirms
- * nothing, and the row it belongs to is the one thing that says whose note it
- * is. A dialog would have had to repeat the name it covers.
- *
- * It renders into the row's flex line: the button sits with the other actions,
- * and the note, or the box that edits it, takes a line of its own under them.
- *
- * The box opens on what is written, keeps what was typed when the write fails,
- * and saves nothing it was not changed: emptying it is how a note is taken back
+ * It is the answer to "who is this?", so the text is the button: press it,
+ * type, Enter. Leaving the box saves too, since a word typed and walked away
+ * from was meant; Escape is how it is given up. The box stays open on what was
+ * typed when the write fails, and emptying it is how a note is taken back
  * (`docs/adr/0020-staff-remember-who-is-who.md`).
  */
 export function StaffNote({
   accountId,
+  username,
   note,
   maxLength,
 }: {
   accountId: string;
+  /** Names the button for a reader who hears it out of its row. */
+  username: string;
   note: string | null;
   maxLength: number;
 }) {
   const router = useRouter();
-  const locale = useLocale();
   const t = useTranslator();
-  const id = useId();
 
   // What the row shows. Set on a successful write, so the new note is there
   // before the refresh brings it back from the server.
@@ -51,141 +44,111 @@ export function StaffNote({
     setShown(note);
   }
 
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const editing = draft !== null;
 
   const box = useRef<HTMLTextAreaElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  // Set when the editor closes, so focus goes back where it came from rather
-  // than to the top of the page.
+  // Set when the keyboard closes the box, so the focus goes back where it came
+  // from; a press elsewhere has already said where it wants to be.
   const returnFocus = useRef(false);
 
   useEffect(() => {
     if (editing) {
       const field = box.current;
-      if (!field) return;
-      field.focus();
-      field.setSelectionRange(field.value.length, field.value.length);
+      field?.focus();
+      field?.setSelectionRange(field.value.length, field.value.length);
     } else if (returnFocus.current) {
       returnFocus.current = false;
       trigger.current?.focus();
     }
   }, [editing]);
 
-  const next = draft.trim() || null;
-  const changed = next !== shown;
-  const left = maxLength - draft.length;
-
-  function open() {
-    setDraft(shown ?? "");
-    setEditing(true);
-  }
-
-  function close() {
-    returnFocus.current = true;
-    setEditing(false);
-  }
-
-  async function save(event?: FormEvent) {
-    event?.preventDefault();
-    if (busy) return;
-    if (!changed) return close();
-
+  async function save(byKeyboard: boolean) {
+    if (busy || draft === null) return;
+    const next = draft.replace(/\s*\n\s*/g, " ").trim() || null;
+    if (next === shown) {
+      returnFocus.current = byKeyboard;
+      setDraft(null);
+      return;
+    }
     setBusy(true);
     try {
-      const response = await fetch(`/api/admin/accounts/${accountId}/note`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ staffNote: next }),
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok)
-        throw new Error(translateError(locale, result.messageKey));
-
-      setShown(result.staffNote ?? next);
-      close();
+      const saved = await request<{ staffNote: string | null }>(
+        `/api/admin/accounts/${accountId}/note`,
+        { method: "PATCH", body: { staffNote: next } },
+      );
+      setShown(saved.staffNote);
+      returnFocus.current = byKeyboard;
+      setDraft(null);
       router.refresh();
     } catch (error) {
-      // The box stays open on what was typed: a failed write loses nothing.
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : translateError(locale, undefined),
-      );
+      toast.error(requestError(t, error));
     } finally {
       setBusy(false);
     }
   }
 
-  return (
-    <>
-      {editing ? null : (
-        <Button ref={trigger} size="sm" variant="ghost" onClick={open}>
-          {t(shown ? "admin.accounts.editNote" : "admin.accounts.addNote")}
-        </Button>
-      )}
+  if (draft === null)
+    return (
+      <button
+        ref={trigger}
+        type="button"
+        title={t("admin.accounts.note")}
+        aria-label={
+          shown
+            ? `${username}: ${shown}`
+            : `${t("admin.accounts.addNote")}: ${username}`
+        }
+        onClick={() => setDraft(shown ?? "")}
+        className={cn(
+          "hover:bg-foreground/5 focus-visible:ring-ring/50 -mx-2 w-fit max-w-[calc(100%+1rem)] cursor-text rounded-md px-2 py-1 text-left text-sm break-words transition-colors outline-none focus-visible:ring-3 pointer-coarse:min-h-11",
+          shown
+            ? "text-foreground"
+            : "text-muted-foreground/90 decoration-foreground/25 underline decoration-dotted underline-offset-4",
+        )}
+      >
+        {shown ?? t("admin.accounts.addNote")}
+      </button>
+    );
 
-      {editing ? (
-        <form
-          onSubmit={save}
-          className="order-last basis-full space-y-2"
-          onKeyDown={(event) => {
-            if (event.key === "Escape" && !busy) {
-              event.preventDefault();
-              close();
-            } else if (
-              event.key === "Enter" &&
-              (event.metaKey || event.ctrlKey)
-            ) {
-              void save(event);
-            }
-          }}
+  const left = maxLength - draft.length;
+  return (
+    <div className="relative -mx-2">
+      <textarea
+        ref={box}
+        rows={1}
+        value={draft}
+        maxLength={maxLength}
+        readOnly={busy}
+        aria-label={t("admin.accounts.note")}
+        placeholder={t("admin.accounts.notePlaceholder")}
+        onChange={(event) => setDraft(event.target.value)}
+        onBlur={() => void save(false)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+            event.preventDefault();
+            void save(true);
+          } else if (event.key === "Escape") {
+            event.preventDefault();
+            returnFocus.current = true;
+            setDraft(null);
+          }
+        }}
+        className={cn(
+          "bg-card border-ring ring-ring/30 placeholder:text-muted-foreground/80 field-sizing-content block w-full resize-none rounded-md border px-[calc(0.5rem-1px)] py-[calc(0.25rem-1px)] text-sm ring-3 outline-none pointer-coarse:py-2.5 pointer-coarse:text-base",
+          busy && "opacity-60",
+        )}
+      />
+      {left <= COUNT_FROM ? (
+        <span
+          aria-live="polite"
+          className="text-muted-foreground absolute top-full right-1 text-xs tabular-nums"
         >
-          <Label htmlFor={id}>{t("admin.accounts.note")}</Label>
-          <Textarea
-            ref={box}
-            id={id}
-            value={draft}
-            maxLength={maxLength}
-            rows={2}
-            disabled={busy}
-            placeholder={t("admin.accounts.notePlaceholder")}
-            onChange={(event) => setDraft(event.target.value)}
-            className="max-w-prose"
-          />
-          <div className="flex max-w-prose flex-wrap items-center gap-2">
-            <Button type="submit" size="sm" disabled={busy || !changed}>
-              {busy ? <SpinnerIcon /> : null}
-              {t("common.save")}
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              disabled={busy}
-              onClick={close}
-            >
-              {t("common.cancel")}
-            </Button>
-            {left <= COUNT_FROM ? (
-              <span
-                aria-live="polite"
-                className="text-muted-foreground ml-auto text-xs tabular-nums"
-              >
-                {t("admin.accounts.noteLeft", { count: left })}
-              </span>
-            ) : null}
-          </div>
-        </form>
-      ) : shown ? (
-        <p className="text-muted-foreground order-last flex basis-full gap-2 text-sm">
-          <NoteIcon className="mt-1 shrink-0" aria-hidden />
-          <span className="max-w-prose min-w-0 break-words whitespace-pre-line">
-            {shown}
-          </span>
-        </p>
+          {t("admin.accounts.noteLeft", { count: left })}
+        </span>
       ) : null}
-    </>
+    </div>
   );
 }

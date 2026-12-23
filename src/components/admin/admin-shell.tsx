@@ -12,7 +12,6 @@ import {
   type AdminLink,
 } from "@/components/admin/nav-links";
 import { ChevronLeftIcon, MenuIcon } from "@/components/icons";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -27,13 +26,14 @@ import { cn } from "@/lib/utils";
  * The workspace shell.
  *
  * The member side is a place to look at things; this is a place to work, so it
- * is built like one: the sections stay on screen with their counts, the heading
- * says where you are, and the content column gets the rest of the width.
+ * is built like one: the sections stay on screen with what needs somebody now,
+ * the heading says where you are and explains nothing, and the content column
+ * gets the rest of the width.
  *
  * From the large breakpoint the sidebar is there, at rest, scrolling on
  * its own. Below it, it becomes a drawer: a phone has no room for a permanent
  * column, and a row of nine tabs scrolling sideways is a menu you have to hunt
- * through. The section bar above the content names where you are either way.
+ * through. A bar above the content names the section there and opens the rest.
  *
  * The assistants share this workspace. They can read the accounts section, since
  * knowing who is here is part of helping, but nothing on it that hands out
@@ -90,10 +90,10 @@ export function AdminShell({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <div className="flex w-full flex-1">
+      <div data-umbra-top="night" className="flex w-full flex-1">
         {/* Resting sidebar, wide screens only. Sticky under the site header,
             with its own scroll so a long list never pushes the page down. */}
-        <aside className="border-border/60 sticky top-16 hidden h-[calc(100svh-4rem)] w-60 shrink-0 flex-col overflow-y-auto border-r px-3 py-6 lg:flex">
+        <aside className="dark umbra-night umbra-hairline sticky top-16 hidden h-[calc(100svh-4rem)] w-60 shrink-0 flex-col overflow-y-auto border-r px-3 py-6 lg:flex">
           <NavList links={links} counts={counts} pathname={pathname} />
           <BackToSite className="mt-auto" />
         </aside>
@@ -101,20 +101,30 @@ export function AdminShell({
         <div className="flex min-w-0 flex-1 flex-col">
           <SectionBar current={current} counts={counts} />
 
-          <main className="min-w-0 flex-1 px-4 pt-8 pb-16 sm:px-6 sm:pt-12 lg:px-8">
-            <div className="mb-6 lg:mb-8">
-              <p className="text-muted-foreground text-xs font-medium tracking-[0.18em] uppercase">
-                {t("admin.title")}
-              </p>
-              <h1 className="mt-1 text-3xl tracking-tight sm:text-4xl">
-                {t(current.key)}
-              </h1>
-              <p className="text-muted-foreground mt-2 max-w-prose text-sm">
-                {t(current.hint)}
-              </p>
-            </div>
+          <main className="relative w-full min-w-0 flex-1 px-4 pt-6 pb-20 sm:px-6 lg:px-10 lg:pt-12">
+            {/* On a narrow screen the bar above already carries the name. The
+                desk opens on its work, which fills the first screen. Where a
+                section opens on an area, the name stands on it: see
+                `AdminArea`, which counts on these heights. */}
+            <h1
+              className={
+                current.href === "/admin"
+                  ? "sr-only"
+                  : cn(
+                      "relative z-10 umbra-title-2 w-fit max-lg:sr-only lg:mb-10",
+                      current.area === "sun" && "umbra-sun bg-transparent!",
+                      current.area === "night" &&
+                        "dark umbra-night bg-transparent!",
+                    )
+              }
+            >
+              {t(current.key)}
+            </h1>
 
-            <div className="space-y-6">{children}</div>
+            {/* A line is read up to a width; an area runs to the edge. */}
+            <div className="space-y-6 [&>*:not([data-area])]:max-w-[75rem]">
+              {children}
+            </div>
           </main>
         </div>
 
@@ -125,10 +135,11 @@ export function AdminShell({
 }
 
 /**
- * The bar that names the section on a narrow screen.
+ * The bar that names the section on a narrow screen, and opens the others.
  *
- * It carries the only way into the drawer, so it stays sticky: the menu must be
- * reachable from the bottom of a long list without scrolling back up.
+ * One button, because the name of where you are and the way to somewhere else
+ * are the same place to look. It stays sticky: the menu must be reachable from
+ * the bottom of a long list without scrolling back up.
  */
 function SectionBar({
   current,
@@ -138,20 +149,17 @@ function SectionBar({
   counts: AdminCounts;
 }) {
   const t = useTranslator();
-  const Icon = current.icon;
 
   return (
-    <div className="border-border/60 bg-background/80 sticky top-16 z-30 flex items-center gap-2 border-b px-4 py-2 backdrop-blur sm:px-6 lg:hidden">
-      <DialogTrigger render={<Button variant="ghost" size="sm" />}>
-        <MenuIcon />
-        {t("admin.nav.sections")}
+    <div className="dark umbra-night umbra-hairline sticky top-16 z-30 border-b px-4 sm:px-6 lg:hidden">
+      <DialogTrigger
+        aria-label={`${t("admin.nav.sections")}: ${t(current.key)}`}
+        className="focus-visible:ring-ring/50 flex h-14 w-full items-center gap-3 rounded-md text-left outline-none focus-visible:ring-3"
+      >
+        <MenuIcon className="size-5 shrink-0" />
+        <span className="umbra-heading-3 truncate">{t(current.key)}</span>
+        <Count link={current} counts={counts} />
       </DialogTrigger>
-
-      <span className="text-muted-foreground ml-auto flex min-w-0 items-center gap-1.5 text-sm">
-        <Icon className="shrink-0" />
-        <span className="truncate">{t(current.key)}</span>
-      </span>
-      <Count link={current} counts={counts} />
     </div>
   );
 }
@@ -222,17 +230,17 @@ function NavList({
                       href={link.href}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "focus-visible:ring-ring/50 flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors outline-none focus-visible:ring-3",
+                        "focus-visible:ring-ring/50 flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors outline-none focus-visible:ring-3 pointer-coarse:min-h-11",
                         active
-                          ? "bg-secondary text-foreground font-medium"
-                          : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
+                          ? "bg-primary text-primary-foreground font-medium"
+                          : "text-foreground/80 hover:bg-secondary/60 hover:text-foreground",
                       )}
                     >
                       <Icon className="shrink-0" />
                       <span className="min-w-0 flex-1 truncate">
                         {t(link.key)}
                       </span>
-                      <Count link={link} counts={counts} />
+                      <Count link={link} counts={counts} active={active} />
                     </Link>
                   </li>
                 );
@@ -252,7 +260,16 @@ function NavList({
  * badge saying nothing there. A failing job is the one count that turns red,
  * because it is the only one that is not simply work waiting.
  */
-function Count({ link, counts }: { link: AdminLink; counts: AdminCounts }) {
+function Count({
+  link,
+  counts,
+  active = false,
+}: {
+  link: AdminLink;
+  counts: AdminCounts;
+  /** On the lit row, where the lamp's own colour would vanish. */
+  active?: boolean;
+}) {
   if (!link.count) return null;
   const value = counts[link.count];
   if (!value) return null;
@@ -261,9 +278,11 @@ function Count({ link, counts }: { link: AdminLink; counts: AdminCounts }) {
     <span
       className={cn(
         "shrink-0 rounded-full px-1.5 py-0.5 text-xs font-medium tabular-nums",
-        link.alarming
-          ? "bg-destructive/10 text-destructive"
-          : "bg-primary/10 text-primary",
+        active
+          ? "bg-primary-foreground/12"
+          : link.alarming
+            ? "bg-destructive/10 text-destructive"
+            : "bg-primary/10 text-primary",
       )}
     >
       {value}
@@ -284,7 +303,7 @@ function BackToSite({ className }: { className?: string }) {
     <Link
       href="/"
       className={cn(
-        "text-muted-foreground hover:bg-secondary/60 hover:text-foreground focus-visible:ring-ring/50 flex items-center gap-2 rounded-lg px-3 py-2 pt-2 text-sm transition-colors outline-none focus-visible:ring-3",
+        "text-muted-foreground hover:bg-secondary/60 hover:text-foreground focus-visible:ring-ring/50 flex items-center gap-2 rounded-lg px-3 py-2 text-sm pointer-coarse:min-h-11 transition-colors outline-none focus-visible:ring-3",
         className,
       )}
     >

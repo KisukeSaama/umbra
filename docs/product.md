@@ -36,7 +36,7 @@ and keeps both the interface and the security surface small.
 
 **One request per title, however many want it.** A second person asking for a
 title already on the list joins that request rather than opening another: it
-appears on their follow-up page and they hear about each of its steps. The
+appears on their requests page and they hear about each of its steps. The
 administration reads who and how many are waiting on each request and each report,
 because that is what decides what to fetch or fix first. Members see that number
 in one place only: on the page of a title somebody already asked for, under the
@@ -73,12 +73,16 @@ browse. Anything more belongs on the server itself.
 Every result is in exactly one state, which decides both the wording and whether
 an action exists.
 
-| State     | What the member sees       | Action                                       |
-| --------- | -------------------------- | -------------------------------------------- |
-| Available | "Available on Kisuflix"    | none                                         |
-| Partial   | "On Kisuflix, partly"      | ask for the rest                             |
-| Requested | "Request already recorded" | "Ask for it too", or none if already waiting |
-| Absent    | the title, and a button    | "Request", then "Request sent"               |
+| State     | What the member sees     | Action                                       |
+| --------- | ------------------------ | -------------------------------------------- |
+| Available | "Available on Kisuflix"  | none                                         |
+| Partial   | "Incomplete on Kisuflix" | ask for the rest                             |
+| Requested | "Requested"              | "Ask for it too", or none if already waiting |
+| Absent    | the title, and a button  | "Request", then "Request sent"               |
+
+"Request" is a button on the poster itself, on every shelf and in the picker, so
+asking does not need the title's page. A press by mistake is taken back from the
+message that confirms it, under the same rule as any other cancellation.
 
 Members never read the word "server": what is here is "on Kisuflix", the name
 they know the thing by, and the interface addresses them formally in French
@@ -200,7 +204,7 @@ requested, accepted -> postponed -> accepted, rejected
   request, with an optional word for the member either way. A refusal means no:
   a title worth having that there is no room for is postponed instead, since a
   refusal hands it straight back to the next member to ask. A refusal without
-  a word leaves the member's follow-up page, since it says nothing the missing
+  a word leaves the member's requests page, since it says nothing the missing
   title does not; writing a word afterwards brings it back. Reports follow the
   same rule. The title can be
   requested again later, as a new request. The administration may also change
@@ -219,7 +223,7 @@ requested, accepted -> postponed -> accepted, rejected
 
 Accepting a request may carry an optional word from the administration: why it
 will take a while, which season is missing, what is being looked for. It reaches
-the member in the notification of that step and stays on their follow-up page,
+the member in the notification of that step and stays on their requests page,
 and it is erased the moment the title is on the server, by hand or by the
 library sync, because it has nothing left to say then. It goes one way and
 expects no answer: it is the administration speaking, not a conversation, so
@@ -229,10 +233,10 @@ That word can be rewritten, or taken back, for as long as it is displayed, and
 without moving the request: what is being looked for changes, and correcting it
 should not mean pretending the request advanced. Rewriting announces nothing,
 since the member was already told about the step; the new wording is what
-their follow-up page shows from then on.
+their requests page shows from then on.
 
 A request can be left by anyone waiting on it, from the title and from the
-follow-up page, but only while it is still `requested`. Once it is accepted the
+requests page, but only while it is still `requested`. Once it is accepted the
 administrator has decided something, and a member undoing that would be erasing
 a decision rather than their own gesture. Leaving is not deleting, because a
 request can be shared: the others keep waiting, and if the person who opened it
@@ -241,6 +245,16 @@ the last person waiting leaves, and then it leaves no row: nothing happened to
 it, and the title has to be askable again.
 
 ### Working the queue
+
+The workspace opens on the desk: what is to decide, what is to add, what is to
+fix, oldest first. What is to decide comes one title at a time with what the
+answer rests on: who waits and since when, its length, and the weight it is
+likely to take against the room left. That weight is an estimate drawn from the
+typical film and episode of the measured library, and it is left out when nothing
+allows one. Three answers, a key for each, and the next title takes its place, so
+two minutes are enough to clear a day without leaving the page. An accepted series and the episodes it
+lacks are one errand and share a row. An accepted title carries "Search on X", and
+nobody marks it as added: it leaves the desk when the sync finds it on Kisuflix.
 
 The request queue and the report queue each carry a search box. Every word typed
 has to be found somewhere on the row: the title, under either of its names, the
@@ -284,7 +298,7 @@ fetched, so it goes from `acknowledged` straight to settled and never through
 fetched", and the sync settles it once the server holds what was asked for.
 
 Taking a report up may carry the same optional word, for everyone waiting on it,
-under the same rules: it reaches them in the notification and on their follow-up
+under the same rules: it reaches them in the notification and on their requests
 page, and it can be rewritten or taken back afterwards without moving the
 report. It stays when the report closes, whether it is marked fixed, refused or
 settled by the sync, since the last word is the one place the outcome can be
@@ -357,12 +371,33 @@ the same ask twice in the meantime rather than trusting the page it came from.
 
 It is not a fourth kind of thing for the administrator, and it is not a report
 for the member. The row is a report, so there is one queue and one lifecycle;
-the gesture was "ask for this season", so the follow-up page lists it among the
+the gesture was "ask for this season", so the requests page lists it among the
 requests, with the steps a request has and the words a request uses. Listing it
 under "my reports" was the same row told in the wrong voice: nobody who pressed
 that button had reported anything. What stays under "my reports" is what is
 actually a fault, meaning the title is on the server and something about it is
 wrong.
+
+## The home page
+
+It answers the questions members have, in the order they have them.
+
+1. **What do I watch?** The search, and "I don't know what to watch" for an
+   evening without an idea.
+2. **What does the server have to say?** One note with its act, the featured one
+   or else the latest, then a line for the open question until the member has
+   answered it, and a line for one other note.
+3. **Where are my requests?** Beside the news. What arrived in the last seven
+   days first, then what is on its way, three at most and a way to the rest.
+   Somebody who asked for nothing finds the way to ask.
+4. **What is new to watch?** The latest arrivals, then the week of the shows the
+   member is on.
+5. **How do I take part?** The poll and the room left, in one band.
+
+The first three are on the first screen of a desk.
+
+What others asked for and one shelf of trending titles close it, for whoever is
+still looking.
 
 ## Following what you asked for
 
@@ -372,13 +407,22 @@ carries a bell that says whether any of it changed. The page does not repeat the
 bell: notifications are read where they arrive, and a second copy of the same
 feed only made the page longer.
 
-What you asked for is one list of two kinds of row, a request for a title and an
+The page is called "My requests", in the nav as in its title. It is one list, one
+line a title: what it is and when it was asked, where it has got to, what can be
+done about it. What arrived this week comes first with the way to watch it, then
+what is on its way with its steps, then what waits for room. The reports and what
+had its answer long ago stand beside the list.
+
+A title the member already asked for says so in the search too, rather than
+offering to be asked for again; one somebody else asked for offers "Me too".
+
+What you asked for is made of two kinds of row, a request for a title and an
 ask for a missing season, interleaved by date. They are counted and paged
 together, so a page of ten is ten lines whichever side they came from.
 
 Notifications hold data, never a sentence: a kind, a subject and a little
 payload, resolved into words in the language of whoever opens them. The timelines
-on the follow-up page are drawn from the timestamps on the rows themselves, so
+on the requests page are drawn from the timestamps on the rows themselves, so
 they do not shorten when old notifications are pruned.
 
 ## Finding something to watch
@@ -394,38 +438,50 @@ render and dropped (see `docs/adr/0015-suggestions-seeded-on-titles.md`). Every
 card carries its state, so "is this already here" is answered by looking rather
 than by searching.
 
-The guided picker asks for format, one or more genres, then one or more of anime,
-cartoon and live action. Anime means Japanese animation; cartoon covers animation
-from elsewhere. Selected genres reveal a short explanation below their buttons;
-the other answers stand on their labels alone. Films then
-ask for under two hours or unrestricted length; series ask for a finished single
-season of up to ten episodes, multiple seasons, or any commitment. Choosing
-either format skips this final constraint. Two more questions stand answered
-"any" from the start, so they cost nothing to whoever has no opinion: an era
-(before 1980, 1980 to 2009, since 2010), read on the year of first release, and
-an original language (French, or anything but English), which is not asked when
-the answer was anime alone since anime already says where it was made. A
-separate button submits the answers,
-so the final explanation remains readable before results replace the questions.
+The guided picker asks one question at a time, film or series, how long, what
+kind, each answered with one press, and then shows one title with its picture.
+Somebody who does not want to answer presses "Choose for me" at any point and gets
+a selection drawn from what they like. The finer answers (style, era, original
+language) wait behind "More criteria", beside the film. "Another idea" sets aside
+everything on screen and draws again. What else can be watched tonight and what
+can be asked for follow in two runs, and the selection is kept for the tab, so
+opening a title and coming back finds it again.
 
-The selection has two halves: titles on the server and titles worth requesting.
-Both start from the personal ranking and are completed by matching listings.
-Runtime and series commitment are checked against provider details in both halves;
-unknown details never qualify for a constraint. The original language and a
-film's runtime are stored on the index by the pass that fetches posters, and a
-provider listing already filters what it was asked, so a detail is only asked
-for when neither knows it, or for the seasons of a series: one call per
-candidate ran the picker into the gateway's quota, and every refused title
-fell out of the selection. TV horror and romance use provider
-keywords because TV does not have those genre categories.
+The answers: one or more moods; films, series or both; anime (Japanese
+animation), cartoon (animation from elsewhere) or live action; an era read on the
+year of first release (before 1980, 1980 to 2009, since 2010); an original
+language (French, or anything but English), not offered with anime, which already
+says where it was made; under two hours for a film; for a series, a finished
+single season of up to ten episodes, or several seasons.
+
+What answers is ranked, not only filtered (`src/lib/discovery/rank.ts`). Every
+candidate from the library, the personal ranking and the provider's listings is
+scored on how close it is to what the member watched, how well it is liked once
+the number of votes is weighed in, how much of the mood it answers, their usual
+genres, and a slight pull to recent years. The draw leans on that score with a
+little luck, and charges a title for resembling the ones already drawn, so two
+rolls differ, both are good, and six answers are not the same film six times.
+Several moods look for titles that are all of them before titles that are any.
+What was watched in the last year is never proposed: the history is read for the
+answer and dropped, like the shelf above.
+
+Runtime and series commitment are checked against provider details in both
+halves; unknown details never qualify for a constraint. The original language
+and a film's runtime are stored on the index by the pass that fetches posters,
+and a provider listing already filters what it was asked, so a detail is only
+asked for when neither knows it, or for the seasons of a series: one call per
+candidate ran the picker into the gateway's quota, and every refused title fell
+out of the selection. TV horror and romance use provider keywords because TV has
+no such genres; the keyword listing is read several pages deep, since it is also
+the only way to know which of those Kisuflix holds.
 
 Every suggested card opens its Umbra title page. When the title is already on
 the server, that page offers the direct Plex link opposite the way back. A film
 that belongs to a saga carries the whole saga as a shelf, in release order and
 itself included, so a missing part is seen beside the ones that are here.
 
-"Surprise me" bypasses the questions, using familiar genres from the taste profile
-and the existing personal ranking. Without a profile, the fallback is a varied
+With nothing pressed, the selection is a surprise: familiar genres from the taste
+profile and the personal ranking. Without a profile, the fallback is a varied
 selection. It stores no additional viewing data.
 
 A new selection skips every title currently shown. Later rolls exclude those
@@ -433,7 +489,7 @@ titles on both halves. If every matching title already on the server has been
 skipped, earlier server titles may return so the watch-now half does not become
 empty. Skipped titles outside the server stay excluded.
 
-The personal shelf uses the same familiar-genre queries as "Surprise me".
+The personal shelf uses the same familiar-genre queries as that surprise.
 Recommendations outside those genres are removed before the shelf limit, while
 the ranking from recent titles, saga diversity and exclusion of watched titles
 are preserved. If nothing qualifies, matching genre listings fill the shelf and
@@ -458,7 +514,8 @@ destination.
 3. On every sync, each episode is compared with the server library: present means
    available and closes its task, aired but absent means to add and raises a
    task, otherwise scheduled.
-4. Open tasks are listed in the administration, where they are handled.
+4. The administration shows each show with its season drawn, episode by episode,
+   and handles the missing ones there.
 
 Nothing there depends on running at a precise moment. If Umbra is down for a week,
 the next run sees every date that has passed and catches up.
@@ -483,6 +540,10 @@ series is the title alone, since release names leave a show's year out. The
 title is folded to what a release spells: no accents, no apostrophes, and every
 other sign, a colon or an ampersand, turned into a space.
 
+Nobody has to know what a GET argument is: pasting the address of a results page
+is enough, and Umbra finds which part of it is the search. The parts stay
+correctable by hand. The first site in the order is the button.
+
 Storage offers the same enabled sites, in the same order, beside the current
 folder. Opening a folder from either the map or the list suggests a search title
 without release groups, quality or encoding details. Season and extras folders
@@ -491,13 +552,33 @@ opening a source to look for a smaller release; the correction is not saved and
 resets on navigation. Volume roots offer no search, and category folders start
 with an empty suggestion.
 
+## Making room
+
+The storage page answers one question: where the room can come from, at the least
+cost to people. It ranks the titles of the last measurement by weight, by age, or
+by whether nobody asked for them, and says who asked for the ones somebody did.
+It never says whether a title was watched, because Umbra does not know. Several
+can be ticked to see what they add up to before anything is decided, and only the
+administrator can delete, under the rules of
+`docs/adr/0012-files-are-deleted-from-the-storage-page.md`.
+
 ## What the administration says
 
 The administration speaks through notes: a title, a body, a category, and
 optional blocks hanging off it, a visual, a link, an embedded page, a question.
 Members read them on the news page and on the home page, react with a thumb up
-or down, and answer the question when there is one. They never write anything
-back.
+or down, and answer the question when there is one, in one press. They never
+write anything back. The administration reads how many members have seen a note,
+from the date of the news page's last visit, and never which ones.
+
+The news page, "What's new", is built for somebody who will not read a feed. It
+answers three questions. What matters: one note at the front, the featured one or
+else the newest. What can I do: the open question, the current fundraiser and the
+room left, beside it. What else happened: a journal by month, where the titles
+that arrived stand with what was written, so the page is alive in a month nobody
+wrote in. A closed question stays there as the decision it led to, and a quiet line tells members, for their eyes only, how many of their requests arrived and how many questions they answered, because
+seeing that taking part changed something is what makes one take part again. None
+of it counts money (`docs/adr/0010-no-funding-goal.md`).
 
 A visual is a picture the staff drop on the composer, paste or pick. Umbra
 keeps its own copy, re-encoded, bounded in size and stripped of everything the
@@ -507,8 +588,8 @@ always comes with a description the staff write for whoever cannot see it.
 Notes went unnoticed, so two things now point at them. The "news" entry of the
 nav carries a dot while a note has gone out since the member last opened the
 feed, with words for screen readers; opening the feed takes it off. And the
-staff can feature one published note at the top of the home page, as the first
-card under the hero, large and with its visual, until a date or until they take
+staff can feature one published note at the top of the home page, under the search,
+with its visual, until a date or until they take
 it off. One note at a time: featuring another takes the pin off the first, and a
 pin past its date simply stops showing. See
 `docs/adr/0022-uploaded-visuals-and-the-featured-note.md`.

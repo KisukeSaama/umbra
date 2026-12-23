@@ -58,7 +58,7 @@ makes the same cross-site check itself, before anything else, with the same
 function; it counts its own bytes.
 
 **One note can be featured.** The staff can pin one published note to the top
-of the home page, as the first card under the hero, large and with its visual,
+of the home page, in the hero beside the search and with its visual,
 until an optional end date or until they take it off. At most one is pinned,
 which `announcement_single_featured_idx` enforces: pinning a note takes the pin
 off the others and puts it on this one in one transaction, and two staff

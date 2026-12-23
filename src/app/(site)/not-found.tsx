@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { UmbraMark } from "@/components/brand";
+import { SunMessage } from "@/components/sun-message";
 import { buttonVariants } from "@/components/ui/button";
 import { getTranslator } from "@/lib/i18n/server";
 
@@ -18,17 +18,15 @@ export default async function SiteNotFound() {
   const t = await getTranslator();
 
   return (
-    <div className="umbra-container flex min-h-[50vh] flex-col items-center justify-center px-4 py-16 text-center">
-      <UmbraMark className="mb-6 size-12" />
-      <h1 className="text-3xl tracking-tight text-balance sm:text-4xl">
-        {t("notFound.title")}
-      </h1>
-      <p className="text-muted-foreground mt-2 max-w-md text-sm">
-        {t("notFound.hint")}
-      </p>
-      <Link href="/" className={buttonVariants({ className: "mt-8" })}>
+    <SunMessage title={t("notFound.title")} hint={t("notFound.hint")}>
+      <Link
+        href="/"
+        className={buttonVariants({
+          className: "mt-8 h-13 rounded-xl px-6 text-base",
+        })}
+      >
         {t("common.home")}
       </Link>
-    </div>
+    </SunMessage>
   );
 }

@@ -5,6 +5,7 @@ import {
   VISUAL_STYLES,
   DURATIONS,
   discoverQueriesFor,
+  everyMood,
   excludedGenresFor,
   FORMATS,
   genresFor,
@@ -345,6 +346,20 @@ describe("series commitment", () => {
         "long",
       ),
     ).toBe(true);
+  });
+  it("asks for a title that is all the moods, not either of them", () => {
+    const choice = {
+      moods: ["laugh" as const, "love" as const],
+      visualStyles: [...VISUAL_STYLES],
+      format: "either" as const,
+      duration: "any" as const,
+    };
+    const [film, show] = discoverQueriesFor(choice);
+    expect(everyMood(film, choice.moods)?.requireGenreIds).toEqual([35, 10749]);
+    expect(everyMood(film, ["laugh"])).toBeNull();
+    // On television the romance is a keyword, which already narrows the comedy.
+    expect(show).toMatchObject({ keyword: "romance", genreIds: [35] });
+    expect(everyMood(show, choice.moods)).toBeNull();
   });
   it("does not approximate TV horror or romance with drama or mystery", () => {
     for (const [mood, keyword] of [

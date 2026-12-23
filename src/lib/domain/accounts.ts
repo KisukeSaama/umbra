@@ -1,11 +1,39 @@
 import "server-only";
 
-import { desc, eq, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  ilike,
+  inArray,
+  isNull,
+  ne,
+  notInArray,
+  or,
+  sql,
+} from "drizzle-orm";
 
 import { db } from "@/lib/db";
-import { accounts, type AccountRole } from "@/lib/db/schema";
+import {
+  accounts,
+  CLOSED_REQUEST_STATUSES,
+  mediaRequests,
+  reportFollowers,
+  reports,
+  requestFollowers,
+  type AccountRole,
+} from "@/lib/db/schema";
+import { containsPattern } from "@/lib/domain/library";
 import { serverMembersOrNull, stillOnServer } from "@/lib/domain/membership";
 import { BadRequestError, NotFoundError } from "@/lib/errors";
+import {
+  queueSearchTerms,
+  REPORT_STAGE_STATUSES,
+  REQUEST_STAGE_STATUSES,
+  type QueueStage,
+} from "@/lib/queue";
+import { ASK_REASONS } from "@/lib/reports/reasons";
 
 /**
  * Accounts.
@@ -22,6 +50,10 @@ export type AccountRow = {
   username: string;
   role: AccountRole;
   createdAt: Date;
+  /**
+   * The last sign-in, and nothing finer: a session lasts weeks, and somebody
+   * who comes every evening signs in about once a month.
+   */
   lastSeenAt: Date;
   /** The staff's own reminder of who this is, shown on the accounts page only. */
   staffNote: string | null;
@@ -35,7 +67,19 @@ export type AccountRow = {
   onServer: boolean | null;
 };
 
+/** The staff on one side, everybody else on the other. */
+export type AccountGroup = "team" | "members";
+
+/**
+ * One half of the directory, last sign-in first.
+ *
+ * The staff come in order of role, the administrator ahead of the assistants:
+ * there are few of them, and who they are matters more than when they came.
+ */
 export async function listAccounts(
+  group: AccountGroup,
+  /** What was typed in the search box: every word, in the name or the note. */
+  search = "",
   /** The slice to read, when the caller pages. Everything, when it does not. */
   window?: { limit: number; offset: number },
 ): Promise<AccountRow[]> {
@@ -50,7 +94,12 @@ export async function listAccounts(
       staffNote: accounts.staffNote,
     })
     .from(accounts)
-    .orderBy(desc(accounts.createdAt));
+    .where(directoryFilter(group, search))
+    .orderBy(
+      ...(group === "team" ? [asc(accounts.role)] : []),
+      desc(accounts.lastSeenAt),
+      asc(accounts.id),
+    );
 
   const [rows, shared] = await Promise.all([
     window ? query.limit(window.limit).offset(window.offset) : query,
@@ -63,9 +112,118 @@ export async function listAccounts(
   }));
 }
 
+/** How many members a search of the directory finds, for its pager. */
+export async function countDirectory(
+  group: AccountGroup,
+  search = "",
+): Promise<number> {
+  const [row] = await db()
+    .select({ count: sql<number>`count(*)::int` })
+    .from(accounts)
+    .where(directoryFilter(group, search));
+  return row?.count ?? 0;
+}
+
+function directoryFilter(group: AccountGroup, search: string) {
+  return and(
+    group === "team"
+      ? ne(accounts.role, "member")
+      : eq(accounts.role, "member"),
+    ...queueSearchTerms(search).map((term) => {
+      const pattern = containsPattern(term);
+      return or(
+        ilike(accounts.username, pattern),
+        ilike(accounts.staffNote, pattern),
+      );
+    }),
+  );
+}
+
+/** What somebody is still waiting on, and where in the queue most of it is. */
+export type InFlight = { count: number; stage: QueueStage };
+
 /**
- * How many accounts there are: the pager above the list, and the denominator
- * of a participation rate.
+ * How many titles each of these accounts is still waiting on.
+ *
+ * Counted the way the request queue lists them, a season asked for included,
+ * over everybody who follows the row and not only whoever opened it. The stage
+ * is the first one of the queue holding any, so the link to it never opens on
+ * an empty tab.
+ */
+export async function requestsInFlight(
+  accountIds: string[],
+): Promise<Map<string, InFlight>> {
+  const inFlight = new Map<string, InFlight>();
+  if (accountIds.length === 0) return inFlight;
+
+  const [requested, asked] = await Promise.all([
+    db()
+      .select({
+        accountId: requestFollowers.accountId,
+        status: mediaRequests.status,
+        count: sql<number>`count(*)::int`,
+      })
+      .from(requestFollowers)
+      .innerJoin(
+        mediaRequests,
+        eq(mediaRequests.id, requestFollowers.requestId),
+      )
+      .where(
+        and(
+          inArray(requestFollowers.accountId, accountIds),
+          notInArray(mediaRequests.status, [
+            ...CLOSED_REQUEST_STATUSES,
+            "available",
+          ]),
+        ),
+      )
+      .groupBy(requestFollowers.accountId, mediaRequests.status),
+    db()
+      .select({
+        accountId: reportFollowers.accountId,
+        status: reports.status,
+        count: sql<number>`count(*)::int`,
+      })
+      .from(reportFollowers)
+      .innerJoin(reports, eq(reports.id, reportFollowers.reportId))
+      .where(
+        and(
+          inArray(reportFollowers.accountId, accountIds),
+          inArray(reports.reason, [...ASK_REASONS]),
+          isNull(reports.closedAt),
+        ),
+      )
+      .groupBy(reportFollowers.accountId, reports.status),
+  ]);
+
+  const perAccount = new Map<string, Record<string, number>>();
+  const add = (accountId: string, stage: QueueStage, count: number) => {
+    const row = perAccount.get(accountId) ?? {};
+    row[stage] = (row[stage] ?? 0) + count;
+    perAccount.set(accountId, row);
+  };
+  for (const { accountId, status, count } of requested)
+    for (const stage of LIVE_STAGES)
+      if (REQUEST_STAGE_STATUSES[stage]?.includes(status))
+        add(accountId, stage, count);
+  for (const { accountId, status, count } of asked)
+    for (const stage of ["todo", "doing"] as const)
+      if (REPORT_STAGE_STATUSES[stage]?.includes(status))
+        add(accountId, stage, count);
+
+  for (const [accountId, row] of perAccount)
+    inFlight.set(accountId, {
+      count: LIVE_STAGES.reduce((sum, stage) => sum + (row[stage] ?? 0), 0),
+      stage: LIVE_STAGES.find((stage) => row[stage]) ?? "todo",
+    });
+  return inFlight;
+}
+
+const LIVE_STAGES = ["todo", "doing", "later"] as const;
+
+/**
+ * How many accounts there are: the denominator of a participation rate and of
+ * the reach of a note.
  *
  * Not the number of people the server is shared with, which is larger and
  * always will be: having the server does not mean having opened Umbra, and a

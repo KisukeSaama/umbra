@@ -38,8 +38,8 @@ export function Shelf({
             key={`${item.kind}:${item.providerId}`}
             className={
               size === "compact"
-                ? "w-24 shrink-0 snap-start sm:w-28"
-                : "w-32 shrink-0 snap-start sm:w-36"
+                ? "w-28 shrink-0 snap-start sm:w-32"
+                : "w-36 shrink-0 snap-start sm:w-48"
             }
           >
             <TitleCard

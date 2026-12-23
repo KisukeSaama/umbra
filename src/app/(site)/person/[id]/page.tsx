@@ -5,8 +5,11 @@ import { BackLink } from "@/components/back-link";
 import { BackToTop } from "@/components/back-to-top";
 import { EmptyNote } from "@/components/empty-note";
 import { PersonIcon } from "@/components/icons";
+import { NightPicture, Still } from "@/components/night-picture";
 import { Poster } from "@/components/poster";
+import { SectionHeading } from "@/components/section";
 import { Shelf } from "@/components/shelf";
+import { TitleCard } from "@/components/title-card";
 import { currentAccount, requireMemberPage } from "@/lib/auth/session";
 import { personPage } from "@/lib/domain/people";
 import { getI18n } from "@/lib/i18n/server";
@@ -27,7 +30,7 @@ export async function generateMetadata({
 }
 
 /**
- * One person, and their work as shelves by what they did on it.
+ * One person, and their work by what they did on it.
  *
  * Reached from a title's byline or cast, it is the way to follow a director or
  * an actor from one title to the next. Every card still carries its state, so
@@ -44,39 +47,74 @@ export default async function PersonPage({
   const person = await personPage(id, locale);
 
   return (
-    <div className="umbra-container max-w-6xl space-y-6 py-8 sm:py-12">
-      <BackLink fallback="/discover" />
-      <div className="space-y-10 sm:space-y-12">
-        <header className="flex items-end gap-5">
-          <div className="w-24 shrink-0 sm:w-32">
-            <Poster
-              src={person.photoUrl}
-              alt={person.name}
-              captioned
-              sizes="8rem"
-              preload
-            />
+    <>
+      <header
+        data-umbra-top="night"
+        className="dark umbra-night umbra-cut-foot relative overflow-hidden dark:[--background:var(--card)]!"
+      >
+        <NightPicture>
+          <Still backdropUrl={null} posterUrl={person.photoUrl} preload />
+        </NightPicture>
+        <div className="umbra-container relative space-y-6 pt-5 pb-[calc(var(--umbra-slant)+2rem)] sm:space-y-8 sm:pt-7">
+          <BackLink
+            fallback="/discover"
+            className="ml-0 h-11 rounded-xl px-4 pointer-coarse:h-11"
+          />
+          <div className="flex items-end gap-5 sm:gap-10">
+            <div className="w-32 shrink-0 sm:w-56 lg:w-72">
+              <Poster
+                src={person.photoUrl}
+                alt={person.name}
+                captioned
+                sizes="(min-width: 1024px) 18rem, 14rem"
+                preload
+              />
+            </div>
+            <h1 className="umbra-title-1 min-w-0 pb-[0.1em] text-balance">
+              {person.name}
+            </h1>
           </div>
-          <h1 className="min-w-0 text-3xl leading-snug tracking-tight text-balance sm:text-4xl">
-            {person.name}
-          </h1>
-        </header>
+        </div>
+      </header>
 
+      <div className="umbra-container space-y-12 pt-8 pb-12 sm:space-y-16 sm:pt-10 sm:pb-16">
         {person.groups.length > 0 ? (
-          person.groups.map((group, index) => (
-            <Shelf
-              key={group.role}
-              title={t(`person.role.${group.role}`)}
-              items={group.titles}
-              delayMs={index * 80}
-              preload={index === 0}
-            />
-          ))
+          person.groups.map((group, index) =>
+            // What they are known for is laid out whole; the rest are runs.
+            index === 0 ? (
+              <section key={group.role} className="umbra-fade">
+                <SectionHeading title={t(`person.role.${group.role}`)} />
+                <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4 sm:gap-x-5 lg:grid-cols-6">
+                  {group.titles.map((item, place) => (
+                    <TitleCard
+                      key={`${item.kind}:${item.providerId}`}
+                      kind={item.kind}
+                      providerId={item.providerId}
+                      title={item.title}
+                      year={item.year}
+                      posterUrl={item.posterUrl}
+                      voteAverage={item.voteAverage}
+                      voteCount={item.voteCount}
+                      availability={item.availability}
+                      preload={place < 4}
+                    />
+                  ))}
+                </div>
+              </section>
+            ) : (
+              <Shelf
+                key={group.role}
+                title={t(`person.role.${group.role}`)}
+                items={group.titles}
+                delayMs={index * 80}
+              />
+            ),
+          )
         ) : (
           <EmptyNote icon={PersonIcon}>{t("person.empty")}</EmptyNote>
         )}
       </div>
       <BackToTop />
-    </div>
+    </>
   );
 }

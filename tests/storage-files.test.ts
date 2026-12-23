@@ -318,3 +318,50 @@ describe("the size of a selection", () => {
     expect(weight.files).toBe(0);
   });
 });
+
+describe("a title deleted from the ranking", () => {
+  // The ranking sends the library as the path and the title as the name.
+  it("goes whole, and leaves its neighbours", async () => {
+    await mkdir(join(volumes[0].path, "Movies", "Heat (1995)"));
+    const result = await deleteStorageEntries(
+      "Media",
+      ["Movies"],
+      ["Alien (1979)"],
+      volumes,
+    );
+    expect(result).toEqual({ deleted: ["Alien (1979)"], failed: [] });
+    expect((await readdir(join(volumes[0].path, "Movies"))).sort()).toEqual([
+      "Heat (1995)",
+      "readme.txt",
+    ]);
+  });
+
+  it.each([
+    [[], ["Movies"], "error.deleteAtRoot"],
+    [["Movies"], [".."], "error.invalidPath"],
+    [["Movies"], ["../../other"], "error.invalidPath"],
+    [["Movies", ".."], ["Series"], "error.invalidPath"],
+    [["lost+found"], ["x"], "error.invalidPath"],
+  ])("refuses %j %j", async (path, names, refusal) => {
+    expect(
+      await code(deleteStorageEntries("Media", path, names, volumes)),
+    ).toBe(refusal);
+    expect((await readdir(volumes[0].path)).sort()).toContain("Movies");
+  });
+
+  it("takes nothing when one name of the batch is unsafe", async () => {
+    expect(
+      await code(
+        deleteStorageEntries(
+          "Media",
+          ["Movies"],
+          ["Alien (1979)", "../Series"],
+          volumes,
+        ),
+      ),
+    ).toBe("error.invalidPath");
+    expect(await readdir(join(volumes[0].path, "Movies"))).toContain(
+      "Alien (1979)",
+    );
+  });
+});

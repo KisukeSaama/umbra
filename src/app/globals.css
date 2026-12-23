@@ -10,6 +10,9 @@
   --font-sans: var(--font-body);
   --font-mono: var(--font-code);
   --font-heading: var(--font-display);
+  /* The lamp as words. The orange of the collar fills a button and is far too
+     light to be read on paper, so a word in it is the same hue, deeper. */
+  --text-color-primary: var(--primary-ink);
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
   --color-chart-3: var(--chart-3);
@@ -52,39 +55,107 @@
 }
 
 /*
- * Reading sizes. The people this fronts are of every age, and the stock 14px
- * default with a lot of 12px under it is read by the older half with their
- * glasses off the table. Body copy is 16px and the small size 13px, kept for dates, years, counts and key caps rather than sentences.
- * Both are rem, so the larger setting in the account menu scales them too.
+ * Reading sizes. The people this fronts are of every age, so what is read is
+ * large and what is announced is not huge: the steps between two sizes stay
+ * close enough for the eye to follow from a title to its sentence.
+ *
+ * 14px for what is glanced at (a date, a count), 16px for the interface, 17px
+ * for sentences, 19px for the one that leads. Above that, only the titles, see
+ * `umbra-title-*`. All are rem, so the larger setting in the account menu scales
+ * them too.
  */
 @theme {
-  --text-xs: 0.8125rem;
-  --text-xs--line-height: calc(1.125 / 0.8125);
+  --text-xs: 0.875rem;
+  --text-xs--line-height: calc(1.25 / 0.875);
   --text-sm: 1rem;
-  --text-sm--line-height: calc(1.5 / 1);
+  --text-sm--line-height: 1.5;
+  --text-base: 1.0625rem;
+  --text-base--line-height: calc(1.6875 / 1.0625);
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: calc(1.8125 / 1.1875);
 }
 
-:root {
-  /* Umbra, daylight. Warm paper, ink, and the ochre the messenger wears. */
-  --background: oklch(0.972 0.004 85);
-  --foreground: oklch(0.24 0.012 265);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.24 0.012 265);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.24 0.012 265);
-  --primary: oklch(0.565 0.125 57);
-  --primary-foreground: oklch(0.99 0.004 85);
-  --secondary: oklch(0.945 0.006 85);
-  --secondary-foreground: oklch(0.28 0.012 265);
-  --muted: oklch(0.945 0.006 85);
-  --muted-foreground: oklch(0.52 0.012 265);
-  --accent: oklch(0.935 0.022 57);
-  --accent-foreground: oklch(0.28 0.012 265);
-  --destructive: oklch(0.58 0.2 25);
-  --border: oklch(0.9 0.006 85);
-  --input: oklch(0.9 0.006 85);
-  --ring: oklch(0.565 0.125 57);
-  --chart-1: oklch(0.565 0.125 57);
+/*
+ * The serif is for one rank only: the name a page opens on. Two ranks of it one
+ * under the other read as the same title said twice, so everything beneath, a
+ * section, a film, a sheet, is an `umbra-heading-*`.
+ *
+ * 1 what a page opens on, 2 the name of a page or of a film that has the screen,
+ * 3 the columns of the desk, which has no other title. Each knows its line
+ * height: the larger the words, the closer the lines.
+ */
+@utility umbra-title-* {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  letter-spacing: -0.012em;
+  font-size: --value(--title-size-*);
+  line-height: --value(--title-line-*);
+}
+@theme {
+  --title-size-1: clamp(2.75rem, 2.1rem + 2.8vw, 4.5rem);
+  --title-line-1: 1.04;
+  --title-size-2: clamp(2.25rem, 1.95rem + 1.3vw, 3.125rem);
+  --title-line-2: 1.08;
+  --title-size-3: clamp(1.875rem, 1.75rem + 0.55vw, 2.25rem);
+  --title-line-3: 1.15;
+}
+
+/*
+ * Every heading under the title, in the grotesque: 1 the one thing that leads,
+ * 2 a section, 3 a sheet or an item worth a heading.
+ */
+@utility umbra-heading-* {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-stretch: 90%;
+  letter-spacing: -0.012em;
+  font-size: --value(--heading-size-*);
+  line-height: --value(--heading-line-*);
+}
+@theme {
+  --heading-size-1: clamp(1.5rem, 1.4rem + 0.45vw, 1.8125rem);
+  --heading-line-1: 1.22;
+  --heading-size-2: clamp(1.3125rem, 1.27rem + 0.2vw, 1.4375rem);
+  --heading-line-2: 1.28;
+  --heading-size-3: 1.1875rem;
+  --heading-line-3: 1.35;
+}
+
+/* A number that is the news, in three sizes. */
+@utility umbra-figure-* {
+  font-size: --value(--figure-size-*);
+}
+@theme {
+  --figure-size-1: clamp(2.25rem, 2.1rem + 0.65vw, 2.75rem);
+  --figure-size-2: 2rem;
+  --figure-size-3: 1.375rem;
+}
+
+:root,
+.umbra-paper {
+  /* Also as a class, for a sheet of paper lying on another colour.
+     Umbra by day: the messenger's own colours. Warm paper, the black of its
+     coat, and the orange of its collar. */
+  --background: oklch(0.978 0.008 80);
+  --foreground: oklch(0.215 0.005 40);
+  --card: oklch(0.997 0.003 80);
+  --card-foreground: oklch(0.215 0.005 40);
+  --popover: oklch(0.997 0.003 80);
+  --popover-foreground: oklch(0.215 0.005 40);
+  --primary: oklch(0.715 0.158 56);
+  --primary-foreground: oklch(0.2 0.012 50);
+  --primary-ink: oklch(0.54 0.132 50);
+  --secondary: oklch(0.942 0.013 75);
+  --secondary-foreground: oklch(0.25 0.006 40);
+  --muted: oklch(0.942 0.013 75);
+  --muted-foreground: oklch(0.49 0.012 50);
+  --accent: oklch(0.925 0.045 68);
+  --accent-foreground: oklch(0.25 0.006 40);
+  --destructive: oklch(0.55 0.2 25);
+  --border: oklch(0.885 0.014 75);
+  --input: oklch(0.86 0.014 75);
+  --ring: oklch(0.54 0.132 50);
+  --chart-1: oklch(0.67 0.155 54);
   --chart-2: oklch(0.55 0.09 245);
   --chart-3: oklch(0.62 0.1 155);
   --chart-4: oklch(0.55 0.13 300);
@@ -92,31 +163,65 @@
   --radius: 0.75rem;
 }
 
-.dark {
-  /* Umbra at night. Near-black blues, off-white ink, the same ochre opened up. */
-  --background: oklch(0.16 0.008 262);
-  --foreground: oklch(0.95 0.008 85);
-  --card: oklch(0.205 0.009 262);
-  --card-foreground: oklch(0.95 0.008 85);
-  --popover: oklch(0.205 0.009 262);
-  --popover-foreground: oklch(0.95 0.008 85);
-  --primary: oklch(0.735 0.13 57);
-  --primary-foreground: oklch(0.175 0.02 57);
-  --secondary: oklch(0.26 0.009 262);
-  --secondary-foreground: oklch(0.95 0.008 85);
-  --muted: oklch(0.26 0.009 262);
-  --muted-foreground: oklch(0.7 0.012 262);
-  --accent: oklch(0.285 0.022 57);
-  --accent-foreground: oklch(0.95 0.008 85);
-  --destructive: oklch(0.65 0.17 25);
-  --border: oklch(1 0 0 / 9%);
-  --input: oklch(1 0 0 / 12%);
-  --ring: oklch(0.735 0.13 57);
-  --chart-1: oklch(0.735 0.13 57);
+/*
+ * The header takes the colour of what the page opens on, so an orange page or
+ * a dark one runs to the top of the glass instead of starting under a strip of
+ * paper. The page says it with `data-umbra-top`, its skeleton too.
+ */
+.dark,
+body:has([data-umbra-top="night"]) .umbra-header {
+  /* Umbra at night: the coat, off-white ink, the same orange. */
+  --background: oklch(0.185 0.005 40);
+  --foreground: oklch(0.955 0.01 80);
+  --card: oklch(0.232 0.006 40);
+  --card-foreground: oklch(0.955 0.01 80);
+  --popover: oklch(0.232 0.006 40);
+  --popover-foreground: oklch(0.955 0.01 80);
+  --primary: oklch(0.735 0.155 57);
+  --primary-foreground: oklch(0.2 0.012 50);
+  --primary-ink: oklch(0.765 0.145 60);
+  --secondary: oklch(0.285 0.007 40);
+  --secondary-foreground: oklch(0.955 0.01 80);
+  --muted: oklch(0.285 0.007 40);
+  --muted-foreground: oklch(0.73 0.012 70);
+  --accent: oklch(0.32 0.045 55);
+  --accent-foreground: oklch(0.955 0.01 80);
+  --destructive: oklch(0.67 0.17 25);
+  --border: oklch(1 0 0 / 11%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.765 0.145 60);
+  --chart-1: oklch(0.735 0.155 57);
   --chart-2: oklch(0.66 0.09 245);
   --chart-3: oklch(0.7 0.1 155);
   --chart-4: oklch(0.66 0.13 300);
   --chart-5: oklch(0.8 0.12 90);
+}
+
+/*
+ * The orange room: the collar's colour over a whole area, the same by day and
+ * after dark. Every token inside is read against it, so the strongest button
+ * there is ink and a sheet of paper lying on it stays paper.
+ */
+.umbra-sun,
+body:has([data-umbra-top="sun"]) .umbra-header {
+  --background: oklch(0.715 0.158 56);
+  --foreground: oklch(0.2 0.012 50);
+  --card: oklch(0.978 0.008 80);
+  --card-foreground: oklch(0.215 0.005 40);
+  --popover: oklch(0.997 0.003 80);
+  --popover-foreground: oklch(0.215 0.005 40);
+  --primary: oklch(0.2 0.012 50);
+  --primary-foreground: oklch(0.978 0.008 80);
+  --primary-ink: oklch(0.2 0.012 50);
+  --secondary: oklch(0.79 0.13 64);
+  --secondary-foreground: oklch(0.2 0.012 50);
+  --muted: oklch(0.785 0.135 62);
+  --muted-foreground: oklch(0.33 0.05 50);
+  --accent: oklch(0.785 0.135 62);
+  --accent-foreground: oklch(0.2 0.012 50);
+  --border: oklch(0.2 0.012 50 / 20%);
+  --input: oklch(0.2 0.012 50 / 30%);
+  --ring: oklch(0.2 0.012 50);
 }
 
 @layer base {
@@ -139,6 +244,7 @@
      * the bar itself: see `.umbra-tabbar` below.
      */
     --umbra-tabbar: 0px;
+    --umbra-slant: clamp(1.25rem, 4vw, 4rem);
   }
   /*
    * The bar exists below the large breakpoint, on the member pages only, so
@@ -183,12 +289,11 @@
   kbd {
     @apply border-border bg-secondary text-foreground inline-flex h-5 min-w-5 items-center justify-center rounded-md border px-1.5 font-sans text-xs font-medium;
   }
-  /* The serif carries the page titles only. Everywhere else stays in the grotesk:
-     one voice for the mood, one for the information. */
-  h1 {
+  h1,
+  .font-heading {
     font-family: var(--font-heading);
     font-weight: 400;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.012em;
   }
 }
 @layer base {
@@ -243,52 +348,6 @@
   }
 
   /*
-   * The picture at the top of a title.
-   *
-   * Nothing is read over it, unlike the hero, so it is not washed flat: it
-   * stays a picture and only dissolves where it meets the surface around it.
-   *
-   * A banner is a rectangle in the middle of a much wider page, so squared off
-   * it reads as an image pasted on rather than as the weather of the title. The
-   * mask takes the four edges away: the sides and the top dissolve into the
-   * page, the foot is left to the gradient below, which has to reach the
-   * surface colour and not merely transparency because the poster sits over it.
-   */
-  .umbra-banner {
-    -webkit-mask-image:
-      linear-gradient(to right, transparent, #000 18%, #000 82%, transparent),
-      linear-gradient(to bottom, transparent, #000 35%);
-    mask-image:
-      linear-gradient(to right, transparent, #000 18%, #000 82%, transparent),
-      linear-gradient(to bottom, transparent, #000 35%);
-    -webkit-mask-composite: source-in;
-    mask-composite: intersect;
-  }
-
-  .umbra-banner::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    /* The surface is inherited, never set here: a default on the banner itself
-       would win over the value a dialog passes down. */
-    background: linear-gradient(
-      to bottom,
-      color-mix(
-        in oklab,
-        var(--umbra-surface, var(--background)) 10%,
-        transparent
-      ),
-      color-mix(
-          in oklab,
-          var(--umbra-surface, var(--background)) 45%,
-          transparent
-        )
-        60%,
-      var(--umbra-surface, var(--background))
-    );
-  }
-
-  /*
    * Whatever the content is sitting on: the page normally, a dialog where one
    * sets the variable for everything under it. Sticky headings need it, since
    * anything scrolling beneath them must not show through.
@@ -297,26 +356,64 @@
     background-color: var(--umbra-surface, var(--background));
   }
 
-  .umbra-hairline {
-    border-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+  /*
+   * A room with the lights down: the place where pictures are looked at.
+   *
+   * Put together with the `dark` class, which hands every token inside it its
+   * night value, so what stands in the room (a button, a score, a muted line)
+   * needs no colour of its own. One such room per screen: it is what the eye
+   * goes to first, and two of them would cancel each other out.
+   */
+  .umbra-night {
+    background-color: var(--background);
+    color: var(--foreground);
+    color-scheme: dark;
+  }
+  .umbra-sun {
+    background-color: var(--background);
+    color: var(--foreground);
+    color-scheme: light;
   }
 
   /*
-   * The posters behind the hero.
-   *
-   * Not a glass panel: a picture, already blurred and dimmed, sitting under the
-   * paper. That distinction is the whole reason it is allowed, and it is why
-   * the rule against frosted surfaces still stands everywhere else.
+   * The slant of the collar, which is how one area gives way to the next: the
+   * foot of the first one, or the head of the one that covers it. Three
+   * degrees or so at any width, and the area pads itself by `--umbra-slant` so
+   * nothing is ever cut.
    */
-  .umbra-backdrop::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      to bottom,
-      color-mix(in oklab, var(--background) 72%, transparent),
-      var(--background) 88%
+  .umbra-cut-foot {
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% calc(100% - var(--umbra-slant)),
+      0 100%
     );
+  }
+  .umbra-cut-head {
+    clip-path: polygon(0 var(--umbra-slant), 100% 0, 100% 100%, 0 100%);
+  }
+
+  /* The beam across an orange area, a shade lighter, on the same lean. */
+  .umbra-beam {
+    background-color: oklch(0.752 0.15 60);
+    clip-path: polygon(62% 0, 100% 0, 100% 100%, 36% 100%);
+  }
+
+  /*
+   * A number that is the news, in the grotesque like the heading above it, and
+   * never jumping as it changes.
+   */
+  .umbra-figure {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-stretch: 90%;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .umbra-hairline {
+    border-color: color-mix(in oklab, var(--foreground) 10%, transparent);
   }
 
   /*

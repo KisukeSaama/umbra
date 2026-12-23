@@ -36,9 +36,12 @@ export function posterUrl(
   return path ? `${IMAGE_BASE}/${size}${path}` : null;
 }
 
-/** A portrait is shown at card size at most, so the small rendition is enough. */
-export function profileUrl(path: string | null | undefined) {
-  return path ? `${IMAGE_BASE}/w185${path}` : null;
+/** A face in a row is small; the person's own page shows it large. */
+export function profileUrl(
+  path: string | null | undefined,
+  size: "w185" | "h632" = "w185",
+) {
+  return path ? `${IMAGE_BASE}/${size}${path}` : null;
 }
 
 /**

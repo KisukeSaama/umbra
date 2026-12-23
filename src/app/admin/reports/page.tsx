@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { QueueList } from "@/components/admin/queue-row";
+import { QueueTable } from "@/components/admin/queue-table";
 import { QueueToolbar } from "@/components/admin/queue-toolbar";
 import { ReportItem } from "@/components/admin/report-item";
 import { EmptyNote } from "@/components/empty-note";
@@ -118,17 +118,25 @@ export default async function AdminReportsPage({
           {t(search ? "admin.queue.noMatch" : "admin.queue.emptyStage")}
         </EmptyNote>
       ) : (
-        <QueueList>
+        <QueueTable
+          columns="reports"
+          heads={[
+            t("admin.table.fault"),
+            t("admin.table.title"),
+            t("admin.table.reportedBy"),
+            t("admin.table.since"),
+          ]}
+        >
           {reports.map((report) => (
             <ReportItem
               key={report.id}
               report={report}
               waiting={waiting.get(report.id) ?? []}
-              showStatus={stage !== "todo"}
+              showStatus={stage === "done" || stage === "all"}
               searchSites={searchSites}
             />
           ))}
-        </QueueList>
+        </QueueTable>
       )}
 
       <Pagination
