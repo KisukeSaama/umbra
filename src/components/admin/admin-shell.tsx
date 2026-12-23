@@ -93,7 +93,10 @@ export function AdminShell({
       <div data-umbra-top="night" className="flex w-full flex-1">
         {/* Resting sidebar, wide screens only. Sticky under the site header,
             with its own scroll so a long list never pushes the page down. */}
-        <aside className="dark umbra-night umbra-hairline sticky top-16 hidden h-[calc(100svh-4rem)] w-60 shrink-0 flex-col overflow-y-auto border-r px-3 py-6 lg:flex">
+        <aside
+          aria-label={t("admin.nav.sections")}
+          className="dark umbra-night umbra-hairline sticky top-16 hidden h-[calc(100svh-4rem)] w-60 shrink-0 flex-col overflow-y-auto border-r px-3 py-6 lg:flex"
+        >
           <NavList links={links} counts={counts} pathname={pathname} />
           <BackToSite className="mt-auto" />
         </aside>
@@ -154,7 +157,7 @@ function SectionBar({
     <div className="dark umbra-night umbra-hairline sticky top-16 z-30 border-b px-4 sm:px-6 lg:hidden">
       <DialogTrigger
         aria-label={`${t("admin.nav.sections")}: ${t(current.key)}`}
-        className="focus-visible:ring-ring/50 flex h-14 w-full items-center gap-3 rounded-md text-left outline-none focus-visible:ring-3"
+        className="focus-visible:ring-ring flex h-14 w-full items-center gap-3 rounded-md text-left outline-none focus-visible:ring-3"
       >
         <MenuIcon className="size-5 shrink-0" />
         <span className="umbra-heading-3 truncate">{t(current.key)}</span>
@@ -185,9 +188,7 @@ function Drawer({
 
   return (
     <DialogContent className="top-0 bottom-0 left-0 max-h-none w-72 max-w-[85vw] translate-x-0 translate-y-0 rounded-none rounded-r-xl data-open:zoom-in-100 data-open:slide-in-from-left data-closed:zoom-out-100 data-closed:slide-out-to-left">
-      <DialogTitle className="text-muted-foreground px-2 pr-10 text-xs font-medium tracking-[0.18em] uppercase">
-        {t("admin.title")}
-      </DialogTitle>
+      <DialogTitle className="px-3 pr-10">{t("admin.title")}</DialogTitle>
 
       <NavList links={links} counts={counts} pathname={pathname} />
       <BackToSite />
@@ -215,8 +216,7 @@ function NavList({
         return (
           <div key={group.group}>
             {/* Sentence case at the small size: uppercase with tracking is
-                spent on the wordmark and on the eyebrow above a page title,
-                and a group name in a nav is neither. */}
+                spent on the wordmark, and a group name in a nav is not one. */}
             <p className="text-muted-foreground px-3 pb-1 text-xs font-medium">
               {t(group.key)}
             </p>
@@ -230,7 +230,7 @@ function NavList({
                       href={link.href}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "focus-visible:ring-ring/50 flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors outline-none focus-visible:ring-3 pointer-coarse:min-h-11",
+                        "focus-visible:ring-ring flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors outline-none focus-visible:ring-3 pointer-coarse:min-h-11",
                         active
                           ? "bg-primary text-primary-foreground font-medium"
                           : "text-foreground/80 hover:bg-secondary/60 hover:text-foreground",
@@ -303,7 +303,7 @@ function BackToSite({ className }: { className?: string }) {
     <Link
       href="/"
       className={cn(
-        "text-muted-foreground hover:bg-secondary/60 hover:text-foreground focus-visible:ring-ring/50 flex items-center gap-2 rounded-lg px-3 py-2 text-sm pointer-coarse:min-h-11 transition-colors outline-none focus-visible:ring-3",
+        "text-muted-foreground hover:bg-secondary/60 hover:text-foreground focus-visible:ring-ring flex items-center gap-2 rounded-lg px-3 py-2 text-sm pointer-coarse:min-h-11 transition-colors outline-none focus-visible:ring-3",
         className,
       )}
     >

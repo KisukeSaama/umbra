@@ -136,7 +136,7 @@ export function SearchBox({
         aria-busy={pending || undefined}
         autoComplete="off"
         spellCheck={false}
-        className="h-11 rounded-xl pr-10 pl-10 pointer-coarse:h-11 [&::-webkit-search-cancel-button]:hidden"
+        className="h-11 rounded-xl pr-10 pl-10 pointer-coarse:h-11 placeholder-shown:pr-3 placeholder-shown:text-ellipsis [&::-webkit-search-cancel-button]:hidden"
       />
       {value ? (
         <button
@@ -148,7 +148,7 @@ export function SearchBox({
           }}
           aria-label={t("admin.queue.clearSearch")}
           title={t("admin.queue.clearSearch")}
-          className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 absolute top-1/2 right-1.5 grid size-8 -translate-y-1/2 place-items-center rounded-md outline-none focus-visible:ring-3"
+          className="text-muted-foreground hover:text-foreground focus-visible:ring-ring absolute top-1/2 right-1.5 grid size-8 -translate-y-1/2 place-items-center rounded-md outline-none focus-visible:ring-3"
         >
           <CloseIcon aria-hidden className="size-3.5" />
         </button>

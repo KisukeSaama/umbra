@@ -143,7 +143,7 @@ export function OpenPlex() {
   return (
     <a
       {...anchor}
-      className="hover:text-primary focus-visible:ring-ring/50 inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-3 sm:px-3"
+      className="hover:text-primary focus-visible:ring-ring inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-3 sm:px-3"
     >
       <PlayIcon className="size-3.5" aria-hidden />
       {/* The short form again between the large and extra-large

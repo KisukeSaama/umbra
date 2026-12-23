@@ -1,3 +1,6 @@
+/* Hallmark · checked: 2026-12-23 · shape: app screen · genre: editorial (inferred)
+ * built: the project · redesign: polish · system: docs/DESIGN.md · v2.0.0 */
+/* Hallmark · waive 39b · 56px on the poll rows alone, each one its own result bar · an answer of the poll carries a sentence and its share, so it is a row and not a button */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -20,6 +23,7 @@
   --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
+  --color-field: var(--field);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
@@ -90,6 +94,7 @@
   letter-spacing: -0.012em;
   font-size: --value(--title-size-*);
   line-height: --value(--title-line-*);
+  text-wrap: balance;
 }
 @theme {
   --title-size-1: clamp(2.75rem, 2.1rem + 2.8vw, 4.5rem);
@@ -154,6 +159,10 @@
   --destructive: oklch(0.55 0.2 25);
   --border: oklch(0.885 0.014 75);
   --input: oklch(0.86 0.014 75);
+  /* The edge of a field and the track of a switch at rest: what says "this can
+     be filled in" has to be seen, so 3 to 1 at least on every surface it lies
+     on. `--input` stays the pale wash inside. */
+  --field: oklch(0.62 0.016 70);
   --ring: oklch(0.54 0.132 50);
   --chart-1: oklch(0.67 0.155 54);
   --chart-2: oklch(0.55 0.09 245);
@@ -189,6 +198,7 @@ body:has([data-umbra-top="night"]) .umbra-header {
   --destructive: oklch(0.67 0.17 25);
   --border: oklch(1 0 0 / 11%);
   --input: oklch(1 0 0 / 15%);
+  --field: oklch(0.56 0.01 60);
   --ring: oklch(0.765 0.145 60);
   --chart-1: oklch(0.735 0.155 57);
   --chart-2: oklch(0.66 0.09 245);
@@ -221,6 +231,7 @@ body:has([data-umbra-top="sun"]) .umbra-header {
   --accent-foreground: oklch(0.2 0.012 50);
   --border: oklch(0.2 0.012 50 / 20%);
   --input: oklch(0.2 0.012 50 / 30%);
+  --field: oklch(0.4 0.07 50);
   --ring: oklch(0.2 0.012 50);
 }
 
@@ -273,6 +284,21 @@ body:has([data-umbra-top="sun"]) .umbra-header {
   select:not(:disabled) {
     cursor: pointer;
   }
+  /* A guard, not a fix: whatever is wider than the glass is a fault to mend
+     where it is. `clip` and not `hidden`, which would break sticky headings. */
+  html,
+  body {
+    overflow-x: clip;
+  }
+  ::selection {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+  /* A screen that is orange from edge to edge: the reserved scrollbar track
+     shows the colour of the root, so it takes the beam it stands beside. */
+  html:has([data-umbra-alone]) {
+    background-color: var(--umbra-beam);
+  }
   html {
     @apply font-sans;
     /* Always reserve the scrollbar track, so a short page and a long one line up
@@ -294,6 +320,7 @@ body:has([data-umbra-top="sun"]) .umbra-header {
     font-family: var(--font-heading);
     font-weight: 400;
     letter-spacing: -0.012em;
+    text-wrap: balance;
   }
 }
 @layer base {
@@ -395,7 +422,7 @@ body:has([data-umbra-top="sun"]) .umbra-header {
 
   /* The beam across an orange area, a shade lighter, on the same lean. */
   .umbra-beam {
-    background-color: oklch(0.752 0.15 60);
+    background-color: var(--umbra-beam);
     clip-path: polygon(62% 0, 100% 0, 100% 100%, 36% 100%);
   }
 
@@ -451,7 +478,8 @@ body:has([data-umbra-top="sun"]) .umbra-header {
 
   /*
    * A result bar growing to its share. Transform only, so the rounded track
-   * never reflows; it runs once, when the split is first revealed.
+   * never reflows; it runs once, when the split is first revealed. It names no
+   * end, so it lands on the share the bar carries itself.
    */
   .umbra-fill {
     transform-origin: left;
@@ -499,6 +527,7 @@ body:has([data-umbra-top="sun"]) .umbra-header {
 }
 
 :root {
+  --umbra-beam: oklch(0.752 0.15 60);
   --umbra-sheen: color-mix(in oklab, var(--card) 75%, transparent);
 }
 .dark {
@@ -520,9 +549,6 @@ body:has([data-umbra-top="sun"]) .umbra-header {
   from {
     transform: scaleX(0);
   }
-  to {
-    transform: none;
-  }
 }
 
 @keyframes umbra-fade {
@@ -537,18 +563,18 @@ body:has([data-umbra-top="sun"]) .umbra-header {
 /* Keyboard users get past the header without walking every nav item. */
 .umbra-skip {
   position: absolute;
-  left: -9999px;
-  top: 0;
-  z-index: 60;
-}
-.umbra-skip:focus {
   left: 0.75rem;
   top: 0.75rem;
+  z-index: 60;
+  transform: translateY(-200%);
+}
+.umbra-skip:focus {
+  transform: none;
   padding: 0.5rem 0.75rem;
   border-radius: var(--radius);
   background: var(--card);
   color: var(--foreground);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
+  box-shadow: 0 0 0 3px var(--ring);
 }
 
 /* Motion here only ever conveys state. Someone who asked for less of it loses

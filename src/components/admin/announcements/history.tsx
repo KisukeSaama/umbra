@@ -122,7 +122,7 @@ function Row({
         <p className="text-base font-medium text-pretty">
           <Link
             href={`/news#${id}`}
-            className="focus-visible:ring-ring/50 rounded-sm outline-none hover:underline focus-visible:ring-3"
+            className="focus-visible:ring-ring rounded-sm outline-none hover:underline focus-visible:ring-3"
           >
             {title}
           </Link>
@@ -145,7 +145,7 @@ function Row({
                 target="_blank"
                 rel="noreferrer noopener"
                 title={out}
-                className="hover:text-foreground focus-visible:ring-ring/50 rounded-sm underline underline-offset-4 outline-none focus-visible:ring-3"
+                className="hover:text-foreground focus-visible:ring-ring rounded-sm underline underline-offset-4 outline-none focus-visible:ring-3"
               >
                 {new URL(out).hostname}
                 <ExternalLinkIcon className="ml-1 inline size-3.5 align-[-0.1em]" />

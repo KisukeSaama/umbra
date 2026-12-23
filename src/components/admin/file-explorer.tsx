@@ -271,7 +271,7 @@ export function FileExplorer({
       type="button"
       aria-pressed={sort === by}
       onClick={() => setSort(by)}
-      className="hover:text-foreground aria-pressed:text-foreground focus-visible:ring-ring/50 inline-flex items-center gap-1 rounded-sm outline-none focus-visible:ring-3 pointer-coarse:min-h-10"
+      className="hover:text-foreground aria-pressed:text-foreground focus-visible:ring-ring inline-flex min-h-6 items-center gap-1 rounded-sm outline-none focus-visible:ring-3 pointer-coarse:min-h-10"
     >
       {label}
       {sort === by ? (
@@ -312,7 +312,7 @@ export function FileExplorer({
                 ? null
                 : heading("modified", t("admin.storage.modified"))}
             </th>
-            <th className="w-px px-1" />
+            <td className="w-px px-1" />
           </tr>
         </thead>
         <tbody className="divide-border/60 divide-y">
@@ -324,7 +324,7 @@ export function FileExplorer({
               <td className="p-0" colSpan={4}>
                 <button
                   type="button"
-                  className="text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:ring-ring/50 flex w-full items-center gap-2 px-2 py-2 text-left outline-none focus-visible:ring-3 focus-visible:ring-inset pointer-coarse:min-h-11"
+                  className="text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:ring-ring flex w-full items-center gap-2 px-2 py-2 text-left outline-none focus-visible:ring-3 focus-visible:ring-inset pointer-coarse:min-h-11"
                   onClick={() => onNavigate(parent)}
                 >
                   <ChevronUpIcon className="size-4 shrink-0" />
@@ -410,7 +410,7 @@ export function FileExplorer({
                     {row.kind === "directory" ? (
                       <button
                         type="button"
-                        className="focus-visible:ring-ring/50 flex w-full min-w-0 items-center gap-2.5 px-2 py-2 text-left font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-inset pointer-coarse:min-h-11"
+                        className="focus-visible:ring-ring flex w-full min-w-0 items-center gap-2.5 px-2 py-2 text-left font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-inset pointer-coarse:min-h-11"
                         onClick={() => open(row.name)}
                         onFocus={() => onHover(row.name)}
                         onBlur={() => onHover(null)}

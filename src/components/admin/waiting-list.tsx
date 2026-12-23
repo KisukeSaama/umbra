@@ -49,7 +49,7 @@ export function WaitingList({
     <>
       {lead}
       <Dialog>
-        <DialogTrigger className="hover:text-foreground focus-visible:ring-ring/50 rounded-sm max-w-full truncate text-left underline-offset-3 outline-none hover:underline focus-visible:ring-3">
+        <DialogTrigger className="hover:text-foreground focus-visible:ring-ring rounded-sm max-w-full truncate text-left underline-offset-3 outline-none hover:underline focus-visible:ring-3">
           {brief ? (
             <>
               <span aria-hidden>

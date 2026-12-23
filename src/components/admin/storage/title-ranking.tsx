@@ -403,7 +403,7 @@ function TitleRow({
           type="button"
           onClick={onOpen}
           title={title.name}
-          className="focus-visible:ring-ring/50 block max-w-full truncate rounded-sm text-left text-base font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3"
+          className="focus-visible:ring-ring block max-w-full truncate rounded-sm text-left text-base font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3"
         >
           {title.title}
         </button>

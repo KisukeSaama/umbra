@@ -27,7 +27,7 @@ export function SearchedAddress({
         <>
           {parts.before}
           {parts.terms ? (
-            <mark className="bg-primary/14 text-foreground rounded box-decoration-clone px-1.5 py-0.5 font-medium">
+            <mark className="bg-primary/14 text-foreground rounded box-decoration-clone px-1.5 py-0.5 font-medium max-sm:inline-block">
               {parts.terms}
             </mark>
           ) : null}

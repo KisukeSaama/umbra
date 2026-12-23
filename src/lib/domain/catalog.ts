@@ -33,7 +33,12 @@ import type {
   MediaSummary,
 } from "@/lib/providers/metadata";
 import { plexAppUrl, plexDetailsUrl, plexLibrary } from "@/lib/providers/plex";
-import { posterUrl, tmdbLanguage, tmdbProvider } from "@/lib/providers/tmdb";
+import {
+  backdropUrl,
+  posterUrl,
+  tmdbLanguage,
+  tmdbProvider,
+} from "@/lib/providers/tmdb";
 
 /** Search: the heart of Umbra. The states themselves live one file away. */
 export type { Availability };
@@ -438,13 +443,6 @@ export type TitleDetail = CatalogResult & {
   /** In the visitor's language, as the provider names them. */
   genres: Genre[];
   /**
-   * The score out of ten and the votes behind it: see `MediaSummary`. MAL's
-   * for an anime it knows, TMDB's otherwise.
-   */
-  voteAverage: number | null;
-  voteCount: number;
-  scoreSource?: MediaSummary["scoreSource"];
-  /**
    * Seasons the provider knows about, for a series. Empty for a re-cut: its
    * numbering is its own, so a ladder built on the provider calendar would
    * mark every season short and offer to ask for what was cut on purpose.
@@ -465,9 +463,7 @@ export const titleDetail = cache(async function titleDetail(
   providerId: string,
   language?: string,
 ): Promise<TitleDetail> {
-  const summary = await withAnimeScore(
-    await tmdbProvider.details(kind, providerId, language),
-  );
+  const summary = await tmdbProvider.details(kind, providerId, language);
   const [decorated] = await decorate([summary]);
 
   const seasons =
@@ -481,17 +477,42 @@ export const titleDetail = cache(async function titleDetail(
    */
   return {
     ...decorated,
-    backdropUrl: summary.backdropPath
-      ? `https://image.tmdb.org/t/p/w1280${summary.backdropPath}`
-      : null,
+    backdropUrl: backdropUrl(summary.backdropPath),
     runtime: summary.runtime ?? null,
     genres: summary.genres ?? [],
-    voteAverage: summary.voteAverage,
-    voteCount: summary.voteCount,
-    scoreSource: summary.scoreSource,
     seasons,
     collection: summary.collection ?? null,
   };
+});
+
+/** The score out of ten and the votes behind it: see `MediaSummary`. */
+export type TitleScore = Pick<
+  MediaSummary,
+  "voteAverage" | "voteCount" | "scoreSource"
+>;
+
+/**
+ * The score one title's own page shows: MAL's for an anime it knows, TMDB's
+ * otherwise.
+ *
+ * Apart from `titleDetail` because MAL is slow to answer and tightly rationed,
+ * and a figure is no reason to hold back a title. Never rejects, so a page can
+ * start it early and read it later: a score that cannot be read is none.
+ */
+export const titleScore = cache(async function titleScore(
+  kind: MediaKind,
+  providerId: string,
+  language?: string,
+): Promise<TitleScore | null> {
+  try {
+    const { voteAverage, voteCount, scoreSource } = await withAnimeScore(
+      await tmdbProvider.details(kind, providerId, language),
+    );
+    return { voteAverage, voteCount, scoreSource };
+  } catch (error) {
+    console.warn("[catalog] score unavailable", error);
+    return null;
+  }
 });
 
 /**

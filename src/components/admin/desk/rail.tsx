@@ -62,7 +62,7 @@ export async function Rail({ storage }: { storage: StorageOutlook | null }) {
 }
 
 const LINK =
-  "focus-visible:ring-ring/50 rounded-md underline-offset-4 outline-none hover:underline focus-visible:ring-3";
+  "focus-visible:ring-ring rounded-md underline-offset-4 outline-none hover:underline focus-visible:ring-3";
 
 function Block({
   title,

@@ -214,7 +214,7 @@ export function TitleLink({
     <Link
       href={titleHref(media)}
       className={cn(
-        "focus-visible:ring-ring/50 rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-3",
+        "focus-visible:ring-ring rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-3 pointer-coarse:-my-1.5 pointer-coarse:inline-block pointer-coarse:py-1.5",
         className,
       )}
     >

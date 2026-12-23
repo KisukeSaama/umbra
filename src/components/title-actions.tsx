@@ -25,7 +25,7 @@ import { REQUEST_STEPS } from "@/lib/requests";
 import { cn } from "@/lib/utils";
 
 /** The one thing to do: the width of a phone, and a clear size on a desk. */
-const MAIN_KEY = "h-14 w-full rounded-xl px-8 text-lg sm:w-auto [&_svg]:size-5";
+const MAIN_KEY = "h-13 w-full rounded-xl px-8 text-lg sm:w-auto [&_svg]:size-5";
 
 /**
  * What a member can do about a title, and never more than the state allows.

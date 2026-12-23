@@ -106,7 +106,7 @@ function Heading({ level, nodes }: { level: 1 | 2 | 3; nodes: InlineNode[] }) {
   if (level === 2)
     return <h4 className="pt-1 text-sm font-semibold">{content}</h4>;
   return (
-    <h5 className="text-muted-foreground pt-1 text-xs font-medium tracking-wide uppercase">
+    <h5 className="text-muted-foreground pt-1 text-sm font-medium">
       {content}
     </h5>
   );
@@ -160,7 +160,7 @@ function Span({ node }: { node: InlineNode }) {
           {...(external
             ? { target: "_blank", rel: "noreferrer noopener" }
             : null)}
-          className="text-primary hover:text-primary/80 focus-visible:ring-ring/50 rounded-sm underline underline-offset-2 transition-colors outline-none focus-visible:ring-3"
+          className="text-primary hover:text-primary/80 focus-visible:ring-ring rounded-sm underline underline-offset-2 transition-colors outline-none focus-visible:ring-3"
         >
           <Inline nodes={node.children} />
           {external ? (

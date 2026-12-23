@@ -417,7 +417,7 @@ function Picker({ last }: { last: Last | null }) {
             {t("picker.title")}
           </h1>
           <div
-            className="relative flex flex-wrap items-center gap-2"
+            className="relative flex flex-wrap items-center justify-between gap-2"
             onKeyDown={(event) => {
               if (event.key !== "Escape" || !refining) return;
               setRefining(false);
@@ -426,7 +426,7 @@ function Picker({ last }: { last: Last | null }) {
           >
             <Button
               variant="ghost"
-              className={cn(OVER_PICTURE, "pl-3")}
+              className={cn(OVER_PICTURE, "sm:pl-3")}
               onClick={restart}
             >
               <ChevronLeftIcon className="size-3" />
@@ -440,7 +440,7 @@ function Picker({ last }: { last: Last | null }) {
             <Button
               ref={refineKey}
               variant="ghost"
-              className={cn(OVER_PICTURE, "ml-auto")}
+              className={OVER_PICTURE}
               aria-expanded={refining}
               aria-controls="picker-refine"
               onClick={() => setRefining((open) => !open)}
@@ -820,7 +820,7 @@ function spoken(
 
 /** What a control wears over a picture: the night behind it, nearly solid. */
 const OVER_PICTURE =
-  "h-11 rounded-xl px-4 bg-background/75 hover:bg-secondary aria-expanded:bg-secondary active:bg-secondary";
+  "h-11 rounded-xl px-3 sm:px-4 bg-background/75 hover:bg-secondary aria-expanded:bg-secondary active:bg-secondary";
 
 /** The words of the lead stand at the foot of the room, over its two keys. */
 const LEAD_ROOM = "flex flex-1 flex-col justify-end pt-40 lg:pt-16";
@@ -949,7 +949,7 @@ function LeadTitle({
           >
             <Link
               href={page}
-              className="focus-visible:ring-ring/50 rounded-md outline-none focus-visible:ring-3"
+              className="focus-visible:ring-ring rounded-md outline-none focus-visible:ring-3"
             >
               {bindPunctuation(item.title)}
             </Link>
@@ -1090,7 +1090,7 @@ function Picks({
           >
             <Link
               href={`/title/${item.kind}/${item.providerId}`}
-              className="group focus-visible:ring-ring/50 block rounded-lg outline-none focus-visible:ring-3"
+              className="group focus-visible:ring-ring block rounded-lg outline-none focus-visible:ring-3"
             >
               <div className="relative transition-transform duration-200 group-active:scale-[0.97]">
                 <Poster

@@ -134,7 +134,7 @@ export function ShowRow({
         <p className="line-clamp-2 text-base leading-snug font-medium">
           <Link
             href={href}
-            className="focus-visible:ring-ring/50 rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-3"
+            className="focus-visible:ring-ring rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-3"
           >
             {show.title}
           </Link>
@@ -184,7 +184,7 @@ export function ShowRow({
         {strips.slice(0, SEASONS_SHOWN)}
         {strips.length > SEASONS_SHOWN ? (
           <details className="group/more">
-            <summary className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 w-fit rounded-sm text-sm underline-offset-4 outline-none hover:underline focus-visible:ring-3 group-open/more:hidden pointer-coarse:py-2.5">
+            <summary className="text-muted-foreground hover:text-foreground focus-visible:ring-ring w-fit rounded-sm text-sm underline-offset-4 outline-none hover:underline focus-visible:ring-3 group-open/more:hidden pointer-coarse:py-2.5">
               {t("admin.series.moreSeasons", {
                 count: strips.length - SEASONS_SHOWN,
               })}

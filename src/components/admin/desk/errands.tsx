@@ -68,7 +68,7 @@ export function Errand({
   const title = (
     <Link
       href={`/title/${media.kind}/${media.providerId}`}
-      className="focus-visible:ring-ring/50 rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-3"
+      className="focus-visible:ring-ring rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-3"
     >
       {media.title}
     </Link>

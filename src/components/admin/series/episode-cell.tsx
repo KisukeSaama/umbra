@@ -49,7 +49,7 @@ export function EpisodeCell({
           aria-label={words}
           className={cn(
             className,
-            "hover:bg-primary/85 focus-visible:ring-ring/50 aria-expanded:ring-ring/40 outline-none focus-visible:ring-3 aria-expanded:ring-3",
+            "hover:bg-primary/85 focus-visible:ring-ring aria-expanded:ring-ring/40 outline-none focus-visible:ring-3 aria-expanded:ring-3",
           )}
         >
           {number}

@@ -221,7 +221,7 @@ export function CommandPalette() {
           most, and the one thing in the header drawn as an object. On a phone
           it takes whatever the row has left. */}
       <DialogTrigger
-        className="border-border bg-card text-muted-foreground hover:border-foreground/25 hover:text-foreground focus-visible:ring-ring/50 flex h-10 min-w-11 flex-1 items-center gap-2 rounded-full border px-3 sm:px-3.5 text-left text-sm transition-colors outline-none focus-visible:ring-3 sm:max-w-44 xl:max-w-64"
+        className="border-border bg-card text-muted-foreground hover:border-foreground/25 hover:text-foreground focus-visible:ring-ring flex h-10 min-w-11 flex-1 items-center gap-2 rounded-full border px-3 sm:px-3.5 text-left text-sm transition-colors outline-none focus-visible:ring-3 sm:max-w-44 xl:max-w-64"
         title={t("home.searchHint")}
       >
         <SearchIcon className="text-foreground" />
@@ -309,7 +309,7 @@ export function CommandPalette() {
               <Link
                 href="/discover"
                 onClick={() => setOpen(false)}
-                className="hover:bg-secondary/70 focus-visible:ring-ring/50 flex items-center gap-3 rounded-xl px-3 py-3 text-lg font-medium transition-colors outline-none focus-visible:ring-3"
+                className="hover:bg-secondary/70 focus-visible:ring-ring flex items-center gap-3 rounded-xl px-3 py-3 text-lg font-medium transition-colors outline-none focus-visible:ring-3"
               >
                 <CompassIcon className="size-6" aria-hidden />
                 {t("picker.open")}
@@ -377,7 +377,7 @@ export function CommandPalette() {
                   <button
                     type="button"
                     onClick={() => open(result)}
-                    className="after:focus-visible:ring-ring/50 min-w-0 flex-1 text-left outline-none after:absolute after:inset-0 after:rounded-xl after:focus-visible:ring-3"
+                    className="after:focus-visible:ring-ring min-w-0 flex-1 text-left outline-none after:absolute after:inset-0 after:rounded-xl after:focus-visible:ring-3"
                   >
                     <span className="umbra-heading-3 line-clamp-2">
                       {result.title}
@@ -512,11 +512,14 @@ export function SearchField() {
       type="button"
       onClick={() => openPalette()}
       title={t("home.searchHint")}
-      className="umbra-paper bg-card text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 flex h-13 w-full items-center gap-3 rounded-xl py-1.5 pr-1.5 pl-4 text-left text-base transition-colors outline-none focus-visible:ring-3"
+      className="umbra-paper bg-card text-muted-foreground hover:text-foreground focus-visible:ring-ring flex h-13 w-full items-center gap-3 rounded-xl py-1.5 pr-1.5 pl-4 text-left text-base transition-colors outline-none focus-visible:ring-3"
     >
       <SearchIcon className="size-5 shrink-0" aria-hidden />
       <span className="min-w-0 flex-1 truncate">
-        {t("home.searchPlaceholder")}
+        {/* The button beside it already says "Search", and on a phone the
+            sentence would be cut before it said for what. */}
+        <span className="sm:hidden">{t("home.searchPlaceholderShort")}</span>
+        <span className="max-sm:hidden">{t("home.searchPlaceholder")}</span>
       </span>
       <span
         className="bg-foreground text-background flex h-full shrink-0 items-center rounded-lg px-4 text-base font-medium sm:px-5"

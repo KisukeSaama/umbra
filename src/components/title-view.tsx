@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Fragment } from "react";
+import { Fragment, Suspense } from "react";
 
 import { formatScore } from "@/components/formatting";
 import { CutIcon, StarIcon } from "@/components/icons";
@@ -8,7 +8,7 @@ import { Poster } from "@/components/poster";
 import { SeasonList } from "@/components/season-list";
 import { TitleActions } from "@/components/title-actions";
 import { isOnServer } from "@/lib/domain/availability";
-import type { TitleDetail } from "@/lib/domain/catalog";
+import { titleScore, type TitleDetail } from "@/lib/domain/catalog";
 import type { PersonCard } from "@/lib/domain/people";
 import { openAsksFor } from "@/lib/domain/reports";
 import {
@@ -58,13 +58,6 @@ export async function TitleView({
   back: React.ReactNode;
 }) {
   const { t, locale } = await getI18n();
-  const score =
-    detail.voteAverage !== null && detail.voteCount >= SCORE_MIN_VOTES
-      ? formatScore(detail.voteAverage, locale)
-      : null;
-  // The number is out of ten either way; the label says whose it is.
-  const scoreKey =
-    detail.scoreSource === "myanimelist" ? "title.scoreMal" : "title.score";
   const [followed, live] =
     detail.availability === "requested"
       ? await Promise.all([
@@ -147,16 +140,17 @@ export async function TitleView({
                 is, read before the synopsis. The star is ink, not orange: it is
                 a fact about the title, not something to act on. */}
             <p className="text-foreground/80 mt-3 text-base tabular-nums sm:text-lg">
-              {score ? (
-                <span
-                  className="text-foreground mr-2.5 inline-flex items-center gap-1.5 font-medium"
-                  title={t(scoreKey, { score })}
-                >
-                  <StarIcon className="size-4" aria-hidden />
-                  <span aria-hidden>{score}</span>
-                  <span className="sr-only">{t(scoreKey, { score })}</span>
-                </span>
-              ) : null}
+              <Suspense
+                fallback={
+                  // A span and not `Skeleton`: a paragraph cannot hold a div.
+                  <span
+                    aria-hidden
+                    className="umbra-shimmer bg-muted mr-2.5 inline-block h-[1em] w-11 rounded-md align-middle"
+                  />
+                }
+              >
+                <Score kind={detail.kind} providerId={detail.providerId} />
+              </Suspense>
               <span>{facts.join(" · ")}</span>
               {/* The cut sits with the year and the kind, because it is what
                   the title is here rather than something that is late. */}
@@ -206,7 +200,7 @@ export async function TitleView({
                     {index > 0 ? ", " : null}
                     <Link
                       href={`/person/${lead.personId}`}
-                      className="text-foreground focus-visible:ring-ring/50 rounded-sm py-2 font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3"
+                      className="text-foreground focus-visible:ring-ring rounded-sm py-2 font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3"
                     >
                       {lead.name}
                     </Link>
@@ -218,6 +212,38 @@ export async function TitleView({
         </div>
       </div>
     </article>
+  );
+}
+
+/**
+ * What the title is worth, streamed in after it: the score of an anime comes
+ * from a provider of its own, which may take its time. The wait holds the width
+ * of the figure, so the line it opens does not move when it lands.
+ */
+async function Score({
+  kind,
+  providerId,
+}: Pick<TitleDetail, "kind" | "providerId">) {
+  const { t, locale } = await getI18n();
+  const rated = await titleScore(kind, providerId, locale);
+  if (!rated || rated.voteAverage === null || rated.voteCount < SCORE_MIN_VOTES)
+    return null;
+
+  const score = formatScore(rated.voteAverage, locale);
+  // The number is out of ten either way; the label says whose it is.
+  const label = t(
+    rated.scoreSource === "myanimelist" ? "title.scoreMal" : "title.score",
+    { score },
+  );
+  return (
+    <span
+      className="text-foreground mr-2.5 inline-flex items-center gap-1.5 font-medium"
+      title={label}
+    >
+      <StarIcon className="size-4" aria-hidden />
+      <span aria-hidden>{score}</span>
+      <span className="sr-only">{label}</span>
+    </span>
   );
 }
 

@@ -123,7 +123,7 @@ export function AccountMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className="group focus-visible:ring-ring/50 flex size-10 shrink-0 items-center justify-center rounded-full outline-none max-sm:-mr-1.5 focus-visible:ring-3 pointer-coarse:size-11"
+        className="group focus-visible:ring-ring flex size-10 shrink-0 items-center justify-center rounded-full outline-none max-sm:-mr-1.5 focus-visible:ring-3 pointer-coarse:size-11"
         aria-label={username}
       >
         {/* Small to the eye and a finger wide to the hand. */}

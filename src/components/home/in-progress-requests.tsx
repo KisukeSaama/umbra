@@ -30,7 +30,7 @@ export async function InProgressRequests({
           <Link
             key={request.id}
             href={`/title/${request.media.kind}/${request.media.providerId}`}
-            className="group focus-visible:ring-ring/50 w-32 shrink-0 snap-start rounded-lg outline-none focus-visible:ring-3 sm:w-40"
+            className="group focus-visible:ring-ring w-32 shrink-0 snap-start rounded-lg outline-none focus-visible:ring-3 sm:w-40"
           >
             <Poster
               src={request.media.posterUrl}
@@ -39,7 +39,7 @@ export async function InProgressRequests({
               sizes="(min-width: 640px) 10rem, 8rem"
             />
             <p
-              className="mt-2.5 truncate text-sm font-medium group-hover:underline"
+              className="mt-2.5 line-clamp-2 text-sm leading-snug font-medium wrap-break-word group-hover:underline"
               title={request.media.title}
             >
               {request.media.title}

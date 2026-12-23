@@ -28,7 +28,7 @@ export function Unfold({ lead, rest }: { lead: ReactNode; rest: ReactNode }) {
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen(!open)}
-        className="focus-visible:ring-ring/50 mt-2 -ml-1 inline-flex min-h-11 items-center gap-1.5 rounded-md px-1 text-base font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3"
+        className="focus-visible:ring-ring mt-2 -ml-1 inline-flex min-h-11 items-center gap-1.5 rounded-md px-1 text-base font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3"
       >
         {t(open ? "news.less" : "news.more")}
         <ChevronDownIcon

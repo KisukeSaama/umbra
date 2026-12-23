@@ -68,7 +68,8 @@ export function UmbraWordmark({
   compact?: boolean;
   /** Dropped where the full figure already stands above, to show one dog, not two. */
   withMark?: boolean;
-  /** On a phone, the mark alone: for a header row that needs the room. */
+  /** On a phone, the mark alone, for a header row that needs the room. The
+      name stays for a screen reader: it is what the link home is called. */
   markOnlyBelowSm?: boolean;
 }) {
   return (
@@ -79,7 +80,7 @@ export function UmbraWordmark({
       <span
         className={cn(
           "flex flex-col leading-none",
-          markOnlyBelowSm && "hidden sm:flex",
+          markOnlyBelowSm && "max-sm:sr-only",
         )}
       >
         <span

@@ -103,7 +103,7 @@ export function StaffNote({
         }
         onClick={() => setDraft(shown ?? "")}
         className={cn(
-          "hover:bg-foreground/5 focus-visible:ring-ring/50 -mx-2 w-fit max-w-[calc(100%+1rem)] cursor-text rounded-md px-2 py-1 text-left text-sm break-words transition-colors outline-none focus-visible:ring-3 pointer-coarse:min-h-11",
+          "hover:bg-foreground/5 focus-visible:ring-ring -mx-2 w-fit max-w-[calc(100%+1rem)] cursor-text rounded-md px-2 py-1 text-left text-sm break-words transition-colors outline-none focus-visible:ring-3 pointer-coarse:min-h-11",
           shown
             ? "text-foreground"
             : "text-muted-foreground/90 decoration-foreground/25 underline decoration-dotted underline-offset-4",

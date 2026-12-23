@@ -249,7 +249,7 @@ export function Triage({
           >
             <Link
               href={item.href}
-              className="focus-visible:ring-ring/50 rounded-md decoration-2 underline-offset-8 outline-none hover:underline focus-visible:ring-3"
+              className="focus-visible:ring-ring rounded-md decoration-2 underline-offset-8 outline-none hover:underline focus-visible:ring-3"
             >
               {item.title}
             </Link>
@@ -506,7 +506,7 @@ function Line({
               title={item.title}
               onClick={() => choose(item.id)}
               className={cn(
-                "focus-visible:ring-ring/50 relative block w-11 rounded-md transition-transform outline-none focus-visible:ring-3 @xl:w-14",
+                "focus-visible:ring-ring relative block w-11 rounded-md transition-transform outline-none focus-visible:ring-3 @xl:w-14",
                 lit
                   ? "ring-foreground ring-3"
                   : "hover:-translate-y-1 motion-reduce:hover:translate-y-0",

@@ -138,7 +138,7 @@ function DayShow({ show, lead }: { show: Show; lead: boolean }) {
   return (
     <Link
       href={`/title/tv/${show.providerId}`}
-      className="group focus-visible:ring-ring/50 flex items-center gap-3 rounded-md outline-none focus-visible:ring-3 lg:block"
+      className="group focus-visible:ring-ring flex items-center gap-3 rounded-md outline-none focus-visible:ring-3 lg:block"
     >
       <div className="w-20 shrink-0 lg:w-full lg:max-w-40">
         <Poster
@@ -160,7 +160,7 @@ function ShowRow({ show }: { show: Show }) {
   return (
     <Link
       href={`/title/tv/${show.providerId}`}
-      className="group focus-visible:ring-ring/50 flex items-center gap-3 rounded-md outline-none focus-visible:ring-3"
+      className="group focus-visible:ring-ring flex items-center gap-3 rounded-md outline-none focus-visible:ring-3"
     >
       <div className="w-12 shrink-0">
         <Poster

@@ -353,7 +353,7 @@ function Tile({
       aria-label={label}
       className={cn(
         className,
-        "focus-visible:ring-ring/50 cursor-pointer text-left outline-none hover:brightness-105 focus-visible:ring-3 dark:hover:brightness-125",
+        "focus-visible:ring-ring cursor-pointer text-left outline-none hover:brightness-105 focus-visible:ring-3 dark:hover:brightness-125",
       )}
       style={style}
       {...pointer}

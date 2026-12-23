@@ -58,7 +58,7 @@ export function MainNav({
             href={link.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "focus-visible:ring-ring/50 flex h-9 items-center rounded-full px-3 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-3 xl:px-3.5",
+              "focus-visible:ring-ring flex h-9 items-center rounded-full px-3 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-3 xl:px-3.5",
               active
                 ? "bg-foreground text-background"
                 : "text-foreground/80 hover:bg-foreground/8 hover:text-foreground",

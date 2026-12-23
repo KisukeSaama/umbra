@@ -187,7 +187,7 @@ export function StorageBrowser({
                     disabled={last}
                     aria-current={last ? "location" : undefined}
                     className={cn(
-                      "focus-visible:ring-ring/50 max-w-[10rem] truncate rounded-md px-1.5 py-1 transition-colors outline-none focus-visible:ring-3 sm:max-w-[24rem] pointer-coarse:py-2",
+                      "focus-visible:ring-ring max-w-[10rem] truncate rounded-md px-1.5 py-1 transition-colors outline-none focus-visible:ring-3 sm:max-w-[24rem] pointer-coarse:py-2",
                       last
                         ? "text-foreground font-medium"
                         : "text-muted-foreground hover:text-foreground",

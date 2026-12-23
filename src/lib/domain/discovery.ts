@@ -50,7 +50,7 @@ import type {
   MediaSummary,
 } from "@/lib/providers/metadata";
 import { plexLibrary } from "@/lib/providers/plex";
-import { RATING_FLOOR, tmdbProvider } from "@/lib/providers/tmdb";
+import { backdropUrl, RATING_FLOOR, tmdbProvider } from "@/lib/providers/tmdb";
 
 /**
  * The shelves.
@@ -726,9 +726,7 @@ async function leadOf(
       kind,
       providerId,
       overview: details.overview,
-      backdropUrl: details.backdropPath
-        ? `https://image.tmdb.org/t/p/w1280${details.backdropPath}`
-        : null,
+      backdropUrl: backdropUrl(details.backdropPath),
       runtime: details.runtime ?? null,
       genres: (details.genres ?? []).slice(0, 3).map((genre) => genre.name),
       plex,

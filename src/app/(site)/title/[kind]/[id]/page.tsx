@@ -17,6 +17,7 @@ import {
   decorate,
   titleDetail,
   titlePlexLinks,
+  titleScore,
 } from "@/lib/domain/catalog";
 import { sagaShelf } from "@/lib/domain/collections";
 import { moreFrom, titleCrew, type PersonCard } from "@/lib/domain/people";
@@ -71,6 +72,8 @@ export default async function TitlePage({
   if (!/^\d+$/.test(id)) notFound();
 
   const { locale } = await getI18n();
+  // Started now and read by the score itself, which the page does not wait for.
+  void titleScore(kind, id, locale);
   const [detail, crew, plexLinks] = await Promise.all([
     titleDetail(kind, id, locale),
     titleCrew(kind, id, locale),
@@ -192,7 +195,7 @@ async function MoreFrom({
     <section className="umbra-fade grid gap-x-12 gap-y-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
       <Link
         href={`/person/${person.personId}`}
-        className="group focus-visible:ring-ring/50 flex items-center gap-4 self-start rounded-2xl outline-none focus-visible:ring-3 lg:flex-col lg:items-start lg:gap-5"
+        className="group focus-visible:ring-ring flex items-center gap-4 self-start rounded-2xl outline-none focus-visible:ring-3 lg:flex-col lg:items-start lg:gap-5"
       >
         {person.photoUrl ? (
           <span className="bg-secondary relative size-20 shrink-0 overflow-hidden rounded-full lg:size-40">

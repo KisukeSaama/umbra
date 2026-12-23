@@ -30,7 +30,7 @@ export async function RequestsCard({ entries }: { entries: FollowUpEntry[] }) {
         {entries.length > 0 ? (
           <Link
             href="/activity"
-            className="focus-visible:ring-ring/50 rounded-md text-sm underline underline-offset-4 outline-none focus-visible:ring-3 pointer-coarse:py-2"
+            className="focus-visible:ring-ring rounded-md text-sm underline underline-offset-4 outline-none focus-visible:ring-3 pointer-coarse:py-2"
           >
             {t("home.seeAll")}
           </Link>
@@ -85,7 +85,7 @@ function Line({
     <li>
       <Link
         href={`/title/${row.media.kind}/${row.media.providerId}`}
-        className="group focus-visible:ring-ring/50 flex items-center gap-4 rounded-lg py-2.5 outline-none focus-visible:ring-3"
+        className="group focus-visible:ring-ring flex items-center gap-3 rounded-lg py-2.5 sm:gap-4 outline-none focus-visible:ring-3"
       >
         <span className="w-11 shrink-0">
           <Poster
@@ -111,13 +111,16 @@ function Line({
             {label}
           </span>
         ) : (
-          <span className="w-28 shrink-0 text-sm sm:w-30">
+          <span className="w-24 shrink-0 text-sm min-[24rem]:w-28 sm:w-30">
             {label}
-            <StepBar
-              reached={reached}
-              total={steps.length}
-              className="mt-1.5"
-            />
+            {/* On hold is off the path: a reason in words, never an empty bar. */}
+            {reached < 0 ? null : (
+              <StepBar
+                reached={reached}
+                total={steps.length}
+                className="mt-1.5"
+              />
+            )}
           </span>
         )}
       </Link>

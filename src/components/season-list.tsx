@@ -164,7 +164,7 @@ export function SeasonList({
                 onClick={() => void toggle(season.seasonNumber)}
                 aria-expanded={expanded}
                 className={cn(
-                  "focus-visible:ring-ring/50 flex w-full items-center gap-4 px-1 py-5 text-left sm:px-3 transition-colors outline-none focus-visible:ring-3",
+                  "focus-visible:ring-ring flex w-full items-center gap-4 px-1 py-5 text-left sm:px-3 transition-colors outline-none focus-visible:ring-3",
                   expanded
                     ? "hover:bg-[color-mix(in_oklab,var(--muted)_40%,var(--umbra-surface,var(--background)))]"
                     : "hover:bg-muted/40",

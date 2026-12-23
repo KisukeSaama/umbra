@@ -18,6 +18,10 @@ const LINES = 6;
  * A date is what one looks for here, so it leads the line and the poster is
  * only there to recognise the film. Read in order of the calendar, whichever
  * side of today a film falls on: the provider lists the ones just out as well.
+ *
+ * Where the column is too narrow for the four of them, a phone or the side of
+ * a small laptop, what to do about the film stands under its name instead of
+ * pushing the page wider. Read from the column, not from the window.
  */
 export async function ReleaseList({
   title,
@@ -34,9 +38,9 @@ export async function ReleaseList({
   if (dated.length === 0) return null;
 
   return (
-    <section className="umbra-fade">
+    <section className="umbra-fade @container min-w-0">
       <SectionHeading title={title} />
-      <ul className="space-y-6">
+      <ul className="space-y-10 @md:space-y-6">
         {dated.map((item) => {
           const { day, month } = airDayParts(item.releaseDate!, locale);
           const score = formatPosterScore(
@@ -45,10 +49,13 @@ export async function ReleaseList({
             locale,
           );
           return (
-            <li key={item.providerId} className="flex items-center gap-4">
+            <li
+              key={item.providerId}
+              className="flex flex-wrap items-center gap-x-4 gap-y-1"
+            >
               <Link
                 href={`/title/${item.kind}/${item.providerId}`}
-                className="group focus-visible:ring-ring/50 flex min-w-0 flex-1 items-center gap-4 rounded-lg outline-none focus-visible:ring-3"
+                className="group focus-visible:ring-ring flex min-w-0 flex-1 items-center gap-4 rounded-lg outline-none focus-visible:ring-3"
               >
                 <time
                   dateTime={item.releaseDate!}
@@ -80,16 +87,18 @@ export async function ReleaseList({
                   ) : null}
                 </span>
               </Link>
-              {item.availability === "absent" ? (
-                <QuickRequest
-                  look="row"
-                  kind={item.kind}
-                  providerId={item.providerId}
-                  title={item.title}
-                />
-              ) : (
-                <StateMark availability={item.availability} t={t} />
-              )}
+              <div className="basis-full pl-36 sm:pl-46 @md:basis-auto @md:pl-0">
+                {item.availability === "absent" ? (
+                  <QuickRequest
+                    look="row"
+                    kind={item.kind}
+                    providerId={item.providerId}
+                    title={item.title}
+                  />
+                ) : (
+                  <StateMark availability={item.availability} t={t} />
+                )}
+              </div>
             </li>
           );
         })}

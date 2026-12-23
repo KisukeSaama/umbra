@@ -215,11 +215,11 @@ export function PollCard({
                 <span
                   aria-hidden
                   className={cn(
-                    "absolute inset-y-0 left-0 transition-[width] duration-500 ease-out-quint",
+                    "absolute inset-0 origin-left transition-transform duration-500 ease-out-quint",
                     justVoted && "umbra-fill",
                     own ? "bg-primary/45" : "bg-foreground/10",
                   )}
-                  style={{ width: `${share}%` }}
+                  style={{ transform: `scaleX(${share / 100})` }}
                 />
               ) : null}
               <span

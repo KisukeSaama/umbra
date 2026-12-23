@@ -79,7 +79,12 @@ export default async function AdminAnnouncementsPage({
     <>
       {/* The history turns its pages on its own, and a note being written is
           alone with its writer: what is live is on the first page. */}
-      <AdminArea tone="sun">
+      <AdminArea
+        tone="sun"
+        // On a phone the name is in the bar, so an area with nothing on it is
+        // a strip of orange between the member of staff and the writing.
+        className={composing ? "max-lg:hidden" : undefined}
+      >
         {composing ? null : (
           <PageAction>
             <WriteButton href={href(["write", "1"])} />

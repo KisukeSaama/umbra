@@ -32,6 +32,7 @@ vi.mock("@/lib/domain/taste", () => ({
   WINDOW_DAYS: 90,
 }));
 vi.mock("@/lib/providers/tmdb", () => ({
+  backdropUrl: (path: string | null) => path,
   RATING_FLOOR: 6.5,
   tmdbProvider: {
     discoverBy: mocks.discover,
