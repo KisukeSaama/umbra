@@ -5,6 +5,7 @@ import { route } from "@/lib/api";
 import { requireMember } from "@/lib/auth/session";
 import { bumpMetric } from "@/lib/domain/analytics";
 import { searchCatalog } from "@/lib/domain/catalog";
+import { requestedByMember } from "@/lib/domain/requests";
 import { detectLocale } from "@/lib/i18n";
 import { checkRate, perMinute } from "@/lib/rate-limit";
 
@@ -28,7 +29,16 @@ export async function GET(request: NextRequest) {
     const results = await searchCatalog(q, locale);
 
     await bumpMetric("searches");
-    return { results };
+    const mine = await requestedByMember(
+      account.id,
+      results.map((result) => result.providerId),
+    );
+    return {
+      results: results.map((result) => ({
+        ...result,
+        mine: mine.has(`${result.kind}:${result.providerId}`),
+      })),
+    };
   });
 }
 

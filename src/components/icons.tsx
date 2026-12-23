@@ -17,8 +17,8 @@ import {
   Clock,
   Compass,
   DiceFive,
+  DotsThree,
   File,
-  FilmSlate,
   Flag,
   FolderSimple,
   HandHeart,
@@ -30,9 +30,7 @@ import {
   ListChecks,
   MagnifyingGlass,
   Megaphone,
-  Monitor,
   NotePencil,
-  Moon,
   Play,
   PushPin,
   Plus,
@@ -41,8 +39,6 @@ import {
   Sparkle,
   SquaresFour,
   Star,
-  Sun,
-  TextAa,
   Television,
   ThumbsDown,
   ThumbsUp,
@@ -52,7 +48,6 @@ import {
   UserCircle,
   Users,
   Warning,
-  Wrench,
   X,
   XCircle,
 } from "@phosphor-icons/react/dist/ssr";
@@ -104,10 +99,6 @@ export const ArrowUpIcon = icon(ArrowUp, "bold");
 export const CloseIcon = icon(X, "bold");
 export const SignOutIcon = icon(SignOut, "regular");
 export const PersonIcon = icon(UserCircle);
-export const SunIcon = icon(Sun, "regular");
-export const TextSizeIcon = icon(TextAa, "regular");
-export const MoonIcon = icon(Moon, "regular");
-export const DisplayIcon = icon(Monitor, "regular");
 export const AnnounceIcon = icon(Megaphone);
 export const DiskIcon = icon(HardDrives);
 export const ExternalLinkIcon = icon(ArrowSquareOut, "regular");
@@ -122,7 +113,6 @@ export const CompassIcon = icon(Compass);
 export const HouseIcon = icon(House);
 export const FollowUpIcon = icon(ListChecks);
 export const SparkleIcon = icon(Sparkle);
-export const MovieIcon = icon(FilmSlate);
 export const SeriesIcon = icon(Television);
 export const PollIcon = icon(ChartBar);
 export const DashboardIcon = icon(SquaresFour);
@@ -131,13 +121,13 @@ export const AccountsIcon = icon(Users);
 export const SyncIcon = icon(ArrowsClockwise, "regular");
 export const MenuIcon = icon(List, "regular");
 export const PlusIcon = icon(Plus, "bold");
+export const MoreIcon = icon(DotsThree, "bold");
 export const TrashIcon = icon(Trash, "regular");
 export const FolderIcon = icon(FolderSimple, "regular");
 export const FileIcon = icon(File, "regular");
 export const PlayIcon = icon(Play, "fill");
 export const CutIcon = icon(Scissors);
 export const ClockIcon = icon(Clock, "regular");
-export const WrenchIcon = icon(Wrench);
 export const HandHeartIcon = icon(HandHeart);
 export const ThumbsUpIcon = icon(ThumbsUp, "regular");
 export const ThumbsDownIcon = icon(ThumbsDown, "regular");

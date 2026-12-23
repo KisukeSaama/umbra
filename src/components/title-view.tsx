@@ -1,10 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Fragment } from "react";
 
 import { formatScore } from "@/components/formatting";
 import { CutIcon, StarIcon } from "@/components/icons";
-import { Badge } from "@/components/ui/badge";
+import { NightPicture, Still } from "@/components/night-picture";
 import { Poster } from "@/components/poster";
 import { SeasonList } from "@/components/season-list";
 import { TitleActions } from "@/components/title-actions";
@@ -19,9 +18,10 @@ import {
 } from "@/lib/domain/requests";
 import { settledAsksFor } from "@/lib/domain/settled";
 import { storageOutlook } from "@/lib/domain/storage";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatRuntime } from "@/lib/format";
 import { getI18n } from "@/lib/i18n/server";
-import { NOTHING_SETTLED } from "@/lib/reports/reasons";
+import { Badge } from "@/components/ui/badge";
+import { bindPunctuation } from "@/lib/typography";
 import { cn } from "@/lib/utils";
 
 /**
@@ -33,18 +33,19 @@ const SCORE_MIN_VOTES = 20;
 /**
  * One title, given the room to be looked at.
  *
- * The picture is the only one in Umbra allowed to fill the width. It hangs
- * behind the top of the page from the header down and dissolves into the page
- * on the side the title is read on and at its foot, so the words always sit on
- * the page's own colour. Under the name comes the answer the member came for,
- * whether it is here, with the one thing to do about it; the synopsis reads
- * after.
+ * The room has its lights down: the picture fills it, and the words stand at
+ * its foot on the side the picture dissolves into. Under the name comes the
+ * answer the member came for, whether it is here, with the one thing to do
+ * about it; the synopsis reads after. The poster is there on a wide screen,
+ * where it is what the member recognised on the shelf they came from; a phone
+ * gives its width to the picture, and falls back on the poster without one.
  */
 export async function TitleView({
   detail,
   leads,
   accountId,
   plex,
+  back,
 }: {
   detail: TitleDetail;
   /** Who signs it: the directors of a film, the creators of a show. */
@@ -53,6 +54,8 @@ export async function TitleView({
   accountId: string;
   /** Where to watch it, when it is here. */
   plex: { web: string; app: string } | null;
+  /** The way out, drawn over the picture. */
+  back: React.ReactNode;
 }) {
   const { t, locale } = await getI18n();
   const score =
@@ -82,94 +85,79 @@ export async function TitleView({
           ? lastRemovedAt(detail.kind, detail.providerId)
           : null,
       ]);
-  /*
-   * What has already been asked about this series, so a season never offers an
-   * ask a second time, and what the administration has just answered, which the
-   * index will only show at the next scan. Read here rather than in
-   * `titleDetail`, because they say what the buttons may do and not what the
-   * title is.
-   *
-   * A re-cut is the whole story under another numbering, so it has no ladder
-   * and nothing to ask for: neither is read at all.
-   */
-  const [openAsks, settled] =
-    detail.kind === "tv" && !detail.alternateCut
-      ? await Promise.all([
-          openAsksFor(detail.kind, detail.providerId),
-          settledAsksFor(detail.kind, detail.providerId),
-        ])
-      : [[], NOTHING_SETTLED];
+  const facts = [
+    detail.kind === "movie" ? t("common.movie") : t("common.series"),
+    detail.year,
+    detail.kind === "movie" && detail.runtime
+      ? formatRuntime(detail.runtime)
+      : null,
+    detail.genres.map((genre) => genre.name).join(", "),
+  ].filter(Boolean);
 
   return (
-    <article className="space-y-6">
-      {detail.backdropUrl ? (
-        <div
-          className="umbra-banner absolute inset-x-0 top-0 -z-10 h-72 overflow-hidden sm:h-[34rem]"
-          aria-hidden
-        >
-          {/* Decoration, so it carries no alternative text: it is a
-              background rather than an image with a caption nobody needs. It
-              still goes through the optimiser, because a CSS background asks
-              every phone for the original the provider stores. */}
-          <Image
-            src={detail.backdropUrl}
-            alt=""
-            fill
-            sizes="100vw"
-            className="object-cover object-top"
-          />
-        </div>
-      ) : null}
+    <article className="dark umbra-night relative">
+      <NightPicture className="[--words:16rem]">
+        <Still
+          backdropUrl={detail.backdropUrl}
+          posterUrl={detail.posterUrl}
+          preload
+        />
+      </NightPicture>
 
-      {/* On a phone the poster and the title share a row, the title set at the
-          poster's foot the way a film is billed, and everything read at length
-          takes the full width underneath. From the small breakpoint the
-          poster stands in its own column beside all of it. */}
-      <div
-        className={cn(
-          "relative grid grid-cols-[7rem_minmax(0,1fr)] gap-x-4 gap-y-5 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-x-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-x-10",
-          detail.backdropUrl && "pt-20 sm:pt-28",
-        )}
-      >
-        <div className="sm:row-span-2">
-          <Poster
-            src={detail.posterUrl}
-            alt={detail.title}
-            captioned
-            sizes="(min-width: 1024px) 17rem, (min-width: 640px) 13rem, 7rem"
-          />
-        </div>
+      <div className="umbra-container relative flex min-h-[34rem] flex-col justify-between gap-10 pt-5 pb-10 sm:pt-7 sm:pb-14 lg:min-h-[min(48rem,calc(100svh-7rem))]">
+        {back}
 
-        <div className="min-w-0 self-end">
-          <p className="text-muted-foreground flex flex-wrap items-center gap-x-2 text-sm">
-            {detail.kind === "movie" ? t("common.movie") : t("common.series")}
-            {detail.year ? <span>{detail.year}</span> : null}
-            {/* The cut sits with the year and the kind, because it is what the
-                title is here rather than something the server is late on. */}
-            {detail.alternateCut ? (
-              <Badge variant="secondary">
-                <CutIcon />
-                {t("title.cut", { cut: t(`cut.${detail.alternateCut}`) })}
-              </Badge>
+        <div className="flex items-end gap-12">
+          <div className="hidden w-60 shrink-0 lg:block">
+            <Poster
+              src={detail.posterUrl}
+              alt={detail.title}
+              captioned
+              sizes="15rem"
+            />
+          </div>
+
+          <div
+            className={cn(
+              "min-w-0 flex-1",
+              // What is seen of the picture on a phone before the words begin.
+              detail.backdropUrl && "pt-44 sm:pt-52 lg:pt-0",
+            )}
+          >
+            {detail.backdropUrl || !detail.posterUrl ? null : (
+              <div className="mb-6 w-36 lg:hidden">
+                <Poster
+                  src={detail.posterUrl}
+                  alt={detail.title}
+                  captioned
+                  sizes="9rem"
+                />
+              </div>
+            )}
+            <h1
+              className={cn(
+                "max-w-[52rem] pb-[0.1em] text-balance",
+                detail.title.length > 26
+                  ? "text-[2.5rem] sm:text-[3.5rem] lg:text-[4.25rem]"
+                  : "text-[3.25rem] sm:text-[4.5rem] lg:text-[6rem]",
+                "leading-[0.98]",
+              )}
+            >
+              {bindPunctuation(detail.title)}
+            </h1>
+            {detail.originalTitle ? (
+              <p className="text-muted-foreground mt-1 text-base">
+                {detail.originalTitle}
+              </p>
             ) : null}
-          </p>
-          {/* The serif has taller ascenders than the line box a size utility
-              gives it, so the tops of the capitals are shaved without a
-              roomier leading. */}
-          <h1 className="text-3xl leading-tight tracking-tight text-balance sm:text-5xl lg:text-6xl">
-            {detail.title}
-          </h1>
-        </div>
 
-        <div className="col-span-2 min-w-0 space-y-4 sm:col-span-1 sm:col-start-2">
-          {/* The score and the genres are what a title is worth and what it
-              is, read before the synopsis. The star is ink, not ochre: it is
-              a fact about the title, not something to act on. */}
-          {score || detail.genres.length > 0 ? (
-            <p className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+            {/* The score and the genres are what a title is worth and what it
+                is, read before the synopsis. The star is ink, not ochre: it is
+                a fact about the title, not something to act on. */}
+            <p className="text-muted-foreground mt-3 text-sm tabular-nums sm:text-base">
               {score ? (
                 <span
-                  className="text-foreground inline-flex items-center gap-1 font-medium tabular-nums"
+                  className="text-foreground mr-2.5 inline-flex items-center gap-1 font-medium"
                   title={t(scoreKey, { score })}
                 >
                   <StarIcon className="size-3.5" aria-hidden />
@@ -177,83 +165,100 @@ export async function TitleView({
                   <span className="sr-only">{t(scoreKey, { score })}</span>
                 </span>
               ) : null}
-              {score && detail.genres.length > 0 ? (
-                <span aria-hidden>·</span>
+              <span>{facts.join(" · ")}</span>
+              {/* The cut sits with the year and the kind, because it is what
+                  the title is here rather than something that is late. */}
+              {detail.alternateCut ? (
+                <Badge variant="secondary" className="ml-2.5">
+                  <CutIcon />
+                  {t("title.cut", { cut: t(`cut.${detail.alternateCut}`) })}
+                </Badge>
               ) : null}
-              {detail.genres.length > 0 ? (
-                <span>
-                  {detail.genres.map((genre) => genre.name).join(", ")}
-                </span>
-              ) : null}
             </p>
-          ) : null}
 
-          <TitleActions
-            kind={detail.kind}
-            providerId={detail.providerId}
-            title={detail.title}
-            availability={detail.availability}
-            followed={followed}
-            waiting={live?.waiting ?? 0}
-            postponed={live?.status === "postponed"}
-            alternateCut={detail.alternateCut}
-            crowded={storage?.state === "full"}
-            removedOn={removedAt ? formatDate(removedAt, locale) : null}
-            plex={plex}
-          />
+            <div className="mt-6">
+              <TitleActions
+                kind={detail.kind}
+                providerId={detail.providerId}
+                title={detail.title}
+                availability={detail.availability}
+                followed={followed}
+                waiting={live?.waiting ?? 0}
+                postponed={live?.status === "postponed"}
+                alternateCut={detail.alternateCut}
+                crowded={storage?.state === "full"}
+                removedOn={removedAt ? formatDate(removedAt, locale) : null}
+                plex={plex}
+              />
+            </div>
 
-          {leads.length > 0 ? (
-            <p className="text-muted-foreground text-sm">
-              {t(
-                detail.kind === "movie"
-                  ? "title.directedBy"
-                  : "title.createdBy",
-              )}{" "}
-              {leads.map((lead, index) => (
-                <Fragment key={lead.personId}>
-                  {index > 0 ? ", " : null}
-                  <Link
-                    href={`/person/${lead.personId}`}
-                    className="text-foreground focus-visible:ring-ring/50 rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3"
-                  >
-                    {lead.name}
-                  </Link>
-                </Fragment>
-              ))}
-            </p>
-          ) : null}
-
-          {detail.originalTitle ? (
-            <p className="text-muted-foreground text-sm">
-              {detail.originalTitle}
-            </p>
-          ) : null}
-
-          {detail.overview ? (
-            <p className="max-w-prose text-base leading-relaxed">
-              {detail.overview}
-            </p>
-          ) : null}
-
-          {detail.alternateCut ? (
-            <p className="text-muted-foreground max-w-prose text-sm leading-relaxed">
-              {t("title.cut.note")}
-            </p>
-          ) : null}
+            {detail.overview ? (
+              <p className="mt-7 max-w-[62ch] text-base leading-relaxed text-pretty lg:text-[1.0625rem]">
+                {detail.overview}
+              </p>
+            ) : null}
+            {detail.alternateCut ? (
+              <p className="text-muted-foreground mt-4 max-w-[62ch] text-sm leading-relaxed">
+                {t("title.cut.note")}
+              </p>
+            ) : null}
+            {leads.length > 0 ? (
+              <p className="text-muted-foreground mt-4 text-sm">
+                {t(
+                  detail.kind === "movie"
+                    ? "title.directedBy"
+                    : "title.createdBy",
+                )}{" "}
+                {leads.map((lead, index) => (
+                  <Fragment key={lead.personId}>
+                    {index > 0 ? ", " : null}
+                    <Link
+                      href={`/person/${lead.personId}`}
+                      className="text-foreground focus-visible:ring-ring/50 rounded-sm py-2 font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3"
+                    >
+                      {lead.name}
+                    </Link>
+                  </Fragment>
+                ))}
+              </p>
+            ) : null}
+          </div>
         </div>
       </div>
-
-      {/* A series is never one thing you either have or do not: the answer is
-          per season, and then per episode. */}
-      {detail.kind === "tv" && !detail.alternateCut ? (
-        <SeasonList
-          providerId={detail.providerId}
-          seasons={detail.seasons}
-          availability={detail.availability}
-          openAsks={openAsks}
-          settled={settled}
-        />
-      ) : null}
     </article>
+  );
+}
+
+/**
+ * The seasons of a series, on the paper under its picture.
+ *
+ * A series is never one thing you either have or do not: the answer is per
+ * season, and then per episode. A re-cut is the whole story under another
+ * numbering, so it has no ladder and nothing to ask for.
+ *
+ * What has already been asked is read here, so a season never offers an ask a
+ * second time, and so is what the administration has just answered, which the
+ * index will only show at the next scan. Not in `titleDetail`, because they say
+ * what the buttons may do and not what the title is.
+ */
+export async function TitleSeasons({ detail }: { detail: TitleDetail }) {
+  if (
+    detail.kind !== "tv" ||
+    detail.alternateCut ||
+    detail.seasons.length === 0
+  )
+    return null;
+  const [openAsks, settled] = await Promise.all([
+    openAsksFor(detail.kind, detail.providerId),
+    settledAsksFor(detail.kind, detail.providerId),
+  ]);
+  return (
+    <SeasonList
+      providerId={detail.providerId}
+      seasons={detail.seasons}
+      availability={detail.availability}
+      openAsks={openAsks}
+      settled={settled}
+    />
   );
 }

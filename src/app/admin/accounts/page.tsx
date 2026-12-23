@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { ActionButton } from "@/components/admin/action-button";
+import { RowActions } from "@/components/admin/row-actions";
 import { StaffNote } from "@/components/admin/staff-note";
 import { EmptyNote } from "@/components/empty-note";
 import { AccountsIcon } from "@/components/icons";
@@ -80,9 +80,9 @@ export default async function AdminAccountsPage({
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 empty:hidden">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 empty:hidden">
         {onServer !== null ? (
-          <p className="text-muted-foreground text-sm">
+          <p className="text-muted-foreground text-base">
             {t("admin.accounts.reach", { members: onServer, accounts: total })}
           </p>
         ) : null}
@@ -96,54 +96,62 @@ export default async function AdminAccountsPage({
         />
       </div>
 
-      <ul className="divide-border/60 divide-y">
+      <ul className="divide-border/70 border-border/70 divide-y border-y">
         {accounts.map((account) => (
           <li
             key={account.id}
-            className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3"
+            className="flex flex-wrap items-center gap-x-2 gap-y-1 py-2.5"
           >
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium">{account.username}</p>
-              <p className="text-muted-foreground text-xs">
-                {t(`admin.accounts.role.${account.role}` as TranslationKey)}
-                {" · "}
-                {formatDate(account.createdAt, locale)}
+              <p className="flex items-center gap-2 text-base font-medium">
+                <span className="truncate">{account.username}</span>
+                {/* Being a member is the ordinary state, so it is not said. */}
+                {account.role === "member" ? null : (
+                  <Badge variant="secondary">
+                    {t(`admin.accounts.role.${account.role}` as TranslationKey)}
+                  </Badge>
+                )}
+                {account.onServer === false ? (
+                  <Badge variant="destructive">
+                    {t("admin.accounts.offServer")}
+                  </Badge>
+                ) : null}
+              </p>
+              <p className="text-muted-foreground text-sm">
+                {t("admin.accounts.since", {
+                  date: formatDate(account.createdAt, locale),
+                })}
               </p>
             </div>
-
-            {account.onServer === false ? (
-              <Badge variant="destructive">
-                {t("admin.accounts.offServer")}
-              </Badge>
-            ) : null}
-
-            {isAdmin && account.role === "member" ? (
-              <ActionButton
-                url={`/api/admin/accounts/${account.id}`}
-                body={{ role: "assistant" }}
-                size="sm"
-                variant="secondary"
-              >
-                {t("admin.accounts.promote")}
-              </ActionButton>
-            ) : null}
-
-            {isAdmin && account.role === "assistant" ? (
-              <ActionButton
-                url={`/api/admin/accounts/${account.id}`}
-                body={{ role: "member" }}
-                size="sm"
-                variant="ghost"
-              >
-                {t("admin.accounts.demote")}
-              </ActionButton>
-            ) : null}
 
             <StaffNote
               accountId={account.id}
               note={account.staffNote}
               maxLength={STAFF_NOTE_MAX}
             />
+
+            {isAdmin ? (
+              <RowActions
+                title={account.username}
+                menu={
+                  account.role === "admin"
+                    ? []
+                    : [
+                        account.role === "member"
+                          ? {
+                              label: t("admin.accounts.promote"),
+                              url: `/api/admin/accounts/${account.id}`,
+                              body: { role: "assistant" },
+                            }
+                          : {
+                              label: t("admin.accounts.demote"),
+                              url: `/api/admin/accounts/${account.id}`,
+                              body: { role: "member" },
+                            },
+                      ]
+                }
+              />
+            ) : null}
           </li>
         ))}
       </ul>

@@ -21,6 +21,14 @@ import { cn } from "@/lib/utils";
  * a phone it was a quarter of the glass. The row clears the notch on a phone
  * that has one, which is what `--umbra-sticky-top` accounts for.
  *
+ * The bar is nearly opaque. Three pages open on a dark picture right under it,
+ * and a sheet of paper at four fifths turned to mud as that picture went by.
+ *
+ * What stands in it is ranked rather than boxed. Search is what members do most,
+ * so it is the one thing drawn as an object, a field, and it takes the room a
+ * phone has left. The way to Plex is a word, the bell a glyph and the account a
+ * disc: four grey keys of the same height said that all four mattered as much.
+ *
  * `full` lets it run to the edges instead of into the reading column. The site
  * is read, so it is kept narrow; the workspace is worked in, where a table and
  * a map want the whole desk and the header has to line up with them.
@@ -42,21 +50,20 @@ export async function SiteHeader({ full = false }: { full?: boolean } = {}) {
     : [0, false];
 
   return (
-    <header className="border-border/60 bg-background/80 sticky top-0 z-40 border-b pt-[env(safe-area-inset-top)] backdrop-blur">
+    <header className="border-border/60 bg-background/94 sticky top-0 z-40 border-b pt-[env(safe-area-inset-top)] backdrop-blur">
       <div
         className={cn(
           "flex h-16 items-center justify-between gap-2 sm:gap-4",
           full ? "w-full px-4 sm:px-6 lg:px-8" : "umbra-container",
         )}
       >
-        <div className="flex min-w-0 items-center gap-4 xl:gap-8">
+        <div className="flex shrink-0 items-center gap-4 xl:gap-8">
           <Link
             href="/"
             className="focus-visible:ring-ring/50 shrink-0 rounded-lg outline-none focus-visible:ring-3"
           >
-            {/* On a phone the mark stands alone: the row carries the words
-                "search" and "Plex" beside their icons, and has no room for
-                the lockup's two lines as well. */}
+            {/* On a phone the mark stands alone, and the search field takes the
+                room the lockup's two lines would. */}
             <UmbraWordmark forLabel={t("brand.for")} compact markOnlyBelowSm />
           </Link>
 
@@ -65,7 +72,7 @@ export async function SiteHeader({ full = false }: { full?: boolean } = {}) {
           </div>
         </div>
 
-        <div className="flex items-center gap-1 sm:gap-1.5">
+        <div className="flex min-w-0 flex-1 items-center justify-end sm:gap-1.5">
           {account ? (
             <>
               {/* Search lives here, one keystroke from every page: checking

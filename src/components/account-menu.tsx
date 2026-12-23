@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  DisplayIcon,
-  MoonIcon,
-  PersonIcon,
-  SignOutIcon,
-  SunIcon,
-  TextSizeIcon,
-} from "@/components/icons";
+import { PersonIcon, SignOutIcon } from "@/components/icons";
 import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -35,6 +28,14 @@ import { LOCALES, type Locale } from "@/lib/i18n";
 import { useLocale, useTranslator } from "@/lib/i18n/client";
 
 /**
+ * One height and one edge for every line of the menu. The choices carry their
+ * word alone: a glyph beside three of them and none beside the rest gave the
+ * column two left edges.
+ */
+const ROW = "px-2.5 py-1.5 pointer-coarse:py-2.5";
+const GROUP = "px-2.5 pt-2 pb-1 font-normal";
+
+/**
  * Everything about "you" lives here: who you are, how the site looks, and the
  * way out. The header stays a navigation bar and nothing else.
  */
@@ -60,9 +61,9 @@ export function AccountMenu({
   const [, startRefresh] = useTransition();
 
   const themes = [
-    { value: "system", label: t("nav.theme.system"), icon: DisplayIcon },
-    { value: "light", label: t("nav.theme.light"), icon: SunIcon },
-    { value: "dark", label: t("nav.theme.dark"), icon: MoonIcon },
+    { value: "system", label: t("nav.theme.system") },
+    { value: "light", label: t("nav.theme.light") },
+    { value: "dark", label: t("nav.theme.dark") },
   ];
 
   const textSizes: { value: TextSize; label: string }[] = [
@@ -123,18 +124,17 @@ export function AccountMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className="focus-visible:ring-ring/50 rounded-full outline-none focus-visible:ring-3"
+        className="group focus-visible:ring-ring/50 flex size-10 shrink-0 items-center justify-center rounded-full outline-none max-sm:-mr-1.5 focus-visible:ring-3 pointer-coarse:size-11"
         aria-label={username}
       >
-        {/* The same height as every other control in the row, a finger's
-            width on a touch screen included. */}
-        <span className="border-border/70 bg-secondary text-secondary-foreground flex size-9 items-center justify-center rounded-full border text-sm font-medium pointer-coarse:size-10">
+        {/* Small to the eye and a finger wide to the hand. */}
+        <span className="bg-foreground/10 group-hover:bg-foreground/15 group-aria-expanded:bg-foreground/15 flex size-8 items-center justify-center rounded-full text-sm font-semibold transition-colors">
           {username.slice(0, 1).toUpperCase() || <PersonIcon />}
         </span>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuLabel className="text-foreground flex flex-col gap-0.5 text-sm">
+      <DropdownMenuContent align="end" className="w-64 p-1.5">
+        <DropdownMenuLabel className="text-foreground flex flex-col gap-0.5 px-2.5 py-2 text-base font-semibold">
           <span className="truncate">{username}</span>
           {role !== "member" ? (
             <span className="text-muted-foreground text-xs font-normal">
@@ -143,67 +143,78 @@ export function AccountMenu({
           ) : null}
         </DropdownMenuLabel>
 
-        <DropdownMenuSeparator />
+        <DropdownMenuSeparator className="-mx-1.5" />
         {/* Picking a look keeps the menu open: the change is visible behind it,
             and a second pick is one click away rather than three. */}
         <DropdownMenuRadioGroup
           value={theme ?? "system"}
           onValueChange={(value) => setTheme(String(value))}
         >
-          <DropdownMenuGroupLabel>{t("nav.theme")}</DropdownMenuGroupLabel>
+          <DropdownMenuGroupLabel className={GROUP}>
+            {t("nav.theme")}
+          </DropdownMenuGroupLabel>
           {themes.map((option) => (
             <DropdownMenuRadioItem
               key={option.value}
               value={option.value}
               closeOnClick={false}
+              className={ROW}
             >
-              <option.icon />
               {option.label}
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>
 
-        <DropdownMenuSeparator />
+        <DropdownMenuSeparator className="-mx-1.5" />
         {/* Reading size sits with the look: the menu stays open here too, so
             the change is read on the page behind it before it is kept. */}
         <DropdownMenuRadioGroup
           value={textSize}
           onValueChange={(value) => setTextSize(value as TextSize)}
         >
-          <DropdownMenuGroupLabel>{t("nav.textSize")}</DropdownMenuGroupLabel>
+          <DropdownMenuGroupLabel className={GROUP}>
+            {t("nav.textSize")}
+          </DropdownMenuGroupLabel>
           {textSizes.map((option) => (
             <DropdownMenuRadioItem
               key={option.value}
               value={option.value}
               closeOnClick={false}
+              className={ROW}
             >
-              <TextSizeIcon />
               {option.label}
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>
 
-        <DropdownMenuSeparator />
+        <DropdownMenuSeparator className="-mx-1.5" />
         {/* Detection reads the browser, and a browser set up in the wrong
             language would otherwise leave no way out. */}
         <DropdownMenuRadioGroup
           value={language}
           onValueChange={(value) => chooseLanguage(value as Locale | "auto")}
         >
-          <DropdownMenuGroupLabel>{t("nav.language")}</DropdownMenuGroupLabel>
+          <DropdownMenuGroupLabel className={GROUP}>
+            {t("nav.language")}
+          </DropdownMenuGroupLabel>
           {languages.map((option) => (
             <DropdownMenuRadioItem
               key={option.value}
               value={option.value}
               closeOnClick={false}
+              className={ROW}
             >
               {option.label}
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>
 
-        <DropdownMenuSeparator />
-        <DropdownMenuItem disabled={signingOut} onClick={() => void signOut()}>
+        <DropdownMenuSeparator className="-mx-1.5" />
+        <DropdownMenuItem
+          className={ROW}
+          disabled={signingOut}
+          onClick={() => void signOut()}
+        >
           <SignOutIcon />
           {t("nav.signOut")}
         </DropdownMenuItem>

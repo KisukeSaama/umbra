@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, desc, eq, inArray, ne, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, ne, sql, type SQL } from "drizzle-orm";
 import { cache } from "react";
 
 import { uploadUrl } from "@/lib/announcements";
@@ -391,7 +391,18 @@ export async function listAllAnnouncements(
       createdAt: announcements.createdAt,
     })
     .from(announcements)
-    .orderBy(desc(announcements.createdAt));
+    /*
+     * By the date the register prints, drafts ahead of it: a note written in
+     * March and published in May is May's news, and sorted by when it was
+     * written it would sit under notes that went out before it.
+     */
+    .orderBy(
+      asc(announcements.published),
+      desc(
+        sql`coalesce(${announcements.publishedAt}, ${announcements.createdAt})`,
+      ),
+      desc(announcements.id),
+    );
 
   const rows = await (window
     ? query.limit(window.limit).offset(window.offset)

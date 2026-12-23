@@ -54,14 +54,20 @@
 /*
  * Reading sizes. The people this fronts are of every age, and the stock 14px
  * default with a lot of 12px under it is read by the older half with their
- * glasses off the table. Body copy is 16px and the small size 13px, kept for dates, years, counts and key caps rather than sentences.
- * Both are rem, so the larger setting in the account menu scales them too.
+ * glasses off the table.
+ *
+ * Three steps, each with one job: 13px for what is glanced at (a date, a year,
+ * a count), 15px for the interface (a title on a card, a button, a fact), 16px
+ * and up for what is read as sentences. All are rem, so the larger setting in
+ * the account menu scales them too.
  */
 @theme {
   --text-xs: 0.8125rem;
   --text-xs--line-height: calc(1.125 / 0.8125);
-  --text-sm: 1rem;
-  --text-sm--line-height: calc(1.5 / 1);
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: calc(1.4375 / 0.9375);
+  --text-base: 1rem;
+  --text-base--line-height: calc(1.625 / 1);
 }
 
 :root {
@@ -243,33 +249,27 @@
   }
 
   /*
-   * The picture behind the top of a title.
-   *
-   * It runs the width of the page from the header down, and is laid back where
-   * something is read over it: the page's own colour comes in from the side the
-   * title stands on and from the foot, and leaves the far side a picture. On a
-   * phone the title is under it rather than beside it, so only the foot closes.
+   * The picture of a title filling a card, on the requests page: the card's own
+   * colour comes in under the words and leaves the rest alone.
    */
-  .umbra-banner::after {
+  .umbra-spotlight::after {
     content: "";
     position: absolute;
     inset: 0;
     background: linear-gradient(
       to bottom,
-      color-mix(in oklab, var(--background) 25%, transparent),
-      var(--background) 92%
+      transparent 45%,
+      var(--background) 100%
     );
   }
   @media (width >= 40rem) {
-    .umbra-banner::after {
-      background:
-        linear-gradient(
-          to right,
-          var(--background) 18%,
-          color-mix(in oklab, var(--background) 82%, transparent) 48%,
-          transparent 88%
-        ),
-        linear-gradient(to bottom, transparent 35%, var(--background) 97%);
+    .umbra-spotlight::after {
+      background: linear-gradient(
+        to right,
+        var(--background) 12%,
+        color-mix(in oklab, var(--background) 80%, transparent) 42%,
+        transparent 80%
+      );
     }
   }
 
@@ -282,26 +282,32 @@
     background-color: var(--umbra-surface, var(--background));
   }
 
-  .umbra-hairline {
-    border-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+  /*
+   * A room with the lights down: the place where pictures are looked at.
+   *
+   * Put together with the `dark` class, which hands every token inside it its
+   * night value, so what stands in the room (a button, a score, a muted line)
+   * needs no colour of its own. One such room per screen: it is what the eye
+   * goes to first, and two of them would cancel each other out.
+   */
+  .umbra-night {
+    background-color: var(--background);
+    color: var(--foreground);
+    color-scheme: dark;
   }
 
   /*
-   * The posters behind the hero.
-   *
-   * Not a glass panel: a picture, already blurred and dimmed, sitting under the
-   * paper. That distinction is the whole reason it is allowed, and it is why
-   * the rule against frosted surfaces still stands everywhere else.
+   * A number that is the news: light, wide, and never jumping as it changes.
    */
-  .umbra-backdrop::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      to bottom,
-      color-mix(in oklab, var(--background) 72%, transparent),
-      var(--background) 88%
-    );
+  .umbra-figure {
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .umbra-hairline {
+    border-color: color-mix(in oklab, var(--foreground) 10%, transparent);
   }
 
   /*

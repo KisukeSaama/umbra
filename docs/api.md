@@ -155,12 +155,14 @@ The title page asks for it when a season is opened, so a show with forty seasons
 costs one call rather than forty. Sixty a minute. An episode the server holds and
 the provider does not list is still reported as on the server.
 
-**`GET /api/discover/picks?mood=&anime=&format=&duration=`** (member). The guided
-picker, twenty a minute. All four are closed enums, validated here and not only
-offered in the interface. `anime` is `without`, `with` or `only`: a mood says
-what a title is about, this says whether it is drawn and made in Japan. Answers
-`{ "tonight": [...], "ideas": [...] }`: what is already on the server, and what
-can be asked for.
+**`GET /api/discover/picks?mood=&visualStyle=&format=&duration=&commitment=&era=&origin=`**
+(member). The guided picker, forty a minute since every mood pressed asks again.
+`mood` and `visualStyle` repeat, and every value is a closed enum validated here
+and not only offered in the interface. `mode=surprise` stands for no answer at
+all, `exclude=movie:1` repeats for what was already shown, and `auto=1` marks the
+selection the page opens on, which is not counted as a roll. Answers
+`{ "lead": {...} | null, "tonight": [...], "ideas": [...] }`: what is said about
+the first title, what is already on the server, and what can be asked for.
 
 **`GET /api/notifications`** (member): `{ "items": [...], "unread": 3 }`. A
 payload holds data, never a sentence: the client resolves the wording. Sixty a

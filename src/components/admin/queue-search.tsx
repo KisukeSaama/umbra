@@ -98,7 +98,7 @@ export function QueueSearch({
   return (
     <form
       role="search"
-      className="relative basis-64 grow sm:grow-0"
+      className="relative min-w-0 flex-1 sm:max-w-64"
       onSubmit={(event) => {
         event.preventDefault();
         go(value);
@@ -129,7 +129,7 @@ export function QueueSearch({
         aria-busy={pending || undefined}
         autoComplete="off"
         spellCheck={false}
-        className="h-8 pr-8 pl-8 [&::-webkit-search-cancel-button]:hidden"
+        className="h-8 pr-8 pl-8 pointer-coarse:h-11 [&::-webkit-search-cancel-button]:hidden"
       />
       {value ? (
         <button

@@ -73,12 +73,12 @@ browse. Anything more belongs on the server itself.
 Every result is in exactly one state, which decides both the wording and whether
 an action exists.
 
-| State     | What the member sees       | Action                                       |
-| --------- | -------------------------- | -------------------------------------------- |
-| Available | "Available on Kisuflix"    | none                                         |
-| Partial   | "Incomplete on Kisuflix"   | ask for the rest                             |
-| Requested | "Request already recorded" | "Ask for it too", or none if already waiting |
-| Absent    | the title, and a button    | "Request", then "Request sent"               |
+| State     | What the member sees     | Action                                       |
+| --------- | ------------------------ | -------------------------------------------- |
+| Available | "Available on Kisuflix"  | none                                         |
+| Partial   | "Incomplete on Kisuflix" | ask for the rest                             |
+| Requested | "Requested"              | "Ask for it too", or none if already waiting |
+| Absent    | the title, and a button  | "Request", then "Request sent"               |
 
 "Request" is a button on the poster itself, on every shelf and in the picker, so
 asking does not need the title's page. A press by mistake is taken back from the
@@ -246,6 +246,12 @@ it, and the title has to be askable again.
 
 ### Working the queue
 
+The workspace opens on the desk: what is to decide, what is to add, what is to
+fix, oldest first, with the same buttons as the queues, so two minutes are enough
+to clear a day without leaving the page. An accepted series and the episodes it
+lacks are one errand and share a row. An accepted title carries "Search on X", and
+nobody marks it as added: it leaves the desk when the sync finds it on Kisuflix.
+
 The request queue and the report queue each carry a search box. Every word typed
 has to be found somewhere on the row: the title, under either of its names, the
 provider id typed whole, the staff's note, or the name of anybody who asked or
@@ -370,18 +376,20 @@ wrong.
 
 ## The home page
 
-It answers four questions, in the order members have them.
+It answers the questions members have, in the order they have them.
 
 1. **What do I watch tonight?** The search, and "I don't know what to watch" for
    an evening without an idea. Beside them, one word from the server and only
    one: the featured note, else the open poll until the member has voted.
 2. **Where are my requests?** What arrived in the last seven days first, then
    what is on its way. Somebody who asked for nothing does not see the row.
-3. **What is new?** The latest arrivals.
-4. **How is the server doing?** The poll, the latest note and the room left in
-   one row, then the week's episodes and what is coming soon.
+3. **What is new?** The latest arrivals, then the week of the shows the member
+   is on.
+4. **How is the server doing?** The poll, the latest note and the room left, in
+   one band.
 
-One shelf of trending titles closes it for whoever is still looking.
+What others asked for and one shelf of trending titles close it, for whoever is
+still looking.
 
 ## Following what you asked for
 
@@ -391,10 +399,14 @@ carries a bell that says whether any of it changed. The page does not repeat the
 bell: notifications are read where they arrive, and a second copy of the same
 feed only made the page longer.
 
-The page is called "My requests", in the nav as in its title. What is still on
-its way comes first with its steps, what has had its answer is a compact list
-under it, and the reports stand beside them. A request on hold is still waited
-on, so it stays in the first list.
+The page is called "My requests", in the nav as in its title. What arrived this
+week leads it, with its picture and the way to watch it, since that is the end of
+the wait. What is still on its way comes next with its steps, then what waits for
+room, set apart because nothing is moving there, and the reports stand beside
+them. What had its answer long ago is a compact list at the foot.
+
+A title the member already asked for says so in the search too, rather than
+offering to be asked for again; one somebody else asked for offers "Me too".
 
 What you asked for is made of two kinds of row, a request for a title and an
 ask for a missing season, interleaved by date. They are counted and paged
@@ -418,38 +430,55 @@ render and dropped (see `docs/adr/0015-suggestions-seeded-on-titles.md`). Every
 card carries its state, so "is this already here" is answered by looking rather
 than by searching.
 
-The guided picker asks for format, one or more genres, then one or more of anime,
-cartoon and live action. Anime means Japanese animation; cartoon covers animation
-from elsewhere. Selected genres reveal a short explanation below their buttons;
-the other answers stand on their labels alone. Films then
-ask for under two hours or unrestricted length; series ask for a finished single
-season of up to ten episodes, multiple seasons, or any commitment. Choosing
-either format skips this final constraint. Two more questions stand answered
-"any" from the start, so they cost nothing to whoever has no opinion: an era
-(before 1980, 1980 to 2009, since 2010), read on the year of first release, and
-an original language (French, or anything but English), which is not asked when
-the answer was anime alone since anime already says where it was made. A
-separate button submits the answers,
-so the final explanation remains readable before results replace the questions.
+The guided picker opens on an answer rather than on a form. Somebody who does
+not know what to watch should not have to fill in six questions to be told, so
+the page arrives with a selection drawn from what they like, and the moods
+standing above it change it as they are pressed. Nothing is compulsory and there
+is nothing to submit. The format sits beside the moods, and the finer answers
+(style, era, original language, length) wait behind one word.
 
-The selection has two halves: titles on the server and titles worth requesting.
-Both start from the personal ranking and are completed by matching listings.
-Runtime and series commitment are checked against provider details in both halves;
-unknown details never qualify for a constraint. The original language and a
-film's runtime are stored on the index by the pass that fetches posters, and a
-provider listing already filters what it was asked, so a detail is only asked
-for when neither knows it, or for the seasons of a series: one call per
-candidate ran the picker into the gateway's quota, and every refused title
-fell out of the selection. TV horror and romance use provider
-keywords because TV does not have those genre categories.
+One title leads, with its picture, its story, its length and one thing to do:
+watch it when it is on Kisuflix, read about it when it is not. A row of equal
+posters hands the question back to whoever asked it. "Another idea" sets aside
+everything on screen and draws again. The rest follows in two runs, what can be
+watched tonight and what can be asked for. The selection is kept for the tab, so
+opening a title and coming back finds it again.
+
+The answers: one or more moods; films, series or both; anime (Japanese
+animation), cartoon (animation from elsewhere) or live action; an era read on the
+year of first release (before 1980, 1980 to 2009, since 2010); an original
+language (French, or anything but English), not offered with anime, which already
+says where it was made; under two hours for a film; for a series, a finished
+single season of up to ten episodes, or several seasons.
+
+What answers is ranked, not only filtered (`src/lib/discovery/rank.ts`). Every
+candidate from the library, the personal ranking and the provider's listings is
+scored on how close it is to what the member watched, how well it is liked once
+the number of votes is weighed in, how much of the mood it answers, their usual
+genres, and a slight pull to recent years. The draw leans on that score with a
+little luck, and charges a title for resembling the ones already drawn, so two
+rolls differ, both are good, and six answers are not the same film six times.
+Several moods look for titles that are all of them before titles that are any.
+What was watched in the last year is never proposed: the history is read for the
+answer and dropped, like the shelf above.
+
+Runtime and series commitment are checked against provider details in both
+halves; unknown details never qualify for a constraint. The original language
+and a film's runtime are stored on the index by the pass that fetches posters,
+and a provider listing already filters what it was asked, so a detail is only
+asked for when neither knows it, or for the seasons of a series: one call per
+candidate ran the picker into the gateway's quota, and every refused title fell
+out of the selection. TV horror and romance use provider keywords because TV has
+no such genres; the keyword listing is read several pages deep, since it is also
+the only way to know which of those Kisuflix holds.
 
 Every suggested card opens its Umbra title page. When the title is already on
 the server, that page offers the direct Plex link opposite the way back. A film
 that belongs to a saga carries the whole saga as a shelf, in release order and
 itself included, so a missing part is seen beside the ones that are here.
 
-"Surprise me" bypasses the questions, using familiar genres from the taste profile
-and the existing personal ranking. Without a profile, the fallback is a varied
+With nothing pressed, the selection is a surprise: familiar genres from the taste
+profile and the personal ranking. Without a profile, the fallback is a varied
 selection. It stores no additional viewing data.
 
 A new selection skips every title currently shown. Later rolls exclude those
@@ -457,7 +486,7 @@ titles on both halves. If every matching title already on the server has been
 skipped, earlier server titles may return so the watch-now half does not become
 empty. Skipped titles outside the server stay excluded.
 
-The personal shelf uses the same familiar-genre queries as "Surprise me".
+The personal shelf uses the same familiar-genre queries as that surprise.
 Recommendations outside those genres are removed before the shelf limit, while
 the ranking from recent titles, saga diversity and exclusion of watched titles
 are preserved. If nothing qualifies, matching genre listings fill the shelf and
@@ -520,8 +549,17 @@ with an empty suggestion.
 The administration speaks through notes: a title, a body, a category, and
 optional blocks hanging off it, a visual, a link, an embedded page, a question.
 Members read them on the news page and on the home page, react with a thumb up
-or down, and answer the question when there is one. They never write anything
-back.
+or down, and answer the question when there is one, in one press. They never
+write anything back.
+
+The news page, "What's new", is built for somebody who will not read a feed. It
+answers three questions. What matters: one note at the front, the featured one or
+else the newest. What can I do: the open question, the current fundraiser and the
+room left, beside it. What else happened: a journal by month, where the titles
+that arrived stand with what was written, so the page is alive in a month nobody
+wrote in. A closed question stays there as the decision it led to, and a quiet line tells members, for their eyes only, how many of their requests arrived and how many questions they answered, because
+seeing that taking part changed something is what makes one take part again. None
+of it counts money (`docs/adr/0010-no-funding-goal.md`).
 
 A visual is a picture the staff drop on the composer, paste or pick. Umbra
 keeps its own copy, re-encoded, bounded in size and stripped of everything the

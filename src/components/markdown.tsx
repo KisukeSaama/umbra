@@ -3,6 +3,7 @@ import { Fragment } from "react";
 
 import { ExternalLinkIcon } from "@/components/icons";
 import { parseMarkdown, type BlockNode, type InlineNode } from "@/lib/markdown";
+import { bindPunctuation } from "@/lib/typography";
 
 /**
  * An announcement body, set as written.
@@ -124,7 +125,7 @@ function Inline({ nodes }: { nodes: InlineNode[] }) {
 function Span({ node }: { node: InlineNode }) {
   switch (node.type) {
     case "text":
-      return <Fragment>{node.value}</Fragment>;
+      return <Fragment>{bindPunctuation(node.value)}</Fragment>;
 
     case "break":
       return <br />;

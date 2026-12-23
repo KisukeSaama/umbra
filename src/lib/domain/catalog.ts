@@ -47,7 +47,11 @@ export type CatalogResult = {
   originalTitle: string | null;
   overview: string | null;
   year: number | null;
+  /** The whole date, for a list that is read by it. */
+  releaseDate?: string | null;
   posterUrl: string | null;
+  /** Read by the picker, which ranks on them. */
+  genreIds?: number[];
   availability: Availability;
   /**
    * The re-cut the server holds this series in, when it is not the series
@@ -109,7 +113,9 @@ export async function decorate(
     originalTitle: summary.originalTitle,
     overview: summary.overview,
     year: yearOf(summary.releaseDate),
+    releaseDate: summary.releaseDate,
     posterUrl: posterUrl(summary.posterPath),
+    genreIds: summary.genreIds,
     availability: stateOf(summary, inLibrary, requested, incomplete, settled),
     alternateCut: cuts.get(keyOf(summary)) ?? null,
   }));
@@ -427,6 +433,8 @@ export const seasonStates = cache(async function seasonStates(
 /** A backdrop, for the one place a title gets a whole screen to itself. */
 export type TitleDetail = CatalogResult & {
   backdropUrl: string | null;
+  /** Minutes, for a film the provider has timed. */
+  runtime: number | null;
   /** In the visitor's language, as the provider names them. */
   genres: Genre[];
   /**
@@ -474,8 +482,9 @@ export const titleDetail = cache(async function titleDetail(
   return {
     ...decorated,
     backdropUrl: summary.backdropPath
-      ? `https://image.tmdb.org/t/p/w780${summary.backdropPath}`
+      ? `https://image.tmdb.org/t/p/w1280${summary.backdropPath}`
       : null,
+    runtime: summary.runtime ?? null,
     genres: summary.genres ?? [],
     voteAverage: summary.voteAverage,
     voteCount: summary.voteCount,

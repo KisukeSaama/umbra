@@ -4,8 +4,10 @@ import Link from "next/link";
 import { ActionButton } from "@/components/admin/action-button";
 import { AnnouncementForm } from "@/components/admin/announcement-form";
 import { LikersDialog } from "@/components/admin/likers-dialog";
+import { RowActions } from "@/components/admin/row-actions";
 import { formatPercent } from "@/components/formatting";
 import {
+  ChevronDownIcon,
   ExternalLinkIcon,
   ImageIcon,
   PinIcon,
@@ -15,7 +17,6 @@ import {
 import { Pagination } from "@/components/pagination";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { isFeaturedNow } from "@/lib/announcements";
 import { requireStaffPage } from "@/lib/auth/session";
 import {
@@ -25,9 +26,10 @@ import {
 import { reactionRoster } from "@/lib/domain/reactions";
 import { formatDate } from "@/lib/format";
 import { plainText } from "@/lib/markdown";
-import type { TranslationKey } from "@/lib/i18n";
+import type { Locale, TranslationKey, Translator } from "@/lib/i18n";
 import { getI18n, getTranslator } from "@/lib/i18n/server";
 import { paginate, parsePage, toSearchParams } from "@/lib/pagination";
+import { cn } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslator();
@@ -45,10 +47,9 @@ const PER_PAGE = 10;
  * something. A question is now a block on the note that carries it, and this
  * page is the whole of it, drafts included.
  *
- * The register is read one page at a time, since it only ever grows and every
- * row carries the buttons that publish, activate and delete. The slice is cut
- * here rather than in the query: `listAllAnnouncements` reads the table whole,
- * and this page does not own the domain layer.
+ * Under it the register, drafts first since they are waiting on somebody, then
+ * the last note out at the top. It is read one page at a time: it only ever
+ * grows, and every row carries the buttons that publish, feature and delete.
  */
 export default async function AdminAnnouncementsPage({
   searchParams,
@@ -87,250 +88,20 @@ export default async function AdminAnnouncementsPage({
       )}
 
       {total === 0 ? (
-        <p className="text-muted-foreground text-sm">{t("news.none")}</p>
+        <p className="text-muted-foreground text-base">{t("news.none")}</p>
       ) : (
-        <>
-          <div className="mb-3 flex justify-end empty:hidden">
-            <Pagination
-              page={page}
-              pathname="/admin/announcements"
-              params={params}
-              label={t("pagination.announcements")}
-              compact
+        <ul className="divide-border/70 border-border/70 mt-10 divide-y border-y">
+          {announcements.map((announcement) => (
+            <Note
+              key={announcement.id}
+              announcement={announcement}
+              likers={roster.get(announcement.id) ?? []}
+              editHref={editHref(announcement.id)}
+              t={t}
+              locale={locale}
             />
-          </div>
-          <ul className="space-y-3">
-            {announcements.map((announcement) => {
-              const poll = announcement.poll;
-              const { likes, dislikes } = announcement.reactions;
-              const likers = roster.get(announcement.id);
-              const featuredNow = isFeaturedNow(announcement);
-              return (
-                <li key={announcement.id}>
-                  <Card className="gap-3">
-                    <CardContent className="space-y-3">
-                      <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
-                        <div className="min-w-0 flex-1">
-                          <p className="font-medium break-words">
-                            {announcement.title}
-                          </p>
-                          <p className="text-muted-foreground text-xs">
-                            {t(
-                              `news.category.${announcement.category}` as TranslationKey,
-                            )}
-                            {" · "}
-                            {formatDate(
-                              announcement.publishedAt ??
-                                announcement.createdAt,
-                              locale,
-                            )}
-                          </p>
-                        </div>
-
-                        <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-                          <Badge
-                            variant={
-                              announcement.published ? "secondary" : "outline"
-                            }
-                          >
-                            {announcement.published
-                              ? t("admin.announcements.published")
-                              : t("admin.announcements.draft")}
-                          </Badge>
-                          {announcement.featured ? (
-                            <Badge
-                              variant={featuredNow ? "secondary" : "outline"}
-                            >
-                              <PinIcon />
-                              {!featuredNow
-                                ? t("admin.announcements.feature.ended")
-                                : announcement.featuredUntil
-                                  ? t(
-                                      "admin.announcements.feature.badgeUntil",
-                                      {
-                                        date: formatDate(
-                                          announcement.featuredUntil,
-                                          locale,
-                                        ),
-                                      },
-                                    )
-                                  : t("admin.announcements.feature.badge")}
-                            </Badge>
-                          ) : null}
-                          {announcement.image ? (
-                            <Badge
-                              variant="outline"
-                              title={announcement.image.alt}
-                            >
-                              <ImageIcon />
-                              {t("admin.announcements.image.listed")}
-                            </Badge>
-                          ) : null}
-                          {poll ? (
-                            <Badge variant="outline">
-                              <PollIcon />
-                              {t("poll.votes", { count: poll.totalVotes })}
-                            </Badge>
-                          ) : null}
-                          {likes + dislikes > 0 ? (
-                            <>
-                              <LikersDialog
-                                title={announcement.title}
-                                likes={likes}
-                                names={likers ?? []}
-                              />
-                              <Badge
-                                variant="outline"
-                                title={t("admin.announcements.dislikes")}
-                              >
-                                <ThumbsDownIcon />
-                                {dislikes}
-                              </Badge>
-                            </>
-                          ) : null}
-                          {poll?.closed ? (
-                            <Badge variant="outline">
-                              {t("admin.polls.closed")}
-                            </Badge>
-                          ) : null}
-                        </div>
-                      </div>
-
-                      {/* The list is a register, not the feed: the body is
-                        summarised without its marks, and read as published on
-                        /news. */}
-                      <p className="text-muted-foreground line-clamp-3 text-sm whitespace-pre-line">
-                        {plainText(announcement.content)}
-                      </p>
-
-                      {announcement.link ? (
-                        <a
-                          href={announcement.link.url}
-                          target="_blank"
-                          rel="noreferrer noopener"
-                          className="text-muted-foreground hover:text-primary focus-visible:ring-ring/50 inline-flex max-w-full items-center gap-1.5 rounded-md text-xs transition-colors outline-none focus-visible:ring-3"
-                        >
-                          <ExternalLinkIcon className="shrink-0" />
-                          <span className="truncate">
-                            {announcement.link.label ?? announcement.link.url}
-                          </span>
-                        </a>
-                      ) : null}
-
-                      {announcement.embed ? (
-                        <a
-                          href={announcement.embed.url}
-                          target="_blank"
-                          rel="noreferrer noopener"
-                          className="text-muted-foreground hover:text-primary focus-visible:ring-ring/50 inline-flex max-w-full items-center gap-1.5 rounded-md text-xs transition-colors outline-none focus-visible:ring-3"
-                        >
-                          <ExternalLinkIcon className="shrink-0" />
-                          <span className="truncate">
-                            {t("admin.announcements.embed.listed")}{" "}
-                            {announcement.embed.title ?? announcement.embed.url}
-                          </span>
-                        </a>
-                      ) : null}
-
-                      {poll ? (
-                        <div className="border-border/60 space-y-1.5 rounded-lg border p-3">
-                          <p className="text-sm font-medium">{poll.question}</p>
-                          {poll.options.map((option) => (
-                            <div
-                              key={option.id}
-                              className="flex items-center gap-3"
-                            >
-                              <span className="min-w-0 flex-1 truncate text-xs">
-                                {option.label}
-                              </span>
-                              <span className="bg-secondary h-1.5 w-24 shrink-0 overflow-hidden rounded-full sm:w-40">
-                                <span
-                                  className="bg-muted-foreground/40 block h-full rounded-full"
-                                  style={{
-                                    width: `${Math.round(option.share * 100)}%`,
-                                  }}
-                                />
-                              </span>
-                              {/* The count first: a share alone hides whether
-                                two people or forty made that split. */}
-                              <span className="text-muted-foreground w-8 shrink-0 text-right text-xs tabular-nums">
-                                {option.votes}
-                              </span>
-                              <span className="text-muted-foreground w-9 shrink-0 text-right text-xs tabular-nums">
-                                {formatPercent(option.share, locale)}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      ) : null}
-
-                      <div className="flex flex-wrap gap-1.5">
-                        <Link
-                          href={editHref(announcement.id)}
-                          className={buttonVariants({
-                            size: "sm",
-                            variant: "secondary",
-                          })}
-                        >
-                          {t("admin.announcements.editAction")}
-                        </Link>
-
-                        {announcement.published ? null : (
-                          <ActionButton
-                            url={`/api/admin/announcements/${announcement.id}`}
-                            body={{ published: true }}
-                            size="sm"
-                          >
-                            {t("admin.announcements.publish")}
-                          </ActionButton>
-                        )}
-
-                        {announcement.published ? (
-                          <ActionButton
-                            url={`/api/admin/announcements/${announcement.id}`}
-                            body={{
-                              featured: featuredNow ? null : { until: null },
-                            }}
-                            size="sm"
-                            variant="secondary"
-                          >
-                            <PinIcon />
-                            {featuredNow
-                              ? t("admin.announcements.feature.unpin")
-                              : t("admin.announcements.feature.pin")}
-                          </ActionButton>
-                        ) : null}
-
-                        {poll ? (
-                          <ActionButton
-                            url={`/api/admin/polls/${poll.id}`}
-                            body={{ active: !poll.active }}
-                            size="sm"
-                            variant="secondary"
-                          >
-                            {poll.active
-                              ? t("admin.polls.deactivate")
-                              : t("admin.polls.activate")}
-                          </ActionButton>
-                        ) : null}
-
-                        <ActionButton
-                          url={`/api/admin/announcements/${announcement.id}`}
-                          method="DELETE"
-                          size="sm"
-                          variant="ghost"
-                          confirmMessage={t("common.confirmDelete")}
-                        >
-                          {t("common.delete")}
-                        </ActionButton>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </li>
-              );
-            })}
-          </ul>
-        </>
+          ))}
+        </ul>
       )}
 
       <Pagination
@@ -340,5 +111,200 @@ export default async function AdminAnnouncementsPage({
         label={t("pagination.announcements")}
       />
     </>
+  );
+}
+
+/**
+ * One note in the register: what it is called, when it went out and how it was
+ * met, on two lines. It is read as published on /news, so the body is only
+ * recalled here, without its marks. A state that is the ordinary one, published
+ * and not featured, is not said.
+ */
+function Note({
+  announcement,
+  likers,
+  editHref,
+  t,
+  locale,
+}: {
+  announcement: Awaited<ReturnType<typeof listAllAnnouncements>>[number];
+  likers: string[];
+  editHref: string;
+  t: Translator;
+  locale: Locale;
+}) {
+  const { id, title, published, poll, link, embed, image } = announcement;
+  const { likes, dislikes } = announcement.reactions;
+  const featuredNow = isFeaturedNow(announcement);
+  const url = `/api/admin/announcements/${id}`;
+
+  const menu = [
+    ...(published
+      ? [
+          {
+            label: featuredNow
+              ? t("admin.announcements.feature.unpin")
+              : t("admin.announcements.feature.pin"),
+            url,
+            body: { featured: featuredNow ? null : { until: null } },
+          },
+        ]
+      : []),
+    ...(poll
+      ? [
+          {
+            label: poll.active
+              ? t("admin.polls.deactivate")
+              : t("admin.polls.activate"),
+            url: `/api/admin/polls/${poll.id}`,
+            body: { active: !poll.active },
+          },
+        ]
+      : []),
+    {
+      label: t("common.delete"),
+      url,
+      method: "DELETE" as const,
+      confirm: t("common.confirmDelete"),
+    },
+  ];
+
+  return (
+    <li className="py-3 transition-opacity data-leaving:opacity-40">
+      <div className="flex items-center gap-2 sm:gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base font-medium">
+            <span className="min-w-0 break-words">{title}</span>
+            {image ? (
+              <span title={image.alt} className="text-muted-foreground">
+                <ImageIcon />
+                <span className="sr-only">
+                  {t("admin.announcements.image")}
+                </span>
+              </span>
+            ) : null}
+            {published ? null : <Badge>{t("admin.announcements.draft")}</Badge>}
+            {announcement.featured ? (
+              <Badge variant={featuredNow ? "secondary" : "outline"}>
+                <PinIcon />
+                {!featuredNow
+                  ? t("admin.announcements.feature.ended")
+                  : announcement.featuredUntil
+                    ? t("admin.announcements.feature.badgeUntil", {
+                        date: formatDate(announcement.featuredUntil, locale),
+                      })
+                    : t("admin.announcements.feature.badge")}
+              </Badge>
+            ) : null}
+          </p>
+          <p className="text-muted-foreground truncate text-sm">
+            {[
+              formatDate(
+                announcement.publishedAt ?? announcement.createdAt,
+                locale,
+              ),
+              t(`news.category.${announcement.category}` as TranslationKey),
+              plainText(announcement.content),
+            ].join(" · ")}
+          </p>
+        </div>
+
+        {published ? null : (
+          <ActionButton
+            url={url}
+            body={{ published: true }}
+            size="sm"
+            className="pointer-coarse:h-11"
+          >
+            {t("admin.announcements.publish")}
+          </ActionButton>
+        )}
+        <Link
+          href={editHref}
+          className={cn(
+            buttonVariants({ size: "sm", variant: "ghost" }),
+            "max-sm:hidden pointer-coarse:h-11",
+          )}
+        >
+          {t("admin.announcements.editAction")}
+        </Link>
+        {/* On a phone the title takes the width, and the menu is the way in. */}
+        <RowActions
+          title={title}
+          open={{ href: editHref, label: t("admin.announcements.editAction") }}
+          menu={menu}
+        />
+      </div>
+
+      <div className="text-muted-foreground mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 empty:hidden">
+        {poll ? (
+          <details className="group/poll open:basis-full">
+            <summary className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 inline-flex cursor-pointer list-none items-center gap-1.5 rounded-md text-sm outline-none focus-visible:ring-3 pointer-coarse:min-h-11 [&::-webkit-details-marker]:hidden">
+              <PollIcon className="shrink-0" />
+              {t("poll.votes", { count: poll.totalVotes })}
+              {poll.closed ? ` · ${t("admin.polls.closed")}` : ""}
+              <ChevronDownIcon className="size-3 transition-transform group-open/poll:rotate-180" />
+            </summary>
+            <div className="mt-2 max-w-xl space-y-1.5 pb-1">
+              <p className="text-sm font-medium">{poll.question}</p>
+              {poll.options.map((option) => (
+                <div
+                  key={option.id}
+                  className="flex items-center gap-3 text-sm"
+                >
+                  <span className="min-w-0 flex-1 truncate">
+                    {option.label}
+                  </span>
+                  <span className="bg-foreground/8 h-1.5 w-24 shrink-0 overflow-hidden rounded-full sm:w-40">
+                    <span
+                      className="bg-foreground/45 block h-full rounded-full"
+                      style={{ width: `${Math.round(option.share * 100)}%` }}
+                    />
+                  </span>
+                  {/* The count first: a share alone hides whether two people or
+                    forty made that split. */}
+                  <span className="w-8 shrink-0 text-right tabular-nums">
+                    {option.votes}
+                  </span>
+                  <span className="text-muted-foreground w-12 shrink-0 text-right tabular-nums">
+                    {formatPercent(option.share, locale)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </details>
+        ) : null}
+        {likes + dislikes > 0 ? (
+          <span className="flex items-center gap-1.5">
+            <LikersDialog title={title} likes={likes} names={likers} />
+            <Badge variant="outline" title={t("admin.announcements.dislikes")}>
+              <ThumbsDownIcon />
+              {dislikes}
+            </Badge>
+          </span>
+        ) : null}
+        {link ? (
+          <OutLink href={link.url} label={link.label ?? link.url} />
+        ) : null}
+        {embed ? (
+          <OutLink href={embed.url} label={embed.title ?? embed.url} />
+        ) : null}
+      </div>
+    </li>
+  );
+}
+
+/** Where a note leads, or the page set inside it. */
+function OutLink({ href, label }: { href: string; label: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer noopener"
+      className="hover:text-foreground focus-visible:ring-ring/50 inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-md text-sm transition-colors outline-none focus-visible:ring-3 pointer-coarse:min-h-11"
+    >
+      <ExternalLinkIcon className="shrink-0" />
+      <span className="truncate">{label}</span>
+    </a>
   );
 }

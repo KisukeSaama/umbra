@@ -656,10 +656,6 @@ export async function countReportsFollowedBy(
   return row?.count ?? 0;
 }
 
-export async function countOpenReports(nature?: ReportNature): Promise<number> {
-  return countReports([...LIVE_REPORT_STATUSES], nature);
-}
-
 /**
  * What an administrator leaves on a report, if anything.
  *

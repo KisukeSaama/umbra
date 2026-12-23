@@ -1,370 +1,423 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
-import { ActionButton } from "@/components/admin/action-button";
-import { StatStrip } from "@/components/admin/stat-strip";
-import { formatPercent } from "@/components/formatting";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { QueueList } from "@/components/admin/queue-row";
+import { ReportItem } from "@/components/admin/report-item";
+import { RequestItem } from "@/components/admin/request-item";
+import { codes, SeasonItem } from "@/components/admin/season-item";
+import { since } from "@/components/admin/since";
+import { UmbraFigure } from "@/components/brand";
+import { ChevronRightIcon } from "@/components/icons";
 import { requireStaffPage } from "@/lib/auth/session";
+import { foldSeasons } from "@/lib/desk";
+import { adminCounts } from "@/lib/domain/admin";
 import {
   lastReportAt,
   listReports,
+  waitingOnReports,
   type ReportRow,
 } from "@/lib/domain/reports";
 import {
-  LIVE_REQUEST_STATUSES,
+  countRequests,
   lastRequestAt,
   listRequests,
+  waitingOnRequests,
   type RequestRow,
 } from "@/lib/domain/requests";
-import { type SeasonGap, seasonGaps } from "@/lib/domain/season-gap";
-import {
-  countOpenEpisodeTasks,
-  listOpenEpisodeTasks,
-} from "@/lib/domain/series";
-import { storageOverview } from "@/lib/domain/storage";
-import { formatDateTime, formatEpisodeCode } from "@/lib/format";
-import type { TranslationKey } from "@/lib/i18n";
+import { listEnabledSearchSites } from "@/lib/domain/search-sites";
+import { seasonGaps } from "@/lib/domain/season-gap";
+import { listOpenSeasons } from "@/lib/domain/series";
+import { storageOutlook } from "@/lib/domain/storage";
+import { roughly } from "@/lib/domain/storage-room";
+import { formatBytes } from "@/lib/format";
+import type { Locale, Translator } from "@/lib/i18n";
 import { getI18n, getTranslator } from "@/lib/i18n/server";
 import {
-  LIVE_REPORT_STATUSES,
-  canTransition,
-  reasonKey,
-} from "@/lib/reports/reasons";
+  REPORT_STAGE_STATUSES,
+  REQUEST_STAGE_STATUSES,
+  compareQueueRows,
+} from "@/lib/queue";
+import { isAsk } from "@/lib/reports/reasons";
+import { cn } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslator();
   return { title: t("meta.admin", { section: t("admin.nav.dashboard") }) };
 }
 
+/** Rows each list shows before sending the reader to the queue. */
+const SHOWN = 12;
+
+type Row =
+  { kind: "request"; row: RequestRow } | { kind: "report"; row: ReportRow };
+
+const oldestFirst = compareQueueRows("oldest");
+const byAge = (left: Row, right: Row) => oldestFirst(left.row, right.row);
+
 /**
- * The dashboard.
+ * The desk.
  *
- * Two readings, in this order. A strip of figures, so the state of the place is
- * one glance rather than four visits, then the queues themselves: everything
- * waiting on a decision, in the order it arrived, with the decision available
- * on the row rather than three pages away.
+ * Opened for two minutes to clear what waits, so the whole of the common work
+ * is done here, in the order it is done: answer what is new, go and find what
+ * was accepted, put right what was reported. A row that needs an answer and a
+ * row that needs an errand never share a list, since they are not the same
+ * gesture. The rows are the ones the queues draw, buttons included.
  *
- * A queue holds what is live, which for a request means taken in hand as well
- * as new. Accepting one keeps it here, so the work stays on the desk once it
- * has started and its next move is a row away. A report stays until it
- * closes, and the two are one queue read twice: what leaves is what is
- * settled.
+ * What is to decide reads oldest first, as the queues do: whoever has waited
+ * longest is answered first, and the rest of the list is found in the same
+ * order one page away. How many are waiting is on the row for whoever wants to
+ * weigh it.
  *
- * The figures are counts of work, never a scoreboard: no trend arrow, no
- * gauge, and nothing about whether the server is up. If Umbra answered, it is.
- *
- * When every queue is empty the page says so and stops, which is the only
- * honest thing a page like this can do on a quiet day.
+ * Above them, only what bears on the answer: the room left on the disks, and
+ * what is stuck elsewhere when something is. Nothing about whether the server
+ * is up: if Umbra answered, it is.
  */
 export default async function AdminDashboardPage() {
   await requireStaffPage();
   const { t, locale } = await getI18n();
 
-  /** What the board shows of a queue before sending the reader to it. */
-  const PREVIEW = 6;
+  const [requested, open, accepted, takenUp, seasons, sites] =
+    await Promise.all([
+      listRequests(REQUEST_STAGE_STATUSES.todo),
+      listReports(REPORT_STAGE_STATUSES.todo),
+      listRequests(REQUEST_STAGE_STATUSES.doing),
+      listReports(REPORT_STAGE_STATUSES.doing),
+      listOpenSeasons(),
+      listEnabledSearchSites(),
+    ]);
 
-  const [
-    requests,
-    asks,
-    reports,
-    tasks,
-    openTasks,
-    storage,
-    latestRequest,
-    latestReport,
-  ] = await Promise.all([
-    listRequests([...LIVE_REQUEST_STATUSES], undefined, "recent"),
-    listReports([...LIVE_REPORT_STATUSES], undefined, "ask", "recent"),
-    listReports([...LIVE_REPORT_STATUSES], undefined, "fault", "recent"),
-    // The six shown, and the figure apart: a tracker catching up raises
-    // hundreds of these, and a board is not the place to load them.
-    listOpenEpisodeTasks({ limit: PREVIEW, offset: 0 }),
-    countOpenEpisodeTasks(),
-    storageOverview(),
-    lastRequestAt(),
-    lastReportAt(),
+  const asks = takenUp.filter(({ reason }) => isAsk(reason));
+  const faults = takenUp.filter(({ reason }) => !isAsk(reason));
+  // An accepted series and the episodes it lacks are one errand, not two.
+  const { byRequest, rest } = foldSeasons(
+    seasons,
+    new Set(
+      accepted.flatMap(({ media }) =>
+        media.kind === "tv" ? [media.providerId] : [],
+      ),
+    ),
+    asks.map(({ media, seasonNumber }) => ({
+      providerId: media.providerId,
+      seasonNumber,
+    })),
+  );
+
+  const decide = rowsOf(requested, open);
+  const add = rowsOf(accepted, asks);
+  const fix = rowsOf([], faults);
+  // People first: whatever the tracker raised by itself has nobody waiting.
+  const addShown = add.slice(0, SHOWN);
+  const seasonsShown = rest.slice(0, SHOWN - addShown.length);
+
+  const shown = [
+    ...decide.slice(0, SHOWN),
+    ...addShown,
+    ...fix.slice(0, SHOWN),
+  ];
+  const shownReports = shown.flatMap((one) =>
+    one.kind === "report" ? [one.row] : [],
+  );
+  const [waitingRequests, waitingReports, gaps] = await Promise.all([
+    waitingOnRequests(
+      shown.flatMap((one) => (one.kind === "request" ? [one.row.id] : [])),
+    ),
+    waitingOnReports(shownReports.map(({ id }) => id)),
+    seasonGaps(shownReports),
   ]);
 
-  // A season asked for is filed as a report and listed with the requests, as
-  // on the request queue and on the member's follow-up page.
-  const asked = [
-    ...requests.map((request) => ({ kind: "request" as const, request })),
-    ...asks.map((ask) => ({ kind: "ask" as const, ask })),
-  ].sort(
-    (left, right) => createdAt(right).getTime() - createdAt(left).getTime(),
-  );
+  const draw = (one: Row) =>
+    one.kind === "request" ? (
+      <RequestItem
+        key={one.row.id}
+        request={one.row}
+        waiting={waitingRequests.get(one.row.id) ?? []}
+        detail={
+          one.row.media.kind === "tv" && one.row.status === "accepted"
+            ? byRequest.get(one.row.media.providerId)?.map(codes).join(", ")
+            : undefined
+        }
+        showStatus={false}
+        searchSites={sites}
+      />
+    ) : (
+      <ReportItem
+        key={one.row.id}
+        report={one.row}
+        gap={gaps.get(one.row.id)}
+        waiting={waitingReports.get(one.row.id) ?? []}
+        showStatus={false}
+        searchSites={sites}
+      />
+    );
 
-  const quiet = asked.length === 0 && reports.length === 0 && openTasks === 0;
-  const shownAsked = asked.slice(0, PREVIEW);
-  // Measured for the asks on the board alone, in one read for all of them.
-  const gaps = await seasonGaps(
-    shownAsked.flatMap((entry) => (entry.kind === "ask" ? [entry.ask] : [])),
-  );
-
-  // The last time a member asked for something, request or report alike. It
-  // tells the administration how warm the place is, which a job timestamp
-  // does not.
-  const lastSubmission = [latestRequest, latestReport]
-    .filter((date): date is Date => date !== null)
-    .sort((a, b) => b.getTime() - a.getTime())[0];
+  const errands = add.length + rest.length;
+  const quiet = decide.length + errands + fix.length === 0;
 
   return (
     <>
-      <StatStrip
-        stats={[
-          { label: t("admin.stat.requests"), value: asked.length },
-          { label: t("admin.stat.reports"), value: reports.length },
-          { label: t("admin.stat.episodes"), value: openTasks },
-          {
-            label: t("section.storage"),
-            value: storage
-              ? formatPercent(storage.usedRatio, locale)
-              : t("storage.unknown"),
-          },
-        ]}
-      />
+      <Glance t={t} locale={locale} />
 
       {quiet ? (
-        <Card>
-          <CardContent className="text-muted-foreground py-8 text-center text-sm">
-            {t("admin.inbox.clear")}
-          </CardContent>
-        </Card>
-      ) : null}
+        <Clear t={t} locale={locale} />
+      ) : (
+        <div className="mt-10 space-y-12 sm:space-y-14">
+          {decide.length > 0 ? (
+            <Desk
+              id="decide"
+              title={t("admin.desk.decide")}
+              count={decide.length}
+              more={overflow(decide, t)}
+            >
+              <QueueList>{decide.slice(0, SHOWN).map(draw)}</QueueList>
+            </Desk>
+          ) : (
+            <p className="text-muted-foreground text-base">
+              {t("admin.desk.decideNone")}
+            </p>
+          )}
 
-      {/* Two columns from the large breakpoint, and never stretched to a
-          neighbour's height: an empty queue stays a short card rather than a
-          tall blank one. */}
-      <div className="grid gap-6 xl:grid-cols-2 xl:items-start">
-        {asked.length > 0 ? (
-          <Queue
-            title={t("admin.inbox.requests", { count: asked.length })}
-            href="/admin/requests"
-            label={t("admin.nav.requests")}
-            more={asked.length - PREVIEW}
-          >
-            {shownAsked.map((entry) => {
-              if (entry.kind === "ask")
-                return (
-                  <ReportQueueRow
-                    key={entry.ask.id}
-                    report={entry.ask}
-                    gap={gaps.get(entry.ask.id)}
+          {errands > 0 ? (
+            <Desk
+              id="add"
+              title={t("admin.desk.add")}
+              count={errands}
+              aside={
+                sites.length > 0 ? (
+                  t("admin.desk.addNote")
+                ) : (
+                  <Link href="/admin/search-sites" className={LINK}>
+                    {t("admin.desk.addSite")}
+                  </Link>
+                )
+              }
+              more={[
+                {
+                  href: "/admin/requests?stage=doing",
+                  count: add.length - addShown.length,
+                  key: "admin.desk.more.requests" as const,
+                },
+                {
+                  href: "/admin/series",
+                  count: rest.length - seasonsShown.length,
+                  key: "admin.desk.more.seasons" as const,
+                },
+              ].flatMap(({ href, count, key }) =>
+                count > 0 ? [{ href, label: t(key, { count }) }] : [],
+              )}
+            >
+              <QueueList plain>
+                {addShown.map(draw)}
+                {seasonsShown.map((season) => (
+                  <SeasonItem
+                    key={`${season.providerId}:${season.seasonNumber}`}
+                    season={season}
+                    searchSites={sites}
                   />
-                );
-              const { request } = entry;
-              return (
-                <Row
-                  key={request.id}
-                  main={request.media.title}
-                  waiting={request.waiting}
-                  aside={
-                    request.status === "requested" && request.reasked
-                      ? t("admin.requests.reasked")
-                      : request.status === "requested"
-                        ? request.media.year
-                          ? String(request.media.year)
-                          : undefined
-                        : t(
-                            `admin.requests.status.${request.status}` as TranslationKey,
-                          )
-                  }
-                >
-                  {request.status === "requested" ? (
-                    <>
-                      <ActionButton
-                        url={`/api/admin/requests/${request.id}`}
-                        body={{ status: "accepted" }}
-                        size="xs"
-                      >
-                        {t("admin.requests.accept")}
-                      </ActionButton>
-                      <ActionButton
-                        url={`/api/admin/requests/${request.id}`}
-                        body={{ status: "rejected" }}
-                        size="xs"
-                        variant="ghost"
-                      >
-                        {t("admin.requests.reject")}
-                      </ActionButton>
-                    </>
-                  ) : null}
-                </Row>
-              );
-            })}
-          </Queue>
-        ) : null}
+                ))}
+              </QueueList>
+            </Desk>
+          ) : null}
 
-        {reports.length > 0 ? (
-          <Queue
-            title={t("admin.inbox.reports", { count: reports.length })}
-            href="/admin/reports"
-            label={t("admin.nav.reports")}
-            more={reports.length - PREVIEW}
-          >
-            {reports.slice(0, PREVIEW).map((report) => (
-              <ReportQueueRow key={report.id} report={report} />
-            ))}
-          </Queue>
-        ) : null}
-
-        {openTasks > 0 ? (
-          <Queue
-            title={t("admin.inbox.episodes", { count: openTasks })}
-            href="/admin/series"
-            label={t("admin.nav.series")}
-            more={openTasks - PREVIEW}
-          >
-            {tasks.map((task) => (
-              <Row
-                key={task.id}
-                main={task.seriesTitle}
-                aside={formatEpisodeCode(task.seasonNumber, task.episodeNumber)}
-              >
-                <ActionButton
-                  url={`/api/admin/episodes/tasks/${task.id}`}
-                  body={{ status: "done" }}
-                  size="xs"
-                  variant="secondary"
-                >
-                  {t("admin.episodes.done")}
-                </ActionButton>
-              </Row>
-            ))}
-          </Queue>
-        ) : null}
-      </div>
-
-      <p className="text-muted-foreground text-sm">
-        {lastSubmission ? (
-          <>
-            {t("admin.inbox.lastSubmission")}{" "}
-            <span className="text-foreground tabular-nums">
-              {formatDateTime(lastSubmission, locale)}
-            </span>
-          </>
-        ) : (
-          t("admin.inbox.noSubmission")
-        )}
-      </p>
+          {fix.length > 0 ? (
+            <Desk
+              id="fix"
+              title={t("admin.desk.fix")}
+              count={fix.length}
+              more={overflow(fix, t, "?stage=doing")}
+            >
+              <QueueList plain>{fix.slice(0, SHOWN).map(draw)}</QueueList>
+            </Desk>
+          ) : null}
+        </div>
+      )}
     </>
   );
 }
 
-function createdAt(
-  entry:
-    { kind: "request"; request: RequestRow } | { kind: "ask"; ask: ReportRow },
-) {
-  return entry.kind === "request"
-    ? entry.request.createdAt
-    : entry.ask.createdAt;
+function rowsOf(requests: RequestRow[], reports: ReportRow[]): Row[] {
+  return [
+    ...requests.map((row) => ({ kind: "request" as const, row })),
+    ...reports.map((row) => ({ kind: "report" as const, row })),
+  ].sort(byAge);
 }
 
-/** A live report on the desk, fault or ask, with the one move that comes next. */
-async function ReportQueueRow({
-  report,
-  gap,
-}: {
-  report: ReportRow;
-  /** Read by the page for every ask on the board: see `seasonGaps`. */
-  gap?: SeasonGap;
-}) {
-  const t = await getTranslator();
-  return (
-    <Row
-      main={report.media.title}
-      waiting={report.waiting}
-      aside={
-        gap && gap.missing > 0
-          ? `${t("report.toFetch", { count: gap.missing })} · ${gap.codes}`
-          : t(reasonKey(report))
-      }
-    >
-      {report.status === "open" ? (
-        <ActionButton
-          url={`/api/admin/reports/${report.id}`}
-          body={{ status: "acknowledged" }}
-          size="xs"
-        >
-          {t("admin.reports.acknowledge")}
-        </ActionButton>
-      ) : canTransition(report.status, "resolved", report.reason, report) ? (
-        <ActionButton
-          url={`/api/admin/reports/${report.id}`}
-          body={{ status: "resolved" }}
-          size="xs"
-        >
-          {t("admin.reports.resolve")}
-        </ActionButton>
-      ) : null}
-    </Row>
-  );
+/** What a list is not showing, told apart by the queue it is found in. */
+function overflow(rows: Row[], t: Translator, query = "") {
+  const hidden = rows.slice(SHOWN);
+  const faults = hidden.filter(
+    (one) => one.kind === "report" && !isAsk(one.row.reason),
+  ).length;
+  const asked = hidden.length - faults;
+  return [
+    ...(asked > 0
+      ? [
+          {
+            href: `/admin/requests${query}`,
+            label: t("admin.desk.more.requests", { count: asked }),
+          },
+        ]
+      : []),
+    ...(faults > 0
+      ? [
+          {
+            href: `/admin/reports${query}`,
+            label: t("admin.desk.more.reports", { count: faults }),
+          },
+        ]
+      : []),
+  ];
 }
 
-function Queue({
+const LINK =
+  "focus-visible:ring-ring/50 inline-flex items-center gap-1 rounded-md font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3 pointer-coarse:min-h-11";
+
+/** One of the three lists, under its name and what it holds. */
+function Desk({
+  id,
   title,
-  href,
-  label,
-  more = 0,
+  count,
+  aside,
+  more,
   children,
 }: {
+  id: string;
   title: string;
-  href: string;
-  label: string;
-  /** Rows the card is not showing. Nothing is drawn when there are none. */
-  more?: number;
-  children?: React.ReactNode;
+  count: number;
+  aside?: ReactNode;
+  more: { href: string; label: string }[];
+  children: ReactNode;
 }) {
   return (
-    <Card className="gap-3">
-      <CardHeader>
-        <CardTitle className="text-sm">{title}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        {children ? (
-          <ul className="divide-border/60 -mt-2 divide-y">{children}</ul>
+    <section aria-labelledby={id}>
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+        <h2 id={id} className="text-xl font-semibold tracking-tight">
+          {title}
+          <span className="text-muted-foreground ml-2.5 font-normal tabular-nums">
+            {count}
+          </span>
+        </h2>
+        {aside ? (
+          <p className="text-muted-foreground text-sm">{aside}</p>
         ) : null}
-        <Link
-          href={href}
-          className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 mt-3 inline-block rounded-md text-xs transition-colors outline-none focus-visible:ring-3"
-        >
-          {label}
-          {more > 0 ? ` (+${more})` : ""}
-        </Link>
-      </CardContent>
-    </Card>
+      </div>
+      {children}
+      {more.length > 0 ? (
+        <p className="mt-3 flex flex-wrap gap-x-6 text-sm">
+          {more.map(({ href, label }) => (
+            <Link key={href} href={href} className={LINK}>
+              {label}
+              <ChevronRightIcon className="size-3" />
+            </Link>
+          ))}
+        </p>
+      ) : null}
+    </section>
   );
 }
 
-async function Row({
-  main,
-  aside,
-  waiting = 1,
-  children,
-}: {
-  main: string;
-  aside?: string;
-  /** Members waiting on the row. Said only when it is more than one. */
-  waiting?: number;
-  children?: React.ReactNode;
-}) {
-  const t = await getTranslator();
+/**
+ * What bears on an answer before any row is read: how much room is left, in
+ * titles as well as in bytes, what is already waiting for some, and what is
+ * stuck elsewhere. Each leads to where it is dealt with, and one with nothing
+ * to say is not drawn.
+ */
+async function Glance({ t, locale }: { t: Translator; locale: Locale }) {
+  const [storage, postponed, counts] = await Promise.all([
+    storageOutlook(),
+    countRequests(REQUEST_STAGE_STATUSES.later),
+    adminCounts(),
+  ]);
+  const movies = storage?.room.movies ?? null;
+
+  const links = [
+    {
+      href: "/admin/requests?stage=later",
+      key: "admin.desk.postponed" as const,
+      count: postponed,
+    },
+    {
+      href: "/admin/announcements",
+      key: "admin.desk.drafts" as const,
+      count: counts.drafts,
+    },
+    {
+      href: "/admin/sync",
+      key: "admin.desk.failing" as const,
+      count: counts.failingJobs,
+      alarming: true,
+    },
+  ].filter(({ count }) => count > 0);
+  if (!storage && links.length === 0) return null;
+
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2">
-      <span className="min-w-0 flex-1 truncate text-sm">{main}</span>
-      {waiting > 1 ? (
-        <Badge variant="secondary" className="shrink-0">
-          {t("admin.waiting", { count: waiting })}
-        </Badge>
+    <div className="flex flex-wrap items-baseline gap-x-8 gap-y-2">
+      {storage ? (
+        <Link
+          href="/admin/storage"
+          className="focus-visible:ring-ring/50 group inline-flex flex-wrap items-baseline gap-x-2.5 rounded-md outline-none focus-visible:ring-3"
+        >
+          <span
+            className={cn(
+              "umbra-figure text-4xl",
+              storage.state === "full" && "text-destructive",
+            )}
+          >
+            {formatBytes(storage.availableBytes, locale)}
+          </span>
+          <span className="text-muted-foreground group-hover:text-foreground text-sm transition-colors">
+            {t("storage.freeOf", {
+              total: formatBytes(storage.totalBytes, locale),
+            })}
+            {movies !== null
+              ? ` · ${t("admin.desk.room", {
+                  list: t("storage.unit.movies", {
+                    count: roughly(movies),
+                    value: new Intl.NumberFormat(locale).format(
+                      roughly(movies),
+                    ),
+                  }),
+                })}`
+              : null}
+          </span>
+        </Link>
       ) : null}
-      {aside ? (
-        <Badge variant="outline" className="shrink-0">
-          {aside}
-        </Badge>
-      ) : null}
-      <span className="ml-auto flex shrink-0 gap-1.5">{children}</span>
-    </li>
+      {links.map(({ href, key, count, alarming }) => (
+        <Link
+          key={href}
+          href={href}
+          className={cn(LINK, "text-sm", alarming && "text-destructive")}
+        >
+          {t(key, { count })}
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+/** An empty desk, which is the point of the page: said once, and warmly. */
+async function Clear({ t, locale }: { t: Translator; locale: Locale }) {
+  const [request, report] = await Promise.all([
+    lastRequestAt(),
+    lastReportAt(),
+  ]);
+  const last = [request, report]
+    .filter((date): date is Date => date !== null)
+    .sort((left, right) => right.getTime() - left.getTime())[0];
+
+  return (
+    <div className="flex flex-col items-center gap-6 py-10 text-center sm:py-16">
+      <UmbraFigure alt="" className="w-40 sm:w-48" sizes="12rem" />
+      <div className="space-y-2">
+        <p className="font-heading text-3xl text-balance sm:text-4xl">
+          {t("admin.desk.clear")}
+        </p>
+        {last ? (
+          <p className="text-muted-foreground text-base">
+            {t("admin.desk.last", { when: since(last, locale) })}
+          </p>
+        ) : null}
+      </div>
+    </div>
   );
 }

@@ -5,34 +5,27 @@ import { toast } from "sonner";
 
 import { request, requestError } from "@/components/client-api";
 import { formatPercent } from "@/components/formatting";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { CheckIcon } from "@/components/icons";
 import type { PollView } from "@/lib/domain/polls";
 import { useLocale, useTranslator } from "@/lib/i18n/client";
 import type { Translator } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { applyVote } from "@/lib/votes";
 
 /**
- * A poll: pick one option, vote, see the split. No comments and no free text,
+ * A poll: press an answer, and it is given. No comments and no free text,
  * which is exactly why this needs no moderation.
+ *
+ * One gesture rather than two. Choosing and then confirming protected nobody,
+ * since a vote moves for as long as the question is open, and the second
+ * button is where people stopped.
  *
  * Results only show once you have voted, so the standings do not steer the
  * vote. A closed poll shows them to everyone: there is no vote left to steer.
+ * They show the moment the answer is pressed, and go back if it is refused.
  *
- * A vote can be moved as long as the question is open. Changing your mind is
- * part of a decision, and the tally counts people, not clicks.
- *
- * `bare` drops the section header around it, for the news feed, where the
- * question is part of the announcement that carries it rather than a second
- * object with a title of its own. What is left is a sheet panel inside an entry
- * that is otherwise plain text: on that page it is the one thing asking to be
- * touched, and it should look like it.
+ * `bare` leaves out the word "poll" above the question, for the news page,
+ * where the heading over the card already says what is expected.
  */
 export function PollCard({
   poll: serverPoll,
@@ -53,13 +46,11 @@ export function PollCard({
   const locale = useLocale();
 
   const [poll, setPoll] = useState(serverPoll);
-  const [selected, setSelected] = useState<string | null>(
-    serverPoll?.votedOptionId ?? null,
-  );
   const [submitting, setSubmitting] = useState(false);
   // The split is only revealed in motion when the vote just landed here; a
   // poll already voted on an earlier visit is simply read.
   const [justVoted, setJustVoted] = useState(false);
+  const [focused, setFocused] = useState<number | null>(null);
   const options = useRef<(HTMLButtonElement | null)[]>([]);
 
   /**
@@ -75,7 +66,6 @@ export function PollCard({
   if (shownFor !== serverPoll) {
     setShownFor(serverPoll);
     setPoll(serverPoll);
-    setSelected(serverPoll?.votedOptionId ?? null);
     setJustVoted(false);
   }
 
@@ -84,31 +74,35 @@ export function PollCard({
   if (!poll) return null;
 
   const hasVoted = poll.votedOptionId !== null;
-  const closed = poll.closed;
-  const showResults = hasVoted || closed;
-  const canChange = hasVoted && selected !== poll.votedOptionId;
+  const showResults = hasVoted || poll.closed;
   const timeLeft = timeLeftLabel(poll, daysLeft, t);
-  // One tab stop for the group, on the option that is chosen or on the first:
-  // a radio group is one control, and Tab is for leaving it.
-  const focused = Math.max(
-    0,
-    poll.options.findIndex((option) => option.id === selected),
-  );
+  // One tab stop for the group, on the option last walked to, or on the
+  // answer given, or on the first: a radio group is one control, and Tab is
+  // for leaving it.
+  const tabStop =
+    focused ??
+    Math.max(
+      0,
+      poll.options.findIndex((option) => option.id === poll.votedOptionId),
+    );
 
-  async function vote() {
-    if (!poll || !selected || closed) return;
-    if (poll.votedOptionId === selected) return;
+  async function vote(optionId: string) {
+    // The options are not disabled while the vote travels: that would drop the
+    // focus of whoever answered from the keyboard.
+    if (!poll || poll.closed || submitting) return;
+    if (poll.votedOptionId === optionId) return;
+    const previous = poll;
+    setPoll(applyVote(poll, optionId));
+    setJustVoted(!hasVoted);
     setSubmitting(true);
     try {
       const body = await request<{ poll: PollView }>(
         `/api/polls/${poll.id}/vote`,
-        { method: "POST", body: { optionId: selected } },
+        { method: "POST", body: { optionId } },
       );
       setPoll(body.poll);
-      setSelected(body.poll.votedOptionId);
-      setJustVoted(true);
-      toast.success(t(hasVoted ? "poll.voteChanged" : "poll.voted"));
     } catch (error) {
+      setPoll(previous);
       toast.error(requestError(locale, error));
     } finally {
       setSubmitting(false);
@@ -116,15 +110,15 @@ export function PollCard({
   }
 
   /**
-   * Arrows walk the group and carry the choice with them, which is what a
-   * radio group does everywhere else: the roles were already declared here,
-   * and only Tab answered them.
+   * Arrows walk the group without answering. A radio group usually carries the
+   * choice along with the focus, but here the choice is the vote: walking past
+   * an answer must not give it. Enter and Space do, as on any button.
    */
   function onOptionKeyDown(
     event: React.KeyboardEvent<HTMLButtonElement>,
     index: number,
   ) {
-    if (!poll || closed) return;
+    if (!poll) return;
     const step =
       event.key === "ArrowDown" || event.key === "ArrowRight"
         ? 1
@@ -135,145 +129,126 @@ export function PollCard({
 
     event.preventDefault();
     const total = poll.options.length;
-    const next = (index + step + total) % total;
-    setSelected(poll.options[next].id);
-    options.current[next]?.focus();
+    options.current[(index + step + total) % total]?.focus();
   }
 
-  const question = (
-    <>
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="font-medium">{poll.question}</p>
-        {timeLeft && bare ? (
-          <span
-            className={cn(
-              "text-xs",
-              closed
-                ? "text-foreground/80 font-medium"
-                : "text-muted-foreground",
-            )}
-          >
-            {timeLeft}
-          </span>
-        ) : null}
-      </div>
+  return (
+    <div className="bg-card text-card-foreground ring-foreground/10 rounded-2xl p-5 ring-1 sm:p-6">
+      {bare ? null : (
+        <p className="text-muted-foreground mb-1 text-sm">
+          {t("section.poll")}
+        </p>
+      )}
+      <p className="text-xl leading-snug font-semibold tracking-tight text-balance">
+        {poll.question}
+      </p>
 
-      {/* Once the question is closed, the options stop being controls: the
-            split is what is left to read, and it must stay readable, not
-            greyed out. While it is open, a vote already cast can still move. */}
       <div
-        className="space-y-1"
-        role="radiogroup"
+        className="mt-5 space-y-2"
+        role={poll.closed ? "list" : "radiogroup"}
         aria-label={poll.question}
-        aria-disabled={closed || undefined}
       >
         {poll.options.map((option, index) => {
-          const chosen = selected === option.id;
-          const isOwnVote = poll.votedOptionId === option.id;
+          const own = poll.votedOptionId === option.id;
           const share = Math.round(option.share * 100);
+          const inside = (
+            <>
+              {/* The row is its own bar, so the result lands where the answer
+                  was pressed rather than on a second line under it. */}
+              {showResults ? (
+                <span
+                  aria-hidden
+                  className={cn(
+                    "absolute inset-y-0 left-0 transition-[width] duration-500 ease-out-quint",
+                    justVoted && "umbra-fill",
+                    own ? "bg-primary/20" : "bg-foreground/6",
+                  )}
+                  style={{ width: `${share}%` }}
+                />
+              ) : null}
+              <span
+                className={cn(
+                  "relative min-w-0 flex-1 text-base leading-snug",
+                  own && "font-semibold",
+                )}
+              >
+                {option.label}
+              </span>
+              {own ? <CheckIcon className="text-primary relative" /> : null}
+              {showResults ? (
+                <span
+                  className={cn(
+                    "relative text-sm tabular-nums",
+                    own ? "font-semibold" : "text-muted-foreground",
+                  )}
+                >
+                  {formatPercent(option.share, locale)}
+                </span>
+              ) : null}
+            </>
+          );
+          const row =
+            "relative flex min-h-12 w-full items-center gap-3 overflow-hidden rounded-xl px-4 py-2.5 text-left ring-1 ring-inset";
+
+          if (poll.closed)
+            return (
+              <div
+                key={option.id}
+                role="listitem"
+                className={cn(row, "ring-foreground/10")}
+              >
+                {inside}
+              </div>
+            );
           return (
             <button
               key={option.id}
               type="button"
               role="radio"
-              aria-checked={chosen}
-              tabIndex={index === focused ? 0 : -1}
+              aria-checked={own}
+              tabIndex={index === tabStop ? 0 : -1}
               ref={(node) => {
                 options.current[index] = node;
               }}
-              disabled={closed || submitting}
-              onClick={() => setSelected(option.id)}
+              onFocus={() => setFocused(index)}
+              onClick={() => void vote(option.id)}
               onKeyDown={(event) => onOptionKeyDown(event, index)}
               className={cn(
-                "focus-visible:ring-ring/50 w-full rounded-lg px-3 py-2 text-left transition-colors outline-none focus-visible:ring-3",
-                closed
-                  ? "cursor-default"
-                  : "hover:bg-secondary/60 active:bg-secondary",
-                chosen && !closed ? "bg-secondary/60" : "",
+                row,
+                "hover:bg-foreground/4 active:bg-foreground/8 focus-visible:outline-ring transition-colors outline-2 outline-offset-2 outline-transparent",
+                own
+                  ? "ring-primary/60"
+                  : "ring-foreground/15 hover:ring-foreground/30",
               )}
             >
-              <span className="flex items-center gap-3">
-                <span
-                  className={cn(
-                    "flex size-4 shrink-0 items-center justify-center rounded-full border transition-colors",
-                    chosen || isOwnVote
-                      ? "border-primary"
-                      : "border-muted-foreground/50",
-                  )}
-                >
-                  {chosen || isOwnVote ? (
-                    <span className="bg-primary size-2 rounded-full" />
-                  ) : null}
-                </span>
-                <span className="flex-1 text-sm">{option.label}</span>
-                {showResults ? (
-                  <span className="text-muted-foreground text-sm tabular-nums">
-                    {formatPercent(option.share, locale)}
-                  </span>
-                ) : null}
-              </span>
-
-              {showResults ? (
-                <span className="bg-secondary mt-2 block h-1.5 overflow-hidden rounded-full">
-                  <span
-                    className={cn(
-                      "block h-full rounded-full",
-                      justVoted && "umbra-fill",
-                      isOwnVote ? "bg-primary" : "bg-muted-foreground/40",
-                    )}
-                    style={{ width: `${share}%` }}
-                  />
-                </span>
-              ) : null}
+              {inside}
             </button>
           );
         })}
       </div>
 
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-muted-foreground text-xs tabular-nums">
-          {/* Out of the people who could answer, never out of the whole server. */}
-          {poll.memberCount > 0
-            ? t("poll.votesOfMembers", {
-                count: poll.totalVotes,
-                members: poll.memberCount,
-              })
-            : t("poll.votes", { count: poll.totalVotes })}
-        </span>
-        {/* A closed question already says so next to the question itself. */}
-        {closed ? null : hasVoted && !canChange ? (
-          <span className="text-primary text-sm">{t("poll.voted")}</span>
-        ) : (
-          <Button
-            onClick={() => void vote()}
-            disabled={!selected || submitting}
-          >
-            {t(hasVoted ? "poll.changeVote" : "poll.vote")}
-          </Button>
-        )}
+      <div className="text-muted-foreground mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm tabular-nums">
+        <p role="status">
+          {hasVoted && !poll.closed ? (
+            <span className="text-foreground font-medium">
+              {t("poll.thanks")}{" "}
+            </span>
+          ) : null}
+          {poll.totalVotes === 0
+            ? poll.closed
+              ? t("poll.votes", { count: 0 })
+              : t("poll.first")
+            : // Out of the people who could answer, never out of the whole server.
+              poll.memberCount > 0
+              ? t("poll.votesOfMembers", {
+                  count: poll.totalVotes,
+                  members: poll.memberCount,
+                })
+              : t("poll.votes", { count: poll.totalVotes })}
+        </p>
+        {timeLeft ? <span>{timeLeft}</span> : null}
       </div>
-    </>
-  );
-
-  if (bare)
-    return (
-      <div className="bg-card ring-foreground/10 space-y-4 rounded-xl p-4 ring-1">
-        {question}
-      </div>
-    );
-
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("section.poll")}</CardTitle>
-        {timeLeft ? (
-          <CardAction className="text-muted-foreground text-xs">
-            {timeLeft}
-          </CardAction>
-        ) : null}
-      </CardHeader>
-      <CardContent className="space-y-4">{question}</CardContent>
-    </Card>
+    </div>
   );
 }
 

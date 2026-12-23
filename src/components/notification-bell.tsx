@@ -21,6 +21,7 @@ import type { NotificationKind, NotificationPayload } from "@/lib/db/schema";
 import { notificationLine } from "@/lib/i18n/notifications";
 import { useLocale, useTranslator } from "@/lib/i18n/client";
 import { notificationHref } from "@/lib/notifications";
+import { cn } from "@/lib/utils";
 
 type Item = {
   id: string;
@@ -180,7 +181,13 @@ export function NotificationBell({ unread }: { unread: number }) {
     <>
       <DropdownMenu onOpenChange={(open) => void load(open)}>
         <DropdownMenuTrigger
-          render={<Button variant="ghost" size="icon" />}
+          render={
+            <Button
+              variant="ghost"
+              size="icon"
+              className="hover:bg-foreground/6 aria-expanded:bg-foreground/8 bg-transparent inset-ring-0 pointer-coarse:size-11 max-sm:-mx-0.5"
+            />
+          }
           aria-label={
             count > 0
               ? t("notifications.openUnread", { count })
@@ -188,10 +195,10 @@ export function NotificationBell({ unread }: { unread: number }) {
           }
         >
           <span className="relative">
-            <BellIcon className="size-5" />
+            <BellIcon className="text-foreground size-5.5" />
             {count > 0 ? (
               <span
-                className="bg-primary absolute -top-0.5 -right-0.5 size-2 rounded-full"
+                className="bg-primary absolute ring-background -top-0.5 -right-0.5 size-2.5 rounded-full ring-2"
                 aria-hidden
               />
             ) : null}
@@ -200,20 +207,30 @@ export function NotificationBell({ unread }: { unread: number }) {
 
         <DropdownMenuContent
           align="end"
-          className="w-[min(22rem,calc(100vw-1rem))] p-1.5"
+          className="w-[min(25rem,calc(100vw-1.5rem))] p-0"
         >
-          <DropdownMenuLabel className="flex items-center justify-between gap-2 px-2 py-1.5">
-            <span>{t("notifications.title")}</span>
-            <span className="text-muted-foreground text-xs">
-              {count > 0 ? t("notifications.unread", { count }) : null}
-            </span>
-          </DropdownMenuLabel>
-          <DropdownMenuSeparator />
+          {/* What clears the list stands beside its name, and only while there
+              is something to clear: under the list it was a last line one had to
+              scroll to. */}
+          <div className="flex min-h-13 items-center justify-between gap-3 py-1.5 pr-1.5 pl-4">
+            <DropdownMenuLabel className="text-foreground p-0 text-base font-semibold">
+              {t("notifications.title")}
+            </DropdownMenuLabel>
+            {count > 0 ? (
+              <DropdownMenuItem
+                className="text-muted-foreground px-2.5 py-2"
+                onClick={() => void markAllRead()}
+              >
+                {t("notifications.markRead")}
+              </DropdownMenuItem>
+            ) : null}
+          </div>
+          <DropdownMenuSeparator className="m-0" />
 
           {loading && items === null ? (
             <LoadingRegion label={t("common.loading")}>
               {[0, 1, 2].map((index) => (
-                <div key={index} className="flex items-start gap-2.5 px-2 py-3">
+                <div key={index} className="flex items-start gap-3 px-4 py-3">
                   <span className="mt-2 size-1.5 shrink-0" aria-hidden />
                   <TextLine
                     size="sm"
@@ -223,31 +240,35 @@ export function NotificationBell({ unread }: { unread: number }) {
               ))}
             </LoadingRegion>
           ) : failed && items === null ? (
-            <p className="text-muted-foreground px-2 py-4 text-sm">
+            <p className="text-muted-foreground px-4 py-6 text-sm">
               {t("notifications.failed")}
             </p>
           ) : (items?.length ?? 0) === 0 ? (
-            <p className="text-muted-foreground px-2 py-4 text-sm">
+            <p className="text-muted-foreground px-4 py-6 text-sm">
               {t("notifications.none")}
             </p>
           ) : (
-            <div className="divide-foreground/5 max-h-96 divide-y overflow-y-auto">
+            <div className="divide-border/60 max-h-[min(28rem,60dvh)] divide-y overflow-y-auto">
               {items?.map((item) => {
                 const href = notificationHref(item);
                 const body = (
                   <>
                     <span
-                      className={
-                        item.read
-                          ? "mt-2 size-1.5 shrink-0 rounded-full"
-                          : "bg-primary mt-2 size-1.5 shrink-0 rounded-full"
-                      }
+                      className={cn(
+                        "mt-2 size-2 shrink-0 rounded-full",
+                        !item.read && "bg-primary",
+                      )}
                       aria-hidden
                     />
-                    <span className="leading-relaxed">
+                    <span
+                      className={cn(
+                        "min-w-0 text-pretty",
+                        item.read ? "text-muted-foreground" : "font-medium",
+                      )}
+                    >
                       {notificationLine(t, item)}
                       {item.payload.note ? (
-                        <span className="text-muted-foreground mt-1 block">
+                        <span className="text-muted-foreground mt-1 block font-normal">
                           {item.payload.note}
                         </span>
                       ) : null}
@@ -263,7 +284,7 @@ export function NotificationBell({ unread }: { unread: number }) {
                   <DropdownMenuItem
                     key={item.id}
                     render={<Link href={href} />}
-                    className="items-start gap-2.5 px-2 py-3 text-sm"
+                    className="items-start gap-3 rounded-none px-4 py-3 text-sm"
                     onClick={() => openEntry(item)}
                   >
                     {body}
@@ -271,7 +292,7 @@ export function NotificationBell({ unread }: { unread: number }) {
                 ) : (
                   <div
                     key={item.id}
-                    className="flex items-start gap-2.5 px-2 py-3 text-sm"
+                    className="flex items-start gap-3 px-4 py-3 text-sm"
                   >
                     {body}
                   </div>
@@ -279,14 +300,6 @@ export function NotificationBell({ unread }: { unread: number }) {
               })}
             </div>
           )}
-
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            className="px-2 py-2"
-            onClick={() => void markAllRead()}
-          >
-            {t("notifications.markRead")}
-          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 

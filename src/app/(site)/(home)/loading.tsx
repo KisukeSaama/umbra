@@ -1,9 +1,9 @@
 import { Hero } from "@/components/home/hero";
 import {
-  CardSkeleton,
   LoadingRegion,
   RequestsRailSkeleton,
   ShelfSkeleton,
+  WeekSkeleton,
 } from "@/components/skeletons";
 import { getTranslator } from "@/lib/i18n/server";
 
@@ -15,8 +15,12 @@ import { getTranslator } from "@/lib/i18n/server";
  * and only the weather behind it and the word of the day arrive with the page.
  * Below it, the member's requests, the posters and the row of server news, in
  * the frames they will fill.
+ *
+ * It sits in a group of its own with the home page: one level up it would
+ * answer for every page of the site, and opening a title from the search
+ * flashed the front door on the way.
  */
-export default async function SiteLoading() {
+export default async function HomeLoading() {
   const t = await getTranslator();
 
   return (
@@ -24,15 +28,11 @@ export default async function SiteLoading() {
       <Hero posters={[]} />
       <LoadingRegion
         label={t("common.loading")}
-        className="umbra-container space-y-10 pt-6 pb-8 sm:space-y-14 sm:pb-12"
+        className="umbra-container space-y-16 pt-10 pb-16 sm:space-y-20 sm:pt-12 sm:pb-20"
       >
         <RequestsRailSkeleton />
-        <ShelfSkeleton count={8} />
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          <CardSkeleton lines={4} />
-          <CardSkeleton lines={4} />
-          <CardSkeleton lines={4} />
-        </div>
+        <ShelfSkeleton count={7} size="large" />
+        <WeekSkeleton />
       </LoadingRegion>
     </>
   );

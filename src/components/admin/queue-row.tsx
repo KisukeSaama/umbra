@@ -1,17 +1,40 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 
+import {
+  RowActions,
+  type RowActionsProps,
+} from "@/components/admin/row-actions";
 import { Poster } from "@/components/poster";
+import type { MediaKind } from "@/lib/providers/metadata";
+import { cn } from "@/lib/utils";
 
 /**
- * The surface a queue is drawn on: one card, rows divided by hairlines.
+ * The surface a queue is drawn on: one sheet, rows divided by hairlines.
  *
  * A card per row is twenty rings on a screen, each as heavy as the next, and a
  * long queue reads as a wall. One surface with dividers reads as a list, which
  * is what it is.
+ *
+ * `plain` lays the rows on the page itself, for the work that only waits to be
+ * done beside the sheet that waits for an answer.
  */
-export function QueueList({ children }: { children: ReactNode }) {
+export function QueueList({
+  plain = false,
+  children,
+}: {
+  plain?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <ul className="bg-card ring-foreground/10 divide-border/60 divide-y overflow-hidden rounded-xl ring-1">
+    <ul
+      className={cn(
+        "divide-border/70 divide-y",
+        plain
+          ? "border-border/70 border-y"
+          : "bg-card ring-foreground/10 overflow-hidden rounded-xl ring-1",
+      )}
+    >
       {children}
     </ul>
   );
@@ -22,17 +45,17 @@ export function QueueList({ children }: { children: ReactNode }) {
  *
  * What the row is about on the left, what can be done with it on the right, so
  * the buttons of every row line up in one column the eye runs down instead of
- * sitting under titles of every length. Below the large breakpoint there is no
- * room for two columns and the buttons go under the text.
+ * sitting under titles of every length. Where there is no room for two columns
+ * the buttons take the width under the text, in the same places on every row.
  */
 export function QueueRow({
   select,
-  poster,
-  heading,
+  media,
+  facts,
+  badge,
   detail,
   meta,
   note,
-  footnote,
   actions,
 }: {
   /**
@@ -41,48 +64,80 @@ export function QueueRow({
    * component.
    */
   select?: ReactNode;
-  poster: { src: string | null; alt: string };
-  /** The title and its chips, on one line that wraps. */
-  heading: ReactNode;
-  /** What was asked or reported, when the row says it. */
+  media: {
+    kind: MediaKind;
+    providerId: string;
+    title: string;
+    posterUrl: string | null;
+  };
+  /** What kind of title, its year, or the place pointed at. */
+  facts?: ReactNode;
+  badge?: ReactNode;
+  /** What was asked or reported, when the title alone does not say it. */
   detail?: ReactNode;
-  /** Date, who is waiting, identifiers. */
+  /** Who is waiting, and since when. */
   meta: ReactNode;
   /** The word left for the members, if any. */
   note?: string | null;
-  footnote?: ReactNode;
-  actions: ReactNode;
+  actions: Omit<RowActionsProps, "title" | "bare">;
 }) {
+  const href = `/title/${media.kind}/${media.providerId}`;
+  // With nothing but the menu to offer, the row keeps its corner for it rather
+  // than a line of its own under the text.
+  const bare = !actions.decide && !actions.close && !actions.links?.length;
   return (
-    <li className="has-[[data-queue-select]:checked]:bg-primary/5 flex gap-3 p-3 transition-colors sm:gap-4 sm:px-4">
-      {select ? (
-        <div className="flex shrink-0 items-center">{select}</div>
-      ) : null}
-      <div className="w-10 shrink-0 sm:w-12">
-        <Poster src={poster.src} alt={poster.alt} sizes="3rem" />
-      </div>
+    <li className="has-[[data-queue-select]:checked]:bg-primary/5 grid grid-cols-[minmax(0,1fr)] items-center gap-x-6 gap-y-3 px-4 py-3.5 transition-[background-color,opacity] duration-200 data-leaving:opacity-40 relative sm:px-5 xl:grid-cols-[minmax(0,1fr)_auto]">
+      <div
+        className={cn(
+          "flex min-w-0 items-center gap-4",
+          bare && "max-xl:pr-11",
+        )}
+      >
+        {select}
+        <Link
+          href={href}
+          tabIndex={-1}
+          aria-hidden
+          className="w-12 shrink-0 self-start"
+        >
+          <Poster
+            src={media.posterUrl}
+            alt={media.title}
+            captioned
+            sizes="3rem"
+            className="rounded-md"
+          />
+        </Link>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-2 lg:flex-row lg:items-center lg:gap-6">
-        <div className="min-w-0 flex-1 space-y-1">
-          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-            {heading}
-          </div>
+        <div className="min-w-0 flex-1 space-y-0.5">
+          <p className="line-clamp-2 text-base leading-snug">
+            <Link
+              href={href}
+              className="focus-visible:ring-ring/50 rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3"
+            >
+              {media.title}
+            </Link>
+            {facts ? (
+              <span className="text-muted-foreground mr-1 ml-2 text-sm">
+                {facts}
+              </span>
+            ) : null}
+            {badge ? " " : null}
+            {badge ? (
+              <span className="inline-block align-middle">{badge}</span>
+            ) : null}
+          </p>
           {detail ? <p className="text-sm">{detail}</p> : null}
-          <p className="text-muted-foreground text-xs">{meta}</p>
+          <p className="text-muted-foreground text-sm">{meta}</p>
           {note ? (
-            <p className="bg-secondary/40 text-muted-foreground rounded-lg px-3 py-1.5 text-sm">
+            <p className="border-border text-muted-foreground mt-1.5! max-w-[62ch] border-l pl-3 text-sm text-pretty">
               {note}
             </p>
           ) : null}
-          {footnote ? (
-            <p className="text-muted-foreground text-xs">{footnote}</p>
-          ) : null}
-        </div>
-
-        <div className="flex flex-wrap gap-2 empty:hidden lg:shrink-0 lg:justify-end">
-          {actions}
         </div>
       </div>
+
+      <RowActions title={media.title} {...actions} bare={bare} />
     </li>
   );
 }

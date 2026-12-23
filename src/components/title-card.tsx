@@ -31,6 +31,7 @@ export async function TitleCard({
   voteCount,
   availability,
   preload = false,
+  sizes = "(min-width: 640px) 11rem, 9rem",
 }: {
   kind: MediaKind;
   providerId: string;
@@ -41,6 +42,8 @@ export async function TitleCard({
   voteCount?: number;
   availability?: Availability;
   preload?: boolean;
+  /** How wide the rail draws it, when that is not the usual width. */
+  sizes?: string;
 }) {
   const { t, locale } = await getI18n();
   const ratingLabel = formatPosterScore(voteAverage, voteCount, locale);
@@ -58,7 +61,7 @@ export async function TitleCard({
           alt={title}
           captioned
           preload={preload}
-          sizes="(min-width: 640px) 11rem, 9rem"
+          sizes={sizes}
         />
         <StatePill availability={availability} t={t} />
       </div>
@@ -67,7 +70,7 @@ export async function TitleCard({
           underlined: ochre is the lamp, and a rail of card titles lighting up
           would be a screenful of them. */}
       <p
-        className="mt-2 truncate text-sm font-medium group-hover:underline"
+        className="mt-2.5 truncate text-sm font-medium group-hover:underline"
         title={title}
       >
         {title}
@@ -77,7 +80,7 @@ export async function TitleCard({
           {kind === "movie" ? t("common.movie") : t("common.series")}
           {year ? ` · ${year}` : ""}
         </span>
-        {ratingLabel ? <Score value={ratingLabel} /> : null}
+        {ratingLabel ? <Score value={ratingLabel} className="ml-auto" /> : null}
       </p>
     </Link>
   );

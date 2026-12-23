@@ -61,7 +61,7 @@ export function TitleDock({
       <div ref={row}>
         <BackLink
           fallback={fallback}
-          className="bg-background hover:bg-secondary active:bg-secondary ml-0"
+          className="bg-background/70 hover:bg-secondary active:bg-secondary ml-0 pointer-coarse:h-11"
         />
       </div>
 

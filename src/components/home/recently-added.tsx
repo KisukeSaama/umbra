@@ -35,7 +35,7 @@ export async function RecentlyAdded({ items }: { items: RecentItem[] }) {
           return (
             <div
               key={item.ratingKey}
-              className="w-36 shrink-0 snap-start sm:w-44"
+              className="w-44 shrink-0 snap-start sm:w-56"
             >
               {item.providerId ? (
                 <TitleCard
@@ -47,6 +47,7 @@ export async function RecentlyAdded({ items }: { items: RecentItem[] }) {
                   voteAverage={item.voteAverage}
                   voteCount={item.voteCount}
                   preload={index < 4}
+                  sizes="(min-width: 640px) 14rem, 11rem"
                 />
               ) : (
                 <div>
@@ -54,7 +55,7 @@ export async function RecentlyAdded({ items }: { items: RecentItem[] }) {
                     src={item.posterUrl}
                     alt={item.title}
                     captioned
-                    sizes="(min-width: 640px) 11rem, 9rem"
+                    sizes="(min-width: 640px) 14rem, 11rem"
                     preload={index < 4}
                   />
                   <p className="mt-2 truncate text-sm font-medium">

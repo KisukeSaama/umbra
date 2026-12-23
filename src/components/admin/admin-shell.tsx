@@ -12,7 +12,6 @@ import {
   type AdminLink,
 } from "@/components/admin/nav-links";
 import { ChevronLeftIcon, MenuIcon } from "@/components/icons";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -27,13 +26,14 @@ import { cn } from "@/lib/utils";
  * The workspace shell.
  *
  * The member side is a place to look at things; this is a place to work, so it
- * is built like one: the sections stay on screen with their counts, the heading
- * says where you are, and the content column gets the rest of the width.
+ * is built like one: the sections stay on screen with what needs somebody now,
+ * the heading says where you are and explains nothing, and the content column
+ * gets the rest of the width.
  *
  * From the large breakpoint the sidebar is there, at rest, scrolling on
  * its own. Below it, it becomes a drawer: a phone has no room for a permanent
  * column, and a row of nine tabs scrolling sideways is a menu you have to hunt
- * through. The section bar above the content names where you are either way.
+ * through. A bar above the content names the section there and opens the rest.
  *
  * The assistants share this workspace. They can read the accounts section, since
  * knowing who is here is part of helping, but nothing on it that hands out
@@ -101,18 +101,11 @@ export function AdminShell({
         <div className="flex min-w-0 flex-1 flex-col">
           <SectionBar current={current} counts={counts} />
 
-          <main className="min-w-0 flex-1 px-4 pt-8 pb-16 sm:px-6 sm:pt-12 lg:px-8">
-            <div className="mb-6 lg:mb-8">
-              <p className="text-muted-foreground text-xs font-medium tracking-[0.18em] uppercase">
-                {t("admin.title")}
-              </p>
-              <h1 className="mt-1 text-3xl tracking-tight sm:text-4xl">
-                {t(current.key)}
-              </h1>
-              <p className="text-muted-foreground mt-2 max-w-prose text-sm">
-                {t(current.hint)}
-              </p>
-            </div>
+          <main className="w-full max-w-7xl min-w-0 flex-1 px-4 pt-6 pb-16 sm:px-6 lg:px-10 lg:pt-10">
+            {/* On a narrow screen the bar above already carries the name. */}
+            <h1 className="text-4xl tracking-tight max-lg:sr-only lg:mb-8">
+              {t(current.key)}
+            </h1>
 
             <div className="space-y-6">{children}</div>
           </main>
@@ -125,10 +118,11 @@ export function AdminShell({
 }
 
 /**
- * The bar that names the section on a narrow screen.
+ * The bar that names the section on a narrow screen, and opens the others.
  *
- * It carries the only way into the drawer, so it stays sticky: the menu must be
- * reachable from the bottom of a long list without scrolling back up.
+ * One button, because the name of where you are and the way to somewhere else
+ * are the same place to look. It stays sticky: the menu must be reachable from
+ * the bottom of a long list without scrolling back up.
  */
 function SectionBar({
   current,
@@ -138,20 +132,19 @@ function SectionBar({
   counts: AdminCounts;
 }) {
   const t = useTranslator();
-  const Icon = current.icon;
 
   return (
-    <div className="border-border/60 bg-background/80 sticky top-16 z-30 flex items-center gap-2 border-b px-4 py-2 backdrop-blur sm:px-6 lg:hidden">
-      <DialogTrigger render={<Button variant="ghost" size="sm" />}>
-        <MenuIcon />
-        {t("admin.nav.sections")}
+    <div className="border-border/60 bg-background/90 sticky top-16 z-30 border-b px-4 backdrop-blur sm:px-6 lg:hidden">
+      <DialogTrigger
+        aria-label={`${t("admin.nav.sections")}: ${t(current.key)}`}
+        className="focus-visible:ring-ring/50 flex h-14 w-full items-center gap-3 rounded-md text-left outline-none focus-visible:ring-3"
+      >
+        <MenuIcon className="size-5 shrink-0" />
+        <span className="font-heading truncate text-2xl leading-none">
+          {t(current.key)}
+        </span>
+        <Count link={current} counts={counts} />
       </DialogTrigger>
-
-      <span className="text-muted-foreground ml-auto flex min-w-0 items-center gap-1.5 text-sm">
-        <Icon className="shrink-0" />
-        <span className="truncate">{t(current.key)}</span>
-      </span>
-      <Count link={current} counts={counts} />
     </div>
   );
 }
@@ -222,7 +215,7 @@ function NavList({
                       href={link.href}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "focus-visible:ring-ring/50 flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors outline-none focus-visible:ring-3",
+                        "focus-visible:ring-ring/50 flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors outline-none focus-visible:ring-3 pointer-coarse:min-h-11",
                         active
                           ? "bg-secondary text-foreground font-medium"
                           : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
@@ -284,7 +277,7 @@ function BackToSite({ className }: { className?: string }) {
     <Link
       href="/"
       className={cn(
-        "text-muted-foreground hover:bg-secondary/60 hover:text-foreground focus-visible:ring-ring/50 flex items-center gap-2 rounded-lg px-3 py-2 pt-2 text-sm transition-colors outline-none focus-visible:ring-3",
+        "text-muted-foreground hover:bg-secondary/60 hover:text-foreground focus-visible:ring-ring/50 flex items-center gap-2 rounded-lg px-3 py-2 text-sm pointer-coarse:min-h-11 transition-colors outline-none focus-visible:ring-3",
         className,
       )}
     >

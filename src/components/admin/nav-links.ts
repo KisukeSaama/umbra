@@ -19,7 +19,7 @@ import type { TranslationKey } from "@/lib/i18n";
  * The workspace, in one list.
  *
  * The sidebar, the mobile drawer and the page heading all read from here, so a
- * section is named, described and counted in a single place and the three can
+ * section is named and counted in a single place and the three can
  * never disagree about what the administrator is looking at.
  *
  * Three groups, in the order a day tends to go: what is waiting on a decision,
@@ -31,7 +31,6 @@ export type AdminGroup = "work" | "community" | "server";
 export type AdminLink = {
   href: string;
   key: TranslationKey;
-  hint: TranslationKey;
   icon: ComponentType<IconProps>;
   group: AdminGroup;
   /** Which figure sits at the end of the row, if any. */
@@ -51,14 +50,12 @@ export const ADMIN_LINKS: AdminLink[] = [
   {
     href: "/admin",
     key: "admin.nav.dashboard",
-    hint: "admin.nav.dashboard.hint",
     icon: DashboardIcon,
     group: "work",
   },
   {
     href: "/admin/requests",
     key: "admin.nav.requests",
-    hint: "admin.nav.requests.hint",
     icon: RequestIcon,
     group: "work",
     count: "requests",
@@ -66,7 +63,6 @@ export const ADMIN_LINKS: AdminLink[] = [
   {
     href: "/admin/reports",
     key: "admin.nav.reports",
-    hint: "admin.nav.reports.hint",
     icon: FlagIcon,
     group: "work",
     count: "reports",
@@ -74,7 +70,6 @@ export const ADMIN_LINKS: AdminLink[] = [
   {
     href: "/admin/series",
     key: "admin.nav.series",
-    hint: "admin.nav.series.hint",
     icon: SeriesIcon,
     group: "work",
     count: "episodes",
@@ -82,7 +77,6 @@ export const ADMIN_LINKS: AdminLink[] = [
   {
     href: "/admin/announcements",
     key: "admin.nav.announcements",
-    hint: "admin.nav.announcements.hint",
     icon: AnnounceIcon,
     group: "community",
     count: "drafts",
@@ -90,28 +84,24 @@ export const ADMIN_LINKS: AdminLink[] = [
   {
     href: "/admin/accounts",
     key: "admin.nav.accounts",
-    hint: "admin.nav.accounts.hint",
     icon: AccountsIcon,
     group: "community",
   },
   {
     href: "/admin/search-sites",
     key: "admin.nav.searchSites",
-    hint: "admin.nav.searchSites.hint",
     icon: SearchIcon,
     group: "server",
   },
   {
     href: "/admin/storage",
     key: "admin.nav.storage",
-    hint: "admin.nav.storage.hint",
     icon: DiskIcon,
     group: "server",
   },
   {
     href: "/admin/sync",
     key: "admin.nav.sync",
-    hint: "admin.nav.sync.hint",
     icon: SyncIcon,
     group: "server",
     count: "failingJobs",

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { QueueList } from "@/components/admin/queue-row";
 import {
   QueueSelectPage,
+  QueueSelectToggle,
   QueueSelection,
 } from "@/components/admin/queue-selection";
 import { QueueToolbar } from "@/components/admin/queue-toolbar";
@@ -140,10 +141,11 @@ export default async function AdminRequestsPage({
     return <EmptyNote icon={RequestIcon}>{t("common.empty")}</EmptyNote>;
   }
 
-  const showStatus = stage !== "todo";
+  // Done and everything hold several statuses; the other stages hold one.
+  const showStatus = stage === "done" || stage === "all";
 
   return (
-    <>
+    <QueueSelection>
       <QueueToolbar
         stage={stage}
         order={order}
@@ -152,6 +154,7 @@ export default async function AdminRequestsPage({
         counts={counts}
         pathname="/admin/requests"
         params={params}
+        select={<QueueSelectToggle />}
         pager={
           <Pagination
             page={page}
@@ -168,7 +171,7 @@ export default async function AdminRequestsPage({
           {t(search ? "admin.queue.noMatch" : "admin.queue.emptyStage")}
         </EmptyNote>
       ) : (
-        <QueueSelection>
+        <div>
           <QueueSelectPage />
           <QueueList>
             {entries.map((entry) =>
@@ -194,7 +197,7 @@ export default async function AdminRequestsPage({
               ),
             )}
           </QueueList>
-        </QueueSelection>
+        </div>
       )}
 
       <Pagination
@@ -203,7 +206,7 @@ export default async function AdminRequestsPage({
         params={params}
         label={t("pagination.requests")}
       />
-    </>
+    </QueueSelection>
   );
 }
 

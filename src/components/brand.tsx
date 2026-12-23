@@ -81,6 +81,7 @@ export function UmbraWordmark({
       <span
         className={cn(
           "flex flex-col leading-none",
+          !withMark && "items-center",
           markOnlyBelowSm && "hidden sm:flex",
         )}
       >

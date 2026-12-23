@@ -19,11 +19,11 @@ export default async function SiteNotFound() {
 
   return (
     <div className="umbra-container flex min-h-[50vh] flex-col items-center justify-center px-4 py-16 text-center">
-      <UmbraMark className="mb-6 size-12" />
-      <h1 className="text-3xl tracking-tight text-balance sm:text-4xl">
+      <UmbraMark className="mb-6 size-16" />
+      <h1 className="text-4xl leading-tight tracking-tight text-balance sm:text-5xl">
         {t("notFound.title")}
       </h1>
-      <p className="text-muted-foreground mt-2 max-w-md text-sm">
+      <p className="text-muted-foreground mt-3 max-w-md text-base text-balance">
         {t("notFound.hint")}
       </p>
       <Link href="/" className={buttonVariants({ className: "mt-8" })}>

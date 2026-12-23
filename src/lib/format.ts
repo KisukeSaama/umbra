@@ -143,3 +143,13 @@ export function formatAirDate(
     month: "short",
   }).format(toDate(value));
 }
+
+/** Minutes as people say them: `1 h 58`, `45 min`. The same in both languages. */
+export function formatRuntime(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) return `${rest} min`;
+  return rest === 0
+    ? `${hours} h`
+    : `${hours} h ${String(rest).padStart(2, "0")}`;
+}

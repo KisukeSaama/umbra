@@ -155,27 +155,6 @@ export function sagasOf(answers: SeedAnswer[]): Map<string, string> {
   return new Map([...parent.keys()].map((key) => [key, root(key)]));
 }
 
-/**
- * A few entries drawn from the head of a ranked list.
- *
- * The picker answers from a ranking that does not move between two rolls, and
- * a second roll has to be a second answer. Drawing among the first few keeps
- * the answer close to the top while letting it change.
- */
-export function sampleTop<T>(
-  list: T[],
-  count: number,
-  pool: number,
-  random: () => number = Math.random,
-): T[] {
-  const head = list.slice(0, Math.max(count, pool));
-  for (let index = head.length - 1; index > 0; index -= 1) {
-    const other = Math.floor(random() * (index + 1));
-    [head[index], head[other]] = [head[other], head[index]];
-  }
-  return head.slice(0, count);
-}
-
 type Tally = {
   item: MediaSummary;
   /** The best share each saga gave this candidate. A saga votes once. */

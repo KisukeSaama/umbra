@@ -122,7 +122,10 @@ export function StaffNote({
     <>
       {editing ? null : (
         <Button ref={trigger} size="sm" variant="ghost" onClick={open}>
-          {t(shown ? "admin.accounts.editNote" : "admin.accounts.addNote")}
+          <NoteIcon className="sm:hidden" />
+          <span className="max-sm:sr-only">
+            {t(shown ? "admin.accounts.editNote" : "admin.accounts.addNote")}
+          </span>
         </Button>
       )}
 

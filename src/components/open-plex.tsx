@@ -8,7 +8,6 @@ import {
 } from "react";
 
 import { PlayIcon } from "@/components/icons";
-import { Button } from "@/components/ui/button";
 import { useTranslator } from "@/lib/i18n/client";
 
 const WEB = "https://app.plex.tv/desktop/";
@@ -142,24 +141,21 @@ export function OpenPlex() {
   // the thing people actually came for, and an unlabelled triangle in a header
   // is a guess for anyone who has not learnt it. A phone gets the short form.
   return (
-    <Button
-      variant="ghost"
-      className="gap-1.5 px-2.5"
-      render={
-        <a {...anchor}>
-          <PlayIcon />
-          {/* The short form again between the large and extra-large
+    <a
+      {...anchor}
+      className="hover:text-primary focus-visible:ring-ring/50 inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-3 sm:px-3"
+    >
+      <PlayIcon className="size-3.5" aria-hidden />
+      {/* The short form again between the large and extra-large
               breakpoints: that is where the nav pill joins the row, and the
               lockup, five destinations and four actions do not all fit at
               1024px with the long one. */}
-          <span className="sm:hidden lg:inline xl:hidden">
-            {t("nav.openPlexShort")}
-          </span>
-          <span className="hidden sm:inline lg:hidden xl:inline">
-            {t("nav.openPlex")}
-          </span>
-        </a>
-      }
-    />
+      <span className="sm:hidden lg:inline xl:hidden">
+        {t("nav.openPlexShort")}
+      </span>
+      <span className="hidden sm:inline lg:hidden xl:inline">
+        {t("nav.openPlex")}
+      </span>
+    </a>
   );
 }

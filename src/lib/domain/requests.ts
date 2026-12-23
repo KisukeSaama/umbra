@@ -23,21 +23,6 @@ import { queueSearchTerms, type QueueOrder } from "@/lib/queue";
 import type { MediaKind } from "@/lib/providers/metadata";
 import { posterUrl, tmdbProvider } from "@/lib/providers/tmdb";
 
-/**
- * A request the administration still has something to do about.
- *
- * The mirror of `LIVE_REPORT_STATUSES`. A report taken up stays in the queue
- * until it is closed, and so does an accepted request: dropped the moment it
- * is accepted, the row would disappear exactly when the work starts, and what
- * is in hand could only be found again by opening the section and reading
- * every line ever written. Being worked on is not being done.
- *
- * A request put off for lack of room is left out: nothing can be done about it
- * until there is room, and it waits under a stage of its own rather than
- * swelling the figure of what needs a hand today.
- */
-export const LIVE_REQUEST_STATUSES = ["requested", "accepted"] as const;
-
 export type RequestRow = {
   id: string;
   status: RequestStatus;
@@ -325,6 +310,32 @@ export async function followedRequestFor(
     )
     .limit(1);
   return row ?? null;
+}
+
+/**
+ * Which of these titles the member already waits for, as `movie:1`.
+ *
+ * Asked by the search, where a title they asked for yesterday must say so
+ * rather than offer to be asked for again.
+ */
+export async function requestedByMember(
+  accountId: string,
+  providerIds: string[],
+): Promise<Set<string>> {
+  if (providerIds.length === 0) return new Set();
+  const rows = await db()
+    .select({ providerId: media.providerId, mediaType: media.mediaType })
+    .from(requestFollowers)
+    .innerJoin(mediaRequests, eq(mediaRequests.id, requestFollowers.requestId))
+    .innerJoin(media, eq(media.id, mediaRequests.mediaId))
+    .where(
+      and(
+        eq(requestFollowers.accountId, accountId),
+        inArray(media.providerId, providerIds),
+        notInArray(mediaRequests.status, [...CLOSED_REQUEST_STATUSES]),
+      ),
+    );
+  return new Set(rows.map((row) => `${row.mediaType}:${row.providerId}`));
 }
 
 /**
@@ -617,15 +628,6 @@ export async function inProgressRequests(
     const request = toRequestRow(row);
     return { id: request.id, media: request.media };
   });
-}
-
-/** Requests still on the desk, for the figure the navigation carries. */
-export async function countLiveRequests(): Promise<number> {
-  const [row] = await db()
-    .select({ count: sql<number>`count(*)::int` })
-    .from(mediaRequests)
-    .where(inArray(mediaRequests.status, [...LIVE_REQUEST_STATUSES]));
-  return row?.count ?? 0;
 }
 
 /** How many requests the queue holds, for the pager above it. */

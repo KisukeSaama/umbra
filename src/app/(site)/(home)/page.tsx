@@ -1,18 +1,18 @@
 import { Suspense } from "react";
 
-import { AnnouncementCard } from "@/components/home/announcement-card";
 import { FeaturedNote } from "@/components/home/featured-note";
 import { Hero } from "@/components/home/hero";
 import { InProgressRequests } from "@/components/home/in-progress-requests";
+import { LatestNote } from "@/components/home/latest-note";
 import { MyRequests } from "@/components/home/my-requests";
 import { RecentlyAdded } from "@/components/home/recently-added";
+import { RoomLeft } from "@/components/home/room-left";
 import { ServerLife } from "@/components/home/server-life";
-import { StorageCard } from "@/components/home/storage-card";
-import { UpcomingEpisodes } from "@/components/home/upcoming";
+import { Week } from "@/components/home/week";
 import { daysUntil } from "@/components/formatting";
 import { PollCard } from "@/components/poll-card";
 import { Shelf } from "@/components/shelf";
-import { CardSkeleton, ShelfSkeleton } from "@/components/skeletons";
+import { ShelfSkeleton, WeekSkeleton } from "@/components/skeletons";
 import { requireMemberPage } from "@/lib/auth/session";
 import { monthlyStats } from "@/lib/domain/analytics";
 import {
@@ -28,19 +28,23 @@ import { upcomingEpisodes, watchingThisWeek } from "@/lib/domain/series";
 import { storageOutlook } from "@/lib/domain/storage";
 import { getI18n } from "@/lib/i18n/server";
 
-/** Enough of the week to fill both of its columns. */
-const WEEK_EPISODES = 14;
+/**
+ * Two weeks of broadcasts, the one behind and the one ahead. The list is read
+ * from its oldest day, so a short limit would cut the week it is there for.
+ */
+const WEEK_EPISODES = 40;
 
 /**
  * The home page, in the order the questions come.
  *
  * What do I want to watch, with the one thing the server has to say beside it.
- * Where are the things I asked for. What just landed. Then the life of the
- * server in one row, the week ahead, and last what the rest of the world is
- * watching, for whoever is still looking.
+ * Where are the things I asked for, what just landed, what my shows are doing
+ * this week. Then the life of the server in one band of its own, and past it
+ * the wider picture: what others are waiting for, and what the rest of the
+ * world is watching, for whoever is still looking.
  *
  * The word in the opening is chosen, never stacked: the note the staff pinned,
- * else the open question until it is answered. The rest waits in the row made
+ * else the open question until it is answered. The rest waits in the band made
  * for it, and nothing is ever said in both places.
  */
 export default async function HomePage() {
@@ -51,16 +55,15 @@ export default async function HomePage() {
     await Promise.all([
       recentlyAdded(14),
       followUpGlance(account.id),
-      inProgressRequests(5),
+      inProgressRequests(10),
       activePoll(account.id),
       featuredAnnouncement(account.id),
       storageOutlook(),
       monthlyStats(),
     ]);
   const pollFirst = !featured && poll !== null && poll.votedOptionId === null;
-  // With the reader, so the thumbs on the home card show what they pressed on
-  // the feed. The note already leading the page is left out, and so is the one
-  // that only carries the question shown beside it.
+  // The note already leading the page is left out, and so is the one that only
+  // carries the question shown beside it.
   const announcement = await latestAnnouncement(
     account.id,
     featured?.id,
@@ -81,32 +84,24 @@ export default async function HomePage() {
         ) : null}
       </Hero>
 
-      <div className="umbra-container space-y-10 pt-6 pb-8 sm:space-y-14 sm:pb-12">
+      <div className="umbra-container space-y-16 pt-10 pb-16 sm:space-y-20 sm:pt-12 sm:pb-20">
         <MyRequests entries={mine} />
         <RecentlyAdded items={recent} />
+        <Suspense fallback={<WeekSkeleton />}>
+          <ThisWeek accountId={account.id} locale={locale} />
+        </Suspense>
+      </div>
 
-        {announcement || storage || (poll && !pollFirst) ? (
-          <ServerLife stats={stats}>
-            {pollFirst ? null : question}
-            {announcement ? (
-              <AnnouncementCard announcement={announcement} />
-            ) : null}
-            {storage ? <StorageCard storage={storage} /> : null}
-          </ServerLife>
-        ) : null}
+      {announcement || storage || (poll && !pollFirst) ? (
+        <ServerLife stats={stats}>
+          {announcement ? <LatestNote announcement={announcement} /> : null}
+          {pollFirst ? null : question}
+          {storage ? <RoomLeft storage={storage} /> : null}
+        </ServerLife>
+      ) : null}
 
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <div
-            className={
-              inProgress.length > 0 ? "lg:col-span-2" : "lg:col-span-3"
-            }
-          >
-            <Suspense fallback={<CardSkeleton lines={5} />}>
-              <ThisWeek accountId={account.id} locale={locale} />
-            </Suspense>
-          </div>
-          <InProgressRequests requests={inProgress} />
-        </div>
+      <div className="umbra-container space-y-16 pt-16 pb-8 sm:space-y-20 sm:pt-20 sm:pb-12">
+        <InProgressRequests requests={inProgress} />
 
         {/* One shelf from the wider world on the home page, and only one: the
             rest of that lives on its own page, which is where you go when you
@@ -145,7 +140,7 @@ async function ThisWeek({
   const watching = await watchingThisWeek(accountId, locale, WEEK_EPISODES);
   const personal = watching.length > 0;
   return (
-    <UpcomingEpisodes
+    <Week
       episodes={personal ? watching : await upcomingEpisodes(WEEK_EPISODES)}
       personal={personal}
     />

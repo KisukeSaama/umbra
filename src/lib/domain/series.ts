@@ -33,7 +33,7 @@ import {
   isServiceWideFailure,
 } from "@/lib/errors";
 import { isRunning } from "@/lib/providers/metadata";
-import { tmdbProvider } from "@/lib/providers/tmdb";
+import { posterUrl, tmdbProvider } from "@/lib/providers/tmdb";
 import { episodesInWeek, today, weekStatus } from "@/lib/week";
 
 /**
@@ -571,6 +571,7 @@ export async function listOpenEpisodeTasks(
       id: episodeTasks.id,
       createdAt: episodeTasks.createdAt,
       seriesTitle: media.title,
+      providerId: media.providerId,
       posterPath: media.posterPath,
       seasonNumber: episodes.seasonNumber,
       episodeNumber: episodes.episodeNumber,
@@ -596,7 +597,60 @@ export async function listOpenEpisodeTasks(
       asc(episodeTasks.id),
     );
 
-  return window ? query.limit(window.limit).offset(window.offset) : query;
+  const rows = await (window
+    ? query.limit(window.limit).offset(window.offset)
+    : query);
+  return rows.map(({ posterPath, ...row }) => ({
+    ...row,
+    posterUrl: posterUrl(posterPath),
+  }));
+}
+
+/** A season with episodes aired and missing, as one thing to go and fetch. */
+export type OpenSeason = {
+  providerId: string;
+  title: string;
+  posterUrl: string | null;
+  seasonNumber: number;
+  /** When the first of them aired. */
+  airDate: string | null;
+  /** In order, each with the task that stands for it. */
+  episodes: { taskId: string; number: number }[];
+};
+
+/**
+ * The open episode tasks, gathered by season.
+ *
+ * What is searched for is a season pack or one episode, never thirteen rows of
+ * the same show, so the desk reads one line per season. Gathered in the query:
+ * a tracker catching up raises hundreds of tasks and a handful of seasons.
+ */
+export async function listOpenSeasons(): Promise<OpenSeason[]> {
+  const firstAired = sql<string | null>`min(${episodes.airDate})::text`;
+  const rows = await db()
+    .select({
+      providerId: media.providerId,
+      title: media.title,
+      posterPath: media.posterPath,
+      seasonNumber: episodes.seasonNumber,
+      airDate: firstAired,
+      episodes: sql<OpenSeason["episodes"]>`json_agg(
+        json_build_object('taskId', ${episodeTasks.id}, 'number', ${episodes.episodeNumber})
+        ORDER BY ${episodes.episodeNumber}
+      )`,
+    })
+    .from(episodeTasks)
+    .innerJoin(episodes, eq(episodes.id, episodeTasks.episodeId))
+    .innerJoin(trackedSeries, eq(trackedSeries.id, episodes.seriesId))
+    .innerJoin(media, eq(media.id, trackedSeries.mediaId))
+    .where(eq(episodeTasks.status, "open"))
+    .groupBy(media.id, episodes.seasonNumber)
+    .orderBy(asc(firstAired), asc(media.title), asc(episodes.seasonNumber));
+
+  return rows.map(({ posterPath, ...row }) => ({
+    ...row,
+    posterUrl: posterUrl(posterPath),
+  }));
 }
 
 /** How many tasks are open, for the pager and the figure above it. */

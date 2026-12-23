@@ -1,19 +1,21 @@
-import type { ReactNode } from "react";
+import { Children, type ReactNode } from "react";
 
 import { SectionHeading } from "@/components/section";
 import type { MonthlyStats } from "@/lib/domain/analytics";
 import { getI18n } from "@/lib/i18n/server";
+import { cn } from "@/lib/utils";
 
 /**
- * What keeps the server going, gathered in one place.
+ * What keeps the server going, gathered in one band across the page.
  *
- * The open question, the latest note and the room left used to sit at three
- * heights of the page, and the month's figures in a strip of their own above
- * the posters. They are one subject, so they are one row: a member who cares
- * finds all of it at once, and one who came for a film passes it in one scroll.
+ * The latest note, the open question and the room left are one subject, so they
+ * share one plane, told apart by hairlines rather than boxed into cards: a
+ * member who cares finds all of it at once, and one who came for a film sees
+ * where it starts and where it ends.
  *
- * The figures are a sentence rather than a strip, because nobody acts on them.
- * They are aggregates by construction: the counters have no account column.
+ * The month's figures close it, set as figures because that is all they are:
+ * nobody acts on them. They are aggregates by construction: the counters have
+ * no account column.
  */
 export async function ServerLife({
   stats,
@@ -23,33 +25,71 @@ export async function ServerLife({
   children: ReactNode;
 }) {
   const { t, locale } = await getI18n();
-  const figures = [
-    { key: "stats.newContent", count: stats.newContent },
-    { key: "stats.newEpisodes", count: stats.newEpisodes },
-    { key: "stats.requestsHandled", count: stats.requestsHandled },
-  ] as const;
-  const list = figures
-    .filter(({ count }) => count > 0)
-    .map(({ key, count }) => t(key, { count }));
+  const number = new Intl.NumberFormat(locale);
+  const figures = (
+    [
+      { key: "stats.newContent", count: stats.newContent },
+      { key: "stats.newEpisodes", count: stats.newEpisodes },
+      { key: "stats.requestsHandled", count: stats.requestsHandled },
+    ] as const
+  ).filter(({ count }) => count > 0);
+  // An absent piece leaves no empty column behind it.
+  const columns = Children.toArray(children);
 
   return (
-    <section>
-      <SectionHeading
-        title={t("section.serverLife")}
-        href="/news"
-        className={list.length > 0 ? "mb-1" : undefined}
-      />
-      {list.length > 0 ? (
-        <p className="text-muted-foreground mb-4 text-sm tabular-nums">
-          {t("section.last30Days", {
-            list: new Intl.ListFormat(locale).format(list),
-          })}
-        </p>
-      ) : null}
-      {/* As many columns as there are cards, so a week without a question
-          leaves two wide cards rather than a hole. */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none">
-        {children}
+    <section className="bg-secondary/50 umbra-hairline border-y">
+      <div className="umbra-container py-14 sm:py-20">
+        <SectionHeading
+          title={t("section.serverLife")}
+          href="/news"
+          className="mb-8 sm:mb-10"
+        />
+        <div
+          className={cn(
+            "grid grid-cols-1 gap-y-10",
+            columns.length === 2 &&
+              "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]",
+            columns.length > 2 &&
+              "lg:grid-cols-3 xl:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,4fr)]",
+          )}
+        >
+          {columns.map((column, index) => (
+            <div
+              key={index}
+              className={cn(
+                "umbra-hairline min-w-0",
+                index > 0 &&
+                  "border-t pt-10 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-7 xl:pl-14",
+                index < columns.length - 1 && "lg:pr-7 xl:pr-14",
+              )}
+            >
+              {column}
+            </div>
+          ))}
+        </div>
+
+        {figures.length > 0 ? (
+          <div className="umbra-hairline mt-10 border-t pt-8 sm:mt-14 sm:flex sm:items-baseline sm:gap-14">
+            <h3 className="text-sm font-medium whitespace-nowrap">
+              {t("section.last30Days")}
+            </h3>
+            <dl className="mt-5 grid grid-cols-3 gap-4 sm:mt-0 sm:flex sm:gap-14">
+              {figures.map(({ key, count }) => (
+                <div
+                  key={key}
+                  className="flex flex-col-reverse justify-end gap-2 sm:flex-row-reverse sm:items-baseline sm:gap-3"
+                >
+                  <dt className="text-muted-foreground text-xs leading-snug sm:text-sm">
+                    {t(key, { count })}
+                  </dt>
+                  <dd className="umbra-figure text-4xl">
+                    {number.format(count)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ) : null}
       </div>
     </section>
   );

@@ -1,16 +1,8 @@
 import type { Metadata } from "next";
 
-import { StatStrip } from "@/components/admin/stat-strip";
 import { StorageBrowser } from "@/components/admin/storage-browser";
 import { StorageScan } from "@/components/admin/storage-scan";
-import { formatPercent } from "@/components/formatting";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { requireStaffPage } from "@/lib/auth/session";
 import { storageDetail, storageTree } from "@/lib/domain/storage";
@@ -29,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
  *
  * Two readings of the same disk, side by side under one trail: the map says
  * where the room went, the list is where it is taken back, by the
- * administrator alone. The figures above are what you check first.
+ * administrator alone. The room left is what you check first.
  *
  * Volume labels come from configuration, so what is on screen is what the
  * operator chose to name, never a raw device path.
@@ -66,45 +58,33 @@ export default async function AdminStoragePage() {
       </Card>
     );
 
-  // The bar takes the figure, the label takes the sentence: a percentage is
-  // punctuated by the language, and French sets a space before the sign.
   const percent = Math.round(detail.usedRatio * 100);
 
   return (
     <>
-      <StatStrip
-        stats={[
-          {
-            label: t("admin.storage.total"),
-            value: formatBytes(detail.totalBytes, locale),
-          },
-          {
-            label: t("storage.used", {
-              percent: formatPercent(detail.usedRatio, locale),
-            }),
-            value: formatBytes(detail.usedBytes, locale),
-          },
-          {
-            label: t("admin.storage.free"),
-            value: formatBytes(detail.availableBytes, locale),
-          },
-        ]}
-      />
-
-      <Progress
-        value={percent}
-        locale={locale}
-        aria-label={t("section.storage")}
-      />
+      <div className="max-w-2xl">
+        <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span className="umbra-figure text-5xl sm:text-6xl">
+            {formatBytes(detail.availableBytes, locale)}
+          </span>
+          <span className="text-muted-foreground text-base tabular-nums">
+            {t("storage.freeOf", {
+              total: formatBytes(detail.totalBytes, locale),
+            })}
+          </span>
+        </p>
+        <Progress
+          value={percent}
+          locale={locale}
+          aria-label={t("section.storage")}
+          className="[&_[data-slot=progress-indicator]]:bg-foreground/55 [&_[data-slot=progress-track]]:bg-foreground/12 mt-5"
+        />
+      </div>
 
       {/* The card must not clip. A box that hides its overflow becomes the
           scrollport its children are pinned to, and the map inside would be
           pinned to something that never scrolls, which is to say to nothing. */}
-      <Card className="overflow-visible">
-        <CardHeader>
-          <CardTitle>{t("admin.storage.explorer")}</CardTitle>
-          <CardDescription>{t("admin.storage.explorer.hint")}</CardDescription>
-        </CardHeader>
+      <Card className="mt-10 overflow-visible">
         <CardContent>
           {detail.volumes.length === 0 ? (
             <p className="text-muted-foreground text-sm">{t("common.empty")}</p>

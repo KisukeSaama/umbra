@@ -1,11 +1,10 @@
-import { Skeleton } from "@/components/ui/skeleton";
 import { LoadingRegion, TextLine } from "@/components/skeletons";
+import { Skeleton } from "@/components/ui/skeleton";
 import { getTranslator } from "@/lib/i18n/server";
 
 /**
- * The news feed before it is read: the title, the front page on its sheet,
- * then a few journal entries in the shape they will take, gutter and rail
- * included, so nothing jumps when the notes arrive.
+ * The news before it is read: the dark room with the block beside it, then the
+ * first month with its posters and two short notes, each where it will stand.
  */
 export default async function NewsLoading() {
   const t = await getTranslator();
@@ -15,62 +14,49 @@ export default async function NewsLoading() {
       label={t("common.loading")}
       className="umbra-container py-8 sm:py-12"
     >
-      <div className="mb-10 sm:mb-12">
-        <TextLine size="h1" className="w-48" />
+      <TextLine size="h1" className="mb-6 w-48 sm:mb-8 sm:h-12" />
+
+      <div className="grid gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,23rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
+        <Skeleton className="-mx-4 h-[36rem] rounded-none sm:mx-0 sm:rounded-2xl xl:h-[37rem]" />
+        <div>
+          <TextLine size="h2" className="mb-5 w-44" />
+          <div className="bg-card ring-foreground/10 rounded-2xl p-5 ring-1 sm:p-6">
+            <TextLine size="base" className="w-3/4" />
+            <div className="mt-5 space-y-2">
+              {[0, 1, 2].map((option) => (
+                <Skeleton key={option} className="h-12 w-full rounded-xl" />
+              ))}
+            </div>
+            <TextLine size="sm" className="mt-4 w-1/2" />
+          </div>
+        </div>
       </div>
 
-      <div className="bg-card ring-foreground/10 grid overflow-hidden rounded-2xl ring-1 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="space-y-6 p-6 sm:p-8">
-          <div className="flex items-center gap-3">
-            <Skeleton className="size-9 shrink-0 rounded-lg" />
-            <TextLine size="sm" className="w-28" />
-          </div>
-          <TextLine size="h2" className="w-3/4 max-w-xl" />
-          <div className="max-w-prose">
-            {[0, 1, 2, 3].map((line) => (
-              <TextLine
-                key={line}
-                size="base"
-                className={line === 3 ? "w-1/2" : "w-full"}
+      <div className="mt-16 sm:mt-20 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-x-12">
+        <TextLine size="title" className="mb-5 w-40" />
+        <div className="min-w-0">
+          <div className="-mx-4 flex gap-2.5 overflow-hidden px-4 py-1 sm:mx-0 sm:gap-3 sm:px-0">
+            {Array.from({ length: 10 }, (_, index) => (
+              <Skeleton
+                key={index}
+                className="aspect-[2/3] w-24 shrink-0 rounded-lg lg:w-auto lg:max-w-32 lg:flex-1 lg:shrink"
               />
             ))}
           </div>
-        </div>
-        <div className="border-border/60 bg-secondary/40 space-y-6 border-t p-6 sm:p-8 lg:border-t-0 lg:border-l">
-          <Skeleton className="hidden h-14 w-16 rounded-lg lg:block" />
-          <Skeleton className="h-9 w-24 rounded-lg" />
-        </div>
-      </div>
-
-      <div className="mt-14 sm:mt-20">
-        <TextLine size="h2" className="mb-2 w-28" />
-        <div className="divide-border/60 border-border/60 divide-y border-y">
-          {[3, 2].map((lines, index) => (
-            <div
-              key={index}
-              className="grid gap-x-10 gap-y-5 py-10 sm:grid-cols-[8rem_minmax(0,1fr)] lg:grid-cols-[9rem_minmax(0,1fr)_16rem]"
-            >
-              <div className="space-y-5">
-                <Skeleton className="hidden h-10 w-12 rounded-lg sm:block" />
-                <div className="flex items-center gap-3">
-                  <Skeleton className="size-9 shrink-0 rounded-lg sm:size-8" />
-                  <TextLine size="sm" className="w-20" />
+          <div className="divide-foreground/10 mt-8 divide-y">
+            {[0, 1].map((note) => (
+              <div
+                key={note}
+                className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3 py-7 first:pt-1 sm:grid-cols-[3.5rem_minmax(0,1fr)] sm:py-8 sm:first:pt-1"
+              >
+                <TextLine size="base" className="w-6" />
+                <div>
+                  <TextLine size="base" className="w-56 max-w-full" />
+                  <TextLine size="base" className="mt-2 w-full max-w-md" />
                 </div>
               </div>
-              <div className="min-w-0">
-                <TextLine size="base" className="w-2/3" />
-                <div className="mt-4 max-w-prose">
-                  {Array.from({ length: lines }, (_, line) => (
-                    <TextLine
-                      key={line}
-                      size="sm"
-                      className={line === lines - 1 ? "w-2/3" : "w-full"}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </LoadingRegion>

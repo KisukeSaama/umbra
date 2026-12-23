@@ -17,8 +17,8 @@ const LINES = {
   xs: { box: "h-4", bar: "h-2.5" },
   sm: { box: "h-5", bar: "h-3" },
   base: { box: "h-6", bar: "h-3.5" },
-  /** A section heading: text-xl, text-2xl from the small breakpoint up. */
-  h2: { box: "h-7 sm:h-8", bar: "h-4.5 sm:h-5" },
+  /** A section heading, on the two sizes of `SectionHeading`. */
+  h2: { box: "h-7 sm:h-9", bar: "h-5 sm:h-6" },
   /** A title or person heading: text-3xl leading-snug, text-4xl from the small breakpoint up. */
   title: { box: "h-10 sm:h-12", bar: "h-6 sm:h-7" },
   /** The serif page title: text-3xl, text-4xl from the small breakpoint up. */
@@ -71,15 +71,28 @@ export function PageHeaderSkeleton() {
 }
 
 /** A section heading with its rail of title cards, gutter and fade included. */
-export function ShelfSkeleton({ count = 6 }: { count?: number }) {
+export function ShelfSkeleton({
+  count = 6,
+  size = "default",
+}: {
+  count?: number;
+  /** Large is the rail of arrivals on the home page. */
+  size?: "default" | "large";
+}) {
   return (
     <div>
-      <TextLine size="h2" className="mb-4 w-40" />
+      <TextLine size="h2" className="mb-5 w-40" />
       <div className="umbra-rail -mx-4 flex gap-4 overflow-hidden px-4 pb-2 sm:mx-0 sm:px-0">
         {Array.from({ length: count }, (_, index) => (
-          <div key={index} className="w-36 shrink-0 sm:w-44">
+          <div
+            key={index}
+            className={cn(
+              "shrink-0",
+              size === "large" ? "w-44 sm:w-56" : "w-36 sm:w-44",
+            )}
+          >
             <Skeleton className="aspect-[2/3] w-full rounded-lg" />
-            <TextLine size="sm" className="mt-2 w-3/4" />
+            <TextLine size="sm" className="mt-2.5 w-3/4" />
             <TextLine size="xs" className="w-1/2" />
           </div>
         ))}
@@ -107,6 +120,35 @@ export function TitleRowSkeleton({
   );
 }
 
+/**
+ * The requests page: its title and the lines of what is on its way. The dark
+ * room of what just arrived is not promised, since most weeks do not have one.
+ */
+export function ActivitySkeleton() {
+  return (
+    <>
+      <TextLine size="title" className="w-64 max-w-full" />
+      <div>
+        <TextLine size="h2" className="mb-2 w-40" />
+        <div className="divide-border/70 divide-y">
+          {[0, 1, 2, 3].map((index) => (
+            <div key={index} className="flex gap-4 py-4 sm:gap-5">
+              <Skeleton className="aspect-[2/3] w-14 shrink-0 rounded-md sm:w-16" />
+              <div className="grid flex-1 gap-x-10 gap-y-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,19rem)] sm:items-center">
+                <TextLine size="base" className="w-1/2" />
+                <div className="space-y-2">
+                  <Skeleton className="h-1 w-full rounded-full" />
+                  <TextLine size="sm" className="w-1/2" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
+
 /** A card with its title and a few lines of content, on the card's own ring. */
 export function CardSkeleton({ lines = 2 }: { lines?: number }) {
   const widths = ["w-full", "w-5/6", "w-2/3"];
@@ -126,34 +168,96 @@ export function CardSkeleton({ lines = 2 }: { lines?: number }) {
   );
 }
 
-/** A person before the provider has answered: the portrait and the name. */
+/** The night header of a person: the portrait and the name. */
 export function PersonSkeleton() {
   return (
-    <div className="flex items-end gap-5">
-      <Skeleton className="aspect-[2/3] w-24 shrink-0 rounded-lg sm:w-32" />
-      <TextLine size="title" className="w-1/3" />
+    <div className="flex items-end gap-5 pt-6 sm:gap-8">
+      <Skeleton className="aspect-[2/3] w-28 shrink-0 rounded-lg sm:w-44" />
+      <Skeleton className="mb-3 h-10 w-1/2 sm:h-16" />
     </div>
   );
 }
 
 /**
- * The member's own requests, as the row of small cards the home page opens on.
+ * The title that leads the discover page, before it is known. The block of
+ * words stands at the foot of the room it will be read in, over its two keys.
  */
-export function RequestsRailSkeleton({ count = 5 }: { count?: number }) {
+export function StageLeadSkeleton({ label }: { label: string }) {
+  return (
+    <LoadingRegion label={label}>
+      <div className="flex min-h-[clamp(18rem,calc(100svh-24.5rem),30rem)] flex-col justify-end lg:min-h-[clamp(25rem,calc(100svh-25rem),36rem)]">
+        <Skeleton className="h-12 w-4/5 max-w-[30rem] lg:h-20" />
+        <TextLine size="base" className="mt-4 w-56" />
+        <div className="mt-4 max-w-[34rem]">
+          <TextLine size="base" className="w-full" />
+          <TextLine size="base" className="w-full" />
+          <TextLine size="base" className="w-2/3" />
+        </div>
+      </div>
+      <div className="mt-5 grid min-h-[6.25rem] grid-cols-2 content-start gap-2 sm:mt-7 sm:flex sm:min-h-12 sm:gap-3">
+        <Skeleton className="h-12 rounded-lg sm:w-[13.5rem]" />
+        <Skeleton className="h-12 rounded-lg sm:w-36" />
+      </div>
+    </LoadingRegion>
+  );
+}
+
+/** The two runs under it. */
+export function StageRunsSkeleton() {
+  return (
+    <div
+      aria-hidden
+      className="umbra-container relative mt-8 grid gap-x-12 gap-y-10 sm:mt-10 lg:grid-cols-2"
+    >
+      {[0, 1].map((run) => (
+        <div key={run} className="min-w-0">
+          <TextLine size="base" className="mb-4 w-44" />
+          <div className="flex gap-4 overflow-hidden pb-2">
+            {[0, 1, 2, 3, 4].map((index) => (
+              <div key={index} className="w-32 shrink-0 sm:w-36">
+                <Skeleton className="aspect-[2/3] w-full rounded-lg" />
+                <TextLine size="sm" className="mt-2.5 w-3/4" />
+                <TextLine size="xs" className="w-1/2" />
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** The week's ranking: posters with room kept for the numeral beside each. */
+export function RankingSkeleton() {
   return (
     <div>
-      <TextLine size="h2" className="mb-4 w-40" />
-      <div className="umbra-rail -mx-4 flex gap-4 overflow-hidden px-4 pb-2 sm:mx-0 sm:px-0">
+      <TextLine size="h2" className="mb-5 w-52" />
+      <div className="flex gap-3 overflow-hidden pb-2 sm:gap-6">
+        {[0, 1, 2, 3, 4, 5].map((index) => (
+          <div key={index} className="shrink-0 pl-14 sm:pl-20">
+            <Skeleton className="aspect-[2/3] w-32 rounded-lg sm:w-40" />
+            <TextLine size="sm" className="mt-2.5 w-3/4" />
+            <TextLine size="xs" className="w-1/2" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Lines of a small poster and a title, under a heading. */
+export function TitleLinesSkeleton({ count = 6 }: { count?: number }) {
+  return (
+    <div>
+      <TextLine size="h2" className="mb-5 w-40" />
+      <div className="divide-border/60 divide-y">
         {Array.from({ length: count }, (_, index) => (
-          <div
-            key={index}
-            className="bg-card ring-foreground/10 flex w-72 shrink-0 items-center gap-3 rounded-xl p-2.5 pr-4 ring-1 ring-inset"
-          >
+          <div key={index} className="flex items-center gap-4 py-3">
+            <Skeleton className="h-9 w-12 shrink-0" />
             <Skeleton className="aspect-[2/3] w-12 shrink-0 rounded-md" />
-            <div className="flex-1 space-y-1.5">
-              <TextLine size="sm" className="w-3/4" />
-              <TextLine size="xs" className="w-1/3" />
-              <Skeleton className="h-1 w-full rounded-full" />
+            <div className="flex-1">
+              <TextLine size="sm" className="w-1/2" />
+              <TextLine size="xs" className="w-1/4" />
             </div>
           </div>
         ))}
@@ -163,23 +267,80 @@ export function RequestsRailSkeleton({ count = 5 }: { count?: number }) {
 }
 
 /**
- * A title before the provider has answered: the poster, the heading, the one
- * thing to do and the paragraph, in the frame the title view draws them in. The
- * room the picture takes above them is kept, and the picture itself is not
- * drawn: a grey band the width of the screen promises more than it knows.
+ * The member's own requests, as the home page opens on them: what landed in its
+ * lit card, then what is on its way in the open.
+ */
+export function RequestsRailSkeleton({ count = 4 }: { count?: number }) {
+  return (
+    <div>
+      <TextLine size="h2" className="mb-5 w-40" />
+      <div className="umbra-rail -mx-4 flex gap-4 overflow-hidden px-4 pb-2 sm:mx-0 sm:px-0">
+        <div className="ring-foreground/10 flex w-76 shrink-0 items-center gap-4 rounded-2xl p-3 pr-5 ring-1 ring-inset sm:w-84">
+          <Skeleton className="aspect-[2/3] w-20 shrink-0 rounded-lg" />
+          <div className="flex-1 space-y-2">
+            <TextLine size="base" className="w-3/4" />
+            <TextLine size="sm" className="w-1/2" />
+          </div>
+        </div>
+        {Array.from({ length: count }, (_, index) => (
+          <div
+            key={index}
+            className="flex w-60 shrink-0 items-center gap-3.5 px-2"
+          >
+            <Skeleton className="aspect-[2/3] w-14 shrink-0 rounded-md" />
+            <div className="flex-1">
+              <TextLine size="sm" className="w-3/4" />
+              <TextLine size="xs" className="mb-2.5 w-1/3" />
+              <Skeleton className="h-1 w-full rounded-full" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The week on the home page: seven columns on a desk, an agenda on a phone. */
+export function WeekSkeleton() {
+  return (
+    <div>
+      <TextLine size="h2" className="mb-5 w-64" />
+      <div className="umbra-hairline lg:grid lg:grid-cols-7 lg:border-t">
+        {Array.from({ length: 7 }, (_, index) => (
+          <div
+            key={index}
+            className={cn(
+              "umbra-hairline gap-5 border-t py-5 lg:block lg:min-h-64 lg:border-t-0 lg:pt-4 lg:pb-2",
+              index > 2 ? "hidden" : "flex",
+              index > 0 && "lg:border-l lg:pl-4",
+            )}
+          >
+            <div className="w-20 shrink-0 lg:mb-5">
+              <TextLine size="sm" className="w-10" />
+              <Skeleton className="mt-1 h-9 w-11 lg:h-11" />
+            </div>
+            <Skeleton className="aspect-[2/3] w-14 rounded-md lg:w-24 xl:w-28 lg:rounded-lg" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * A title before the provider has answered: the poster where the screen is wide
+ * enough to have one, the name, the one thing to do and the story, at the foot
+ * of the night room as the title view draws them.
  */
 export function TitleSkeleton() {
   return (
-    <div className="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-4 gap-y-5 pt-20 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-x-8 sm:pt-28 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-x-10">
-      <Skeleton className="aspect-[2/3] w-full rounded-lg sm:row-span-2" />
-      <div className="min-w-0 self-end">
-        <TextLine size="sm" className="w-24" />
-        <TextLine size="title" className="w-2/3 max-w-md" />
-      </div>
-      <div className="col-span-2 min-w-0 space-y-4 sm:col-span-1 sm:col-start-2">
-        <TextLine size="sm" className="w-48" />
-        <Skeleton className="h-10 w-full rounded-lg sm:w-44" />
-        <div className="max-w-prose">
+    <div className="flex items-end gap-12">
+      <Skeleton className="hidden aspect-[2/3] w-60 shrink-0 rounded-lg lg:block" />
+      <div className="min-w-0 flex-1">
+        <Skeleton className="h-12 w-3/4 max-w-xl lg:h-20" />
+        <TextLine size="base" className="mt-4 w-56" />
+        <Skeleton className="mt-6 h-12 w-full rounded-lg sm:w-56" />
+        <div className="mt-6 max-w-[62ch]">
           <TextLine size="base" className="w-full" />
           <TextLine size="base" className="w-full" />
           <TextLine size="base" className="w-3/4" />

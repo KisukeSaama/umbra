@@ -1,6 +1,8 @@
 import Image from "next/image";
 
-import { HandHeartIcon } from "@/components/icons";
+import { ExternalLinkIcon, HandHeartIcon } from "@/components/icons";
+import { buttonVariants } from "@/components/ui/button";
+import type { EmbedRatio } from "@/lib/announcements";
 import type {
   AnnouncementImage,
   AnnouncementView,
@@ -50,6 +52,79 @@ export function linkLabel(announcement: AnnouncementView, t: Translator) {
   return announcement.category === "funding"
     ? t("news.funding.cta")
     : t("news.openLink");
+}
+
+/** The way out of a note, as a button: the one thing it asks of its reader. */
+export function NoteLink({
+  announcement,
+  t,
+  variant = "default",
+  className,
+}: {
+  announcement: AnnouncementView;
+  t: Translator;
+  variant?: "default" | "ink" | "outline";
+  className?: string;
+}) {
+  if (!announcement.link) return null;
+  return (
+    <a
+      href={announcement.link.url}
+      target="_blank"
+      rel="noreferrer noopener"
+      className={cn(
+        buttonVariants({ variant, size: "lg" }),
+        "max-w-full pointer-coarse:h-11",
+        className,
+      )}
+    >
+      <span className="truncate">{linkLabel(announcement, t)}</span>
+      <ExternalLinkIcon data-icon="inline-end" />
+    </a>
+  );
+}
+
+const EMBED_RATIO_CLASSES: Record<EmbedRatio, string> = {
+  wide: "aspect-video",
+  square: "aspect-square max-w-xl",
+  tall: "aspect-[3/4] max-w-xl",
+};
+
+/**
+ * The page a note sets inside itself (ADR 0018).
+ *
+ * Sandboxed, so it can run and open a window of its own but never navigate
+ * this one, and sent no referrer, so its host does not learn which note it sat
+ * in. Loaded lazily: an older note far down the page costs nothing until it is
+ * scrolled to.
+ */
+export function NoteEmbed({
+  announcement,
+  t,
+}: {
+  announcement: AnnouncementView;
+  t: Translator;
+}) {
+  if (!announcement.embed) return null;
+  return (
+    <div
+      className={cn(
+        "bg-muted ring-foreground/10 w-full max-w-3xl overflow-hidden rounded-xl ring-1",
+        EMBED_RATIO_CLASSES[announcement.embed.ratio],
+      )}
+    >
+      <iframe
+        src={announcement.embed.url}
+        title={announcement.embed.title ?? t("news.embed")}
+        className="size-full border-0"
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms allow-presentation"
+        allow="fullscreen; picture-in-picture; encrypted-media"
+        allowFullScreen
+      />
+    </div>
+  );
 }
 
 /**

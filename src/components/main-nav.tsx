@@ -55,7 +55,7 @@ export function MainNav({
             href={link.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "focus-visible:ring-ring/50 relative flex items-center rounded-md px-3 text-sm whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-inset",
+              "focus-visible:ring-ring/50 relative flex items-center rounded-md px-2.5 text-sm whitespace-nowrap xl:px-3 transition-colors outline-none focus-visible:ring-3 focus-visible:ring-inset",
               active
                 ? "text-foreground font-medium"
                 : "text-muted-foreground hover:text-foreground",
@@ -64,7 +64,7 @@ export function MainNav({
             {t(link.key)}
             {link.href === "/news" && unread ? <NewsDot /> : null}
             {active ? (
-              <span className="bg-primary absolute inset-x-3 -bottom-px h-0.5 rounded-full" />
+              <span className="bg-primary absolute inset-x-2.5 -bottom-px xl:inset-x-3 h-0.5 rounded-full" />
             ) : null}
           </Link>
         );

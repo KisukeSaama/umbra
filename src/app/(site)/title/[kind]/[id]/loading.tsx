@@ -14,15 +14,23 @@ export default async function TitleLoading() {
   const t = await getTranslator();
 
   return (
-    <div className="umbra-container space-y-6 py-6 sm:py-8">
-      <BackLink fallback="/discover" />
-      <LoadingRegion
-        label={t("common.loading")}
-        className="space-y-10 sm:space-y-12"
-      >
-        <TitleSkeleton />
+    <>
+      <div className="dark umbra-night">
+        <div className="umbra-container flex min-h-[34rem] flex-col justify-between gap-10 pt-5 pb-10 sm:pt-7 sm:pb-14 lg:min-h-[min(48rem,calc(100svh-7rem))]">
+          <div>
+            <BackLink
+              fallback="/discover"
+              className="ml-0 pointer-coarse:h-11"
+            />
+          </div>
+          <LoadingRegion label={t("common.loading")}>
+            <TitleSkeleton />
+          </LoadingRegion>
+        </div>
+      </div>
+      <div className="umbra-container py-14 sm:py-20">
         <ShelfSkeleton />
-      </LoadingRegion>
-    </div>
+      </div>
+    </>
   );
 }

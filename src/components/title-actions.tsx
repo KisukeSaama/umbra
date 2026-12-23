@@ -22,6 +22,10 @@ import type { AlternateCut } from "@/lib/domain/cuts";
 import { useLocale, useTranslator } from "@/lib/i18n/client";
 import type { MediaKind } from "@/lib/providers/metadata";
 import { REQUEST_STEPS } from "@/lib/requests";
+import { cn } from "@/lib/utils";
+
+/** The one thing to do: the width of a phone, and a clear size on a desk. */
+const MAIN_KEY = "h-12 w-full px-6 text-base sm:w-auto";
 
 /**
  * What a member can do about a title, and never more than the state allows.
@@ -137,7 +141,7 @@ export function TitleActions({
     const partial = state === "partial";
     return (
       <div className="space-y-3">
-        <p className="flex items-center gap-1.5 text-sm font-medium">
+        <p className="flex items-center gap-2 text-base font-medium">
           {partial ? (
             <CircleHalfIcon />
           ) : (
@@ -147,22 +151,19 @@ export function TitleActions({
         </p>
         {/* It is here, so the thing to do is watch it. Saying that something
             is wrong with it comes second, and quieter. */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           {plex ? (
             <PlexLink
               web={plex.web}
               app={plex.app}
-              className={buttonVariants({
-                size: "lg",
-                className: "w-full sm:w-auto",
-              })}
+              className={cn(buttonVariants({ size: "lg" }), MAIN_KEY)}
             >
               <PlayIcon />
               {t("title.openPlex")}
             </PlexLink>
           ) : null}
           <ReportFlow
-            variant="outline"
+            variant="ghost"
             preset={{ kind, providerId, title, alternateCut }}
           />
         </div>
@@ -173,32 +174,38 @@ export function TitleActions({
   if (state === "requested" && own) {
     const reached = (REQUEST_STEPS as readonly string[]).indexOf(own.status);
     return (
-      <div className="bg-card ring-foreground/10 max-w-md space-y-3 rounded-xl p-4 ring-1">
+      <div className="max-w-md space-y-3">
         <div className="flex items-baseline justify-between gap-3">
-          <p className="text-sm font-medium">{t("title.yourRequest")}</p>
+          <p className="text-base font-medium">{t("title.yourRequest")}</p>
           {reached >= 0 ? (
             <p className="text-muted-foreground text-sm">
               {t(`activity.timeline.${REQUEST_STEPS[reached]}`)}
             </p>
           ) : null}
         </div>
-        <StepBar reached={Math.max(reached, 0)} total={REQUEST_STEPS.length} />
+        {/* Put off, it stands on no step, so none is drawn: only the reason. */}
+        {reached >= 0 ? (
+          <StepBar reached={reached} total={REQUEST_STEPS.length} />
+        ) : null}
         {postponed ? (
-          <p className="text-muted-foreground text-sm">
+          <p className="text-muted-foreground text-base">
             {t("title.postponedForYou")}
           </p>
         ) : null}
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 pt-1">
           <Link
             href="/activity"
-            className={buttonVariants({ variant: "outline", size: "sm" })}
+            className={cn(
+              buttonVariants({ variant: "ink" }),
+              "pointer-coarse:h-11",
+            )}
           >
             {t("nav.activity")}
           </Link>
           {own.status === "requested" ? (
             <Button
               variant="ghost"
-              size="sm"
+              className="pointer-coarse:h-11"
               onClick={() => void cancel()}
               disabled={cancelling}
             >
@@ -218,7 +225,7 @@ export function TitleActions({
       size="lg"
       onClick={() => void ask()}
       disabled={sending}
-      className="w-full sm:w-auto"
+      className={MAIN_KEY}
     >
       {sending ? <SpinnerIcon /> : null}
       {sending
@@ -244,7 +251,7 @@ export function TitleActions({
   if (notes.length === 0) return button;
 
   return (
-    <div className="flex flex-col items-start gap-2">
+    <div className="flex flex-col items-start gap-3">
       {button}
       {notes.map((note) => (
         <p key={note} className="text-muted-foreground max-w-prose text-sm">

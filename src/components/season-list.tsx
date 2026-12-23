@@ -10,6 +10,7 @@ import {
   ClockIcon,
 } from "@/components/icons";
 import { LoadingRegion, TextLine } from "@/components/skeletons";
+import { SectionHeading } from "@/components/section";
 import { Badge } from "@/components/ui/badge";
 import { UpdateAsk } from "@/components/update-ask";
 import { isOnServer, type Availability } from "@/lib/domain/availability";
@@ -113,19 +114,29 @@ export function SeasonList({
 
   if (seasons.length === 0) return null;
 
-  return (
-    <section className="space-y-3">
-      <h2 className="text-lg font-semibold tracking-tight">
-        {t("season.heading")}
-      </h2>
+  // A season just answered counts as whole here as it does on its own line.
+  const listedInAll = seasons.reduce((sum, one) => sum + one.episodeCount, 0);
+  const held = seasons.reduce(
+    (sum, one) =>
+      sum +
+      (isSettled(settled, one.seasonNumber) ? one.episodeCount : one.onServer),
+    0,
+  );
 
-      <ul className="divide-border/60 border-border/60 divide-y rounded-xl border">
-        {seasons.map((season, index) => {
+  return (
+    <section className="grid gap-x-12 gap-y-5 lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <div>
+        <SectionHeading title={t("season.heading")} className="mb-1" />
+        <p className="text-muted-foreground text-base">
+          {held > 0 && held < listedInAll
+            ? t("season.partial", { count: held, total: listedInAll })
+            : t("season.episodes", { count: listedInAll })}
+        </p>
+      </div>
+
+      <ul className="divide-border/60 border-border/60 divide-y border-y">
+        {seasons.map((season) => {
           const expanded = open === season.seasonNumber;
-          // The row fills a corner of the list, so its hover has to take the
-          // same curve or it paints a square over it.
-          const first = index === 0;
-          const last = index === seasons.length - 1;
           const listed = episodes[season.seasonNumber];
           const released = isSeasonReleased(season);
           const complete =
@@ -153,12 +164,10 @@ export function SeasonList({
                 onClick={() => void toggle(season.seasonNumber)}
                 aria-expanded={expanded}
                 className={cn(
-                  "focus-visible:ring-ring/50 flex w-full items-center gap-3 px-3 py-3 text-left transition-colors outline-none focus-visible:ring-3",
+                  "focus-visible:ring-ring/50 flex w-full items-center gap-4 px-2 py-4 text-left sm:px-3 transition-colors outline-none focus-visible:ring-3",
                   expanded
                     ? "hover:bg-[color-mix(in_oklab,var(--muted)_40%,var(--umbra-surface,var(--background)))]"
                     : "hover:bg-muted/40",
-                  first && "rounded-t-xl",
-                  last && !expanded && "rounded-b-xl",
                   // Kept in sight while its own episodes scroll under it: a
                   // list of twenty lines otherwise loses the season it belongs
                   // to on the first swipe.
@@ -173,7 +182,7 @@ export function SeasonList({
                 )}
 
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-medium">
+                  <span className="block text-base font-medium">
                     {t("season.number", { number: season.seasonNumber })}
                   </span>
                   {season.episodeCount > 0 ? (
@@ -191,7 +200,7 @@ export function SeasonList({
               </button>
 
               {expanded ? (
-                <div className="space-y-3 px-3 pb-3">
+                <div className="space-y-4 px-2 pb-5 sm:pr-3 sm:pl-11">
                   {loading === season.seasonNumber ? (
                     <EpisodeRowsSkeleton
                       count={season.episodeCount}
@@ -267,7 +276,7 @@ function EpisodeRow({ episode }: { episode: EpisodeState }) {
   const upcoming = !episode.onServer && isUnaired(episode.airDate);
 
   return (
-    <li className="flex items-center gap-3 py-2 text-sm">
+    <li className="flex items-center gap-3 py-2.5 text-sm">
       <span className="text-muted-foreground w-8 shrink-0 text-xs tabular-nums">
         {number}
       </span>
@@ -354,7 +363,7 @@ function EpisodeRowsSkeleton({
   return (
     <LoadingRegion label={label} className="divide-border/40 divide-y">
       {Array.from({ length: Math.min(count || 4, 10) }, (_, index) => (
-        <div key={index} className="flex items-center gap-3 py-2">
+        <div key={index} className="flex items-center gap-3 py-2.5">
           <TextLine size="xs" className="w-8 shrink-0" />
           <TextLine size="sm" className={widths[index % widths.length]} />
           <TextLine size="xs" className="ml-auto w-4 shrink-0 sm:w-20" />

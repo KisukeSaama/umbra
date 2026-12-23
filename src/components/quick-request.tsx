@@ -5,7 +5,8 @@ import { toast } from "sonner";
 
 import { request, requestError } from "@/components/client-api";
 import { PlusIcon, SpinnerIcon } from "@/components/icons";
-import { StatePill } from "@/components/state-pill";
+import { StateMark, StatePill } from "@/components/state-pill";
+import { Button } from "@/components/ui/button";
 import { useLocale, useTranslator } from "@/lib/i18n/client";
 import type { MediaKind } from "@/lib/providers/metadata";
 
@@ -29,10 +30,13 @@ export function QuickRequest({
   kind,
   providerId,
   title,
+  inRow = false,
 }: {
   kind: MediaKind;
   providerId: string;
   title: string;
+  /** At the end of a line of text rather than on a poster. */
+  inRow?: boolean;
 }) {
   const t = useTranslator();
   const locale = useLocale();
@@ -92,25 +96,48 @@ export function QuickRequest({
     }
   }
 
+  const glyph =
+    state === "sending" ? (
+      <SpinnerIcon className="size-3" />
+    ) : (
+      <PlusIcon className="size-3" aria-hidden />
+    );
+
+  if (inRow) {
+    if (state === "requested")
+      return <StateMark availability="requested" t={t} />;
+    return (
+      <Button
+        variant="outline"
+        size="sm"
+        disabled={state === "sending"}
+        aria-label={`${t("status.request")} : ${title}`}
+        onClick={() => void ask()}
+        className="pointer-coarse:h-11"
+      >
+        {glyph}
+        {t("status.request")}
+      </Button>
+    );
+  }
+
   return (
-    // The poster's own frame, laid over the card, so the button sits at the
-    // foot of the picture without being inside the link.
+    // The poster's own frame, laid over the card, so the button sits on the
+    // picture without being inside the link.
     <div className="pointer-events-none absolute inset-x-0 top-0 aspect-[2/3]">
       {state === "requested" ? (
         <StatePill availability="requested" t={t} />
       ) : (
+        // A finger is given the corner around the key as well: 44px to land on
+        // for a key that hides less of the picture.
         <button
           type="button"
           disabled={state === "sending"}
           aria-label={`${t("status.request")} : ${title}`}
           onClick={() => void ask()}
-          className="focus-visible:ring-ring/50 pointer-events-auto absolute bottom-1.5 left-1.5 flex h-7 items-center gap-1 rounded-md bg-[oklch(0.95_0.008_85)] px-2 text-xs font-medium text-[oklch(0.24_0.012_265)] transition-colors outline-none hover:bg-[oklch(0.99_0.004_85)] focus-visible:ring-3 active:translate-y-px pointer-coarse:h-9 pointer-coarse:px-2.5"
+          className="focus-visible:ring-ring/50 pointer-events-auto absolute top-1.5 left-1.5 flex h-8 items-center gap-1 rounded-md bg-[oklch(0.95_0.008_85)] px-2.5 text-xs font-semibold text-[oklch(0.24_0.012_265)] ring-1 ring-[oklch(0.24_0.012_265/0.12)] transition-colors outline-none before:absolute before:-inset-1.5 hover:bg-[oklch(0.99_0.004_85)] focus-visible:ring-3 active:translate-y-px"
         >
-          {state === "sending" ? (
-            <SpinnerIcon className="size-3" />
-          ) : (
-            <PlusIcon className="size-3" aria-hidden />
-          )}
+          {glyph}
           {t("status.request")}
         </button>
       )}

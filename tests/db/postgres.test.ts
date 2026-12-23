@@ -1995,3 +1995,186 @@ describe.skipIf(!hasDatabase)("the featured note and the news dot", () => {
     expect(await announcements.hasUnreadNews(reader.id)).toBe(true);
   });
 });
+
+/**
+ * The journal is paged by month over a feed ordered by note, so the slice each
+ * page reads is worked out from counts: off by one, and a month would show
+ * somebody else's notes or none.
+ */
+describe.skipIf(!hasDatabase)("the journal", () => {
+  beforeEach(emptyDatabase);
+
+  const now = new Date(2026, 11, 23, 12);
+  let journal: typeof import("@/lib/domain/journal");
+  beforeAll(async () => {
+    journal = await import("@/lib/domain/journal");
+  });
+
+  async function member(username = "Alexandre") {
+    const [account] = await db()
+      .insert(schema.accounts)
+      .values({ plexAccountId: `test:${username}`, username })
+      .returning();
+    return account.id;
+  }
+
+  async function note(
+    title: string,
+    publishedAt: Date,
+    values: Partial<typeof schema.announcements.$inferInsert> = {},
+  ) {
+    const [row] = await db()
+      .insert(schema.announcements)
+      .values({
+        title,
+        content: "Text",
+        published: true,
+        publishedAt,
+        ...values,
+      })
+      .returning();
+    return row.id;
+  }
+
+  async function arrived(
+    ratingKey: string,
+    addedAt: Date,
+    values: Partial<typeof schema.libraryItems.$inferInsert> = {},
+  ) {
+    await db()
+      .insert(schema.libraryItems)
+      .values({
+        ratingKey,
+        kind: "movie",
+        title: ratingKey,
+        tmdbId: ratingKey,
+        posterPath: `/${ratingKey}.jpg`,
+        addedAt,
+        ...values,
+      });
+  }
+
+  it("files every note under its month, across pages, without the front one", async () => {
+    const id = await member();
+    const front = await note("front", new Date(2026, 11, 22));
+    await note("dec", new Date(2026, 11, 1, 0, 5));
+    await note("nov late", new Date(2026, 10, 30, 23, 55));
+    await note("nov early", new Date(2026, 10, 2));
+    await note("sep", new Date(2026, 8, 9));
+    await note("aug", new Date(2026, 7, 9));
+    await note("draft", new Date(2026, 6, 9), { published: false });
+
+    const read = async (page: number) => {
+      const { months, page: at } = await journal.journal(id, page, front, now);
+      return {
+        count: at.pageCount,
+        months: months.map((month) => [
+          month.key,
+          month.notes.map((entry) => entry.title),
+        ]),
+      };
+    };
+    expect(await read(1)).toEqual({
+      count: 2,
+      months: [
+        ["2026-12", ["dec"]],
+        ["2026-11", ["nov late", "nov early"]],
+        ["2026-09", ["sep"]],
+      ],
+    });
+    expect((await read(2)).months).toEqual([["2026-08", ["aug"]]]);
+  });
+
+  it("lets only the last two months stand on their arrivals", async () => {
+    const id = await member();
+    await arrived("1", new Date(2026, 11, 20));
+    await arrived("2", new Date(2026, 10, 20));
+    await arrived("3", new Date(2026, 9, 20));
+
+    const { months } = await journal.journal(id, 1, undefined, now);
+    expect(months.map((month) => month.key)).toEqual(["2026-12", "2026-11"]);
+    // November began before the rows behind its count were all kept.
+    expect(months[0].arrivals).toBe(0);
+    expect(months[1].arrivals).toBeNull();
+  });
+
+  it("hangs one openable poster per title, newest first", async () => {
+    const id = await member();
+    await arrived("1", new Date(2026, 11, 2));
+    await arrived("2", new Date(2026, 11, 3), { kind: "show" });
+    await arrived("2bis", new Date(2026, 11, 4), { kind: "show", tmdbId: "2" });
+    await arrived("episode", new Date(2026, 11, 5), { kind: "episode" });
+    await arrived("bare", new Date(2026, 11, 5), { posterPath: null });
+    await arrived("unmatched", new Date(2026, 11, 5), { tmdbId: null });
+
+    const { months } = await journal.journal(id, 1, undefined, now);
+    expect(
+      months[0].titles.map(({ kind, providerId }) => [kind, providerId]),
+    ).toEqual([
+      ["tv", "2"],
+      ["movie", "1"],
+    ]);
+  });
+
+  it("offers the newest recent fundraiser, unless it leads the page", async () => {
+    const id = await member();
+    const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000);
+    const funding = { category: "funding" as const };
+    await note("old", daysAgo(60), funding);
+    expect(await journal.currentFundraiser(id)).toBeNull();
+
+    const recent = await note("recent", daysAgo(10), funding);
+    await note("newer", daysAgo(1));
+    expect((await journal.currentFundraiser(id))?.id).toBe(recent);
+    expect(await journal.currentFundraiser(id, recent)).toBeNull();
+  });
+
+  it("counts a member's own share and nobody else's", async () => {
+    const id = await member();
+    const other = await member("Alexandre 2");
+    const add = async (
+      providerId: string,
+      status: "available" | "requested",
+      followers: string[],
+    ) => {
+      const [title] = await db()
+        .insert(schema.media)
+        .values({ providerId, mediaType: "movie", title: providerId })
+        .returning();
+      const [ask] = await db()
+        .insert(schema.mediaRequests)
+        .values({ mediaId: title.id, status })
+        .returning();
+      await db()
+        .insert(schema.requestFollowers)
+        .values(
+          followers.map((accountId) => ({ requestId: ask.id, accountId })),
+        );
+    };
+    await add("1", "available", [id, other]);
+    await add("2", "requested", [id]);
+    await add("3", "available", [other]);
+
+    const about = await note("question", new Date());
+    const [question] = await db()
+      .insert(schema.polls)
+      .values({ announcementId: about, question: "?", active: true })
+      .returning();
+    const [option] = await db()
+      .insert(schema.pollOptions)
+      .values({ pollId: question.id, label: "a", position: 0 })
+      .returning();
+    await db()
+      .insert(schema.votes)
+      .values({ pollId: question.id, optionId: option.id, accountId: other });
+
+    expect(await journal.memberShare(id)).toMatchObject({
+      titles: 1,
+      votes: 0,
+    });
+    expect(await journal.memberShare(other)).toMatchObject({
+      titles: 2,
+      votes: 1,
+    });
+  });
+});

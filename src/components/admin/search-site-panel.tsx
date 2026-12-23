@@ -4,11 +4,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { ActionButton } from "@/components/admin/action-button";
+import { RowActions } from "@/components/admin/row-actions";
 import { request, requestError } from "@/components/client-api";
-import { TrashIcon } from "@/components/icons";
+import { PlusIcon, TrashIcon } from "@/components/icons";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -72,96 +72,97 @@ const EMPTY: Draft = {
 export function SearchSitePanel({ sites }: { sites: SearchSiteView[] }) {
   const t = useTranslator();
   const [editing, setEditing] = useState<string | null>(null);
+  // Written down once and then left alone: the form waits to be asked for,
+  // except when there is nothing else on the page.
+  const [adding, setAdding] = useState(sites.length === 0);
 
   return (
     <>
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("admin.searchSites.new")}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-muted-foreground mb-4 text-sm">
-            {t("admin.searchSites.intro")}
-          </p>
-          <SiteForm />
-        </CardContent>
-      </Card>
+      {sites.length > 0 ? (
+        <ul className="divide-border/70 border-border/70 divide-y border-y">
+          {sites.map((site) => (
+            <li
+              key={site.id}
+              className="py-3 transition-opacity data-leaving:opacity-40"
+            >
+              <div className="flex items-center gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="flex items-center gap-2 text-base font-medium">
+                    <span className="truncate">{site.name}</span>
+                    {site.enabled ? null : (
+                      <Badge variant="outline">
+                        {t("admin.searchSites.disabled")}
+                      </Badge>
+                    )}
+                  </p>
+                  <p className="text-muted-foreground truncate text-sm">
+                    {buildSearchUrl(site, SAMPLE) ?? site.url}
+                  </p>
+                </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("admin.searchSites.title")}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {sites.length === 0 ? (
-            <p className="text-muted-foreground text-sm">
-              {t("admin.searchSites.none")}
-            </p>
-          ) : (
-            <ul className="divide-border/60 -my-3 divide-y">
-              {sites.map((site) => (
-                <li key={site.id} className="space-y-3 py-3">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">
-                        {site.name}
-                        {site.enabled ? null : (
-                          <span className="text-muted-foreground font-normal">
-                            {" · "}
-                            {t("admin.searchSites.disabled")}
-                          </span>
-                        )}
-                      </p>
-                      <p className="text-muted-foreground truncate text-xs">
-                        {buildSearchUrl(site, SAMPLE) ?? site.url}
-                      </p>
-                    </div>
-
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() =>
-                        setEditing(editing === site.id ? null : site.id)
-                      }
-                    >
-                      {editing === site.id
-                        ? t("common.cancel")
-                        : t("admin.searchSites.edit")}
-                    </Button>
-
-                    <ActionButton
-                      url={`/api/admin/search-sites/${site.id}`}
-                      body={{ enabled: !site.enabled }}
-                      size="sm"
-                      variant="secondary"
-                    >
-                      {site.enabled
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="pointer-coarse:h-11"
+                  onClick={() =>
+                    setEditing(editing === site.id ? null : site.id)
+                  }
+                >
+                  {editing === site.id
+                    ? t("common.cancel")
+                    : t("admin.searchSites.edit")}
+                </Button>
+                <RowActions
+                  title={site.name}
+                  menu={[
+                    {
+                      label: site.enabled
                         ? t("admin.searchSites.disable")
-                        : t("admin.searchSites.enable")}
-                    </ActionButton>
-
-                    <ActionButton
-                      url={`/api/admin/search-sites/${site.id}`}
-                      method="DELETE"
-                      size="sm"
-                      variant="ghost"
-                      confirmMessage={t("admin.searchSites.deleteConfirm", {
+                        : t("admin.searchSites.enable"),
+                      url: `/api/admin/search-sites/${site.id}`,
+                      body: { enabled: !site.enabled },
+                    },
+                    {
+                      label: t("common.delete"),
+                      url: `/api/admin/search-sites/${site.id}`,
+                      method: "DELETE",
+                      confirm: t("admin.searchSites.deleteConfirm", {
                         name: site.name,
-                      })}
-                    >
-                      <TrashIcon />
-                      {t("common.delete")}
-                    </ActionButton>
-                  </div>
+                      }),
+                    },
+                  ]}
+                />
+              </div>
 
-                  {editing === site.id ? (
-                    <SiteForm site={site} onDone={() => setEditing(null)} />
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
+              {editing === site.id ? (
+                <div className="bg-card ring-foreground/10 mt-4 mb-2 rounded-xl p-4 ring-1 sm:p-6">
+                  <SiteForm site={site} onDone={() => setEditing(null)} />
+                </div>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      {adding ? (
+        <section
+          aria-label={t("admin.searchSites.new")}
+          className="bg-card ring-foreground/10 rounded-xl p-4 ring-1 sm:p-6"
+        >
+          <SiteForm
+            onDone={sites.length > 0 ? () => setAdding(false) : undefined}
+          />
+        </section>
+      ) : (
+        <Button
+          variant="secondary"
+          className="pointer-coarse:h-11"
+          onClick={() => setAdding(true)}
+        >
+          <PlusIcon />
+          {t("admin.searchSites.new")}
+        </Button>
+      )}
     </>
   );
 }
@@ -221,8 +222,8 @@ function SiteForm({
   const id = (field: string) => `search-site-${site?.id ?? "new"}-${field}`;
 
   return (
-    <div className="space-y-4">
-      <div className="grid gap-2 sm:grid-cols-[1fr_8rem]">
+    <div className="max-w-3xl space-y-5">
+      <div className="grid gap-4 sm:grid-cols-[1fr_8rem]">
         <div className="space-y-1.5">
           <Label htmlFor={id("name")}>{t("admin.searchSites.name")}</Label>
           <Input

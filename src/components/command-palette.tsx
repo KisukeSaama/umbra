@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
@@ -8,20 +9,24 @@ import { request, requestError } from "@/components/client-api";
 import {
   CheckIcon,
   CircleHalfIcon,
+  CloseIcon,
+  CompassIcon,
   SearchIcon,
   SpinnerIcon,
 } from "@/components/icons";
 import { Poster } from "@/components/poster";
+import { LoadingRegion, TextLine } from "@/components/skeletons";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { CatalogResult } from "@/lib/domain/catalog";
 import { useLocale, useTranslator } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
@@ -82,6 +87,9 @@ function usePalette(): PaletteState {
   );
 }
 
+/** A result, and whether the member already waits for it. */
+type SearchResult = CatalogResult & { mine?: boolean };
+
 /** Beyond this the list stops being a list you read and becomes one you scroll. */
 const MAX_RESULTS = 12;
 
@@ -107,7 +115,7 @@ export function CommandPalette() {
   const router = useRouter();
   const palette = usePalette();
 
-  const [results, setResults] = useState<CatalogResult[] | null>(null);
+  const [results, setResults] = useState<SearchResult[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
   const [sent, setSent] = useState<Record<string, boolean>>({});
@@ -138,7 +146,7 @@ export function CommandPalette() {
     const timer = setTimeout(async () => {
       setLoading(true);
       try {
-        const body = await request<{ results: CatalogResult[] }>(
+        const body = await request<{ results: SearchResult[] }>(
           `/api/search?q=${encodeURIComponent(trimmed)}`,
         );
         if (current !== requestId.current) return;
@@ -210,21 +218,15 @@ export function CommandPalette() {
 
   return (
     <Dialog open={palette.open} onOpenChange={setOpen}>
-      {/* Loupe and word, at every width: the icon alone was a guess for the
-          people who do not live on the web, and the word costs one header
-          slot. */}
+      {/* A field, loupe and word, at every width: it is what members reach for
+          most, and the one thing in the header drawn as an object. On a phone
+          it takes whatever the row has left. */}
       <DialogTrigger
-        // Shaped like the field it opens where the row has the room for it.
-        render={
-          <Button
-            variant="ghost"
-            className="gap-1.5 px-2.5 xl:w-52 xl:justify-start"
-          />
-        }
+        className="border-border bg-card text-muted-foreground hover:border-foreground/25 hover:text-foreground focus-visible:ring-ring/50 dark:bg-foreground/5 flex h-10 min-w-11 flex-1 items-center gap-2 rounded-full border px-3 sm:px-3.5 text-left text-sm transition-colors outline-none focus-visible:ring-3 sm:max-w-44 xl:max-w-64"
         title={t("home.searchHint")}
       >
-        <SearchIcon />
-        {t("common.search")}
+        <SearchIcon className="text-foreground" />
+        <span className="truncate">{t("common.search")}</span>
       </DialogTrigger>
 
       {/* Hung from the top rather than centred, at every width. On a phone the
@@ -232,18 +234,25 @@ export function CommandPalette() {
           centred panel is pushed about under it; on a desk a centred panel
           re-centres every time the list under the field grows or shrinks,
           so the field the eye is on jumps with each keystroke. Anchored, the
-          panel grows downwards and the field stays put. */}
-      <DialogContent className="top-[max(1rem,env(safe-area-inset-top))] translate-y-0 sm:top-[12vh] sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>{t("common.search")}</DialogTitle>
-          {/* Read aloud with the dialog; on screen the title is enough. */}
-          <DialogDescription className="sr-only">
-            {t("search.subtitle")}
-          </DialogDescription>
-        </DialogHeader>
+          panel grows downwards and the field stays put.
 
-        <div className="border-border/70 focus-within:border-primary/50 flex items-center gap-2 rounded-lg border px-3 transition-colors">
-          <SearchIcon className="text-muted-foreground size-5" />
+          The field is the head of the panel, edge to edge: a title saying
+          "search" over a field that says it too was one line too many. */}
+      <DialogContent
+        showCloseButton={false}
+        className="top-[max(0.75rem,env(safe-area-inset-top))] max-w-[calc(100%-1.5rem)] translate-y-0 rounded-2xl sm:top-[12vh] sm:max-w-2xl [&>[data-slot=dialog-body]]:gap-0 [&>[data-slot=dialog-body]]:overflow-hidden [&>[data-slot=dialog-body]]:p-0"
+      >
+        <DialogTitle className="sr-only">{t("common.search")}</DialogTitle>
+        <DialogDescription className="sr-only">
+          {t("search.subtitle")}
+        </DialogDescription>
+
+        <div className="border-border/70 flex items-center gap-3 border-b pr-2 pl-4 sm:pr-3 sm:pl-6">
+          {loading ? (
+            <SpinnerIcon className="text-muted-foreground size-5" />
+          ) : (
+            <SearchIcon className="text-muted-foreground size-5" />
+          )}
           <Input
             autoFocus
             autoComplete="off"
@@ -255,15 +264,26 @@ export function CommandPalette() {
             value={palette.query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={onFieldKeyDown}
-            placeholder={t("home.searchPlaceholder")}
+            placeholder={t("search.placeholder")}
             aria-label={t("common.search")}
             role="combobox"
             aria-expanded={visible.length > 0}
             aria-controls="umbra-search-results"
             aria-activedescendant={active < 0 ? undefined : optionId(active)}
-            className="h-11 border-0 bg-transparent px-0 text-base shadow-none focus-visible:ring-0 dark:bg-transparent"
+            className="h-15 border-0 bg-transparent px-0 text-base text-ellipsis shadow-none focus-visible:ring-0 sm:h-17 md:text-lg pointer-coarse:h-15 dark:bg-transparent"
           />
-          {loading ? <SpinnerIcon className="text-muted-foreground" /> : null}
+          <DialogClose
+            render={
+              <Button
+                variant="ghost"
+                size="icon"
+                className="hover:bg-foreground/6 bg-transparent inset-ring-0 pointer-coarse:size-11"
+              />
+            }
+          >
+            <CloseIcon />
+            <span className="sr-only">{t("common.close")}</span>
+          </DialogClose>
         </div>
 
         {/* What the field cannot show: how many answers came back. Announced
@@ -275,30 +295,56 @@ export function CommandPalette() {
             : t("search.resultsCount", { count: visible.length })}
         </p>
 
-        {tooShort || results === null ? (
-          <div className="space-y-3">
-            {/* Only once a lone letter asks for it. */}
+        {tooShort || (results === null && !loading) ? (
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 p-2 sm:px-3 sm:py-3">
+            {/* A lone letter is told what it lacks; an empty field is offered
+                the other door, for whoever came without a title. */}
             {trimmed.length === 1 ? (
-              <p className="text-muted-foreground text-sm">
+              <p className="text-muted-foreground px-3 py-2.5 text-sm">
                 {t("search.hint")}
               </p>
-            ) : null}
+            ) : (
+              <Link
+                href="/discover"
+                onClick={() => setOpen(false)}
+                className="hover:bg-secondary/70 focus-visible:ring-ring/50 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-3"
+              >
+                <CompassIcon className="size-5" aria-hidden />
+                {t("search.noIdea")}
+              </Link>
+            )}
             <ShortcutHint />
           </div>
+        ) : results === null ? (
+          <LoadingRegion label={t("common.loading")} className="p-2 sm:p-3">
+            {[0, 1, 2].map((index) => (
+              <div key={index} className="flex items-center gap-4 p-2 sm:p-3">
+                <Skeleton className="aspect-[2/3] w-13 rounded-md sm:w-14" />
+                <div className="flex-1">
+                  <TextLine size="base" className="w-1/2" />
+                  <TextLine size="xs" className="w-1/4" />
+                </div>
+              </div>
+            ))}
+          </LoadingRegion>
         ) : results.length === 0 ? (
-          <p className="text-muted-foreground text-sm">
-            {t("search.noResults")}
-          </p>
+          <div className="px-4 py-6 sm:px-6 sm:py-8">
+            <p className="text-base font-medium break-words">
+              {t("search.noResults", { query: trimmed })}
+            </p>
+            <p className="text-muted-foreground mt-1 text-sm">
+              {t("search.noResultsHint")}
+            </p>
+          </div>
         ) : (
           <ul
             id="umbra-search-results"
             role="listbox"
             aria-label={t("section.results")}
-            className="-mx-2 max-h-[26rem] space-y-2 overflow-y-auto"
+            className="max-h-[min(36rem,calc(100dvh-6.5rem))] overflow-y-auto overscroll-contain p-2 sm:max-h-[min(36rem,70vh)] sm:p-3"
           >
             {visible.map((result, index) => {
               const key = `${result.kind}:${result.providerId}`;
-              const availability = result.availability;
               const highlighted = index === active;
 
               return (
@@ -310,65 +356,44 @@ export function CommandPalette() {
                   ref={highlighted ? activeRow : null}
                   onPointerMove={() => setHighlight(index)}
                   className={cn(
-                    "flex items-center gap-3 rounded-lg px-2 py-1",
-                    highlighted && "bg-secondary/60",
+                    "relative flex items-center gap-3 rounded-xl p-2 sm:gap-4 sm:p-3",
+                    highlighted && "pointer-fine:bg-secondary/70",
                   )}
                 >
-                  <div className="w-12 shrink-0">
+                  <div className="w-13 shrink-0 sm:w-14">
                     <Poster
                       src={result.posterUrl}
                       alt={result.title}
-                      sizes="3rem"
+                      sizes="3.5rem"
                       captioned
+                      className="rounded-md"
                     />
                   </div>
 
+                  {/* The whole line opens the title; only the ask stands above
+                      it. */}
                   <button
                     type="button"
                     onClick={() => open(result)}
-                    className="focus-visible:ring-ring/50 min-w-0 flex-1 rounded-md text-left outline-none focus-visible:ring-3"
+                    className="after:focus-visible:ring-ring/50 min-w-0 flex-1 text-left outline-none after:absolute after:inset-0 after:rounded-xl after:focus-visible:ring-3"
                   >
-                    <p className="truncate text-sm font-medium">
+                    <span className="line-clamp-2 text-base leading-snug font-semibold">
                       {result.title}
-                    </p>
-                    <p className="text-muted-foreground text-xs">
+                    </span>
+                    <span className="text-muted-foreground mt-0.5 block text-sm">
                       {result.kind === "movie"
                         ? t("common.movie")
                         : t("common.series")}
                       {result.year ? ` · ${result.year}` : ""}
-                    </p>
+                    </span>
                   </button>
 
-                  {availability === "available" ? (
-                    <span className="text-primary flex shrink-0 items-center gap-1 text-xs">
-                      <CheckIcon />
-                      {t("status.available")}
-                    </span>
-                  ) : availability === "partial" ? (
-                    // Saying "available" here sent members to a page that then
-                    // had to take it back, season by season.
-                    <span className="text-muted-foreground flex shrink-0 items-center gap-1 text-xs">
-                      <CircleHalfIcon />
-                      {t("status.partial")}
-                    </span>
-                  ) : sent[key] ? (
-                    <span className="text-muted-foreground flex shrink-0 items-center gap-1 text-xs">
-                      <CheckIcon />
-                      {t("status.requestSent")}
-                    </span>
-                  ) : (
-                    // Somebody else asking first is no reason to stop offering
-                    // it: the same button joins their request.
-                    <Button
-                      size="sm"
-                      disabled={pending === key}
-                      onClick={() => void ask(result)}
-                    >
-                      {pending === key
-                        ? t("status.requesting")
-                        : t("status.request")}
-                    </Button>
-                  )}
+                  <Answer
+                    result={result}
+                    sent={Boolean(sent[key] || result.mine)}
+                    sending={pending === key}
+                    onAsk={() => void ask(result)}
+                  />
                 </li>
               );
             })}
@@ -376,6 +401,68 @@ export function CommandPalette() {
         )}
       </DialogContent>
     </Dialog>
+  );
+}
+
+/**
+ * The answer to the question the palette is opened with: it is here, it is
+ * partly here, or here is how to ask for it. Always at the end of the line, so
+ * a list of answers is read down one column.
+ */
+function Answer({
+  result,
+  sent,
+  sending,
+  onAsk,
+}: {
+  result: CatalogResult;
+  sent: boolean;
+  sending: boolean;
+  onAsk: () => void;
+}) {
+  const t = useTranslator();
+  const { availability } = result;
+
+  if (availability === "available" || availability === "partial" || sent) {
+    // Saying "available" of a series with holes sent members to a page that
+    // then had to take it back, season by season.
+    const [Icon, label] =
+      availability === "available"
+        ? ([CheckIcon, "status.availableShort"] as const)
+        : availability === "partial"
+          ? ([CircleHalfIcon, "status.partialPill"] as const)
+          : ([CheckIcon, "status.requestedShort"] as const);
+    return (
+      <span className="flex shrink-0 items-center gap-1.5 text-sm font-medium">
+        <Icon
+          className={cn(
+            "size-3.5",
+            availability === "available"
+              ? "text-primary"
+              : "text-muted-foreground",
+          )}
+          aria-hidden
+        />
+        {t(label)}
+      </span>
+    );
+  }
+
+  // Somebody else asking first is no reason to stop offering it: the same
+  // button joins their request, and says that it does.
+  const label = t(
+    availability === "requested" ? "status.requestToo" : "status.request",
+  );
+  return (
+    <Button
+      className="relative z-10 pointer-coarse:h-11"
+      aria-label={`${label} : ${result.title}`}
+      disabled={sending}
+      onClick={onAsk}
+    >
+      {sending ? <SpinnerIcon /> : null}
+      {label}
+    </Button>
   );
 }
 
@@ -396,7 +483,7 @@ function ShortcutHint() {
     () => false,
   );
   return (
-    <p className="text-muted-foreground hidden items-center gap-1.5 text-xs sm:pointer-fine:flex">
+    <p className="text-muted-foreground hidden items-center gap-1.5 px-3 text-xs sm:pointer-fine:flex">
       <kbd>{apple ? "Cmd" : "Ctrl"}</kbd>
       <kbd>K</kbd>
       <span>{t("search.shortcut")}</span>

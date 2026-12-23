@@ -150,7 +150,7 @@ components:
 
 ## 1. Overview
 
-North star: **the messenger's desk**. Warm paper under a lamp, blue-black ink, one
+North star: **the messenger's desk, and the screening room behind it**. Warm paper under a lamp, blue-black ink, one
 ochre, the colour the messenger dog wears in the mark. You come to leave a
 request, see what arrived, pick one of two options, then go watch. The interface
 must be legible and stay out of the way of the posters.
@@ -166,7 +166,8 @@ is coming, and one decision to make. A screen filling with metrics is the screen
 being wrong, not the system.
 
 - Warm tinted neutrals by day, near-black blues at night, the same ochre in both.
-- One serif line per page, one grotesk for everything readable, one mono for codes.
+- The lights go down in one place per screen, where pictures are looked at; the rest is calm paper.
+- The serif for the page and for the film in the dark room, one grotesk for everything readable, one mono for codes.
 - Flat at rest: depth comes from hairlines and tonal planes, not shadows.
 - Compact controls, identical on member and admin screens.
 - Posters carry the visual weight; the chrome stays quiet.
@@ -227,18 +228,20 @@ everything readable, JetBrains Mono (ui-monospace) for codes. The serif is set a
 400 with slight negative tracking, so it reads as a printed line rather than a
 marketing headline.
 
-| Role     | Face, weight, size                                                | Where                                                                                                                  |
-| -------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Display  | Instrument Serif 400, 2.25rem, line-height 1.1, tracking -0.015em | the page h1 only, applied in the base layer; 1.875rem on a phone, up to 4.5rem on the home hero and 3.75rem on a title |
-| Headline | Manrope 600, 1.25rem to 1.5rem, tracking tight                    | section headings, optionally a link with trailing chevron and an aside on the right                                    |
-| Title    | Manrope 600, 1rem, line-height snug                               | card titles, in small cards too                                                                                        |
-| Body     | Manrope 400, 1rem, line-height 1.5                                | interface default, set on the card container. Prose 65 to 75ch; container caps at 90rem                                |
-| Small    | Manrope 400, 0.8125rem                                            | dates, years, counts, key caps and the state on a poster. Never a sentence                                             |
-| Label    | Manrope 500, 0.8125rem, tracking 0.18em, uppercase                | eyebrows above page titles, the wordmark at tracking 0.22em                                                            |
-| Code     | JetBrains Mono 400                                                | job names and identifiers, nothing else                                                                                |
+| Role      | Face, weight, size                                                | Where                                                                                                                                          |
+| --------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Display   | Instrument Serif 400, 2.25rem, line-height 1.1, tracking -0.015em | the h1, applied in the base layer, 2.25rem on a phone and 3rem above; up to 5.5rem on the home hero; and the title of the film in a night room |
+| Headline  | Manrope 600, 1.375rem on a phone, 1.75rem above                   | section headings, optionally a link with trailing chevron and an aside on the right                                                            |
+| Title     | Manrope 600, 1rem, line-height snug                               | card titles, in small cards too                                                                                                                |
+| Body      | Manrope 400, 1rem, line-height 1.5                                | interface default, set on the card container. Prose 65 to 75ch; container caps at 90rem                                                        |
+| Secondary | Manrope 400 or 500, 0.9375rem                                     | card names, states in words, a word from the staff, buttons                                                                                    |
+| Figure    | Manrope 300, 2rem to 8.5rem, tabular (`.umbra-figure`)            | a number or a day that is the news: the room left, the week, a rank                                                                            |
+| Small     | Manrope 400, 0.8125rem                                            | dates, years, counts, key caps and the state on a poster. Never a sentence                                                                     |
+| Label     | Manrope 500, 0.8125rem, tracking 0.18em, uppercase                | eyebrows above page titles, the wordmark at tracking 0.22em                                                                                    |
+| Code      | JetBrains Mono 400                                                | job names and identifiers, nothing else                                                                                                        |
 
 Numbers a reader compares vertically or that update in place carry `tabular-nums`:
-the stat strip, storage figures, scores.
+storage figures, scores.
 
 **The Every Age Rule.** Kisuflix is watched by teenagers and by their
 grandparents, and the interface is read by both. Body copy is 16px, the small
@@ -248,9 +251,13 @@ below the muted ink itself. Every size is in rem, so the "Text size" setting in
 the account menu, one class on the root at 112.5 percent, scales the whole
 interface without any component knowing.
 
-**The One Serif Line Rule.** Instrument Serif appears exactly once per page, on
-the h1, enforced by the base layer. Forbidden on section headings, card titles,
-buttons, labels, data and empty states.
+Three sizes carry the interface: 16px to read, 15px beside it, 13px for a date.
+A step between two of them is not a size, it is a hesitation.
+
+**The One Serif Line Rule.** Instrument Serif is the voice of the page and of the
+film: the h1, enforced by the base layer, and the title that leads a night room,
+the way a poster sets it. Nowhere else: not on section headings, card titles,
+buttons, labels, data or empty states.
 
 **The Uppercase Budget Rule.** Uppercase with wide tracking is reserved for the
 wordmark and for eyebrow labels above a page title. Prohibited on buttons, badges,
@@ -259,32 +266,34 @@ nav items, table headers and section headings.
 ## 4. Elevation
 
 Flat at rest. A card is a one-pixel ring at 10 percent of the foreground over a
-surface one step lighter than the page. Exactly one resting element carries a real
-shadow: the hero search field. Floating layers the user summoned (dialogs,
+surface one step lighter than the page. Only what lies on the
+home wall carries a real shadow: the search field and the word of the day. Floating layers the user summoned (dialogs,
 dropdowns, toasts) keep the elevation their primitives ship with.
 
 - **Card ring**: `ring-1 ring-foreground/10`, that is `0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent)`. Every card, at rest and on hover. A contour, not a shadow.
-- **Hero lift**: `shadow-lg`, the home search field only. The field is drawn as the field it stands for, loupe, placeholder and key caps, full width on a phone and 36rem at most, and opens the one palette in the header: a front door is recognised by its shape, and a button that says "Search" is not one.
+- **Hero lift**: `shadow-lg`, the home search field, and the sheet of paper lying on the wall beside it. The field is drawn as the field it stands for, loupe, placeholder and key caps, full width on a phone and 36rem at most, and opens the one palette in the header: a front door is recognised by its shape, and a button that says "Search" is not one.
 - **Moon glow**: `.umbra-glow`, two radial gradients (primary at 78 percent horizontal, moon blue at 12 percent, both bleeding off the top edge). Atmosphere, not elevation. Full strength (22 and 14 percent) on the home hero, on sign-in and on the not-found screen; `.umbra-dawn` drops it to 7 and 5 percent for the band the site layout hangs at the top of every other page, and the band steps aside wherever a hero already carries the full one. The point is continuity: the top of a page is never flat paper on one screen and weather on the next, so moving between them changes the brightness of the sky rather than swapping one background for another.
 
 **The Flat-By-Default Rule.** Reaching for `shadow-md` on a card means you want a
 hairline or a tonal step instead.
 
 **The Blur Licence Rule.** `backdrop-blur` is licensed only where content scrolls
-underneath: the sticky header (background at 80 percent), the tab bar and the
+underneath: the sticky header (background at 94 percent), the tab bar and the
 title dock. No glass cards, no frosted panels.
 
-The rule is about glass, not about atmosphere. A picture that is already blurred
-and dimmed, sitting behind the page as a background, is not a frosted surface and
-is allowed once per page. The home hero is built from the posters that
-arrived this week, blurred back under a wash and a fine grain until it is weather
-rather than content, which is why the page feels different in a week where a lot
-arrived. No card may ever do this.
+The rule is about glass, not about pictures. A poster out of focus behind a title
+that has no picture of its own is a background, not a frosted surface.
 
-A title page hangs its own picture there instead, sharp and full width
-(`.umbra-banner`), masked away toward the text and toward the foot so words
-always sit on the page's own colour. It is the only picture allowed to fill the
-screen.
+**The Night Room Rule.** One part of a screen has its lights down, whatever the
+theme: `dark umbra-night` on the wrapper hands every token inside its night
+value, so buttons, scores and muted lines need no colour of their own. It is where
+pictures are looked at, sharp and large, and it is what the eye goes to first, so
+there is one per screen and never two. Home hangs the latest arrivals on its wall;
+Discover, a title and a person show their own picture; the requests page lights
+what has just arrived; the news page, its front note. `NightPicture` is the
+picture and the dark it dissolves into, from the side the words stand on and from
+the foot, so words always sit on the room's own colour. The rest of the page is
+paper, and stays quiet.
 
 ## 5. Components
 
@@ -312,7 +321,9 @@ ordinary cases, here request states and episode states.
 **Page rhythm.** Every page opens the same way, so moving between them does not
 make the content jump: the container pads 32px above on a phone and 48px from
 the small breakpoint, the h1 sits there at the display size, and the blocks
-under it stand 40px apart, 48 to 56px from the small breakpoint. The workspace starts
+under it stand 64px apart, 80px from the small breakpoint: a page read from an
+armchair is grouped by air before it is grouped by lines. A page that opens on a
+night room starts at the header instead, with no band above it. The workspace starts
 at the same height. Inner padding stays on the 4px scale: a sheet is 24px on a
 phone and 32px above, never a size of its own, and no size is written as an
 arbitrary value when the scale has one.
@@ -344,11 +355,12 @@ word, the admin entry making five for the staff; a tablet held upright gets it
 too, since the nav, the lockup and the four header actions do not share 768px
 without something being clipped. Active is the filled glyph,
 ink text and the same one-pixel ochre line, so the row and the bar read as one
-nav; the bar blurs, since the page scrolls under it. It publishes its height
+nav, on the top edge of the bar; the bar blurs, since the page scrolls under it. It publishes its height
 as `--umbra-tabbar`, zero wherever it is absent, and everything that sits at
 the foot of the screen (the title dock, the back-to-top button, the toasts)
-adds that rather than asking whether the bar is there. Header actions carry their word at
-every width: "Search" beside the loupe, "Open Plex" beside the triangle ("Plex"
+adds that rather than asking whether the bar is there. Search is drawn as a field at every
+width, since it is what members reach for most; the other header actions carry
+their word too: "Open Plex" beside the triangle ("Plex"
 on a phone), because an icon alone is a guess for anyone who has not learnt it,
 and the way out to the thing people came for must not be a guess. To make room,
 the lockup shows the mark alone below the small breakpoint. Admin nav: a resting sidebar from the large breakpoint, 15rem, sticky under the
@@ -380,25 +392,47 @@ well without them.
 
 **The word of the day.** The home hero has two halves: on the left the search
 and the way in without an idea, on the right the one thing the server has to
-say, a card with the messenger sitting on it. The featured note takes it, else
+say, a sheet of paper lying on the wall with the messenger sitting on it. The featured note takes it, else
 the open poll until it is answered, else the dog stands alone. Never two, and
 never repeated lower down. On a phone it comes under the search, with the dog
 beside the button so it costs no height.
 
-**Server life.** One row on the home page gathers what keeps the server going:
-the poll, the latest note, the room left. The figures of the last 30 days are one
-sentence above it, since nobody acts on them, and a figure at zero is left out.
+**Server life.** One band on the home page, in a tone of its own, gathers what
+keeps the server going: the poll, the latest note, the room left. The room left
+is a figure, then a sentence that says it in films and episodes. The figures of
+the last 30 days stand with it, and a figure at zero is left out.
+
+**Week.** Seven days across, each a figure and what airs on it, today marked. On a
+phone the days that hold something are listed instead, since seven columns of
+nothing are not a week. An episode that aired and is not here says so in words.
+
+**Journal.** The news page is not a feed. It opens on one note in the night room,
+with what one can do beside it (the question, the fundraiser, the room left), one
+gesture each. Under it, a month at a time: its name set large and light, the
+posters of what arrived, then what was said. A closed question is told as a
+decision, the choice in large, and the figures as one sentence.
+
+**Picker.** It opens on an answer. The moods stand above as pills, one title leads
+with its picture and one thing to do, "Another idea" draws again, and two runs of
+posters follow, tonight and to ask for. Nothing is submitted, and the buttons do
+not move from one idea to the next.
 
 **Step bar.** Three segments, filled in ochre as far as a request has gone:
 requested, being added, available. It always comes with the name of the step in
 words. A request on hold has no bar on the requests page, only the reason.
 
-**Stat strip.** Administration only: figures in one hairline-bordered row, a
-large tabular number over a muted label, wrapping to two
-columns on a phone and six on a wide screen, each cell drawing its own leading
-hairlines so a last row that is not full leaves no line hanging. It counts work
-waiting, so a zero is shown rather than removed: an empty queue is information.
-Still no gauge, no trend arrow and no card per figure.
+**The desk.** The administration opens on work, not on figures: to decide, to
+add, to fix, oldest first, each row with its buttons. What waits for an answer is
+a sheet; what waits for an errand lies on the page. Buttons keep their place from
+one row to the next, so a queue is cleared by pressing the same spot, and what is
+rare goes behind the last one. Only what bears on an answer stands above, the
+room left on the disks. A count in the sidebar means a decision is waiting,
+never that something exists. An empty desk is the dog, resting.
+
+**Queues.** One toolbar: the stages with their counts, the search, the order, and
+"Select", which brings the checkboxes out only when they are wanted. The note
+composer shows a title and a text, and everything optional is a button that adds
+its block.
 
 **Treemap.** One component, on the storage page. Rectangles squarified so they
 come out closer to squares than to splinters, area proportional to bytes, one
@@ -428,7 +462,8 @@ the way every section does. Shelves arrive one after another, opacity and
 transform only, 420ms, and never all at once.
 
 **State on the card.** Every poster answers the question a member arrives with,
-in one place, its foot. A pill with a glyph and a word for what is known:
+in one place, its top corner, clear of the title most posters print at their
+foot. A pill with a glyph and a word for what is known:
 "Available" with an ochre check, "Incomplete" with a half circle, "Requested"
 with a clock. When the title is not here the same spot holds a real button,
 "Request", so a rail explains itself and asking takes one press; the toast that
@@ -451,7 +486,7 @@ on the picture.
 
 - Use `border-left` or `border-right` above one pixel as a coloured accent stripe. Use a full ring, a background tint, or nothing.
 - Apply `background-clip: text` with a gradient. Emphasis comes from weight and size.
-- Build the big-number-plus-gradient hero metric block, or fill a screen with identically sized icon-heading-text cards. The home grid is deliberately uneven.
+- Build the big-number-plus-gradient hero metric block, or fill a screen with identically sized icon-heading-text cards. The home page is deliberately uneven.
 - Reach for a modal before exhausting the inline alternative. The dialogs are the report flow (a decision in three steps), the search palette, the list of who is waiting on a row of the administration queues, and confirmations, which are real dialogs rather than the browser prompt so they can be translated and themed. A title is not one of them: it is a page, with a back link at the top left and, once that row has scrolled away, a dock centred at the bottom (a blurred pill, as licensed for anything content scrolls under) carrying the way back, the way to Plex and the return to the top.
 - Animate anything that does not convey state, or animate a layout property. Transitions run 150 to 250ms; the poster scale at 500ms is the outer limit.
 - Use an em dash or an emoji anywhere: code, comments, documentation, interface copy.

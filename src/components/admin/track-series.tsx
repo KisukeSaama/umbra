@@ -86,7 +86,7 @@ export function TrackSeries() {
   const visible = tooShort || !results ? [] : results.slice(0, MAX_RESULTS);
 
   return (
-    <div className="space-y-2">
+    <div className="max-w-xl space-y-2">
       <div className="relative">
         <SearchIcon className="text-muted-foreground absolute top-1/2 left-2.5 -translate-y-1/2" />
         <Input

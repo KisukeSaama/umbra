@@ -24,10 +24,13 @@ import { cn } from "@/lib/utils";
  * is one row and every destination is under the thumb, which is
  * where every app the members already use keeps them.
  *
+ * Four tabs share the width evenly. The fifth, for the staff, leaves too little
+ * for the longest word at that rate, so there each takes what its word needs.
+ *
  * The same four destinations as the desktop nav, in the same order, with the
  * admin entry for the staff. Active is the filled glyph, ink text and the
- * one-pixel ochre line the desktop nav draws, so the two are one nav and not
- * two. The bar is licensed to blur, since the page scrolls under it, and it
+ * ochre line the desktop nav draws, on the edge that faces the page in both, so
+ * the two are one nav and not two. The bar is licensed to blur, since the page scrolls under it, and it
  * sets `--umbra-tabbar` on the body through the stylesheet, so the title dock
  * and the toasts step over it without being told.
  */
@@ -60,7 +63,7 @@ export function TabBar({
   return (
     <nav
       aria-label={t("nav.primary")}
-      className="umbra-tabbar border-border/60 bg-background/80 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+      className="umbra-tabbar border-border/60 bg-background/94 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
     >
       <ul className="flex h-14 items-stretch">
         {tabs.map((tab) => {
@@ -68,7 +71,10 @@ export function TabBar({
             tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href);
           const Icon = tab.icon;
           return (
-            <li key={tab.href} className="min-w-0 flex-1">
+            <li
+              key={tab.href}
+              className={cn("min-w-0", isStaff ? "flex-auto" : "flex-1")}
+            >
               <Link
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
@@ -94,7 +100,7 @@ export function TabBar({
                 </span>
                 {active ? (
                   <span
-                    className="bg-primary absolute bottom-1.5 h-px w-6 rounded-full"
+                    className="bg-primary absolute -top-px h-0.5 w-9 rounded-full"
                     aria-hidden
                   />
                 ) : null}

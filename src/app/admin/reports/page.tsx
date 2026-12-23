@@ -124,7 +124,7 @@ export default async function AdminReportsPage({
               key={report.id}
               report={report}
               waiting={waiting.get(report.id) ?? []}
-              showStatus={stage !== "todo"}
+              showStatus={stage === "done" || stage === "all"}
               searchSites={searchSites}
             />
           ))}

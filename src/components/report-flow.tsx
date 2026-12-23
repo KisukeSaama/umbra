@@ -4,7 +4,12 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { request, requestError } from "@/components/client-api";
-import { FlagIcon, SearchIcon, SpinnerIcon } from "@/components/icons";
+import {
+  ChevronRightIcon,
+  FlagIcon,
+  SearchIcon,
+  SpinnerIcon,
+} from "@/components/icons";
 import { LoadingRegion } from "@/components/skeletons";
 import { Button } from "@/components/ui/button";
 import {
@@ -62,7 +67,9 @@ export function ReportFlow({
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{t("report.title")}</DialogTitle>
+          <DialogTitle className="text-muted-foreground pr-10 text-sm leading-snug font-medium tracking-normal">
+            {t("report.title")}
+          </DialogTitle>
           {/* Read aloud with the dialog; on screen the title is enough. */}
           <DialogDescription className="sr-only">
             {t("report.subtitle")}
@@ -95,11 +102,12 @@ function ReportSteps({
   const [placed, setPlaced] = useState(
     preset?.kind === "movie" || Boolean(preset?.alternateCut),
   );
-  const [sending, setSending] = useState(false);
+  /** The reason on its way, so only the line that was pressed turns. */
+  const [sending, setSending] = useState<ReportReason | null>(null);
 
   async function send(reason: ReportReason) {
     if (!target) return;
-    setSending(true);
+    setSending(reason);
     try {
       const body = await request<{ reportId: string; joined: boolean }>(
         "/api/reports",
@@ -127,7 +135,7 @@ function ReportSteps({
     } catch (error) {
       toast.error(requestError(locale, error));
     } finally {
-      setSending(false);
+      setSending(null);
     }
   }
 
@@ -155,6 +163,7 @@ function ReportSteps({
     return (
       <PlaceStep
         providerId={target.providerId}
+        title={target.title}
         onPick={(season, episode) => {
           setSeasonNumber(season);
           setEpisodeNumber(episode);
@@ -168,29 +177,82 @@ function ReportSteps({
     : reasonsFor(targetOf(target.kind, seasonNumber, episodeNumber));
 
   return (
-    <div className="space-y-3">
-      <p className="text-muted-foreground text-sm">{t("report.step.why")}</p>
+    <div>
+      <Question about={target.title}>{t("report.step.why")}</Question>
       {/* The list is short here, and a short list with no reason given reads
           as a list that is missing something. */}
       {target.alternateCut ? (
-        <p className="text-muted-foreground text-sm">{t("report.cut.note")}</p>
+        <p className="text-muted-foreground mt-2 text-sm text-pretty">
+          {t("report.cut.note")}
+        </p>
       ) : null}
-      <ul className="space-y-2">
+      <ul className="divide-border/70 -mx-3 mt-4 -mb-2 divide-y">
         {reasons.map((reason) => (
-          <li key={reason}>
-            <Button
-              variant="outline"
-              disabled={sending}
-              onClick={() => void send(reason)}
-              className="h-auto w-full justify-start py-2 text-left"
-            >
-              {sending ? <SpinnerIcon /> : null}
-              {t(`report.reason.${reason}` as TranslationKey)}
-            </Button>
-          </li>
+          <Choice
+            key={reason}
+            disabled={sending !== null}
+            waiting={sending === reason}
+            onPick={() => void send(reason)}
+          >
+            {t(`report.reason.${reason}` as TranslationKey)}
+          </Choice>
         ))}
       </ul>
     </div>
+  );
+}
+
+/** What is being asked, and about which title once there is one. */
+function Question({
+  about,
+  children,
+}: {
+  about?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <p className="text-xl leading-tight font-semibold tracking-tight text-balance">
+        {children}
+      </p>
+      {about ? (
+        <p className="text-muted-foreground mt-1.5 text-sm">{about}</p>
+      ) : null}
+    </div>
+  );
+}
+
+/** One answer of a list, a full line wide: a finger does not have to aim. */
+function Choice({
+  disabled = false,
+  waiting = false,
+  onPick,
+  children,
+}: {
+  disabled?: boolean;
+  waiting?: boolean;
+  onPick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <li>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={onPick}
+        className="group/choice hover:bg-secondary/70 focus-visible:ring-ring/50 flex min-h-12 w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-base transition-colors outline-none focus-visible:ring-3 disabled:opacity-50"
+      >
+        <span className="min-w-0 flex-1">{children}</span>
+        {waiting ? (
+          <SpinnerIcon className="text-muted-foreground" />
+        ) : (
+          <ChevronRightIcon
+            className="text-muted-foreground/70 group-hover/choice:text-foreground size-3.5 transition-colors"
+            aria-hidden
+          />
+        )}
+      </button>
+    </li>
   );
 }
 
@@ -236,7 +298,7 @@ function TitleStep({ onPick }: { onPick: (match: Target) => void }) {
 
   return (
     <div className="space-y-3">
-      <p className="text-muted-foreground text-sm">{t("report.step.what")}</p>
+      <Question>{t("report.step.what")}</Question>
       <div className="border-border/70 focus-within:border-primary/50 flex items-center gap-2 rounded-lg border px-3 transition-colors">
         <SearchIcon className="text-muted-foreground" />
         <Input
@@ -263,29 +325,26 @@ function TitleStep({ onPick }: { onPick: (match: Target) => void }) {
       ) : results.length === 0 ? (
         <p className="text-muted-foreground text-sm">{t("report.noMatch")}</p>
       ) : (
-        <ul className="max-h-72 space-y-1 overflow-y-auto">
+        <ul className="divide-border/70 -mx-3 max-h-72 divide-y overflow-y-auto">
           {results.map((match) => (
-            <li key={match.ratingKey}>
-              <Button
-                variant="ghost"
-                onClick={() =>
-                  onPick({
-                    kind: match.kind,
-                    providerId: match.providerId,
-                    title: match.title,
-                    alternateCut: match.alternateCut,
-                  })
-                }
-                className="h-auto w-full justify-start py-2 text-left"
-              >
-                <span className="truncate">{match.title}</span>
-                {match.year ? (
-                  <span className="text-muted-foreground ml-1 text-xs">
-                    {match.year}
-                  </span>
-                ) : null}
-              </Button>
-            </li>
+            <Choice
+              key={match.ratingKey}
+              onPick={() =>
+                onPick({
+                  kind: match.kind,
+                  providerId: match.providerId,
+                  title: match.title,
+                  alternateCut: match.alternateCut,
+                })
+              }
+            >
+              {match.title}
+              {match.year ? (
+                <span className="text-muted-foreground ml-2 text-xs">
+                  {match.year}
+                </span>
+              ) : null}
+            </Choice>
           ))}
         </ul>
       )}
@@ -303,9 +362,11 @@ function TitleStep({ onPick }: { onPick: (match: Target) => void }) {
  */
 function PlaceStep({
   providerId,
+  title,
   onPick,
 }: {
   providerId: string;
+  title: string;
   onPick: (season: number | null, episode: number | null) => void;
 }) {
   const t = useTranslator();
@@ -369,10 +430,8 @@ function PlaceStep({
 
   if (season === null)
     return (
-      <div className="space-y-3">
-        <p className="text-muted-foreground text-sm">
-          {t("report.step.where")}
-        </p>
+      <div className="space-y-5">
+        <Question about={title}>{t("report.step.where")}</Question>
         <div className="flex flex-wrap gap-2">
           {/* The series as a whole is an answer whatever happens to the
               seasons, so it is drawn for real from the first paint. */}
@@ -402,10 +461,10 @@ function PlaceStep({
     );
 
   return (
-    <div className="space-y-3">
-      <p className="text-muted-foreground text-sm">
+    <div className="space-y-5">
+      <Question about={title}>
         {t("report.season", { number: season })}
-      </p>
+      </Question>
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" onClick={() => onPick(season, null)}>
           {t("report.wholeSeason")}
@@ -417,7 +476,6 @@ function PlaceStep({
             <Button
               key={episode.episodeNumber}
               variant="outline"
-              size="sm"
               onClick={() => onPick(season, episode.episodeNumber)}
             >
               {t("report.episode", { number: episode.episodeNumber })}
