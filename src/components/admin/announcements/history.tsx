@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 
 import { LikersDialog } from "@/components/admin/likers-dialog";
 import {
@@ -19,7 +19,7 @@ import type { publishedHistory } from "@/lib/domain/announcements";
 import type { PollView } from "@/lib/domain/polls";
 import { dateParts, formatDate } from "@/lib/format";
 import type { Locale, TranslationKey, Translator } from "@/lib/i18n";
-import { getI18n } from "@/lib/i18n/server";
+import { useI18n } from "@/lib/i18n/client";
 import { plainText } from "@/lib/markdown";
 import { monthKey, monthName } from "@/lib/months";
 import { cn } from "@/lib/utils";
@@ -34,7 +34,7 @@ type Sent = Awaited<ReturnType<typeof publishedHistory>>[number];
  * was met, what its question decided. The reach is a count and nothing else;
  * who has not read it is nobody's business, not even the staff's.
  */
-export async function History({
+export function History({
   notes,
   members,
   likers,
@@ -45,7 +45,7 @@ export async function History({
   likers: Map<string, string[]>;
   editHref: (id: string) => string;
 }) {
-  const { t, locale } = await getI18n();
+  const { t, locale } = useI18n();
   const months: { key: string; notes: Sent[] }[] = [];
   for (const note of notes) {
     const date = note.publishedAt ?? note.createdAt;

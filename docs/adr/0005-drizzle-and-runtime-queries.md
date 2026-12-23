@@ -12,7 +12,7 @@ deployment where the container is the only thing that runs.
 
 Drizzle ORM over `postgres.js`. The schema is TypeScript, migrations are
 generated from it into `drizzle/` and committed. They are applied at server
-start by `src/instrumentation.ts`.
+start by `src/lib/db/boot.ts`.
 
 Constraints that matter to correctness are expressed in the schema, not in
 application code: partial unique indexes for one live request per title and one

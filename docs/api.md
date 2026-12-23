@@ -1,7 +1,7 @@
 # API
 
-The REST surface covers writes, search, sign-in and scheduled work. Page reads do
-not go through it: server components call the domain layer directly.
+The REST surface covers the reads of the pages, writes, search, sign-in and
+scheduled work. It serves the interface and nothing else.
 
 ## Conventions
 
@@ -29,6 +29,10 @@ not go through it: server components call the domain layer directly.
   field on the whole surface is four thousand characters.
   The one exception is the picture sent to `POST /api/admin/uploads`, which
   may weigh up to ten megabytes and is counted the same way.
+- A NUL character, in an address or in a body, is a bad request.
+- Page reads share a bucket of six hundred a minute per account, which bounds a
+  loop and not a reader.
+- Every answer is `private, no-store` unless its route says otherwise.
 - Every path that names a row expects a `uuid`. Anything else is a 404, rather
   than a query the database refuses and a fault in the logs.
 - The administration shares one bucket per account, sixty a minute, with less for
@@ -36,6 +40,20 @@ not go through it: server components call the domain layer directly.
   account, ten for tracking a series, five for the disk walk and for starting a
   cycle. Reading the explorer and polling a walk are a bucket of their own, a
   hundred and twenty a minute, since a page that refreshes itself is not a loop.
+
+## Page reads
+
+`GET /api/pages/<name>` answers what a page, or one part of it, is drawn from.
+The names are the keys of `reads` in `src/server/pages/index.ts`, which is also
+where the interface takes their types. They follow the interface and carry no
+promise beyond it.
+
+- The query is the one of the page (`page`, `stage`, `q`...), or names its
+  subject (`kind` and `id` for a title).
+- Names under `admin/` need a member of the staff, the others a member. `shell`
+  alone answers without a session, and then says there is none.
+- The body is written with `devalue` rather than as plain JSON, so dates, maps
+  and absent values survive. Errors are the plain JSON described above.
 
 ## Sign-in
 
@@ -298,8 +316,7 @@ way its EXIF says, fits it inside 1600 by 1600, re-encodes it as WebP with no
 metadata and answers
 `{ "key": "<sha256>", "width": 1600, "height": 900, "url": "/api/uploads/<sha256>.webp" }`.
 A 409 with `error.uploadsUnwritable` means the uploads volume cannot be written.
-Ten a minute, on the administration bucket. This route is not behind
-`src/proxy.ts`, so it refuses a cross-site browser itself with the same 403.
+Ten a minute, on the administration bucket.
 
 The key goes on the note as `image: { key, alt }`: `key` is the 64 hex
 characters the upload answered, `alt` the description, 2 to 200 characters

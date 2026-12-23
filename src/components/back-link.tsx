@@ -1,7 +1,5 @@
-"use client";
-
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/link";
+import { useRouter } from "@/client/navigation";
 
 import { ChevronLeftIcon } from "@/components/icons";
 import { buttonVariants } from "@/components/ui/button";

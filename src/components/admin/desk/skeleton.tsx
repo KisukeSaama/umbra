@@ -1,6 +1,4 @@
-"use client";
-
-import { usePathname } from "next/navigation";
+import { usePathname } from "@/client/navigation";
 
 import { TextLine } from "@/components/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";

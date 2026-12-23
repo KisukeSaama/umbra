@@ -1,7 +1,7 @@
 /**
  * Formatting shared by the server and the browser.
  *
- * These live outside `src/lib/domain` on purpose: a client component that only
+ * These live outside `src/lib/domain` on purpose: a component that only
  * needs to print an amount must not pull a module that opens a database
  * connection.
  */

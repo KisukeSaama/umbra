@@ -1,5 +1,3 @@
-"use client";
-
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 
 import {
@@ -10,10 +8,10 @@ import {
 } from "@/lib/i18n";
 
 /**
- * Language for client components.
+ * Language for the interface.
  *
- * The server detected it once; the provider carries it down so no client
- * component has to guess or re-detect.
+ * The server detected it once; the provider carries it down so no component has
+ * to guess or re-detect.
  */
 const LocaleContext = createContext<Locale>("en");
 /** The name of the Plex server, read from the environment on the server side. */
@@ -45,4 +43,9 @@ export function useTranslator(): Translator {
   const locale = useLocale();
   const server = useContext(ServerNameContext);
   return useMemo(() => createTranslator(locale, server), [locale, server]);
+}
+
+/** Both at once, for a component that also formats dates or numbers. */
+export function useI18n(): { t: Translator; locale: Locale } {
+  return { t: useTranslator(), locale: useLocale() };
 }

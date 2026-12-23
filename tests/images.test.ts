@@ -17,7 +17,7 @@ import { isFeaturedNow, uploadUrl } from "@/lib/announcements";
 import {
   featureSchema,
   imageSchema,
-} from "@/app/api/admin/announcements/schema";
+} from "@/server/routes/admin/announcements/schema";
 import { resetEnvCache } from "@/lib/env";
 import { MAX_IMAGE_SIDE, processImage } from "@/lib/images";
 

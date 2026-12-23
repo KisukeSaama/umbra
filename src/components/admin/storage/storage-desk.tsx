@@ -1,6 +1,4 @@
-"use client";
-
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/client/navigation";
 import { useCallback, useRef, useState } from "react";
 
 import type { ExplorerVolume } from "@/components/admin/file-explorer";

@@ -1,6 +1,4 @@
-"use client";
-
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/client/navigation";
 import {
   createContext,
   useCallback,
@@ -35,9 +33,8 @@ import { cn } from "@/lib/utils";
 /**
  * Several rows of the request queue, worked in one gesture.
  *
- * The rows are server components and stay so: each one carries a single
- * client checkbox, which registers the row here with the moves the server
- * found legal for it. The selection is only ever read against what is still
+ * Each row carries a checkbox, which registers it here with the moves that are
+ * legal for it. The selection is only ever read against what is still
  * registered, so a row that leaves the page after a refresh leaves the
  * selection with it, and nothing is sent about a row no longer on screen.
  *

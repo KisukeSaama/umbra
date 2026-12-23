@@ -1,15 +1,13 @@
-import Link from "next/link";
+import Link from "@/components/link";
 
+import { useShell } from "@/client/shell";
 import { AccountMenu, SignInButton } from "@/components/account-menu";
 import { UmbraWordmark } from "@/components/brand";
 import { CommandPalette } from "@/components/command-palette";
 import { MainNav } from "@/components/main-nav";
 import { NotificationBell } from "@/components/notification-bell";
 import { OpenPlex } from "@/components/open-plex";
-import { currentAccount } from "@/lib/auth/session";
-import { hasUnreadNews } from "@/lib/domain/announcements";
-import { unreadCount } from "@/lib/domain/notifications";
-import { getLocaleOverride, getTranslator } from "@/lib/i18n/server";
+import { useTranslator } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 /**
@@ -34,21 +32,13 @@ import { cn } from "@/lib/utils";
  * is read, so it is kept narrow; the workspace is worked in, where a table and
  * a map want the whole desk and the header has to line up with them.
  */
-export async function SiteHeader({ full = false }: { full?: boolean } = {}) {
-  const [account, t, localeOverride] = await Promise.all([
-    currentAccount(),
-    getTranslator(),
-    getLocaleOverride(),
-  ]);
+export function SiteHeader({ full = false }: { full?: boolean } = {}) {
+  const t = useTranslator();
+  // The counts are true on arrival; the bell then keeps its own up to date.
+  const { account, localeOverride, unread, newsUnread } = useShell();
   // The link to the workspace is for anyone who has one: the administrator and
   // the assistants they named.
   const isStaff = account !== null && account.role !== "member";
-
-  // Rendered with the page rather than polled: the count is true on arrival and
-  // catches up on the next navigation, which is enough for a bell.
-  const [unread, newsUnread] = account
-    ? await Promise.all([unreadCount(account.id), hasUnreadNews(account.id)])
-    : [0, false];
 
   return (
     <header className="umbra-header text-foreground border-border/60 bg-background sticky top-0 z-40 border-b pt-[env(safe-area-inset-top)] transition-colors">

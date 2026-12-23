@@ -493,7 +493,7 @@ export const episodeTasks = pgTable(
 
 /*
  * The two lists a note is built from live in `@/lib/announcements`, which
- * depends on nothing: the composer is a client component, and importing a
+ * depends on nothing: the composer runs in the browser, and importing a
  * value from this file puts Drizzle and every index name in the browser
  * bundle. They are re-exported here so the tables below read as one piece.
  */

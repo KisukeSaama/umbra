@@ -25,7 +25,7 @@ import {
   monthStart,
 } from "@/lib/months";
 import { paginate, type Page } from "@/lib/pagination";
-import { posterUrl } from "@/lib/providers/tmdb";
+import { posterUrl } from "@/lib/tmdb-images";
 
 /**
  * The journal: what happened on the server, month by month.

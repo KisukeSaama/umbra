@@ -1,11 +1,11 @@
-import Link from "next/link";
+import Link from "@/components/link";
 
 import { Poster } from "@/components/poster";
 import { SectionHeading } from "@/components/section";
 import type { UpcomingEpisode } from "@/lib/domain/series";
-import { airDayParts, dayKey, formatEpisodeCode } from "@/lib/format";
-import { getI18n } from "@/lib/i18n/server";
-import { posterUrl } from "@/lib/providers/tmdb";
+import { airDayParts, formatEpisodeCode } from "@/lib/format";
+import { useI18n } from "@/lib/i18n/client";
+import { posterUrl } from "@/lib/tmdb-images";
 import { cn } from "@/lib/utils";
 import { shiftDate, WEEK_DAYS } from "@/lib/week";
 
@@ -24,16 +24,18 @@ import { shiftDate, WEEK_DAYS } from "@/lib/week";
  * availability: a date is a broadcast, and the server catching up with it is a
  * separate thing.
  */
-export async function Week({
+export function Week({
   episodes,
   personal,
+  today,
 }: {
   episodes: UpcomingEpisode[];
   /** The list comes from what the member watches, not the server calendar. */
   personal: boolean;
+  /** The day where the server stands, which the calendar is kept in. */
+  today: string;
 }) {
-  const { t, locale } = await getI18n();
-  const today = dayKey();
+  const { t, locale } = useI18n();
   const byDate = byDay(episodes);
   const days = Array.from({ length: WEEK_DAYS }, (_, index) => {
     const date = shiftDate(today, index);

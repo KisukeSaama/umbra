@@ -5,7 +5,7 @@ import { Score } from "@/components/score";
 import { SectionHeading } from "@/components/section";
 import { TitleCard } from "@/components/title-card";
 import type { RecentItem } from "@/lib/domain/library";
-import { getI18n } from "@/lib/i18n/server";
+import { useI18n } from "@/lib/i18n/client";
 
 const SIZES = "(min-width: 640px) 12rem, 9rem";
 
@@ -20,8 +20,8 @@ const SIZES = "(min-width: 640px) 12rem, 9rem";
  * so it stays a poster rather than becoming a link that goes nowhere, and it
  * does not lift on hover either: nothing promises a click it cannot keep.
  */
-export async function RecentlyAdded({ items }: { items: RecentItem[] }) {
-  const { t, locale } = await getI18n();
+export function RecentlyAdded({ items }: { items: RecentItem[] }) {
+  const { t, locale } = useI18n();
   if (items.length === 0) return null;
 
   return (

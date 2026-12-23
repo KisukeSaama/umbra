@@ -4,7 +4,7 @@ import { BAR_SEARCH, FilterLink, Filters } from "@/components/admin/filters";
 import { QueueOrderMenu } from "@/components/admin/queue-order";
 import { PinnedBar } from "@/components/admin/pinned-bar";
 import { SearchBox } from "@/components/admin/search-box";
-import { getI18n } from "@/lib/i18n/server";
+import { useI18n } from "@/lib/i18n/client";
 import {
   QUEUE_ORDERS,
   queueHref,
@@ -41,7 +41,7 @@ const STAGE_KEYS = {
  * reason: the search takes the room that is left, and where the queue has
  * columns it is sorted by their names rather than from here.
  */
-export async function QueueToolbar({
+export function QueueToolbar({
   stage,
   order,
   search,
@@ -66,7 +66,7 @@ export async function QueueToolbar({
   /** A compact `Pagination`, drawn last. */
   pager?: ReactNode;
 }) {
-  const { t } = await getI18n();
+  const { t } = useI18n();
 
   const href = (change: { stage?: QueueStage; order?: QueueOrder }) =>
     queueHref(pathname, params, { stage, order }, change);

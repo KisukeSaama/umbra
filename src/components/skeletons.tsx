@@ -8,8 +8,7 @@ import { cn } from "@/lib/utils";
  * move. So every bar here stands in a box the height of the text line it
  * replaces, and every block borrows the frame of the component it waits for,
  * gutter for gutter. The pieces are deliberately dumb, no hook and no
- * translation, so a route's loading file and a client component can both use
- * them.
+ * translation, so a route's loading file and a component can both use them.
  */
 
 /** The text sizes used on the pages: the line box, and the bar drawn in it. */

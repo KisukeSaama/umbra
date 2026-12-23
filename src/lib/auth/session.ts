@@ -3,9 +3,6 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 
 import { and, eq, gt, lt, ne, sql } from "drizzle-orm";
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
-import { cache } from "react";
 
 import { safeEquals } from "@/lib/auth/compare";
 import { db } from "@/lib/db";
@@ -13,6 +10,7 @@ import { accounts, sessions, type AccountRole } from "@/lib/db/schema";
 import { env, isProduction } from "@/lib/env";
 import { ForbiddenError, UnauthorizedError } from "@/lib/errors";
 import type { PlexAccount } from "@/lib/providers/plex-tv";
+import { cache, readCookie, writeCookie } from "@/lib/request-context";
 
 /**
  * The session cookie's name.
@@ -60,8 +58,7 @@ export async function createSession(accountId: string) {
     .insert(sessions)
     .values({ tokenHash: hashToken(token), accountId, expiresAt });
 
-  const store = await cookies();
-  store.set(sessionCookie(), token, {
+  writeCookie(sessionCookie(), token, {
     httpOnly: true,
     sameSite: "lax",
     secure: isProduction(),
@@ -88,8 +85,7 @@ export async function createSession(accountId: string) {
 }
 
 export async function destroySession() {
-  const store = await cookies();
-  const token = store.get(sessionCookie())?.value;
+  const token = readCookie(sessionCookie());
   if (token) {
     await db()
       .delete(sessions)
@@ -97,7 +93,7 @@ export async function destroySession() {
   }
   // Written out rather than `delete`, which sends no `Secure`: a browser
   // refuses to touch a `__Host-` cookie with a header that lacks it.
-  store.set(sessionCookie(), "", {
+  writeCookie(sessionCookie(), "", {
     httpOnly: true,
     sameSite: "lax",
     secure: isProduction(),
@@ -112,8 +108,7 @@ export async function destroySession() {
  */
 export const currentAccount = cache(
   async (): Promise<CurrentAccount | null> => {
-    const store = await cookies();
-    const token = store.get(sessionCookie())?.value;
+    const token = readCookie(sessionCookie());
     if (!token) return null;
 
     const [row] = await db()
@@ -165,32 +160,6 @@ export async function requireStaff(): Promise<CurrentAccount> {
 export async function requireAdmin(): Promise<CurrentAccount> {
   const account = await requireMember();
   if (account.role !== "admin") throw new ForbiddenError();
-  return account;
-}
-
-/**
- * Page-side guards.
- *
- * A layout does not stop the page under it from rendering, and it is not
- * re-run on a client-side navigation between sibling pages. Every page
- * therefore checks for itself, and answers with a redirect rather than an
- * error: on a page, "not signed in" is a place to go, not a fault.
- */
-export async function requireMemberPage(): Promise<CurrentAccount> {
-  const account = await currentAccount();
-  if (!account) redirect("/sign-in");
-  return account;
-}
-
-export async function requireStaffPage(): Promise<CurrentAccount> {
-  const account = await requireMemberPage();
-  if (account.role === "member") redirect("/");
-  return account;
-}
-
-export async function requireAdminPage(): Promise<CurrentAccount> {
-  const account = await requireMemberPage();
-  if (account.role !== "admin") redirect("/admin");
   return account;
 }
 

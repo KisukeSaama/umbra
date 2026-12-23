@@ -1,12 +1,12 @@
 import "server-only";
 
 import { and, desc, eq, sql } from "drizzle-orm";
-import { cache } from "react";
 
 import { db } from "@/lib/db";
 import { serverMembersOrNull, stillOnServer } from "@/lib/domain/membership";
 import { accounts, type MediaType, tasteProfiles } from "@/lib/db/schema";
 import { plexLibrary } from "@/lib/providers/plex";
+import { cache } from "@/lib/request-context";
 
 /**
  * A few weighted genres per person, and nothing else.
@@ -141,13 +141,13 @@ export async function accountsForTaste(): Promise<
 /**
  * The genres one member leans towards, strongest first.
  *
- * Memoised per render: the shelf and the guided picker both ask, and this is
+ * Memoised per page read: the shelf and the guided picker both ask, and this is
  * request-scoped deduplication rather than a cache tier.
  */
 export const topGenres = cache(async function topGenres(
   accountId: string,
   mediaKind: MediaType,
-  limit = TOP_GENRES,
+  limit: number = TOP_GENRES,
 ): Promise<number[]> {
   const rows = await db()
     .select({ genreId: tasteProfiles.genreId })

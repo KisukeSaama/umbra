@@ -1,7 +1,5 @@
 import "server-only";
 
-import { cache } from "react";
-
 import {
   decorate,
   titleDetail,
@@ -13,11 +11,9 @@ import type {
   PersonRef,
   PersonRole,
 } from "@/lib/providers/metadata";
-import {
-  ANIMATION_GENRE_ID,
-  profileUrl,
-  tmdbProvider,
-} from "@/lib/providers/tmdb";
+import { ANIMATION_GENRE_ID, tmdbProvider } from "@/lib/providers/tmdb";
+import { profileUrl } from "@/lib/tmdb-images";
+import { cache } from "@/lib/request-context";
 
 /**
  * The people behind a title, and the titles behind a person.

@@ -36,7 +36,8 @@ import { sortKeyColumn } from "@/lib/domain/sort-key";
 import { BadRequestError, ConflictError, NotFoundError } from "@/lib/errors";
 import { queueSearchTerms, type QueueOrder } from "@/lib/queue";
 import type { MediaKind } from "@/lib/providers/metadata";
-import { posterUrl, tmdbProvider } from "@/lib/providers/tmdb";
+import { tmdbProvider } from "@/lib/providers/tmdb";
+import { posterUrl } from "@/lib/tmdb-images";
 import {
   ASK_REASONS,
   askKey,

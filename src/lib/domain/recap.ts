@@ -32,7 +32,8 @@ import { createTranslator } from "@/lib/i18n";
 import { serverName } from "@/lib/i18n/server";
 import { monthEnd, monthKey, monthName, monthStart } from "@/lib/months";
 import { plexLibrary } from "@/lib/providers/plex";
-import { backdropUrl, posterUrl, tmdbProvider } from "@/lib/providers/tmdb";
+import { tmdbProvider } from "@/lib/providers/tmdb";
+import { backdropUrl, posterUrl } from "@/lib/tmdb-images";
 import {
   choicesOf,
   countViewers,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { canCarryNote, noteFor } from "@/lib/domain/requests";
+import { noteFor } from "@/lib/domain/requests";
+import { canCarryNote } from "@/lib/requests";
 import { reportNoteFor } from "@/lib/domain/reports";
 import { normaliseStaffNote } from "@/lib/domain/accounts";
 

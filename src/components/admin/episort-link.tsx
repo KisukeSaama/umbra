@@ -1,5 +1,3 @@
-"use client";
-
 import { ExternalLinkIcon } from "@/components/icons";
 import { buttonVariants } from "@/components/ui/button";
 import { episortLink, type EpisortTarget } from "@/lib/episort";

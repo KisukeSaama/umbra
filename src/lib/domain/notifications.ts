@@ -1,7 +1,6 @@
 import "server-only";
 
 import { and, desc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
-import { cache } from "react";
 
 import { db } from "@/lib/db";
 import {
@@ -10,6 +9,7 @@ import {
   type NotificationPayload,
 } from "@/lib/db/schema";
 import { publishNotified } from "@/lib/realtime";
+import { cache } from "@/lib/request-context";
 
 /**
  * What a member is told.
@@ -233,7 +233,7 @@ export async function unreadNow(accountId: string): Promise<number> {
 }
 
 /**
- * Memoised per render, not cached across requests: the header and the page both
+ * Memoised per page read, not cached across requests: the header and the page both
  * ask for it in the same pass, and every page runs its own guard rather than
  * trusting the layout above it.
  */

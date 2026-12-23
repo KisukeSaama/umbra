@@ -1,6 +1,5 @@
 import "server-only";
 
-import { NextResponse } from "next/server";
 import { z, ZodError } from "zod";
 
 import {
@@ -17,31 +16,29 @@ import {
  * The body carries a `messageKey` rather than a sentence: the client owns the
  * wording and its language.
  */
-export async function route<T>(
-  handler: () => Promise<T>,
-): Promise<NextResponse> {
+export async function route<T>(handler: () => Promise<T>): Promise<Response> {
   try {
     const body = await handler();
-    return NextResponse.json(body ?? { ok: true });
+    return Response.json(body ?? { ok: true });
   } catch (error) {
     return errorResponse(error);
   }
 }
 
-export function errorResponse(error: unknown): NextResponse {
+export function errorResponse(error: unknown): Response {
   if (error instanceof AppError) {
     if (error.status >= 500) console.error("[api] server error", error);
     const headers = new Headers();
     if (error instanceof RateLimitedError && error.retryAfter)
       headers.set("Retry-After", error.retryAfter);
-    return NextResponse.json(
+    return Response.json(
       { error: error.code, messageKey: error.messageKey },
       { status: error.status, headers },
     );
   }
 
   if (error instanceof ZodError) {
-    return NextResponse.json(
+    return Response.json(
       {
         error: "bad_request",
         messageKey: "error.badRequest",
@@ -53,7 +50,7 @@ export function errorResponse(error: unknown): NextResponse {
   }
 
   console.error("[api] unexpected error", error);
-  return NextResponse.json(
+  return Response.json(
     { error: "internal_error", messageKey: "error.internal" },
     { status: 500 },
   );
@@ -68,11 +65,8 @@ export function errorResponse(error: unknown): NextResponse {
  * the logs for what is a malformed request, and a way for anyone to fill those
  * logs with noise real faults then hide in.
  */
-export async function idParam(
-  params: Promise<{ id: string }>,
-): Promise<string> {
-  const { id } = await params;
-  const parsed = z.uuid().safeParse(id);
+export function idParam(params: { id: string }): string {
+  const parsed = z.uuid().safeParse(params.id);
   if (!parsed.success) throw new NotFoundError();
   return parsed.data;
 }
@@ -99,6 +93,8 @@ export async function jsonBody<T>(
   let raw: unknown;
   try {
     const text = await cappedText(request);
+    // No column can hold a NUL, whichever field it was put in.
+    if (/\\u0000/.test(text)) throw new BadRequestError();
     raw = text === "" ? {} : JSON.parse(text);
   } catch (error) {
     if (error instanceof AppError) throw error;

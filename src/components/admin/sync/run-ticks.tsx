@@ -1,6 +1,7 @@
 import { formatDateTime } from "@/lib/format";
 import type { Locale, Translator } from "@/lib/i18n";
-import { HISTORY_RUNS, type JobRun } from "@/lib/jobs";
+import type { JobRun } from "@/lib/jobs";
+import { HISTORY_RUNS } from "@/lib/jobs/history";
 import { cn } from "@/lib/utils";
 
 /**

@@ -23,7 +23,7 @@ import {
   type TitleKindFilter,
   type TitleOrder,
 } from "@/lib/domain/storage-titles";
-import { posterUrl } from "@/lib/providers/tmdb";
+import { posterUrl } from "@/lib/tmdb-images";
 
 /**
  * Where room can be taken back, title by title. Staff only.

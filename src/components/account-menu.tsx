@@ -1,7 +1,5 @@
-"use client";
-
 import { PersonIcon, SignOutIcon } from "@/components/icons";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/client/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -71,8 +69,8 @@ export function AccountMenu({
   ];
 
   /**
-   * The choice is a cookie, so the server re-renders in the new language on
-   * the refresh that follows. The menu updates first: waiting for the round
+   * The choice is a cookie, so the server answers in the new language on the
+   * refresh that follows. The menu updates first: waiting for the round
    * trip would make the click feel ignored.
    */
   function chooseLanguage(value: Locale | "auto") {
@@ -84,7 +82,7 @@ export function AccountMenu({
           method: "POST",
           body: { locale: value },
         });
-        router.refresh();
+        await router.refresh();
       } catch (error) {
         setLanguage(previous);
         toast.error(requestError(t, error));
@@ -104,8 +102,8 @@ export function AccountMenu({
     setSigningOut(true);
     try {
       await request("/api/auth/logout", { method: "POST" });
-      router.replace("/sign-in");
-      router.refresh();
+      // A document of its own: nothing this member read stays behind.
+      window.location.assign("/sign-in");
     } catch (error) {
       setSigningOut(false);
       toast.error(requestError(t, error));
@@ -192,7 +190,7 @@ export function AccountMenu({
   );
 }
 
-/** Kept next to the menu so the header can stay a server component. */
+/** The same place in the header, for somebody who is not signed in. */
 export function SignInButton() {
   const t = useTranslator();
   return (

@@ -1,4 +1,4 @@
-# Deployed stack: public Next.js app, private sync worker, private database.
+# Deployed stack: public web app, private sync worker, private database.
 #
 # Variables come from paths.env + app.env, both passed with --env-file by the
 # pipeline's compose() wrapper.
@@ -83,8 +83,6 @@ services:
     read_only: true
     tmpfs:
       - /tmp
-      # Next writes its image and fetch cache at runtime; the rest stays read-only.
-      - /app/.next/cache
     security_opt:
       - no-new-privileges:true
     cap_drop:

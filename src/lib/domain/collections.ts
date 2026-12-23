@@ -1,10 +1,9 @@
 import "server-only";
 
-import { cache } from "react";
-
 import { type CatalogResult, decorate } from "@/lib/domain/catalog";
 import { inReleaseOrder } from "@/lib/providers/metadata";
 import { tmdbProvider } from "@/lib/providers/tmdb";
+import { cache } from "@/lib/request-context";
 
 /**
  * Every film of a saga, in release order, each carrying its state.

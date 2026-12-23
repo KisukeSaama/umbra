@@ -1,9 +1,7 @@
-"use client";
-
 import { translateError, type Translator } from "@/lib/i18n";
 
 /**
- * The one way a client component talks to the API.
+ * The one way a component talks to the API.
  *
  * `@/lib/api` is the server half of the same contract and is `server-only`.
  * This half keeps fetch, parse, read `messageKey` and throw in one place, so a

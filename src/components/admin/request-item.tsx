@@ -3,10 +3,11 @@ import { QueueSelectBox } from "@/components/admin/queue-selection";
 import { QueueTableRow, TitleLink } from "@/components/admin/queue-table";
 import { Badge } from "@/components/ui/badge";
 import type { RequestStatus } from "@/lib/db/schema";
-import { canMoveRequest, type RequestRow } from "@/lib/domain/requests";
+import type { RequestRow } from "@/lib/domain/requests";
+import { canMoveRequest } from "@/lib/requests";
 import { formatDate } from "@/lib/format";
 import type { TranslationKey } from "@/lib/i18n";
-import { getI18n } from "@/lib/i18n/server";
+import { useI18n } from "@/lib/i18n/client";
 import { BULK_MOVES, bulkRequestTarget } from "@/lib/queue";
 import type { SearchSiteView } from "@/lib/search-sites";
 
@@ -22,7 +23,7 @@ import type { SearchSiteView } from "@/lib/search-sites";
  * administration fetches from, aimed at this title and its year, and nothing to
  * press when it is found: the sync closes it.
  */
-export async function RequestItem({
+export function RequestItem({
   request,
   waiting,
   size,
@@ -39,7 +40,7 @@ export async function RequestItem({
   /** Read once by the page: a row never queries for its own buttons. */
   searchSites: SearchSiteView[];
 }) {
-  const { t, locale } = await getI18n();
+  const { t, locale } = useI18n();
   const { media, status } = request;
   const fresh = status === "requested";
 

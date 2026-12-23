@@ -1,6 +1,4 @@
-"use client";
-
-import Image from "next/image";
+import Image from "@/components/image";
 import {
   useRef,
   useState,
@@ -130,7 +128,6 @@ export function ImagePart({
               alt={imageAlt.trim()}
               width={image.width}
               height={image.height}
-              unoptimized
               className={cn(
                 "h-auto max-h-48 w-full object-contain",
                 uploading && "opacity-50",

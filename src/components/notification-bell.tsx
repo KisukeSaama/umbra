@@ -1,7 +1,5 @@
-"use client";
-
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/link";
+import { useRouter } from "@/client/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -108,7 +106,7 @@ export function NotificationBell({ unread }: { unread: number }) {
       // The follow-up page, and anything else the server drew from the same
       // rows, catches up in the same breath. A sync that adds twenty episodes
       // arrives as twenty messages, so the refresh waits for the burst to end
-      // rather than re-rendering the route once per line.
+      // rather than reading the page again once per line.
       refresh();
     });
 
@@ -324,7 +322,7 @@ function withRead(items: Item[] | null, id: string, read: boolean) {
  * One route refresh for a run of changes.
  *
  * A library sync that adds twenty episodes sends twenty messages down the
- * stream, and each one used to re-render the whole route in every open tab.
+ * stream, and each one would have every open tab read its page again.
  * The last one within half a second is the only one that has to.
  */
 function useDebouncedRefresh(): () => void {

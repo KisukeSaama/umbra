@@ -3,5 +3,5 @@
 drizzle/meta/
 
 # Build output and dependencies.
-.next/
+dist/
 node_modules/

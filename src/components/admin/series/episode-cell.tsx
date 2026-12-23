@@ -1,5 +1,3 @@
-"use client";
-
 import type { RowMove } from "@/components/admin/row-actions";
 import { useMove } from "@/components/admin/use-move";
 import { ExternalLinkIcon } from "@/components/icons";

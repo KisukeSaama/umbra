@@ -1,6 +1,9 @@
-"use client";
-
 import { useSyncExternalStore } from "react";
+
+import {
+  LARGE_TEXT_CLASS as ROOT_CLASS,
+  TEXT_SIZE_KEY as STORAGE_KEY,
+} from "@/lib/first-paint";
 
 /**
  * The larger text setting.
@@ -15,9 +18,6 @@ import { useSyncExternalStore } from "react";
  * because the server has nothing to do with it.
  */
 export type TextSize = "default" | "large";
-
-const STORAGE_KEY = "umbra-text";
-const ROOT_CLASS = "umbra-text-large";
 
 const subscribers = new Set<() => void>();
 
@@ -48,18 +48,5 @@ export function setTextSize(size: TextSize) {
 }
 
 export function useTextSize(): TextSize {
-  // The server does not know the setting, so it renders the default and the
-  // inline script below has already put the class on the root by the time
-  // React reads the real value here.
   return useSyncExternalStore(subscribe, read, () => "default");
-}
-
-/**
- * Applied before the first paint, the way the daylight is. Inline because it has
- * to run before the stylesheet is used, and tiny because of that.
- */
-export function TextSizeScript({ nonce }: { nonce?: string }) {
-  const script = `try{if(localStorage.getItem(${JSON.stringify(STORAGE_KEY)})==="large")document.documentElement.classList.add(${JSON.stringify(ROOT_CLASS)})}catch(e){}`;
-  // Without the request's nonce the Content Security Policy refuses it.
-  return <script nonce={nonce} dangerouslySetInnerHTML={{ __html: script }} />;
 }

@@ -1,5 +1,3 @@
-"use client";
-
 import { useRef, useState, type KeyboardEvent } from "react";
 
 import { BoldIcon, BulletsIcon, LinkIcon } from "@/components/icons";

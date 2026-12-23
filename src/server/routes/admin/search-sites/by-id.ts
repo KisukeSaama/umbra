@@ -1,0 +1,37 @@
+import { z } from "zod";
+
+import { idParam, jsonBody, route } from "@/lib/api";
+import { requireStaff } from "@/lib/auth/session";
+import { deleteSearchSite, updateSearchSite } from "@/lib/domain/search-sites";
+import { checkRate, perMinute } from "@/lib/rate-limit";
+
+const param = z.object({
+  key: z.string().min(1).max(60),
+  value: z.string().max(200),
+});
+
+const schema = z.object({
+  name: z.string().min(1).max(60).optional(),
+  url: z.string().min(1).max(500).optional(),
+  queryParam: z.string().min(1).max(60).optional(),
+  params: z.array(param).max(20).optional(),
+  enabled: z.boolean().optional(),
+});
+
+export async function PATCH(request: Request, params: { id: string }) {
+  return route(async () => {
+    const account = await requireStaff();
+    checkRate("admin", account.id, perMinute(60));
+    const id = idParam(params);
+    return updateSearchSite(id, await jsonBody(request, schema));
+  });
+}
+
+export async function DELETE(_request: Request, params: { id: string }) {
+  return route(async () => {
+    const account = await requireStaff();
+    checkRate("admin", account.id, perMinute(60));
+    const id = idParam(params);
+    return deleteSearchSite(id);
+  });
+}

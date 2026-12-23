@@ -48,7 +48,9 @@ lists the directory and deletes every file no note names once it has gone a day
 untouched. The same pass covers a note deleted and a visual replaced, and it is
 idempotent and compares with now, like every job here.
 
-**The upload route is left out of the proxy.** `src/proxy.ts` runs on `/api` for
+**The upload route is left out of the proxy.** (Superseded by
+`0025-hono-then-vite.md`: there is no proxy any more, and the check is made once
+for every route.) `src/proxy.ts` runs on `/api` for
 the cross-site check, and Next buffers in memory every body the proxy sees, up
 to `proxyClientMaxBodySize`, one limit for the whole surface. It is set just
 over the 64 kB cap of `jsonBody`. Raising it to ten megabytes for one staff

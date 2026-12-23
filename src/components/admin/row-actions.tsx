@@ -1,6 +1,4 @@
-"use client";
-
-import Link from "next/link";
+import Link from "@/components/link";
 
 import { SearchSiteButtons } from "@/components/admin/search-site-buttons";
 import { useMove, type Move } from "@/components/admin/use-move";
@@ -20,7 +18,7 @@ import { cn } from "@/lib/utils";
 /** A move with a button of its own, which may say less on a phone. */
 export type RowMove = Move & { label: string; short?: string };
 
-/** What a row offers, as data: the row itself stays a server component. */
+/** What a row offers, as data. */
 export type RowActionsProps = {
   /** Names the row for a reader who only hears "more actions". */
   title: string;

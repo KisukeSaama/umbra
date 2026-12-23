@@ -1,8 +1,8 @@
-import Image from "next/image";
+import Image from "@/components/image";
 
 import tmdbLogo from "@/assets/tmdb-logo.svg";
 import { UmbraFigure } from "@/components/brand";
-import { getTranslator } from "@/lib/i18n/server";
+import { useTranslator } from "@/lib/i18n/client";
 
 /**
  * The black the page ends on: the dog, what each of the two places is for, and
@@ -15,8 +15,8 @@ import { getTranslator } from "@/lib/i18n/server";
  * On a phone the tab bar floats over the foot of the page, so the black runs on
  * under it by the height of the bar, which is zero everywhere else.
  */
-export async function SiteFooter() {
-  const t = await getTranslator();
+export function SiteFooter() {
+  const t = useTranslator();
 
   return (
     <footer className="dark umbra-night umbra-sky dark:bg-card! umbra-cut-head relative isolate mt-10 pb-(--umbra-tabbar) sm:mt-14 [main:has([data-umbra-flush])+&]:-mt-(--umbra-slant)">

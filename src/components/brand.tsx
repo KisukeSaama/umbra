@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/image";
 
 import logoFigure from "@/assets/logo.png";
 import logoMark from "@/assets/logo-mark.png";

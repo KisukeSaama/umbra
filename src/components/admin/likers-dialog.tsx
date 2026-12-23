@@ -1,5 +1,3 @@
-"use client";
-
 import { ThumbsUpIcon } from "@/components/icons";
 import { Badge, badgeVariants } from "@/components/ui/badge";
 import {

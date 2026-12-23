@@ -1,26 +1,20 @@
-"use client";
-
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/client/navigation";
 import { useEffect } from "react";
 
 /**
- * Keeps a server-rendered page current while something is working.
+ * Keeps a page current while something is working.
  *
- * The administration reads straight from the database in server components,
- * which is exactly right for a page you open, read and act on. It is wrong for
- * a page you leave open while a step runs: the figures freeze at the moment the
- * page was rendered, and the only way to see the rest is to reload by hand.
- *
- * So while there is something to watch, the route is re-rendered on a slow
- * beat. No websocket and no state to keep in the browser: the page is already
- * the truth, it needs asking again.
+ * A page is read once, which is exactly right for one you open, read and act
+ * on. It is wrong for one you leave open while a step runs: the figures freeze
+ * at the moment they were read. So while there is something to watch, they are
+ * asked for again on a slow beat.
  */
 export function AutoRefresh({
   active,
   everyMs = 5000,
 }: {
   active: boolean;
-  /** Slow on purpose. This re-renders a whole route on the server. */
+  /** Slow on purpose. This reads the whole page again. */
   everyMs?: number;
 }) {
   const router = useRouter();

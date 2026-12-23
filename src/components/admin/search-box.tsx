@@ -1,6 +1,4 @@
-"use client";
-
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/client/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
 import { CloseIcon, SearchIcon } from "@/components/icons";
@@ -71,8 +69,8 @@ export function SearchBox({
     if (normalised) params.set("q", normalised);
     else params.delete("q");
     const target = params.toString();
-    startTransition(() => {
-      router.replace(`${pathname}${target ? `?${target}` : ""}`, {
+    startTransition(async () => {
+      await router.replace(`${pathname}${target ? `?${target}` : ""}`, {
         scroll: false,
       });
     });

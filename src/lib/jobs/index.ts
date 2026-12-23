@@ -42,6 +42,7 @@ import {
   summariseSeriesFailures,
   type RunFailure,
 } from "@/lib/jobs/failure";
+import { HISTORY_RUNS } from "@/lib/jobs/history";
 import { JOB_NAMES, type JobName } from "@/lib/jobs/names";
 import { paceOf } from "@/lib/jobs/pace";
 
@@ -600,9 +601,6 @@ async function purgeExpired(): Promise<number> {
   }
   return removed;
 }
-
-/** How many of its last runs a step is read on. */
-export const HISTORY_RUNS = 12;
 
 export type JobRun = {
   status: "running" | "success" | "failure";

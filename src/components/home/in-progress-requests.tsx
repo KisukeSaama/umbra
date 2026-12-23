@@ -1,10 +1,10 @@
-import Link from "next/link";
+import Link from "@/components/link";
 
 import { Poster } from "@/components/poster";
 import { Rail } from "@/components/rail";
 import { SectionHeading } from "@/components/section";
 import type { InProgressRequest } from "@/lib/domain/requests";
-import { getTranslator } from "@/lib/i18n/server";
+import { useTranslator } from "@/lib/i18n/client";
 
 /**
  * Requests the staff took up and the server does not hold yet.
@@ -14,13 +14,13 @@ import { getTranslator } from "@/lib/i18n/server";
  *
  * Shown only when there is something to show. It names titles, never who asked.
  */
-export async function InProgressRequests({
+export function InProgressRequests({
   requests,
 }: {
   requests: InProgressRequest[];
 }) {
+  const t = useTranslator();
   if (requests.length === 0) return null;
-  const t = await getTranslator();
 
   return (
     <section>

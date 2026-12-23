@@ -15,7 +15,7 @@ the container labels.
 
 One image, three containers:
 
-- `web`: the Next.js server. The only one on the `traefik` network. Applies
+- `web`: the Hono server, which also hands out the interface. The only one on the `traefik` network. Applies
   migrations at boot and mounts the media root (`/mnt/plex` unless `paths.env`
   says otherwise) read-write, because the storage page both measures it and
   deletes from it (see `docs/adr/0012-files-are-deleted-from-the-storage-page.md`).

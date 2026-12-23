@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useSyncExternalStore } from "react";
 
 import { barColor, type Daylight, isNightAt } from "@/lib/sun";
@@ -13,12 +11,6 @@ import { barColor, type Daylight, isNightAt } from "@/lib/sun";
  * comes, for whoever is reading at that moment. See
  * `docs/adr/0024-the-sun-sets-the-appearance.md`.
  */
-declare global {
-  interface Window {
-    /** Left by the inline script, for the screen that replaces the layout. */
-    umbraDaylight?: Daylight;
-  }
-}
 
 /** The longest a browser timer can wait without overflowing. */
 const LONGEST_WAIT = 2 ** 31 - 1;
@@ -89,24 +81,5 @@ export function useNight(): boolean {
     },
     isDark,
     () => false,
-  );
-}
-
-/** Applied before the first paint, the way the text size is. */
-export function DaylightScript({
-  daylight,
-  nonce,
-}: {
-  daylight: Daylight;
-  nonce?: string;
-}) {
-  const script = `(function(d){window.umbraDaylight=d;var n=Date.now(),p=d.turns.filter(function(t){return t<=n}).length;document.documentElement.classList.toggle("dark",p%2?!d.night:d.night)})(${JSON.stringify(daylight)})`;
-  // Without the request's nonce the Content Security Policy refuses it.
-  return (
-    <script
-      nonce={nonce}
-      suppressHydrationWarning
-      dangerouslySetInnerHTML={{ __html: script }}
-    />
   );
 }
