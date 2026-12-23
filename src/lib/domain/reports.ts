@@ -29,6 +29,7 @@ import {
 import { notify } from "@/lib/domain/notifications";
 import { queueSearchFilter } from "@/lib/domain/queue-search";
 import { isSeasonReleased } from "@/lib/domain/seasons";
+import type { FollowUpStage } from "@/lib/domain/requests";
 import { trackSeries } from "@/lib/domain/series";
 import { settledAsksFor } from "@/lib/domain/settled";
 import { BadRequestError, ConflictError, NotFoundError } from "@/lib/errors";
@@ -593,10 +594,23 @@ function natureFilter(nature?: ReportNature) {
  */
 const shownToFollower = sql`not (${reports.status} = 'rejected' and ${reports.adminNote} is null)`;
 
+/** The same two halves a member's requests are read in: see `FollowUpStage`. */
+function stageFilter(stage?: FollowUpStage) {
+  if (!stage) return undefined;
+  return stage === "live"
+    ? inArray(reports.status, [...LIVE_REPORT_STATUSES])
+    : notInArray(reports.status, [...LIVE_REPORT_STATUSES]);
+}
+
 /** The reports one member is waiting on, whether they opened them or joined. */
 export async function listReportsFollowedBy(
   accountId: string,
-  options?: { limit: number; offset: number; nature?: ReportNature },
+  options?: {
+    limit: number;
+    offset: number;
+    nature?: ReportNature;
+    stage?: FollowUpStage;
+  },
 ): Promise<ReportRow[]> {
   const query = db()
     .select(REPORT_COLUMNS)
@@ -608,6 +622,7 @@ export async function listReportsFollowedBy(
       and(
         eq(reportFollowers.accountId, accountId),
         natureFilter(options?.nature),
+        stageFilter(options?.stage),
         shownToFollower,
       ),
     )
@@ -624,6 +639,7 @@ export async function listReportsFollowedBy(
 export async function countReportsFollowedBy(
   accountId: string,
   nature?: ReportNature,
+  stage?: FollowUpStage,
 ): Promise<number> {
   const [row] = await db()
     .select({ count: sql<number>`count(*)::int` })
@@ -633,14 +649,11 @@ export async function countReportsFollowedBy(
       and(
         eq(reportFollowers.accountId, accountId),
         natureFilter(nature),
+        stageFilter(stage),
         shownToFollower,
       ),
     );
   return row?.count ?? 0;
-}
-
-export async function countOpenReports(nature?: ReportNature): Promise<number> {
-  return countReports([...LIVE_REPORT_STATUSES], nature);
 }
 
 /**

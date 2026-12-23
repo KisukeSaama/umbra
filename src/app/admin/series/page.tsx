@@ -1,56 +1,43 @@
 import type { Metadata } from "next";
 
-import { ActionButton } from "@/components/admin/action-button";
+import { FilterLink, Filters } from "@/components/admin/filters";
+import { PageAction } from "@/components/admin/page-action";
+import { SearchBox } from "@/components/admin/search-box";
+import { ShowRow } from "@/components/admin/series/show-row";
 import { TrackSeries } from "@/components/admin/track-series";
 import { Pagination } from "@/components/pagination";
-import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  countTrackedSeries,
-  countOpenEpisodeTasks,
-  listOpenEpisodeTasks,
-  listTrackedSeries,
-} from "@/lib/domain/series";
-import { formatDate, formatEpisodeCode } from "@/lib/format";
 import { requireStaffPage } from "@/lib/auth/session";
+import { listEnabledSearchSites } from "@/lib/domain/search-sites";
+import { countTracker, listTracker } from "@/lib/domain/series";
+import { dayKey } from "@/lib/format";
 import { getI18n, getTranslator } from "@/lib/i18n/server";
 import { paginate, parsePage, toSearchParams } from "@/lib/pagination";
+import { parseQueueSearch, queueSearchTerms } from "@/lib/queue";
+import {
+  parseTrackerFilter,
+  TRACKER_FILTERS,
+  type TrackerFilter,
+} from "@/lib/tracker";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslator();
   return { title: t("meta.admin", { section: t("admin.nav.series") }) };
 }
 
-/**
- * Rows per list. The two lists page on their own parameter, so stepping back
- * through the tracked shows does not move the tasks beside them.
- */
 const PER_PAGE = 30;
+const PATHNAME = "/admin/series";
 
 /**
  * Series tracker.
  *
- * Two columns with two different jobs. On the left, the watch itself: which
- * shows are under it, where each one came from, and the field that adds one by
- * hand. On the right, what that watch turned up: the aired episodes the server
- * does not hold. A task closes itself when the episode appears on the server,
- * so its buttons are for the cases automation cannot settle.
+ * One list of shows, each with its season drawn: what is here, what is
+ * missing, what is to come. The missing episodes used to be a list of their
+ * own above the shows they belong to, which said everything twice and the
+ * thirteen episodes of one season thirteen times.
  *
- * Side by side from the extra-large breakpoint, where the admin sidebar still
- * leaves room for two readable columns; stacked below it, the watch first,
- * since that is where the right column comes from.
- *
- * Both are read one page at a time, each on its own parameter: a season that
- * aired into an empty library opens one task per episode, and every task and
- * every show carries buttons of its own. Each list is counted and sliced in
- * the query, so the rows past the page are never read at all.
+ * What lacks something stands at the top, oldest gap first, and is the work. Under it the shows that need nothing, lower and closer together.
+ * Nothing has to be pressed once an episode is found: the sync closes its task
+ * as it lands.
  */
 export default async function AdminSeriesPage({
   searchParams,
@@ -59,216 +46,119 @@ export default async function AdminSeriesPage({
   const { t, locale } = await getI18n();
 
   const params = toSearchParams(await searchParams);
+  const filter = parseTrackerFilter(params.get("show"));
+  const name = parseQueueSearch(params.get("q"));
+  const terms = queueSearchTerms(name);
 
-  const [seriesTotal, taskTotal] = await Promise.all([
-    countTrackedSeries(),
-    countOpenEpisodeTasks(),
-  ]);
-
-  const taskPage = paginate(
-    taskTotal,
-    parsePage(params.get("tasks")),
+  const counts = await countTracker(terms);
+  const page = paginate(
+    counts[filter],
+    parsePage(params.get("page")),
     PER_PAGE,
   );
-  const seriesPage = paginate(
-    seriesTotal,
-    parsePage(params.get("series")),
-    PER_PAGE,
-  );
-  const [tasks, series] = await Promise.all([
-    listOpenEpisodeTasks({ limit: taskPage.perPage, offset: taskPage.offset }),
-    listTrackedSeries({ limit: seriesPage.perPage, offset: seriesPage.offset }),
+  const [shows, sites] = await Promise.all([
+    listTracker({ filter, terms, limit: page.perPage, offset: page.offset }),
+    listEnabledSearchSites(),
   ]);
+
+  // The desk's own day, the one the calendar is compared with.
+  const day = dayKey();
+  const late = shows.filter(({ missing }) => missing > 0);
+  const quiet = shows.filter(({ missing }) => missing === 0);
+  const rows = (list: typeof shows) =>
+    list.map((show) => (
+      <ShowRow
+        key={show.id}
+        show={show}
+        sites={sites}
+        day={day}
+        t={t}
+        locale={locale}
+      />
+    ));
+
+  const hrefOf = (one: TrackerFilter) => {
+    const next = new URLSearchParams(params);
+    next.delete("page");
+    if (one === "all") next.delete("show");
+    else next.set("show", one);
+    return `${PATHNAME}${next.size ? `?${next}` : ""}`;
+  };
 
   return (
-    <div className="grid gap-6 xl:grid-cols-2 xl:items-start">
-      <Card id="series" className="scroll-mt-28 lg:scroll-mt-20">
-        <CardHeader>
-          <CardTitle>
-            {t("admin.series.tracked")}{" "}
-            <span className="text-muted-foreground font-normal tabular-nums">
-              {seriesTotal}
-            </span>
-          </CardTitle>
-          <CardDescription>{t("admin.series.hint")}</CardDescription>
-          <CardAction>
-            <Pagination
-              page={seriesPage}
-              pathname="/admin/series"
-              params={params}
-              paramKey="series"
-              hash="series"
-              label={t("pagination.series")}
-              compact
-            />
-          </CardAction>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <TrackSeries />
+    <>
+      <PageAction>
+        <TrackSeries />
+      </PageAction>
 
-          {seriesTotal === 0 ? (
-            <p className="text-muted-foreground text-sm">
-              {t("admin.series.empty")}
-            </p>
-          ) : (
-            <ul className="divide-border/60 divide-y">
-              {series.map((show) => (
-                <li
-                  key={show.id}
-                  className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{show.title}</p>
-                    <p className="text-muted-foreground truncate text-xs">
-                      {[
-                        show.fromRequest
-                          ? t("admin.series.fromRequest")
-                          : t("admin.series.manual"),
-                        show.providerStatus,
-                        `${t("admin.series.lastSync")}: ${
-                          show.lastSyncedAt
-                            ? formatDate(show.lastSyncedAt, locale)
-                            : t("admin.series.never")
-                        }`,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </p>
-                  </div>
-                  {show.missing > 0 ? (
-                    <Badge variant="secondary">
-                      {t("admin.series.missing", { count: show.missing })}
-                    </Badge>
-                  ) : null}
-                  {show.enabled ? null : (
-                    <Badge variant="outline">{t("admin.series.paused")}</Badge>
-                  )}
-                  <ActionButton
-                    url={`/api/admin/series/${show.id}`}
-                    body={{ enabled: !show.enabled }}
-                    size="sm"
-                    variant={show.enabled ? "ghost" : "secondary"}
-                  >
-                    {show.enabled
-                      ? t("admin.series.pause")
-                      : t("admin.series.resume")}
-                  </ActionButton>
-                  <ActionButton
-                    url={`/api/admin/series/${show.id}`}
-                    method="DELETE"
-                    size="sm"
-                    variant="ghost"
-                    confirmMessage={t("admin.series.removeConfirm", {
-                      title: show.title,
-                    })}
-                    successMessage={t("admin.series.removed")}
-                  >
-                    {t("admin.series.remove")}
-                  </ActionButton>
-                </li>
-              ))}
-            </ul>
-          )}
-
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 pb-2">
+        <Filters label={t("admin.series.filter")}>
+          {TRACKER_FILTERS.map((one) => (
+            <FilterLink
+              key={one}
+              href={hrefOf(one)}
+              active={one === filter}
+              count={counts[one]}
+            >
+              {t(`admin.series.filter.${one}`)}
+            </FilterLink>
+          ))}
+        </Filters>
+        <div className="flex min-w-0 flex-1 items-center gap-2 max-xl:basis-full xl:justify-end">
+          <SearchBox
+            pathname={PATHNAME}
+            query={params.toString()}
+            search={name}
+            placeholder={t("admin.series.name")}
+            label={t("admin.series.find")}
+          />
           <Pagination
-            page={seriesPage}
-            pathname="/admin/series"
+            page={page}
+            pathname={PATHNAME}
             params={params}
-            paramKey="series"
-            hash="series"
             label={t("pagination.series")}
+            compact
           />
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
-      <Card id="tasks" className="scroll-mt-28 lg:scroll-mt-20">
-        <CardHeader>
-          <CardTitle>
-            {t("admin.episodes.tasks")}{" "}
-            <span className="text-muted-foreground font-normal tabular-nums">
-              {taskTotal}
-            </span>
-          </CardTitle>
-          <CardDescription>{t("admin.episodes.hint")}</CardDescription>
-          <CardAction>
-            <Pagination
-              page={taskPage}
-              pathname="/admin/series"
-              params={params}
-              paramKey="tasks"
-              hash="tasks"
-              label={t("pagination.tasks")}
-              compact
-            />
-          </CardAction>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {taskTotal === 0 ? (
-            <p className="text-muted-foreground text-sm">
-              {t("admin.episodes.empty")}
-            </p>
-          ) : (
-            <ul className="divide-border/60 -my-2 divide-y">
-              {tasks.map((task) => (
-                <li
-                  key={task.id}
-                  className="flex flex-wrap items-center gap-3 py-3"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">
-                      {task.seriesTitle}{" "}
-                      <span className="text-muted-foreground font-mono text-xs font-normal">
-                        {formatEpisodeCode(
-                          task.seasonNumber,
-                          task.episodeNumber,
-                        )}
-                      </span>
-                    </p>
-                    <p className="text-muted-foreground truncate text-xs">
-                      {[
-                        task.airDate
-                          ? t("admin.episodes.aired", {
-                              date: formatDate(task.airDate, locale),
-                            })
-                          : null,
-                        task.episodeTitle,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </p>
-                  </div>
-                  <div className="flex gap-2">
-                    <ActionButton
-                      url={`/api/admin/episodes/tasks/${task.id}`}
-                      body={{ status: "done" }}
-                      size="sm"
-                    >
-                      {t("admin.episodes.done")}
-                    </ActionButton>
-                    <ActionButton
-                      url={`/api/admin/episodes/tasks/${task.id}`}
-                      body={{ status: "dismissed" }}
-                      size="sm"
-                      variant="ghost"
-                    >
-                      {t("admin.episodes.dismiss")}
-                    </ActionButton>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
+      {/* The two anchors the page has always had: other screens link to them. */}
+      <div id="tasks" className="scroll-mt-36 space-y-10 lg:scroll-mt-24">
+        {late.length > 0 ? (
+          <ul className="divide-border/70 border-border/70 divide-y border-y">
+            {rows(late)}
+          </ul>
+        ) : null}
+        {quiet.length > 0 ? (
+          <ul
+            id="series"
+            className="grid scroll-mt-36 lg:scroll-mt-24 xl:grid-cols-2 xl:gap-x-12"
+          >
+            {rows(quiet)}
+          </ul>
+        ) : null}
+        {shows.length === 0 ? (
+          <p className="text-muted-foreground py-6 text-base">
+            {t(
+              name
+                ? "admin.series.noMatch"
+                : filter === "behind"
+                  ? "admin.episodes.empty"
+                  : filter === "all"
+                    ? "admin.series.empty"
+                    : "admin.series.emptyFilter",
+            )}
+          </p>
+        ) : null}
+      </div>
 
-          <Pagination
-            page={taskPage}
-            pathname="/admin/series"
-            params={params}
-            paramKey="tasks"
-            hash="tasks"
-            label={t("pagination.tasks")}
-          />
-        </CardContent>
-      </Card>
-    </div>
+      <Pagination
+        page={page}
+        pathname={PATHNAME}
+        params={params}
+        hash="tasks"
+        label={t("pagination.series")}
+      />
+    </>
   );
 }

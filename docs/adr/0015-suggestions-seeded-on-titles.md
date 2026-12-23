@@ -50,7 +50,10 @@ filter read on each row, the same reading the provider applies to the query,
 and what passes fills both halves first: titles on the server for tonight,
 titles to ask for beside them, drawn from the head of the ranking so a second
 roll is a second answer. The mood listing completes whatever the ranking could
-not fill. A length question is left to the listing, since a row carries no
+not fill. (Amended: the ranking, the library and the listings are now scored
+together and drawn from that score rather than filled one after the other, see
+`src/lib/discovery/rank.ts` and "Finding something to watch" in
+`docs/product.md`.) A length question is left to the listing, since a row carries no
 runtime.
 
 ## Consequences

@@ -29,8 +29,7 @@ it filled at over thirty days:
   quiet line under the ask. Nothing is blocked and no banner is raised.
 
 A title that left the server says so on its page while it is away: it was
-here until a date, most likely removed to make room, and it can be asked for
-again. That is a lookup over the removed requests of ADR 0017.
+here until a date, under the button that asks for it again. That is a lookup over the removed requests of ADR 0017.
 
 ## Consequences
 

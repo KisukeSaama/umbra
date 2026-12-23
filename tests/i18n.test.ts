@@ -49,13 +49,29 @@ describe("translation", () => {
   });
 
   it("resolves an error key, and falls back for an unknown one", () => {
-    expect(translateError("fr", "error.alreadyRequested")).toBe(
-      fr["error.alreadyRequested"],
-    );
-    expect(translateError("en", "error.somethingElse")).toBe(
+    expect(
+      translateError(createTranslator("fr"), "error.alreadyRequested"),
+    ).toBe(fr["error.alreadyRequested"]);
+    expect(translateError(createTranslator("en"), "error.somethingElse")).toBe(
       en["error.internal"],
     );
-    expect(translateError("en", undefined)).toBe(en["error.internal"]);
+    expect(translateError(createTranslator("en"), undefined)).toBe(
+      en["error.internal"],
+    );
+  });
+
+  it("names the server the installation chose, in every sentence", () => {
+    const fr = createTranslator("fr", "Olympe");
+    expect(fr("brand.for")).toBe("pour Olympe");
+    expect(fr("notifications.request.available", { title: "Dune" })).toBe(
+      "Dune est sur Olympe.",
+    );
+    expect(translateError(fr, "error.notOnServer")).toContain("Olympe");
+    expect(createTranslator("fr")("brand.for")).toBe("pour Kisuflix");
+  });
+
+  it("writes no server name into a dictionary", () => {
+    expect(JSON.stringify({ en, fr })).not.toMatch(/kisuflix/i);
   });
 
   it("keeps both dictionaries in step", () => {
@@ -85,7 +101,7 @@ describe("plurals", () => {
 
   it("leaves keys without a singular variant untouched", () => {
     const en = createTranslator("en");
-    expect(en("admin.jobs.took", { value: "2s" })).toBe("in 2s");
+    expect(en("admin.series.season", { number: 2 })).toBe("S2");
   });
 
   it("uses the singular where one is written", () => {

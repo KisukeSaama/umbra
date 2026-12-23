@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { CastRail } from "@/components/cast-rail";
+import { Rail } from "@/components/rail";
 import { Shelf } from "@/components/shelf";
 import { ShelfSkeleton } from "@/components/skeletons";
+import { TitleCard } from "@/components/title-card";
 import { TitleDock } from "@/components/title-dock";
-import { TitleView } from "@/components/title-view";
+import { TitleSeasons, TitleView } from "@/components/title-view";
 import { currentAccount, requireMemberPage } from "@/lib/auth/session";
 import {
   type CatalogResult,
@@ -75,16 +79,36 @@ export default async function TitlePage({
   const signer = crew.leads[0];
 
   return (
-    <div className="umbra-container max-w-6xl space-y-6 py-8 sm:py-12">
-      <TitleDock title={detail.title} plex={plexLinks} fallback="/discover" />
-      <div className="space-y-10 sm:space-y-12">
-        <TitleView detail={detail} leads={crew.leads} accountId={account.id} />
+    <>
+      <TitleView
+        detail={detail}
+        leads={crew.leads}
+        accountId={account.id}
+        plex={plexLinks}
+        back={
+          <TitleDock
+            title={detail.title}
+            plex={plexLinks}
+            fallback="/discover"
+          />
+        }
+      />
+      <div className="umbra-container space-y-12 pt-8 pb-12 sm:space-y-16 sm:pt-10 sm:pb-16">
+        <TitleSeasons detail={detail} />
         <CastRail cast={crew.cast} />
         {detail.collection ? (
           <Suspense fallback={<ShelfSkeleton />}>
             <Saga collection={detail.collection} locale={locale} />
           </Suspense>
         ) : null}
+        <Suspense fallback={<ShelfSkeleton />}>
+          <Similar
+            kind={kind}
+            id={id}
+            locale={locale}
+            collection={detail.collection}
+          />
+        </Suspense>
         {signer ? (
           <Suspense fallback={<ShelfSkeleton />}>
             <MoreFrom
@@ -96,16 +120,8 @@ export default async function TitlePage({
             />
           </Suspense>
         ) : null}
-        <Suspense fallback={<ShelfSkeleton />}>
-          <Similar
-            kind={kind}
-            id={id}
-            locale={locale}
-            collection={detail.collection}
-          />
-        </Suspense>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -144,6 +160,10 @@ async function withoutSaga(
   return items.filter((item) => !parts.has(`${item.kind}:${item.providerId}`));
 }
 
+/**
+ * The other work of whoever signs it, with their face at the head of the run:
+ * it is about a person, and everything else on the page is about the title.
+ */
 async function MoreFrom({
   person,
   kind,
@@ -164,12 +184,53 @@ async function MoreFrom({
     locale,
   ).catch(() => []);
 
+  const items = await withoutSaga(titles, collection, locale);
+  if (items.length === 0) return null;
+  const heading = t("title.moreFrom", { name: person.name });
+
   return (
-    <Shelf
-      title={t("title.moreFrom", { name: person.name })}
-      href={`/person/${person.personId}`}
-      items={await withoutSaga(titles, collection, locale)}
-    />
+    <section className="umbra-fade grid gap-x-12 gap-y-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <Link
+        href={`/person/${person.personId}`}
+        className="group focus-visible:ring-ring/50 flex items-center gap-4 self-start rounded-2xl outline-none focus-visible:ring-3 lg:flex-col lg:items-start lg:gap-5"
+      >
+        {person.photoUrl ? (
+          <span className="bg-secondary relative size-20 shrink-0 overflow-hidden rounded-full lg:size-40">
+            <Image
+              src={person.photoUrl}
+              alt=""
+              fill
+              sizes="10rem"
+              className="object-cover object-[50%_20%]"
+            />
+          </span>
+        ) : null}
+        <h2 className="umbra-heading-2 text-balance underline-offset-4 group-hover:underline">
+          {heading}
+        </h2>
+      </Link>
+      <div className="min-w-0">
+        <Rail name={heading}>
+          {items.map((item) => (
+            <div
+              key={`${item.kind}:${item.providerId}`}
+              className="w-40 shrink-0 snap-start sm:w-48"
+            >
+              <TitleCard
+                kind={item.kind}
+                providerId={item.providerId}
+                title={item.title}
+                year={item.year}
+                posterUrl={item.posterUrl}
+                voteAverage={item.voteAverage}
+                voteCount={item.voteCount}
+                availability={item.availability}
+              />
+            </div>
+          ))}
+        </Rail>
+      </div>
+    </section>
   );
 }
 

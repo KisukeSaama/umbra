@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
  * and some do not reads as two kinds of card.
  *
  * Quiet Sand and muted ink by default. The home announcement dresses it in
- * the Ochre Wash with an ochre glyph, a small warm mark rather than an area.
+ * the accent wash with an orange glyph, a small warm mark rather than an area.
  */
 export function GlyphTile({
   icon: Icon,

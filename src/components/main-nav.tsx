@@ -15,7 +15,9 @@ import { cn } from "@/lib/utils";
  * because a poll is news you can answer, and search left the nav entirely: it
  * is a key you press, not a place you go.
  *
- * This is the pill in the header, from the large breakpoint up. Below it the
+ * They stand beside the lockup in the header, from the large breakpoint up, as
+ * words on the bar rather than keys in a box: the header already holds four
+ * things to press, and a frame around the places made it five. Below it the
  * same destinations are the tab bar at the foot of the screen, in `tab-bar.tsx`,
  * so the header stays one row on a phone.
  */
@@ -43,7 +45,10 @@ export function MainNav({
     : LINKS;
 
   return (
-    <nav className="border-border/60 bg-card/60 flex items-center gap-1 rounded-full border p-1 backdrop-blur">
+    <nav
+      aria-label={t("nav.primary")}
+      className="flex h-16 items-center gap-0.5"
+    >
       {links.map((link) => {
         const active =
           link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
@@ -53,17 +58,14 @@ export function MainNav({
             href={link.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "focus-visible:ring-ring/50 relative rounded-full px-3 py-1.5 text-sm whitespace-nowrap xl:px-4 transition-colors outline-none focus-visible:ring-3",
+              "focus-visible:ring-ring/50 flex h-9 items-center rounded-full px-3 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-3 xl:px-3.5",
               active
-                ? "text-foreground"
-                : "text-muted-foreground hover:text-foreground hover:bg-secondary/60",
+                ? "bg-foreground text-background"
+                : "text-foreground/80 hover:bg-foreground/8 hover:text-foreground",
             )}
           >
             {t(link.key)}
             {link.href === "/news" && unread ? <NewsDot /> : null}
-            {active ? (
-              <span className="bg-primary absolute inset-x-3 -bottom-px h-px rounded-full xl:inset-x-4" />
-            ) : null}
           </Link>
         );
       })}

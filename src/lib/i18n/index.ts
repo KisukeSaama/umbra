@@ -69,14 +69,23 @@ export function dictionaryFor(locale: Locale): Record<TranslationKey, string> {
   return dictionaries[locale];
 }
 
+/** What the Plex server is called when `SERVER_NAME` says nothing. */
+export const DEFAULT_SERVER_NAME = "Kisuflix";
+
 /**
  * `{count} results` with `{count}` replaced. Missing keys fall back to the key.
  *
  * Plurals: when `count` is given and the dictionary carries a `<key>.one`
  * variant, the singular form is used for the counts the language treats as
  * one. English stops at 1; French includes 0.
+ *
+ * `{server}` is the name of the Plex server, which every installation chooses.
+ * It is filled here, in every sentence, so no caller has to think of it.
  */
-export function createTranslator(locale: Locale): Translator {
+export function createTranslator(
+  locale: Locale,
+  server: string = DEFAULT_SERVER_NAME,
+): Translator {
   const dictionary = dictionaryFor(locale);
   const plurals = new Intl.PluralRules(locale);
   return (key, values) => {
@@ -86,10 +95,10 @@ export function createTranslator(locale: Locale): Translator {
       if (variant in dictionary)
         template = dictionary[variant as TranslationKey];
     }
-    if (!values) return template;
-    return template.replace(/\{(\w+)\}/g, (match, name: string) =>
-      name in values ? String(values[name]) : match,
-    );
+    return template.replace(/\{(\w+)\}/g, (match, name: string) => {
+      if (values && name in values) return String(values[name]);
+      return name === "server" ? server : match;
+    });
   };
 }
 
@@ -98,12 +107,10 @@ export function createTranslator(locale: Locale): Translator {
  * a generic message rather than showing an internal string.
  */
 export function translateError(
-  locale: Locale,
+  t: Translator,
   messageKey: string | undefined,
 ): string {
-  const dictionary = dictionaryFor(locale);
-  if (messageKey && messageKey in dictionary) {
-    return dictionary[messageKey as TranslationKey];
-  }
-  return dictionary["error.internal"];
+  return messageKey && messageKey in dictionaries[DEFAULT_LOCALE]
+    ? t(messageKey as TranslationKey)
+    : t("error.internal");
 }

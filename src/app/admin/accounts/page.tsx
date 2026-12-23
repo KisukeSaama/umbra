@@ -1,159 +1,173 @@
 import type { Metadata } from "next";
 
-import { ActionButton } from "@/components/admin/action-button";
-import { StaffNote } from "@/components/admin/staff-note";
+import {
+  AccountLine,
+  DirectoryHead,
+} from "@/components/admin/accounts/directory";
+import { AdminHeading } from "@/components/admin/heading";
+import { PageAction } from "@/components/admin/page-action";
+import { SearchBox } from "@/components/admin/search-box";
 import { EmptyNote } from "@/components/empty-note";
 import { AccountsIcon } from "@/components/icons";
 import { Pagination } from "@/components/pagination";
-import { Badge } from "@/components/ui/badge";
 import {
   countAccounts,
+  countDirectory,
   listAccounts,
-  STAFF_NOTE_MAX,
+  requestsInFlight,
+  type AccountRow,
 } from "@/lib/domain/accounts";
 import { serverMemberCount } from "@/lib/domain/membership";
-import { formatDate } from "@/lib/format";
-import type { TranslationKey } from "@/lib/i18n";
 import { requireStaffPage } from "@/lib/auth/session";
 import { getI18n, getTranslator } from "@/lib/i18n/server";
+import { isQuiet } from "@/lib/last-visit";
 import { paginate, parsePage, toSearchParams } from "@/lib/pagination";
+import { parseQueueSearch } from "@/lib/queue";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslator();
   return { title: t("meta.admin", { section: t("admin.nav.accounts") }) };
 }
 
-/** Accounts per page. One line each, so the page holds more than a queue does. */
-const PER_PAGE = 30;
+/** Members per page. One line each, so the page holds more than a queue does. */
+const PER_PAGE = 40;
 
 /**
- * Accounts.
+ * The directory: who a Plex name is, and who is still around.
  *
  * A Plex identity, a role, and nothing else: no e-mail, no profile, no
  * activity trail, no status. Access is not decided here: it follows the share
  * on plex.tv, checked at sign-in and by the membership sweep
- * (`docs/adr/0014-only-members-of-the-server.md`).
- *
- * An assistant reads this page and changes no role on it: knowing who is here
- * is part of helping, naming help is not. The buttons are not drawn for them
- * and the route behind those buttons asks for the administrator anyway.
+ * (`docs/adr/0014-only-members-of-the-server.md`). When somebody was last
+ * around is their last sign-in, the one date Umbra has, and it is called that.
  *
  * What is decided here is help. A member can be named an assistant, which
- * opens the workspace to them, and unnamed again. The
- * administrator is not on that list: there is one, decided by configuration,
- * and their own row carries no action at all.
+ * opens the workspace to them, and unnamed again, by the administrator alone:
+ * an assistant reads this page and changes no role on it, and the route behind
+ * the menu asks for the administrator anyway. The administrator is not on that
+ * list: there is one, decided by configuration.
  *
  * Both roles may keep a note on a row, a reminder of who a Plex name belongs
  * to. It grants nothing, so it is not the administrator's alone, and it is
  * read here and nowhere else. See `docs/adr/0020-staff-remember-who-is-who.md`.
- *
- * The list is read one page at a time: every row carries up to three buttons,
- * and a community of two hundred is six hundred of them on one screen. The
- * page asks for a count and for that page, so the rest never leaves the
- * database.
  */
 export default async function AdminAccountsPage({
   searchParams,
 }: PageProps<"/admin/accounts">) {
-  // An assistant reads this page; only the administrator acts on it, here and
-  // in the route behind the buttons.
   const actor = await requireStaffPage();
   const isAdmin = actor.role === "admin";
   const { t, locale } = await getI18n();
 
   const params = toSearchParams(await searchParams);
+  const search = parseQueueSearch(params.get("q"));
   // How many people have the server, against how many of them ever opened
   // Umbra. Counted by the membership sweep, so this page waits on no gateway.
-  const [total, onServer] = await Promise.all([
+  const [total, onServer, found] = await Promise.all([
     countAccounts(),
     serverMemberCount(),
+    countDirectory("members", search),
   ]);
-  const page = paginate(total, parsePage(params.get("page")), PER_PAGE);
-  const accounts = await listAccounts({
-    limit: page.perPage,
-    offset: page.offset,
-  });
+  const page = paginate(found, parsePage(params.get("page")), PER_PAGE);
+  const [team, members] = await Promise.all([
+    page.page === 1 ? listAccounts("team", search) : [],
+    listAccounts("members", search, {
+      limit: page.perPage,
+      offset: page.offset,
+    }),
+  ]);
+  const inFlight = await requestsInFlight(
+    [...team, ...members].map(({ id }) => id),
+  );
 
-  if (total === 0) {
-    return <EmptyNote icon={AccountsIcon}>{t("common.empty")}</EmptyNote>;
-  }
+  // Read last sign-in first, so the quiet ones are the end of the list.
+  const now = new Date();
+  const firstQuiet = members.findIndex(({ lastSeenAt }) =>
+    isQuiet(lastSeenAt, now),
+  );
+  const around = firstQuiet === -1 ? members : members.slice(0, firstQuiet);
+  const quiet = firstQuiet === -1 ? [] : members.slice(firstQuiet);
+
+  const lines = (accounts: AccountRow[], calm = false) =>
+    accounts.map((account) => (
+      <AccountLine
+        key={account.id}
+        account={account}
+        inFlight={inFlight.get(account.id)}
+        isAdmin={isAdmin}
+        quiet={calm}
+        t={t}
+        locale={locale}
+      />
+    ));
 
   return (
-    <>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 empty:hidden">
-        {onServer !== null ? (
-          <p className="text-muted-foreground text-sm">
-            {t("admin.accounts.reach", { members: onServer, accounts: total })}
-          </p>
-        ) : null}
-        <Pagination
-          page={page}
+    <div className="space-y-12">
+      <PageAction>
+        <SearchBox
           pathname="/admin/accounts"
-          params={params}
-          label={t("pagination.accounts")}
-          compact
-          className="ml-auto"
+          query={params.toString()}
+          search={search}
+          placeholder={t("admin.accounts.search")}
+          label={t("admin.accounts.search")}
+          className="w-full sm:w-80 sm:max-w-none"
         />
-      </div>
+      </PageAction>
 
-      <ul className="divide-border/60 divide-y">
-        {accounts.map((account) => (
-          <li
-            key={account.id}
-            className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3"
-          >
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium">{account.username}</p>
-              <p className="text-muted-foreground text-xs">
-                {t(`admin.accounts.role.${account.role}` as TranslationKey)}
-                {" · "}
-                {formatDate(account.createdAt, locale)}
-              </p>
-            </div>
+      {team.length + members.length === 0 ? (
+        <EmptyNote icon={AccountsIcon}>
+          {t(search ? "admin.accounts.nobody" : "common.empty")}
+        </EmptyNote>
+      ) : null}
 
-            {account.onServer === false ? (
-              <Badge variant="destructive">
-                {t("admin.accounts.offServer")}
-              </Badge>
-            ) : null}
+      {team.length > 0 ? (
+        <section>
+          <AdminHeading title={t("admin.accounts.team")} />
+          <DirectoryHead t={t} />
+          <ul className="divide-border/70 border-border/70 divide-y border-y">
+            {lines(team)}
+          </ul>
+        </section>
+      ) : null}
 
-            {isAdmin && account.role === "member" ? (
-              <ActionButton
-                url={`/api/admin/accounts/${account.id}`}
-                body={{ role: "assistant" }}
-                size="sm"
-                variant="secondary"
-              >
-                {t("admin.accounts.promote")}
-              </ActionButton>
-            ) : null}
-
-            {isAdmin && account.role === "assistant" ? (
-              <ActionButton
-                url={`/api/admin/accounts/${account.id}`}
-                body={{ role: "member" }}
-                size="sm"
-                variant="ghost"
-              >
-                {t("admin.accounts.demote")}
-              </ActionButton>
-            ) : null}
-
-            <StaffNote
-              accountId={account.id}
-              note={account.staffNote}
-              maxLength={STAFF_NOTE_MAX}
-            />
-          </li>
-        ))}
-      </ul>
-
-      <Pagination
-        page={page}
-        pathname="/admin/accounts"
-        params={params}
-        label={t("pagination.accounts")}
-      />
-    </>
+      {members.length > 0 ? (
+        <section>
+          <AdminHeading
+            title={t("admin.accounts.members")}
+            count={found}
+            aside={
+              onServer !== null && !search
+                ? t("admin.accounts.reach", {
+                    members: onServer,
+                    accounts: total,
+                  })
+                : null
+            }
+          />
+          {/* Named once, over whichever group comes first. */}
+          {team.length === 0 ? <DirectoryHead t={t} /> : null}
+          {around.length > 0 ? (
+            <ul className="divide-border/70 border-border/70 divide-y border-y">
+              {lines(around)}
+            </ul>
+          ) : null}
+          {quiet.length > 0 ? (
+            <>
+              <h3 className="text-muted-foreground mt-8 mb-2 text-sm">
+                {t("admin.accounts.quiet")}
+              </h3>
+              <ul className="divide-border/60 border-border/60 divide-y border-y">
+                {lines(quiet, true)}
+              </ul>
+            </>
+          ) : null}
+          <Pagination
+            page={page}
+            pathname="/admin/accounts"
+            params={params}
+            label={t("pagination.accounts")}
+          />
+        </section>
+      ) : null}
+    </div>
   );
 }

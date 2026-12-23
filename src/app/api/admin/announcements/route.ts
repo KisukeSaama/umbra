@@ -8,6 +8,7 @@ import {
   featureSchema,
   imageSchema,
   linkSchema,
+  pollSchema,
 } from "@/app/api/admin/announcements/schema";
 import { ANNOUNCEMENT_CATEGORIES } from "@/lib/announcements";
 import { createAnnouncement } from "@/lib/domain/announcements";
@@ -23,13 +24,7 @@ const schema = z
     embed: embedSchema.nullish(),
     image: imageSchema.nullish(),
     featured: featureSchema.nullish(),
-    poll: z
-      .object({
-        question: z.string().min(2).max(200),
-        options: z.array(z.string().min(1).max(80)).min(2).max(8),
-        endsAt: z.coerce.date().nullish(),
-      })
-      .nullish(),
+    poll: pollSchema.nullish(),
   })
   // A fundraiser is a note pointing at its page: without the address it has
   // nothing to offer. The domain asks again, for an edit that changes half.

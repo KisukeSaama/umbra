@@ -1,77 +1,55 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { UmbraFigure } from "@/components/brand";
 import { LoadingRegion, TextLine } from "@/components/skeletons";
+import { SunArea } from "@/components/sun-area";
+import { Skeleton } from "@/components/ui/skeleton";
 import { getTranslator } from "@/lib/i18n/server";
 
 /**
- * The news feed before it is read: the title, the front page on its sheet,
- * then a few journal entries in the shape they will take, gutter and rail
- * included, so nothing jumps when the notes arrive.
+ * The news before it is read. The title and the dog need nothing and are drawn
+ * for real; the sheet under them, and the question after it, stand where they
+ * will be filled.
  */
 export default async function NewsLoading() {
   const t = await getTranslator();
 
   return (
-    <LoadingRegion
-      label={t("common.loading")}
-      className="umbra-container py-8 sm:py-12"
-    >
-      <div className="mb-10 sm:mb-12">
-        <TextLine size="xs" className="mb-3 w-44" />
-        <TextLine size="h1" className="w-48" />
-        <TextLine size="base" className="mt-2 w-72 max-w-full" />
-      </div>
-
-      <div className="bg-card ring-foreground/10 grid overflow-hidden rounded-2xl ring-1 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="space-y-6 p-6 sm:p-8">
-          <div className="flex items-center gap-3">
-            <Skeleton className="size-9 shrink-0 rounded-lg" />
-            <TextLine size="sm" className="w-28" />
+    <LoadingRegion label={t("common.loading")}>
+      <SunArea>
+        <div className="umbra-container pb-[calc(var(--umbra-slant)+1.5rem)] sm:pb-[calc(var(--umbra-slant)+2.5rem)]">
+          <div className="flex items-end justify-between gap-4">
+            <p className="umbra-title-1 self-center py-5 text-balance">
+              {t("news.title")}
+            </p>
+            <UmbraFigure
+              alt=""
+              sizes="(min-width: 1024px) 11rem, 7rem"
+              className="mt-4 -mb-2 w-28 shrink-0 sm:w-36 lg:mr-12 lg:w-44"
+            />
           </div>
-          <TextLine size="h2" className="w-3/4 max-w-xl" />
-          <div className="max-w-prose">
-            {[0, 1, 2, 3].map((line) => (
-              <TextLine
-                key={line}
-                size="base"
-                className={line === 3 ? "w-1/2" : "w-full"}
-              />
-            ))}
-          </div>
-        </div>
-        <div className="border-border/60 bg-secondary/40 space-y-6 border-t p-6 sm:p-8 lg:border-t-0 lg:border-l">
-          <Skeleton className="hidden h-14 w-16 rounded-lg lg:block" />
-          <Skeleton className="h-9 w-24 rounded-lg" />
-        </div>
-      </div>
-
-      <div className="mt-14 sm:mt-20">
-        <TextLine size="h2" className="mb-2 w-28" />
-        <div className="divide-border/60 border-border/60 divide-y border-y">
-          {[3, 2].map((lines, index) => (
-            <div
-              key={index}
-              className="grid gap-x-10 gap-y-5 py-10 sm:grid-cols-[8rem_minmax(0,1fr)] lg:grid-cols-[9rem_minmax(0,1fr)_16rem]"
-            >
-              <div className="space-y-5">
-                <Skeleton className="hidden h-10 w-12 rounded-lg sm:block" />
-                <div className="flex items-center gap-3">
-                  <Skeleton className="size-9 shrink-0 rounded-lg sm:size-8" />
-                  <TextLine size="sm" className="w-20" />
-                </div>
-              </div>
-              <div className="min-w-0">
-                <TextLine size="base" className="w-2/3" />
-                <div className="mt-4 max-w-prose">
-                  {Array.from({ length: lines }, (_, line) => (
-                    <TextLine
-                      key={line}
-                      size="sm"
-                      className={line === lines - 1 ? "w-2/3" : "w-full"}
-                    />
-                  ))}
-                </div>
-              </div>
+          <div className="dark umbra-night relative grid min-h-72 gap-x-24 rounded-3xl px-6 py-7 sm:min-h-56 sm:p-9 lg:grid-cols-2 lg:items-end">
+            <div>
+              <TextLine size="base" className="w-56" />
+              <Skeleton className="mt-4 h-12 w-full max-w-lg sm:h-16" />
+              <Skeleton className="mt-2 h-12 w-2/3 max-w-sm sm:h-16" />
             </div>
+            <div>
+              <TextLine size="base" className="w-full" />
+              <TextLine size="base" className="w-3/4" />
+              <Skeleton className="mt-7 h-13 w-64 max-w-full rounded-xl" />
+            </div>
+          </div>
+        </div>
+      </SunArea>
+
+      <div className="umbra-container grid gap-x-16 gap-y-7 pt-10 pb-8 sm:pt-12 sm:pb-10 lg:grid-cols-2 xl:gap-x-24">
+        <div>
+          <TextLine size="sm" className="w-20" />
+          <Skeleton className="mt-3 h-12 w-full max-w-md sm:h-14" />
+          <Skeleton className="mt-2 h-12 w-1/2 sm:h-14" />
+        </div>
+        <div className="space-y-2.5">
+          {[0, 1, 2].map((option) => (
+            <Skeleton key={option} className="h-16 w-full rounded-xl" />
           ))}
         </div>
       </div>

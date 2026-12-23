@@ -73,6 +73,8 @@ authorisation are applied.
 - Icons come from `src/components/icons.tsx`, never directly from the library.
 - New user-visible text means a new key in both dictionaries; `fr` is typed
   against `en`, so a missing translation fails the build.
+- The Plex server is never named in a text: write `{server}`, which every
+  translator fills from `SERVER_NAME`.
 - Visual decisions follow `docs/DESIGN.md`.
 
 ## Remotes: GitLab and GitHub stay in sync

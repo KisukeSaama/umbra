@@ -1,19 +1,31 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { request, requestError } from "@/components/client-api";
-import { CheckIcon, CircleHalfIcon, SpinnerIcon } from "@/components/icons";
+import {
+  CheckIcon,
+  CircleHalfIcon,
+  PlayIcon,
+  SpinnerIcon,
+} from "@/components/icons";
+import { PlexLink } from "@/components/open-plex";
 import { ReportFlow } from "@/components/report-flow";
-import { Button } from "@/components/ui/button";
+import { StepBar } from "@/components/step-bar";
+import { Button, buttonVariants } from "@/components/ui/button";
 import type { RequestStatus } from "@/lib/db/schema";
 import { isOnServer, type Availability } from "@/lib/domain/availability";
 import type { AlternateCut } from "@/lib/domain/cuts";
-import { useLocale, useTranslator } from "@/lib/i18n/client";
+import { useTranslator } from "@/lib/i18n/client";
 import type { MediaKind } from "@/lib/providers/metadata";
+import { REQUEST_STEPS } from "@/lib/requests";
 import { cn } from "@/lib/utils";
+
+/** The one thing to do: the width of a phone, and a clear size on a desk. */
+const MAIN_KEY = "h-14 w-full rounded-xl px-8 text-lg sm:w-auto [&_svg]:size-5";
 
 /**
  * What a member can do about a title, and never more than the state allows.
@@ -46,6 +58,7 @@ export function TitleActions({
   crowded = false,
   removedOn = null,
   postponed = false,
+  plex = null,
 }: {
   kind: MediaKind;
   providerId: string;
@@ -63,9 +76,10 @@ export function TitleActions({
   removedOn?: string | null;
   /** The live request for it was put off until there is room. */
   postponed?: boolean;
+  /** Where to watch it, when it is here. */
+  plex?: { web: string; app: string } | null;
 }) {
   const t = useTranslator();
-  const locale = useLocale();
   const router = useRouter();
 
   const [state, setState] = useState<Availability>(availability);
@@ -96,7 +110,7 @@ export function TitleActions({
       );
       router.refresh();
     } catch (error) {
-      toast.error(requestError(locale, error));
+      toast.error(requestError(t, error));
     } finally {
       setSending(false);
     }
@@ -116,7 +130,7 @@ export function TitleActions({
       toast.success(t("status.requestCancelled"));
       router.refresh();
     } catch (error) {
-      toast.error(requestError(locale, error));
+      toast.error(requestError(t, error));
     } finally {
       setCancelling(false);
     }
@@ -125,54 +139,97 @@ export function TitleActions({
   if (isOnServer(state)) {
     const partial = state === "partial";
     return (
-      <div className="flex flex-wrap items-center gap-3">
-        <span
-          className={cn(
-            "flex items-center gap-1.5 text-sm",
-            partial ? "text-muted-foreground" : "text-primary",
+      <div className="space-y-3">
+        <p className="flex items-center gap-2 text-lg font-medium">
+          {partial ? (
+            <CircleHalfIcon />
+          ) : (
+            <CheckIcon className="text-primary" />
           )}
-        >
-          {partial ? <CircleHalfIcon /> : <CheckIcon />}
           {t(partial ? "title.onServerPartly" : "title.onServer")}
-        </span>
-        <ReportFlow
-          variant="outline"
-          preset={{ kind, providerId, title, alternateCut }}
-        />
+        </p>
+        {/* It is here, so the thing to do is watch it. Saying that something
+            is wrong with it comes second, and quieter. */}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          {plex ? (
+            <PlexLink
+              web={plex.web}
+              app={plex.app}
+              className={cn(buttonVariants({ size: "lg" }), MAIN_KEY)}
+            >
+              <PlayIcon />
+              {t("title.openPlex")}
+            </PlexLink>
+          ) : null}
+          <ReportFlow
+            variant="ghost"
+            preset={{ kind, providerId, title, alternateCut }}
+          />
+        </div>
       </div>
     );
   }
 
-  if (state === "requested" && own)
+  if (state === "requested" && own) {
+    const reached = (REQUEST_STEPS as readonly string[]).indexOf(own.status);
     return (
-      <div className="flex flex-wrap items-center gap-3">
-        <p className="text-muted-foreground text-sm">
-          {t(postponed ? "title.postponedForYou" : "title.requestedByYou")}
-        </p>
-        {own.status === "requested" ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => void cancel()}
-            disabled={cancelling}
-          >
-            {cancelling ? <SpinnerIcon /> : null}
-            {cancelling ? t("status.cancelling") : t("title.cancelRequest")}
-          </Button>
+      <div className="max-w-lg space-y-3">
+        <div className="flex items-baseline justify-between gap-3">
+          <p className="text-lg font-medium">{t("title.yourRequest")}</p>
+          {reached >= 0 ? (
+            <p className="text-base">
+              {t(`activity.timeline.${REQUEST_STEPS[reached]}`)}
+            </p>
+          ) : null}
+        </div>
+        {/* Put off, it stands on no step, so none is drawn: only the reason. */}
+        {reached >= 0 ? (
+          <StepBar reached={reached} total={REQUEST_STEPS.length} />
         ) : null}
+        {postponed ? (
+          <p className="text-muted-foreground text-base">
+            {t("title.postponedForYou")}
+          </p>
+        ) : null}
+        <div className="flex flex-wrap gap-2 pt-1">
+          <Link
+            href="/activity"
+            className={cn(
+              buttonVariants({ variant: "ink" }),
+              "h-12 rounded-xl px-5 text-base",
+            )}
+          >
+            {t("nav.activity")}
+          </Link>
+          {own.status === "requested" ? (
+            <Button
+              variant="ghost"
+              className="h-12 rounded-xl px-5 text-base"
+              onClick={() => void cancel()}
+              disabled={cancelling}
+            >
+              {cancelling ? <SpinnerIcon /> : null}
+              {cancelling ? t("status.cancelling") : t("title.cancelRequest")}
+            </Button>
+          ) : null}
+        </div>
       </div>
     );
+  }
 
   // The one thing to do on the page takes the width of a phone, where a thumb
   // lands on it without aiming; a cursor gets the ordinary size.
   const button = (
     <Button
+      size="lg"
       onClick={() => void ask()}
       disabled={sending}
-      className="w-full sm:w-auto"
+      className={MAIN_KEY}
     >
       {sending ? <SpinnerIcon /> : null}
-      {sending ? t("status.requesting") : t("title.request")}
+      {sending
+        ? t("status.requesting")
+        : t(kind === "movie" ? "title.requestMovie" : "title.requestSeries")}
     </Button>
   );
 
@@ -193,10 +250,10 @@ export function TitleActions({
   if (notes.length === 0) return button;
 
   return (
-    <div className="flex flex-col items-start gap-2">
+    <div className="flex flex-col items-start gap-3">
       {button}
       {notes.map((note) => (
-        <p key={note} className="text-muted-foreground max-w-prose text-sm">
+        <p key={note} className="text-foreground/80 max-w-prose text-base">
           {note}
         </p>
       ))}

@@ -32,9 +32,9 @@ was running.
 
 ## Consequences
 
-- The member feed renders one kind of card. A note that asks something draws its
-  question inside itself, and the notes that ask come first, because they are
-  the only ones waiting on the reader.
+- The news page draws the open question beside its front note, where it is
+  answered in one press, and never a second time in the journal under it. Once
+  closed, it stays with the note that carried it, told as the decision it led to.
 - One question at a time is still enforced the way it was, by closing the others
   when one opens. That rule is about the home page having one decision on it,
   not about the storage.

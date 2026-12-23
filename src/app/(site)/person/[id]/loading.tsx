@@ -11,16 +11,24 @@ export default async function PersonLoading() {
   const t = await getTranslator();
 
   return (
-    <div className="umbra-container max-w-6xl space-y-6 py-8 sm:py-12">
-      <BackLink fallback="/discover" />
-      <LoadingRegion
-        label={t("common.loading")}
-        className="space-y-10 sm:space-y-12"
+    <>
+      <div
+        data-umbra-top="night"
+        className="dark umbra-night umbra-cut-foot dark:[--background:var(--card)]!"
       >
-        <PersonSkeleton />
+        <div className="umbra-container pt-5 pb-[calc(var(--umbra-slant)+2rem)] sm:pt-7">
+          <BackLink
+            fallback="/discover"
+            className="ml-0 h-11 rounded-xl px-4 pointer-coarse:h-11"
+          />
+          <LoadingRegion label={t("common.loading")}>
+            <PersonSkeleton />
+          </LoadingRegion>
+        </div>
+      </div>
+      <div className="umbra-container pt-8 pb-14 sm:pt-12 sm:pb-20">
         <ShelfSkeleton />
-        <ShelfSkeleton />
-      </LoadingRegion>
-    </div>
+      </div>
+    </>
   );
 }

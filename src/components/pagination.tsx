@@ -54,6 +54,9 @@ export async function Pagination({
 
   const step = cn(
     buttonVariants({ variant: "ghost", size: compact ? "icon-sm" : "sm" }),
+    // Two steps and the position share one line of a phone, where the words are
+    // enough and the arrows pushed the last of them past the edge.
+    !compact && "max-sm:[&_svg]:hidden",
   );
   // Drawn without the key: a step that leads nowhere must not look pressable.
   const spent = cn(
@@ -69,7 +72,7 @@ export async function Pagination({
       className={cn(
         compact
           ? "flex items-center gap-1"
-          : "mt-8 flex items-center justify-between gap-4",
+          : "mt-8 flex items-center justify-between gap-2 sm:gap-4",
         className,
       )}
     >
@@ -94,7 +97,7 @@ export async function Pagination({
         </span>
       )}
 
-      <p className="text-muted-foreground text-xs tabular-nums">
+      <p className="text-muted-foreground text-xs whitespace-nowrap tabular-nums">
         {t("pagination.position", {
           page: page.page,
           pages: page.pageCount,

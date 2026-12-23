@@ -13,7 +13,8 @@ import {
 } from "react";
 import { toast } from "sonner";
 
-import { SpinnerIcon } from "@/components/icons";
+import { TOOL } from "@/components/admin/filters";
+import { FollowUpIcon, SpinnerIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -27,8 +28,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { QueueMoveOutcome } from "@/lib/domain/queue-moves";
 import { translateError, type TranslationKey } from "@/lib/i18n";
-import { useLocale, useTranslator } from "@/lib/i18n/client";
+import { useTranslator } from "@/lib/i18n/client";
 import { bulkMovesFor, type BulkMove, type QueueItemKind } from "@/lib/queue";
+import { cn } from "@/lib/utils";
 
 /**
  * Several rows of the request queue, worked in one gesture.
@@ -42,9 +44,10 @@ import { bulkMovesFor, type BulkMove, type QueueItemKind } from "@/lib/queue";
  * A selection never spans pages. Page two is other rows, and a move sent to
  * rows the administration cannot see is a decision nobody looked at.
  *
- * It is worked the way a mail client is: a shift-press ticks, or unticks,
- * every row between the last one pressed and this one, and Escape lets go of
- * the whole selection.
+ * Most visits answer one row at a time, so the boxes are not there until they
+ * are asked for. From then on it is worked the way a mail client is: a
+ * shift-press ticks, or unticks, every row between the last one pressed and
+ * this one, and Escape puts the boxes away.
  */
 
 type SelectableRow = {
@@ -60,6 +63,9 @@ type SelectableRow = {
 };
 
 type SelectionState = {
+  /** The boxes are drawn. */
+  active: boolean;
+  setActive: (active: boolean) => void;
   rows: ReadonlyMap<string, SelectableRow>;
   selected: ReadonlySet<string>;
   register: (row: SelectableRow) => void;
@@ -123,6 +129,7 @@ export function QueueSelection({ children }: { children: ReactNode }) {
   const [rows, setRows] = useState<ReadonlyMap<string, SelectableRow>>(
     () => new Map(),
   );
+  const [active, setActive] = useState(false);
   const [ticked, setTicked] = useState<ReadonlySet<string>>(() => new Set());
 
   const register = useCallback((row: SelectableRow) => {
@@ -154,6 +161,7 @@ export function QueueSelection({ children }: { children: ReactNode }) {
   const clear = useCallback(() => {
     anchor.current = null;
     setTicked(new Set());
+    setActive(false);
   }, []);
   const tick = useCallback((ids: readonly string[]) => {
     anchor.current = null;
@@ -172,6 +180,8 @@ export function QueueSelection({ children }: { children: ReactNode }) {
 
   const state = useMemo(
     () => ({
+      active,
+      setActive,
       rows,
       selected,
       register,
@@ -181,7 +191,17 @@ export function QueueSelection({ children }: { children: ReactNode }) {
       clear,
       tick,
     }),
-    [rows, selected, register, unregister, toggle, setPage, clear, tick],
+    [
+      active,
+      rows,
+      selected,
+      register,
+      unregister,
+      toggle,
+      setPage,
+      clear,
+      tick,
+    ],
   );
 
   return (
@@ -209,15 +229,44 @@ function between(from: string, to: string): string[] {
   return order.slice(Math.min(start, end), Math.max(start, end) + 1);
 }
 
+/** What is done to several rows at once, held at the foot of the screen. */
+export const SELECTION_BAR =
+  "dark umbra-night dark:bg-card! sticky bottom-3 z-20 mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl p-3 pl-5 shadow-lg [&_button]:h-11";
+
+/** What brings the boxes out, and puts them away. Sits in the toolbar. */
+export function QueueSelectToggle() {
+  const t = useTranslator();
+  const { active, setActive, clear, rows } = useSelection();
+  if (rows.size === 0) return null;
+
+  return (
+    <Button
+      size="lg"
+      variant="ghost"
+      aria-pressed={active}
+      aria-label={t("admin.queue.selectMode")}
+      className={cn(
+        TOOL,
+        "aria-pressed:bg-foreground aria-pressed:text-background aria-pressed:[&_svg]:text-background",
+      )}
+      onClick={() => (active ? clear() : setActive(true))}
+    >
+      <FollowUpIcon />
+      <span className="hidden sm:inline">{t("admin.queue.selectMode")}</span>
+    </Button>
+  );
+}
+
 /** The box above the list that ticks, or unticks, every row of the page. */
 export function QueueSelectPage() {
   const t = useTranslator();
-  const { rows, selected, setPage } = useSelection();
+  const { active, rows, selected, setPage } = useSelection();
+  if (!active) return null;
   const all = rows.size > 0 && selected.size === rows.size;
   const some = selected.size > 0 && !all;
 
   return (
-    <label className="text-muted-foreground mb-2 flex w-fit cursor-pointer items-center gap-3 px-3 text-xs sm:px-4">
+    <label className="text-muted-foreground mb-3 flex w-fit cursor-pointer items-center gap-3.5 text-sm pointer-coarse:min-h-11">
       <input
         type="checkbox"
         className="accent-primary size-4"
@@ -242,7 +291,7 @@ export function QueueSelectBox({
   cancels,
 }: SelectableRow) {
   const t = useTranslator();
-  const { register, unregister, selected, toggle } = useSelection();
+  const { active, register, unregister, selected, toggle } = useSelection();
   // The array is rebuilt on every server render; what it holds is what counts.
   const movesKey = moves.join(",");
 
@@ -257,11 +306,13 @@ export function QueueSelectBox({
     return () => unregister(id);
   }, [register, unregister, kind, id, title, movesKey, cancels]);
 
+  if (!active) return null;
+
   // A press rather than a change, since only a press says whether shift was
   // held; the keyboard's space bar is a press too. The label around the box
   // widens what can be hit without widening what is drawn.
   return (
-    <label className="-m-2 flex cursor-pointer p-2">
+    <label className="-m-3 flex shrink-0 cursor-pointer p-3">
       <input
         type="checkbox"
         data-queue-select={id}
@@ -288,9 +339,8 @@ export function QueueSelectBox({
  */
 function BulkBar() {
   const t = useTranslator();
-  const locale = useLocale();
   const router = useRouter();
-  const { rows, selected, clear, tick } = useSelection();
+  const { active, rows, selected, clear, tick } = useSelection();
   const [pending, setPending] = useState<BulkMove | null>(null);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -317,8 +367,7 @@ function BulkBar() {
         }),
       });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok)
-        throw new Error(translateError(locale, result.messageKey));
+      if (!response.ok) throw new Error(translateError(t, result.messageKey));
 
       const { moved, failed } = result as QueueMoveOutcome;
       if (moved > 0)
@@ -327,7 +376,7 @@ function BulkBar() {
         toast.error(
           t("admin.queue.bulk.failed", {
             count: failed.length,
-            reason: translateError(locale, failed[0]?.messageKey),
+            reason: translateError(t, failed[0]?.messageKey),
           }),
         );
       setPending(null);
@@ -337,9 +386,7 @@ function BulkBar() {
       router.refresh();
     } catch (error) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : translateError(locale, undefined),
+        error instanceof Error ? error.message : translateError(t, undefined),
       );
       // Some rows may have moved before the answer went wrong: the page is
       // read again, so it shows them where they now are.
@@ -349,8 +396,8 @@ function BulkBar() {
     }
   }
 
-  // Escape lets go of the selection, unless a dialog is open and wants it.
-  const holding = chosen.length > 0 && pending === null;
+  // Escape puts the boxes away, unless a dialog is open and wants it.
+  const holding = active && pending === null;
   useEffect(() => {
     if (!holding) return;
     const onKey = (event: KeyboardEvent) => {
@@ -364,31 +411,33 @@ function BulkBar() {
 
   return (
     <>
-      <div className="bg-card/95 ring-foreground/10 sticky bottom-3 z-20 mt-4 flex flex-wrap items-center gap-2 rounded-xl p-2 pl-4 shadow-lg ring-1 backdrop-blur">
-        <p className="mr-auto text-sm tabular-nums">
+      <div className={SELECTION_BAR}>
+        <p className="mr-auto text-base font-medium tabular-nums">
           {t("admin.queue.selected", { count: chosen.length })}
         </p>
-        {offered.map(({ move, count }) => (
-          <Button
-            key={move}
-            size="sm"
-            variant={move === "accept" ? "default" : "ghost"}
-            disabled={busy}
-            onClick={() => {
-              setNote("");
-              setPending(move);
-            }}
-          >
-            {t(wording(move, chosen).label)}
-            {/* Said when the move reaches only part of the selection. */}
-            {count < chosen.length ? (
-              <span className="tabular-nums opacity-70">{count}</span>
-            ) : null}
+        <span className="flex flex-wrap items-center gap-2 max-sm:w-full">
+          {offered.map(({ move, count }) => (
+            <Button
+              key={move}
+              size="lg"
+              variant={move === "accept" ? "default" : "ghost"}
+              disabled={busy}
+              onClick={() => {
+                setNote("");
+                setPending(move);
+              }}
+            >
+              {t(wording(move, chosen).label)}
+              {/* Said when the move reaches only part of the selection. */}
+              {count < chosen.length ? (
+                <span className="tabular-nums opacity-70">{count}</span>
+              ) : null}
+            </Button>
+          ))}
+          <Button size="lg" variant="ghost" disabled={busy} onClick={clear}>
+            {t("admin.queue.clearSelection")}
           </Button>
-        ))}
-        <Button size="sm" variant="ghost" disabled={busy} onClick={clear}>
-          {t("admin.queue.clearSelection")}
-        </Button>
+        </span>
       </div>
 
       <Dialog

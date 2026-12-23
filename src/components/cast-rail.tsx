@@ -1,6 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
 
-import { Poster } from "@/components/poster";
+import { PersonIcon } from "@/components/icons";
 import { Rail } from "@/components/rail";
 import { SectionHeading } from "@/components/section";
 import type { CastCard } from "@/lib/domain/people";
@@ -9,10 +10,10 @@ import { getTranslator } from "@/lib/i18n/server";
 /**
  * The people in a title, each one a way into everything else they did.
  *
- * Shaped like a shelf so the page reads as one rhythm: a portrait is a 2:3
- * frame like a poster, and a face nobody has a photo of keeps the name in the
- * frame the same way a title without artwork does. It removes itself when the
- * provider names nobody.
+ * Round, because everything else on the page that is rectangular is a title: a
+ * face is told from a film before a word is read. Somebody nobody has a photo
+ * of keeps a glyph in the same frame. It removes itself when the provider names
+ * nobody.
  */
 export async function CastRail({ cast }: { cast: CastCard[] }) {
   if (cast.length === 0) return null;
@@ -21,7 +22,7 @@ export async function CastRail({ cast }: { cast: CastCard[] }) {
   return (
     <section className="umbra-fade">
       <SectionHeading title={t("title.cast")} />
-      <Rail name={t("title.cast")}>
+      <Rail name={t("title.cast")} arrows="center">
         {cast.map((member) => {
           const role = member.voice
             ? member.character
@@ -31,27 +32,37 @@ export async function CastRail({ cast }: { cast: CastCard[] }) {
           return (
             <div
               key={member.personId}
-              className="w-28 shrink-0 snap-start sm:w-32"
+              className="w-28 shrink-0 snap-start sm:w-40"
             >
               <Link
                 href={`/person/${member.personId}`}
-                className="group focus-visible:ring-ring/50 block rounded-lg outline-none focus-visible:ring-3"
+                className="group focus-visible:ring-ring/50 block rounded-2xl text-center outline-none focus-visible:ring-3"
               >
-                <Poster
-                  src={member.photoUrl}
-                  alt={member.name}
-                  captioned
-                  sizes="8rem"
-                />
+                <div className="bg-secondary relative mx-auto aspect-square w-28 overflow-hidden rounded-full sm:w-36">
+                  {member.photoUrl ? (
+                    <Image
+                      src={member.photoUrl}
+                      alt=""
+                      fill
+                      sizes="9rem"
+                      className="object-cover object-[50%_20%] transition-transform duration-500 ease-out-quint group-hover:scale-[1.04]"
+                    />
+                  ) : (
+                    <PersonIcon
+                      className="text-muted-foreground absolute inset-0 m-auto size-9"
+                      aria-hidden
+                    />
+                  )}
+                </div>
                 <p
-                  className="mt-2 truncate text-sm font-medium group-hover:underline"
+                  className="mt-3 line-clamp-2 text-base leading-snug font-medium text-balance group-hover:underline"
                   title={member.name}
                 >
                   {member.name}
                 </p>
                 {role ? (
                   <p
-                    className="text-muted-foreground truncate text-xs"
+                    className="text-muted-foreground truncate text-sm"
                     title={role}
                   >
                     {role}

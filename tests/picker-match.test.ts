@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { sampleTop } from "@/lib/discovery/blend";
 import {
   ANIMATION_GENRE_ID,
   discoverQueriesFor,
@@ -76,26 +75,5 @@ describe("reading a row against a query", () => {
       duration: "short",
     });
     expect(matchesQuery({ kind: "movie", genreIds: [35] }, short)).toBe(false);
-  });
-});
-
-describe("drawing from the head of a ranking", () => {
-  it("only draws among the first entries", () => {
-    const list = Array.from({ length: 50 }, (_, index) => index);
-    for (let run = 0; run < 20; run += 1) {
-      const drawn = sampleTop(list, 3, 8);
-      expect(drawn).toHaveLength(3);
-      expect(drawn.every((value) => value < 8)).toBe(true);
-      expect(new Set(drawn).size).toBe(3);
-    }
-  });
-
-  it("returns what there is when the list is short", () => {
-    expect(sampleTop([1, 2], 3, 8)).toHaveLength(2);
-    expect(sampleTop([], 3, 8)).toEqual([]);
-  });
-
-  it("is ordered when the draw is not random", () => {
-    expect(sampleTop([1, 2, 3, 4], 2, 4, () => 0.999)).toEqual([1, 2]);
   });
 });

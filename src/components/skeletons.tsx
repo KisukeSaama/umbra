@@ -17,8 +17,8 @@ const LINES = {
   xs: { box: "h-4", bar: "h-2.5" },
   sm: { box: "h-5", bar: "h-3" },
   base: { box: "h-6", bar: "h-3.5" },
-  /** A section heading: text-lg, text-xl from the small breakpoint up. */
-  h2: { box: "h-7", bar: "h-4.5" },
+  /** A section heading, on the two sizes of `SectionHeading`. */
+  h2: { box: "h-[1.85rem] sm:h-[2.625rem]", bar: "h-6 sm:h-8" },
   /** A title or person heading: text-3xl leading-snug, text-4xl from the small breakpoint up. */
   title: { box: "h-10 sm:h-12", bar: "h-6 sm:h-7" },
   /** The serif page title: text-3xl, text-4xl from the small breakpoint up. */
@@ -65,26 +65,21 @@ export function LoadingRegion({
   );
 }
 
-/** The header every member page opens with: a serif line and a sentence under it. */
+/** The header every member page opens with: one serif line and nothing under it. */
 export function PageHeaderSkeleton() {
-  return (
-    <div>
-      <TextLine size="h1" className="w-56 max-w-full" />
-      <TextLine size="base" className="mt-1 w-72 max-w-full" />
-    </div>
-  );
+  return <TextLine size="h1" className="w-56 max-w-full" />;
 }
 
 /** A section heading with its rail of title cards, gutter and fade included. */
 export function ShelfSkeleton({ count = 6 }: { count?: number }) {
   return (
     <div>
-      <TextLine size="h2" className="mb-4 w-40" />
+      <TextLine size="h2" className="mb-6 w-40" />
       <div className="umbra-rail -mx-4 flex gap-4 overflow-hidden px-4 pb-2 sm:mx-0 sm:px-0">
         {Array.from({ length: count }, (_, index) => (
-          <div key={index} className="w-32 shrink-0 sm:w-36">
+          <div key={index} className="w-36 shrink-0 sm:w-48">
             <Skeleton className="aspect-[2/3] w-full rounded-lg" />
-            <TextLine size="sm" className="mt-2 w-3/4" />
+            <TextLine size="sm" className="mt-2.5 w-3/4" />
             <TextLine size="xs" className="w-1/2" />
           </div>
         ))}
@@ -101,7 +96,7 @@ export function TitleRowSkeleton({
   poster?: string;
 }) {
   return (
-    <div className="border-border/60 bg-card/40 flex gap-4 rounded-xl border p-3 sm:p-4">
+    <div className="bg-card ring-foreground/10 flex gap-4 rounded-xl p-3 ring-1 sm:gap-5 sm:p-4">
       <Skeleton className={cn("aspect-[2/3] shrink-0 rounded-lg", poster)} />
       <div className="min-w-0 flex-1 space-y-2">
         <TextLine size="base" className="w-1/3" />
@@ -131,40 +126,176 @@ export function CardSkeleton({ lines = 2 }: { lines?: number }) {
   );
 }
 
-/** A person before the provider has answered: the portrait and the name. */
+/** The night header of a person: the portrait and the name. */
 export function PersonSkeleton() {
   return (
-    <div className="flex items-end gap-5">
-      <Skeleton className="aspect-[2/3] w-24 shrink-0 rounded-lg sm:w-32" />
-      <TextLine size="title" className="w-1/3" />
+    <div className="flex items-end gap-5 pt-6 sm:gap-10 sm:pt-8">
+      <Skeleton className="aspect-[2/3] w-32 shrink-0 rounded-lg sm:w-56 lg:w-72" />
+      <Skeleton className="mb-3 h-10 w-1/2 rounded-lg sm:h-24" />
     </div>
   );
 }
 
 /**
- * A title before the provider has answered: the banner, the poster, the
- * heading and the paragraph, in the frame the title view draws them in. The
- * negative margins are the view's own, so the banner bleeds through the
- * container padding exactly as the real one will.
+ * The title a picker leads to, before it is known: the block of words at the
+ * foot of the room it will be read in, over its two keys. The room itself
+ * belongs to the picker, and this fills it.
+ */
+export function StageLeadSkeleton({ label }: { label: string }) {
+  return (
+    <LoadingRegion label={label} className="flex flex-1 flex-col">
+      <div className="flex flex-1 flex-col justify-end pt-40 lg:pt-16">
+        <Skeleton className="h-14 w-4/5 max-w-[36rem] rounded-lg sm:h-20 lg:h-28" />
+        <TextLine size="base" className="mt-4 w-56" />
+        <div className="mt-4 max-w-[36rem]">
+          <TextLine size="base" className="w-full" />
+          <TextLine size="base" className="w-full" />
+          <TextLine size="base" className="w-2/3" />
+        </div>
+      </div>
+      <div className="mt-5 grid min-h-[6.75rem] grid-cols-2 content-start gap-2 sm:mt-7 sm:flex sm:min-h-13 sm:gap-3">
+        <Skeleton className="h-13 rounded-xl sm:w-[14.5rem]" />
+        <Skeleton className="h-13 rounded-xl sm:w-44" />
+      </div>
+    </LoadingRegion>
+  );
+}
+
+/** The two runs under it. */
+export function StageRunsSkeleton() {
+  return (
+    <div
+      aria-hidden
+      className="umbra-container relative mt-6 grid gap-x-12 gap-y-12 sm:mt-10 lg:grid-cols-2"
+    >
+      {[0, 1].map((run) => (
+        <div key={run} className="min-w-0">
+          <Skeleton className="mb-5 h-6 w-44 sm:h-8" />
+          <div className="flex gap-4 overflow-hidden pb-2">
+            {[0, 1, 2, 3, 4].map((index) => (
+              <div key={index} className="w-36 shrink-0 sm:w-44">
+                <Skeleton className="aspect-[2/3] w-full rounded-lg" />
+                <TextLine size="sm" className="mt-2.5 w-3/4" />
+                <TextLine size="xs" className="w-1/2" />
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** The week's ranking: room for the number beside each, the first one leading. */
+export function RankingSkeleton() {
+  return (
+    <div>
+      <TextLine size="h2" className="mb-6 w-52" />
+      <div className="flex gap-4 overflow-hidden pb-2">
+        {[0, 1, 2, 3, 4, 5].map((index) => (
+          <div
+            key={index}
+            className={cn("shrink-0 self-end", "pl-10 sm:pr-4 sm:pl-15")}
+          >
+            <Skeleton
+              className={cn("aspect-[2/3] rounded-lg", "w-32 sm:w-44")}
+            />
+            <TextLine size="sm" className="mt-2.5 w-3/4" />
+            <TextLine size="xs" className="w-1/2" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Lines of a small poster and a title, under a heading. */
+export function TitleLinesSkeleton({ count = 6 }: { count?: number }) {
+  return (
+    <div>
+      <TextLine size="h2" className="mb-6 w-40" />
+      <div className="space-y-6">
+        {Array.from({ length: count }, (_, index) => (
+          <div key={index} className="flex items-center gap-4">
+            <div className="w-14 shrink-0 sm:w-20">
+              <Skeleton className="h-14 w-12 sm:w-16" />
+            </div>
+            <Skeleton className="aspect-[2/3] w-14 shrink-0 rounded-md sm:w-18" />
+            <div className="flex-1">
+              <TextLine size="base" className="w-1/2" />
+              <TextLine size="xs" className="w-1/4" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The two sheets the home page opens on: the news, then one's requests. */
+export function OpeningSkeleton() {
+  return (
+    <div className="grid gap-4 sm:gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+      <div className="dark umbra-night dark:bg-card! min-h-72 rounded-3xl p-5 sm:p-7">
+        <TextLine size="sm" className="w-40" />
+        <Skeleton className="mt-2 h-10 w-3/4" />
+        <TextLine size="base" className="mt-3 w-full" />
+        <Skeleton className="mt-5 h-12 w-52 rounded-xl" />
+      </div>
+      <div className="umbra-paper bg-card min-h-72 rounded-3xl p-5 sm:p-7">
+        <TextLine size="h2" className="mb-4 w-40" />
+        {[0, 1, 2].map((index) => (
+          <div key={index} className="flex items-center gap-4 py-2.5">
+            <Skeleton className="aspect-[2/3] w-11 shrink-0 rounded-md" />
+            <TextLine size="base" className="w-1/2" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The week on the home page: seven columns on a desk, an agenda on a phone. */
+export function WeekSkeleton() {
+  return (
+    <div>
+      <TextLine size="h2" className="mb-6 w-64" />
+      <div className="umbra-hairline lg:grid lg:grid-cols-7 lg:border-t">
+        {Array.from({ length: 7 }, (_, index) => (
+          <div
+            key={index}
+            className={cn(
+              "umbra-hairline gap-5 border-t py-5 lg:block lg:min-h-64 lg:border-t-0 lg:pt-4 lg:pb-2",
+              index > 2 ? "hidden" : "flex",
+              index > 0 && "lg:border-l lg:pl-4",
+            )}
+          >
+            <div className="w-20 shrink-0 lg:mb-5">
+              <TextLine size="sm" className="w-10" />
+              <Skeleton className="mt-1 h-12 w-12 lg:h-15" />
+            </div>
+            <Skeleton className="aspect-[2/3] w-20 rounded-lg lg:w-full lg:max-w-40" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * A title before the provider has answered: the name, the one thing to do and
+ * the story, at the foot of the night room as the title view draws them.
  */
 export function TitleSkeleton() {
   return (
-    <div className="space-y-6">
-      <Skeleton className="-mx-4 -mb-6 h-44 rounded-none sm:-mx-6 sm:h-64 lg:-mx-10" />
-      <div className="relative grid grid-cols-[6rem_minmax(0,1fr)] gap-x-4 gap-y-4 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-x-5 sm:gap-y-3">
-        <Skeleton className="aspect-[2/3] w-full rounded-lg sm:row-span-2" />
-        <div className="min-w-0 self-end sm:self-auto">
-          <TextLine size="title" className="w-2/3" />
-          <TextLine size="sm" className="w-1/3" />
-        </div>
-        <div className="col-span-2 min-w-0 space-y-3 sm:col-span-1 sm:col-start-2">
-          <div>
-            <TextLine size="sm" className="w-full" />
-            <TextLine size="sm" className="w-full" />
-            <TextLine size="sm" className="w-3/4" />
-          </div>
-          <Skeleton className="h-9 w-full rounded-lg pointer-coarse:h-10 sm:w-36" />
-        </div>
+    <div>
+      <Skeleton className="h-14 w-4/5 max-w-2xl rounded-lg sm:h-20 lg:h-28" />
+      <TextLine size="base" className="mt-4 w-64" />
+      <Skeleton className="mt-6 h-14 w-full rounded-xl sm:w-64" />
+      <div className="mt-7 max-w-[62ch]">
+        <TextLine size="base" className="w-full" />
+        <TextLine size="base" className="w-full" />
+        <TextLine size="base" className="w-3/4" />
       </div>
     </div>
   );

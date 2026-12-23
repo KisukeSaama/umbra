@@ -71,6 +71,7 @@ export type RecentItem = {
   episodeNumber: number | null;
   posterUrl: string | null;
   addedAt: Date | null;
+  genreIds?: number[] | null;
   /** See the columns of the same name: null is "not looked at yet". */
   originalLanguage?: string | null;
   runtime?: number | null;
@@ -957,6 +958,7 @@ function toRecentItem(row: typeof libraryItems.$inferSelect): RecentItem {
     // Posters come from TMDB, not from the media server: no token leaves the
     // backend and the browser only ever talks to a public CDN.
     posterUrl: posterUrl(row.posterPath),
+    genreIds: row.genreIds,
     originalLanguage: row.originalLanguage,
     runtime: row.runtime,
     addedAt: row.addedAt,

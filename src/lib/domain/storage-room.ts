@@ -37,7 +37,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * A folder directly under a series is a season. The names are the ones media
  * servers and the tools that feed them write, in the languages they write them.
  */
-const SEASON_FOLDER =
+export const SEASON_FOLDER =
   /^(season|saison|staffel|temporada|stagione|specials|sp[eé]ciaux|s\d{1,2}$)/i;
 
 export type TypicalSizes = {
@@ -122,6 +122,41 @@ export function daysLeft(
   if (perDay <= 0) return null;
 
   return Math.floor(to.availableBytes / perDay);
+}
+
+/** One day of the history: the last measurement taken on it. */
+export type StorageDay = {
+  recordedAt: Date;
+  usedBytes: number;
+  availableBytes: number;
+};
+
+/**
+ * What the last weeks say: what moved over the window and over how many days,
+ * and how long the rest lasts at that pace. Both are null before there is
+ * enough history. Positive bytes mean the disk filled.
+ *
+ * Every screen reads its pace here. Two of them once measured it apart, one
+ * from today and one from the last measurement, and gave two answers as soon
+ * as the measurements were not of this morning.
+ */
+export function paceOf(days: readonly StorageDay[]): {
+  change: { bytes: number; days: number } | null;
+  daysLeft: number | null;
+} {
+  const latest = days.at(-1);
+  if (!latest) return { change: null, daysLeft: null };
+  const since = latest.recordedAt.getTime() - PACE_WINDOW_DAYS * DAY_MS;
+  const from = days.find((day) => day.recordedAt.getTime() >= since) ?? latest;
+  const span =
+    (latest.recordedAt.getTime() - from.recordedAt.getTime()) / DAY_MS;
+  return {
+    change:
+      span < PACE_MIN_DAYS
+        ? null
+        : { bytes: latest.usedBytes - from.usedBytes, days: Math.round(span) },
+    daysLeft: daysLeft(from, latest),
+  };
 }
 
 /** The state, from how full the disk is and how fast it is filling. */

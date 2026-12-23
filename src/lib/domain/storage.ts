@@ -4,7 +4,7 @@ import { readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
 
 import checkDiskSpace from "check-disk-space";
-import { asc, desc, eq, gte, sql } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import {
@@ -15,14 +15,16 @@ import {
   type StorageVolume,
 } from "@/lib/db/schema";
 import {
-  daysLeft,
   PACE_WINDOW_DAYS,
+  paceOf,
   roomFor,
   storageState,
   typicalSizes,
+  type StorageDay,
   type StorageState,
 } from "@/lib/domain/storage-room";
 import { isLibrary } from "@/lib/domain/storage-rules";
+import { withoutEntries } from "@/lib/domain/storage-titles";
 import { env, parseStoragePaths } from "@/lib/env";
 
 /**
@@ -155,23 +157,34 @@ export async function storageOverview(): Promise<StorageOverview | null> {
   return row ? overviewOf(row) : null;
 }
 
+/** The last measurement of each day, oldest first, back from the latest one. */
+async function dailyReadings(back: number): Promise<StorageDay[]> {
+  const day = sql`date_trunc('day', ${storageSnapshots.recordedAt})`;
+  const latest = db()
+    .select({ at: sql`max(${storageSnapshots.recordedAt})` })
+    .from(storageSnapshots);
+  const days = await db()
+    .selectDistinctOn([day], {
+      recordedAt: storageSnapshots.recordedAt,
+      usedBytes: storageSnapshots.usedBytes,
+      availableBytes: storageSnapshots.availableBytes,
+    })
+    .from(storageSnapshots)
+    .where(
+      sql`${storageSnapshots.recordedAt} >= (${latest}) - make_interval(days => ${back})`,
+    )
+    .orderBy(day, desc(storageSnapshots.recordedAt));
+  return days.sort((a, b) => a.recordedAt.getTime() - b.recordedAt.getTime());
+}
+
 /**
  * The latest measurement, read for a member: how full, how fast, and what the
  * rest holds. Three small reads, none of them the map itself.
  */
 export async function storageOutlook(): Promise<StorageOutlook | null> {
-  const since = new Date(Date.now() - PACE_WINDOW_DAYS * 24 * 60 * 60 * 1000);
-  const [latest, [oldest], [sizes]] = await Promise.all([
+  const [latest, days, [sizes]] = await Promise.all([
     latestSnapshot(),
-    db()
-      .select({
-        recordedAt: storageSnapshots.recordedAt,
-        usedBytes: storageSnapshots.usedBytes,
-      })
-      .from(storageSnapshots)
-      .where(gte(storageSnapshots.recordedAt, since))
-      .orderBy(asc(storageSnapshots.recordedAt))
-      .limit(1),
+    dailyReadings(PACE_WINDOW_DAYS),
     db()
       .select({
         movieBytes: storageTreeSnapshots.movieBytes,
@@ -184,16 +197,32 @@ export async function storageOutlook(): Promise<StorageOutlook | null> {
   if (!latest) return null;
 
   const overview = overviewOf(latest);
-  const days = oldest ? daysLeft(oldest, latest) : null;
+  const { daysLeft } = paceOf(days);
   return {
     ...overview,
-    state: storageState(overview.usedRatio, days),
-    daysLeft: days,
+    state: storageState(overview.usedRatio, daysLeft),
+    daysLeft,
     room: {
       movies: roomFor(overview.availableBytes, sizes?.movieBytes ?? null),
       episodes: roomFor(overview.availableBytes, sizes?.episodeBytes ?? null),
     },
   };
+}
+
+/** How far back the administration's curve goes. */
+const HISTORY_DAYS = 60;
+
+export type StorageTrend = {
+  /** One point a day, oldest first, the latest measurement last. */
+  days: StorageDay[];
+  change: { bytes: number; days: number } | null;
+  daysLeft: number | null;
+};
+
+/** The room left over time, and where it is heading. Admin only. */
+export async function storageTrend(): Promise<StorageTrend> {
+  const days = await dailyReadings(HISTORY_DAYS);
+  return { days, ...paceOf(days) };
 }
 
 /** Detailed measurement, admin only. */
@@ -334,6 +363,36 @@ export async function storageTree(): Promise<StorageTree | null> {
     durationMs: row.durationMs,
     scannedAt: row.scannedAt,
   };
+}
+
+/**
+ * Takes what was just deleted off the last measured tree.
+ *
+ * Under a lock on the row, since two deletions close together would otherwise
+ * each write back a tree that still holds what the other one removed.
+ */
+export async function forgetStorageEntries(
+  volume: string,
+  path: string[],
+  names: string[],
+): Promise<void> {
+  await db().transaction(async (tx) => {
+    const [row] = await tx
+      .select({
+        id: storageTreeSnapshots.id,
+        roots: storageTreeSnapshots.roots,
+      })
+      .from(storageTreeSnapshots)
+      .orderBy(desc(storageTreeSnapshots.scannedAt))
+      .limit(1)
+      .for("update");
+    const roots = row ? withoutEntries(row.roots, volume, path, names) : null;
+    if (!roots) return;
+    await tx
+      .update(storageTreeSnapshots)
+      .set({ roots, totalBytes: sum(roots, (root) => root.bytes) })
+      .where(eq(storageTreeSnapshots.id, row.id));
+  });
 }
 
 /**

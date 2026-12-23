@@ -5,6 +5,7 @@ import {
   asc,
   desc,
   eq,
+  ilike,
   inArray,
   isNotNull,
   isNull,
@@ -25,15 +26,24 @@ import {
 } from "@/lib/db/schema";
 import { ensureMedia } from "@/lib/domain/catalog";
 import { alternateCutOf } from "@/lib/domain/cuts";
-import { alternateCutFor } from "@/lib/domain/library";
+import { alternateCutFor, containsPattern } from "@/lib/domain/library";
 import { followedSeriesKeys } from "@/lib/domain/taste";
 import {
   ConflictError,
   NotFoundError,
   isServiceWideFailure,
 } from "@/lib/errors";
+import { dayKey } from "@/lib/format";
 import { isRunning } from "@/lib/providers/metadata";
-import { tmdbProvider } from "@/lib/providers/tmdb";
+import { posterUrl, tmdbProvider } from "@/lib/providers/tmdb";
+import {
+  ENDED_STATUSES,
+  markOf,
+  seasonsOf,
+  type TrackedEpisode,
+  type TrackedSeason,
+  type TrackerFilter,
+} from "@/lib/tracker";
 import { episodesInWeek, today, weekStatus } from "@/lib/week";
 
 /**
@@ -510,11 +520,104 @@ export async function upcomingEpisodes(limit = 8): Promise<UpcomingEpisode[]> {
     .limit(limit);
 }
 
-export async function listTrackedSeries(
-  /** The slice to read, when the caller pages. Everything, when it does not. */
-  window?: { limit: number; offset: number },
-) {
-  const query = db()
+/** A tracked show as the tracker draws it. */
+export type TrackerShow = {
+  id: string;
+  title: string;
+  providerId: string;
+  posterUrl: string | null;
+  enabled: boolean;
+  providerStatus: string | null;
+  lastSyncedAt: Date | null;
+  /** Somebody asked for it, as opposed to added by hand. */
+  fromRequest: boolean;
+  /** Episodes with an open task, and when the first of them aired. */
+  missing: number;
+  missingSince: string | null;
+  seasons: TrackedSeason[];
+};
+
+/** The open tasks of each show: what makes one late. */
+function gaps() {
+  return db()
+    .select({
+      seriesId: episodes.seriesId,
+      missing: sql<number>`count(*)::int`.as("missing"),
+      since: sql<string | null>`min(${episodes.airDate})::text`.as("since"),
+    })
+    .from(episodeTasks)
+    .innerJoin(episodes, eq(episodes.id, episodeTasks.episodeId))
+    .where(eq(episodeTasks.status, "open"))
+    .groupBy(episodes.seriesId)
+    .as("gaps");
+}
+
+/** The filters as SQL. The words for each show are `showState`'s. */
+const trackerState = sql<string>`CASE
+  WHEN ${inArray(trackedSeries.providerStatus, [...ENDED_STATUSES])} THEN 'ended'
+  WHEN NOT ${trackedSeries.enabled} THEN 'paused'
+  ELSE 'airing'
+END`;
+
+function trackerSearch(terms: string[]) {
+  return and(
+    ...terms.map((term) => {
+      const pattern = containsPattern(term);
+      return or(
+        ilike(media.title, pattern),
+        ilike(media.originalTitle, pattern),
+        eq(media.providerId, term),
+      );
+    }),
+  );
+}
+
+/** How many tracked shows each filter holds, among those the search finds. */
+export async function countTracker(
+  terms: string[] = [],
+): Promise<Record<TrackerFilter, number>> {
+  const late = gaps();
+  const [row] = await db()
+    .select({
+      all: sql<number>`count(*)::int`,
+      behind: sql<number>`count(${late.seriesId})::int`,
+      airing: sql<number>`(count(*) FILTER (WHERE ${trackerState} = 'airing'))::int`,
+      ended: sql<number>`(count(*) FILTER (WHERE ${trackerState} = 'ended'))::int`,
+      paused: sql<number>`(count(*) FILTER (WHERE ${trackerState} = 'paused'))::int`,
+    })
+    .from(trackedSeries)
+    .innerJoin(media, eq(media.id, trackedSeries.mediaId))
+    .leftJoin(late, eq(late.seriesId, trackedSeries.id))
+    .where(trackerSearch(terms));
+  return row;
+}
+
+/**
+ * One page of the tracker: the shows, then their episodes in one query.
+ *
+ * The late ones first, the oldest gap at the top; then the ones on the air, by
+ * next broadcast; then the rest. The id closes the order, so a page read after
+ * another never shows a show twice and another not at all.
+ */
+export async function listTracker({
+  filter,
+  terms = [],
+  limit,
+  offset,
+}: {
+  filter: TrackerFilter;
+  terms?: string[];
+  limit: number;
+  offset: number;
+}): Promise<TrackerShow[]> {
+  const late = gaps();
+  const next = sql`(
+    SELECT min(e.air_date) FROM episode e
+     WHERE e.series_id = ${trackedSeries.id}
+       AND e.status = 'scheduled'
+       AND e.air_date >= CURRENT_DATE
+  )`;
+  const shows = await db()
     .select({
       id: trackedSeries.id,
       title: media.title,
@@ -523,11 +626,8 @@ export async function listTrackedSeries(
       enabled: trackedSeries.enabled,
       providerStatus: trackedSeries.providerStatus,
       lastSyncedAt: trackedSeries.lastSyncedAt,
-      plexRatingKey: trackedSeries.plexRatingKey,
-      missing: sql<number>`(
-        SELECT count(*)::int FROM episode e
-         WHERE e.series_id = ${trackedSeries.id} AND e.status = 'aired_missing'
-      )`,
+      missing: sql<number>`coalesce(${late.missing}, 0)`,
+      missingSince: late.since,
       /*
        * Whether a member asked for it. Read from the requests rather than
        * stored on the row: a series added by hand that someone later asks for
@@ -539,73 +639,130 @@ export async function listTrackedSeries(
     })
     .from(trackedSeries)
     .innerJoin(media, eq(media.id, trackedSeries.mediaId))
-    // The id breaks ties between two series of the same name, so a page read
-    // after another never shows one twice and the other not at all.
-    .orderBy(asc(media.title), asc(trackedSeries.id));
+    .leftJoin(late, eq(late.seriesId, trackedSeries.id))
+    .where(
+      and(
+        trackerSearch(terms),
+        filter === "all"
+          ? undefined
+          : filter === "behind"
+            ? isNotNull(late.seriesId)
+            : sql`${trackerState} = ${filter}`,
+      ),
+    )
+    .orderBy(
+      sql`${late.seriesId} IS NULL`,
+      sql`${late.since} NULLS LAST`,
+      sql`${trackerState} <> 'airing'`,
+      sql`CASE WHEN ${trackerState} = 'airing' THEN ${next} END NULLS LAST`,
+      asc(media.title),
+      asc(trackedSeries.id),
+    )
+    .limit(limit)
+    .offset(offset);
+  if (shows.length === 0) return [];
 
-  return window ? query.limit(window.limit).offset(window.offset) : query;
+  /*
+   * Only the seasons the page can draw: from the last one that has aired
+   * onwards, and the earlier ones that lack something. A show with a thousand
+   * episodes costs a season of them.
+   */
+  const rows = await db()
+    .select({
+      seriesId: episodes.seriesId,
+      season: episodes.seasonNumber,
+      number: episodes.episodeNumber,
+      title: episodes.title,
+      airDate: episodes.airDate,
+      status: episodes.status,
+      taskId: episodeTasks.id,
+      task: episodeTasks.status,
+    })
+    .from(episodes)
+    .leftJoin(episodeTasks, eq(episodeTasks.episodeId, episodes.id))
+    .where(
+      and(
+        inArray(
+          episodes.seriesId,
+          shows.map(({ id }) => id),
+        ),
+        or(
+          sql`${episodes.seasonNumber} >= coalesce((
+            SELECT max(a.season_number) FROM episode a
+             WHERE a.series_id = ${episodes.seriesId}
+               AND a.air_date <= CURRENT_DATE
+          ), 0)`,
+          sql`EXISTS (
+            SELECT 1 FROM episode m
+              JOIN episode_task k ON k.episode_id = m.id AND k.status = 'open'
+             WHERE m.series_id = ${episodes.seriesId}
+               AND m.season_number = ${episodes.seasonNumber}
+          )`,
+        ),
+      ),
+    );
+
+  const day = dayKey();
+  const held = new Map<string, TrackedEpisode[]>();
+  for (const { seriesId, status, task, taskId, ...row } of rows) {
+    const aired = row.airDate !== null && row.airDate < day;
+    const mark = markOf(status, task, aired);
+    const list = held.get(seriesId) ?? [];
+    list.push({ ...row, mark, taskId: mark === "missing" ? taskId : null });
+    held.set(seriesId, list);
+  }
+  return shows.map(({ posterPath, ...show }) => ({
+    ...show,
+    posterUrl: posterUrl(posterPath),
+    seasons: seasonsOf(held.get(show.id) ?? []),
+  }));
 }
 
-/** How many series are under watch, for the pager above the list. */
-export async function countTrackedSeries(): Promise<number> {
-  const [row] = await db()
-    .select({ count: sql<number>`count(*)::int` })
-    .from(trackedSeries);
-  return row?.count ?? 0;
-}
+/** A season with episodes aired and missing, as one thing to go and fetch. */
+export type OpenSeason = {
+  providerId: string;
+  title: string;
+  posterUrl: string | null;
+  seasonNumber: number;
+  /** When the first of them aired. */
+  airDate: string | null;
+  /** In order, each with the task that stands for it. */
+  episodes: { taskId: string; number: number }[];
+};
 
 /**
- * The open tasks, oldest broadcast first.
+ * The open episode tasks, gathered by season.
  *
- * Paged in SQL like every other administration list, so the figure above the
- * list is the count rather than a cap, and a tracker catching up on a
- * long-running show does not hide the rest of its work behind a number that
- * looks complete.
+ * What is searched for is a season pack or one episode, never thirteen rows of
+ * the same show, so the desk reads one line per season. Gathered in the query:
+ * a tracker catching up raises hundreds of tasks and a handful of seasons.
  */
-export async function listOpenEpisodeTasks(
-  /** The slice to read, when the caller pages. Everything, when it does not. */
-  window?: { limit: number; offset: number },
-) {
-  const query = db()
+export async function listOpenSeasons(): Promise<OpenSeason[]> {
+  const firstAired = sql<string | null>`min(${episodes.airDate})::text`;
+  const rows = await db()
     .select({
-      id: episodeTasks.id,
-      createdAt: episodeTasks.createdAt,
-      seriesTitle: media.title,
+      providerId: media.providerId,
+      title: media.title,
       posterPath: media.posterPath,
       seasonNumber: episodes.seasonNumber,
-      episodeNumber: episodes.episodeNumber,
-      episodeTitle: episodes.title,
-      airDate: episodes.airDate,
+      airDate: firstAired,
+      episodes: sql<OpenSeason["episodes"]>`json_agg(
+        json_build_object('taskId', ${episodeTasks.id}, 'number', ${episodes.episodeNumber})
+        ORDER BY ${episodes.episodeNumber}
+      )`,
     })
     .from(episodeTasks)
     .innerJoin(episodes, eq(episodes.id, episodeTasks.episodeId))
     .innerJoin(trackedSeries, eq(trackedSeries.id, episodes.seriesId))
     .innerJoin(media, eq(media.id, trackedSeries.mediaId))
     .where(eq(episodeTasks.status, "open"))
-    /*
-     * A season released at once gives dozens of tasks on one date, and
-     * Postgres keeps no order among ties from one offset to the next: a task
-     * could land on two pages and on none. Everything after the date is there
-     * to make the order total, the task id last because it is unique.
-     */
-    .orderBy(
-      asc(episodes.airDate),
-      asc(media.title),
-      asc(episodes.seasonNumber),
-      asc(episodes.episodeNumber),
-      asc(episodeTasks.id),
-    );
+    .groupBy(media.id, episodes.seasonNumber)
+    .orderBy(asc(firstAired), asc(media.title), asc(episodes.seasonNumber));
 
-  return window ? query.limit(window.limit).offset(window.offset) : query;
-}
-
-/** How many tasks are open, for the pager and the figure above it. */
-export async function countOpenEpisodeTasks(): Promise<number> {
-  const [row] = await db()
-    .select({ count: sql<number>`count(*)::int` })
-    .from(episodeTasks)
-    .where(eq(episodeTasks.status, "open"));
-  return row?.count ?? 0;
+  return rows.map(({ posterPath, ...row }) => ({
+    ...row,
+    posterUrl: posterUrl(posterPath),
+  }));
 }
 
 export async function closeEpisodeTask(

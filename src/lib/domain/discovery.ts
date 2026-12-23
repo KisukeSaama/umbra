@@ -12,7 +12,11 @@ import {
   requestFollowers,
   type MediaType,
 } from "@/lib/db/schema";
-import { type CatalogResult, decorate } from "@/lib/domain/catalog";
+import {
+  type CatalogResult,
+  decorate,
+  titlePlexLinks,
+} from "@/lib/domain/catalog";
 import {
   availableByProviderIds,
   type IndexFilters,
@@ -26,14 +30,15 @@ import { HISTORY_LIMIT, topGenres, WINDOW_DAYS } from "@/lib/domain/taste";
 import {
   blend,
   keyOf,
-  sampleTop,
   type SeedAnswer,
   seedsFrom,
   type SeedTitle,
   worthSuggesting,
 } from "@/lib/discovery/blend";
+import { type Candidate, draw, scoreOf } from "@/lib/discovery/rank";
 import {
   discoverQueriesFor,
+  everyMood,
   matchesQuery,
   matchesCommitment,
   type Mood,
@@ -61,11 +66,26 @@ import { RATING_FLOOR, tmdbProvider } from "@/lib/providers/tmdb";
  */
 
 /**
- * How deep a roll is allowed to reach. The narrowest mood holds a handful of
- * pages once the vote floor is applied, so this stays small enough that most
- * rolls land on a page that exists.
+ * How deep a roll is allowed to reach in each listing. The narrowest mood holds
+ * a handful of pages once the vote floor is applied, so these stay small enough
+ * that most rolls land on a page that exists.
  */
-const ROLL_PAGES = 8;
+const RATED_PAGES = 5;
+const POPULAR_PAGES = 4;
+
+/** Popularity alone brings up what nobody has judged yet. */
+const POPULAR_VOTES: Record<MediaKind, number> = { movie: 400, tv: 200 };
+
+/** How many pages of a keyword are read to know what the server holds of it. */
+const KEYWORD_PAGES = 5;
+
+/** How many titles of the library a roll considers before ranking them. */
+const LIBRARY_POOL = 60;
+
+/** How far back "already seen" reaches. Longer than the taste window: a film
+    seen last winter is still a film seen. Read live and dropped, like it. */
+const SEEN_DAYS = 365;
+const SEEN_LIMIT = 2000;
 
 /** Below this, a half of the picker reads as a mistake rather than a selection. */
 const THIN = 3;
@@ -227,6 +247,8 @@ async function personalRanking(
  */
 export async function recentTitles(
   accountId: string,
+  days = WINDOW_DAYS,
+  limit = HISTORY_LIMIT,
 ): Promise<{ history: SeedTitle[]; watched: Set<string> }> {
   const empty = { history: [], watched: new Set<string>() };
   const [account] = await db()
@@ -240,8 +262,8 @@ export async function recentTitles(
   try {
     const events = await plexLibrary.watchHistory({
       plexAccountId: account.plexAccountId,
-      since: new Date(Date.now() - WINDOW_DAYS * 24 * 60 * 60 * 1000),
-      limit: HISTORY_LIMIT,
+      since: new Date(Date.now() - days * 24 * 60 * 60 * 1000),
+      limit,
     });
     keys = events.map((event) => event.grandparentRatingKey ?? event.ratingKey);
   } catch (error) {
@@ -335,7 +357,19 @@ async function familiarQueries(accountId: string): Promise<DiscoverQuery[]> {
   );
 }
 
+/** What is said about the first pick, beyond what its card already carries. */
+export type Lead = {
+  kind: MediaKind;
+  providerId: string;
+  overview: string | null;
+  backdropUrl: string | null;
+  runtime: number | null;
+  genres: string[];
+  plex: { web: string; app: string } | null;
+};
+
 export type GuidedSelection = {
+  lead: Lead | null;
   /** Already here: the evening can start now. */
   tonight: (Omit<RecentItem, "kind"> & { kind: MediaKind })[];
   /** Not here: worth asking for. */
@@ -361,7 +395,15 @@ export async function guidedSelection(
     surprise && accountId
       ? await familiarQueries(accountId)
       : discoverQueriesFor(choice);
-  const personal = accountId ? await personalRanking(accountId, language) : [];
+  const [personal, seen] = accountId
+    ? await Promise.all([
+        personalRanking(accountId, language),
+        recentTitles(accountId, SEEN_DAYS, SEEN_LIMIT).then(
+          ({ watched }) => watched,
+        ),
+      ])
+    : [[], new Set<string>()];
+  const rankOf = new Map(personal.map((item, rank) => [keyOf(item), rank]));
 
   /*
    * Each half starts from the member and is completed by the mood.
@@ -369,11 +411,35 @@ export async function guidedSelection(
    * The ranking built from what they watched is filtered by the four answers:
    * what passes is a title that fits the evening and resembles their taste,
    * which is the best answer the picker can give. When it runs short, a quiet
-   * week or a mood far from their habits, the mood listing fills the rest as it
-   * always did.
+   * week or a mood far from their habits, the mood listing and the library fill
+   * the rest. All of it is then ranked together, so what completes a selection
+   * never pushes out what fits it better, and nothing already seen comes back.
    */
   const halves = await Promise.all(
     queries.map(async (query) => {
+      const moods = surprise ? ["any" as const] : choice.moods;
+      const tasteGenres = accountId
+        ? await topGenres(accountId, query.kind)
+        : [];
+      const year = new Date().getFullYear();
+      const scored = <T extends Candidate & { providerId: string | null }>(
+        items: T[],
+      ) =>
+        items
+          .map((item) => ({
+            item,
+            score: scoreOf(
+              item,
+              rankOf.get(`${query.kind}:${item.providerId}`) ?? null,
+              { kind: query.kind, moods, tasteGenres, year },
+            ),
+          }))
+          .sort((a, b) => b.score - a.score);
+      const best = <T extends Candidate & { providerId: string | null }>(
+        items: T[],
+      ) => scored(items).map(({ item }) => item);
+      const unseen = <T extends { providerId: string | null }>(items: T[]) =>
+        items.filter((item) => !seen.has(`${query.kind}:${item.providerId}`));
       const fits = personal.filter((item) =>
         matchesQuery(item, { ...query, runtimeLte: undefined }),
       );
@@ -398,7 +464,7 @@ export async function guidedSelection(
             : randomAvailableByGenres(
                 query.kind,
                 query.genreIds ?? [],
-                12,
+                LIBRARY_POOL,
                 query.excludeGenreIds ?? [],
                 query.requireGenreIds ?? [],
                 excludedIds,
@@ -409,13 +475,13 @@ export async function guidedSelection(
             : randomAvailableByGenres(
                 query.kind,
                 query.genreIds ?? [],
-                12,
+                LIBRARY_POOL,
                 query.excludeGenreIds ?? [],
                 query.requireGenreIds ?? [],
                 [],
                 indexFilters,
               ),
-          rolledPage(query, language, excluded),
+          rolledPage(query, moods, language, excluded),
           quietly(async () => fits),
         ]);
 
@@ -539,61 +605,68 @@ export async function guidedSelection(
       );
       const [eligibleServer, eligibleReusable, eligibleIdeas] =
         await Promise.all([
+          // Best first, since only the first few of the unknown are checked.
           eligible(
-            uniqueBy(
-              [...onServer, ...listedOnServer, ...random],
-              (item) => item.ratingKey,
+            best(
+              unseen(
+                uniqueBy(
+                  [...onServer, ...listedOnServer, ...random],
+                  (item) => item.ratingKey,
+                ),
+              ),
             ),
             fromIndex,
           ),
-          eligible(reusableRandom, fromIndex),
+          eligible(best(unseen(reusableRandom)), fromIndex),
           eligible(
-            uniqueBy([...fitting, ...rolled.items], (item) => item.providerId),
+            best(
+              unseen(
+                uniqueBy(
+                  [...fitting, ...rolled.items],
+                  (item) => item.providerId,
+                ),
+              ),
+            ),
             (item) => ({
               language: true,
               runtime: !asksRuntime || filtered.has(item.providerId) || null,
             }),
           ),
         ]);
-      const unseenServer = eligibleServer.filter(
-        (item) =>
-          item.providerId && !excluded.has(`${query.kind}:${item.providerId}`),
-      );
-      const tonight = uniqueBy(
-        sampleTop(unseenServer, PICKS_PER_SECTION, PERSONAL_POOL),
-        (item) => item.ratingKey,
-      ).slice(0, PICKS_PER_SECTION);
-      const skippedTonight = uniqueBy(
-        sampleTop(
-          [...eligibleServer, ...eligibleReusable].filter(
-            (item) =>
-              item.providerId &&
-              excluded.has(`${query.kind}:${item.providerId}`),
-          ),
-          PICKS_PER_SECTION,
-          PERSONAL_POOL,
-        ),
-        (item) => item.ratingKey,
-      );
-
-      const absent = (items: CatalogResult[]) =>
-        items.filter(
-          (item) =>
-            item.availability === "absent" &&
-            !excluded.has(`${item.kind}:${item.providerId}`),
-        );
-      const ideas = uniqueBy(
-        [...sampleTop(absent(eligibleIdeas), PICKS_PER_SECTION, PERSONAL_POOL)],
-        (item) => `${item.kind}:${item.providerId}`,
-      );
+      const skipped = (item: { providerId: string | null }) =>
+        excluded.has(`${query.kind}:${item.providerId}`);
+      const withKind = ({
+        item,
+        score,
+      }: {
+        item: RecentItem;
+        score: number;
+      }) => ({ item: { ...item, kind: query.kind }, score });
 
       return {
-        tonight: tonight.map((item) => ({ ...item, kind: query.kind })),
-        skippedTonight: skippedTonight.map((item) => ({
-          ...item,
-          kind: query.kind,
-        })),
-        ideas,
+        tonight: draw(
+          scored(
+            eligibleServer.filter((item) => item.providerId && !skipped(item)),
+          ),
+          PICKS_PER_SECTION,
+        ).map(withKind),
+        skippedTonight: draw(
+          scored(
+            uniqueBy(
+              [...eligibleServer, ...eligibleReusable],
+              (item) => item.ratingKey,
+            ).filter((item) => item.providerId && skipped(item)),
+          ),
+          PICKS_PER_SECTION,
+        ).map(withKind),
+        ideas: draw(
+          scored(
+            eligibleIdeas.filter(
+              (item) => item.availability === "absent" && !skipped(item),
+            ),
+          ),
+          PICKS_PER_SECTION,
+        ),
       };
     }),
   );
@@ -604,13 +677,13 @@ export async function guidedSelection(
   // is what made "make me laugh" reply with a horror film. The picker shows the
   // half it has.
   const tonight = uniqueBy(
-    interleaveMany(halves.map((half) => half.tonight)),
+    mix(halves.map((half) => half.tonight)),
     (item) => item.ratingKey,
   ).slice(0, PICKS_PER_SECTION);
   if (tonight.length < PICKS_PER_SECTION) {
     tonight.push(
       ...uniqueBy(
-        interleaveMany(halves.map((half) => half.skippedTonight)),
+        mix(halves.map((half) => half.skippedTonight)),
         (item) => item.ratingKey,
       )
         .filter(
@@ -620,20 +693,54 @@ export async function guidedSelection(
         .slice(0, PICKS_PER_SECTION - tonight.length),
     );
   }
-  return {
-    tonight,
-    ideas: uniqueBy(
-      interleaveMany(halves.map((half) => half.ideas)),
-      (item) => `${item.kind}:${item.providerId}`,
-    ).slice(0, PICKS_PER_SECTION),
-  };
+  const ideas = uniqueBy(
+    mix(halves.map((half) => half.ideas)),
+    (item) => `${item.kind}:${item.providerId}`,
+  ).slice(0, PICKS_PER_SECTION);
+
+  return { lead: await leadOf(tonight, ideas, language), tonight, ideas };
+}
+
+/**
+ * The first answer, with enough said about it to decide.
+ *
+ * Six posters side by side hand the question back to whoever asked it. So the
+ * best pick, one that can be played tonight when there is one, comes with its
+ * picture, its story and its length. One details call, answered by the
+ * gateway's cache most of the time; when it fails the posters still stand.
+ */
+async function leadOf(
+  tonight: GuidedSelection["tonight"],
+  ideas: CatalogResult[],
+  language?: string,
+): Promise<Lead | null> {
+  const first = tonight[0] ?? ideas[0];
+  if (!first?.providerId) return null;
+  const { kind, providerId } = first;
+  try {
+    const [details, plex] = await Promise.all([
+      tmdbProvider.details(kind, providerId, language),
+      tonight[0] ? titlePlexLinks(kind, providerId) : null,
+    ]);
+    return {
+      kind,
+      providerId,
+      overview: details.overview,
+      backdropUrl: details.backdropPath
+        ? `https://image.tmdb.org/t/p/w1280${details.backdropPath}`
+        : null,
+      runtime: details.runtime ?? null,
+      genres: (details.genres ?? []).slice(0, 3).map((genre) => genre.name),
+      plex,
+    };
+  } catch (error) {
+    console.warn("[discovery] lead details unavailable", error);
+    return null;
+  }
 }
 
 /** Both sections offer the same number of choices when enough titles qualify. */
 const PICKS_PER_SECTION = 6;
-
-/** How far down the personal ranking a roll may draw. */
-const PERSONAL_POOL = 24;
 
 function uniqueBy<T>(items: T[], key: (item: T) => string): T[] {
   const seen = new Set<string>();
@@ -646,8 +753,8 @@ function uniqueBy<T>(items: T[], key: (item: T) => string): T[] {
 }
 
 /**
- * One listing, taken from a page picked at random so a second roll is a second
- * answer rather than the same six cards.
+ * What the provider lists for the answers, from pages picked at random so a
+ * second roll is a second answer rather than the same six cards.
  *
  * A narrow mood has few pages, and asking past the last one returns nothing at
  * all: rather than hand back an empty picker, the first page answers instead.
@@ -657,6 +764,7 @@ function uniqueBy<T>(items: T[], key: (item: T) => string): T[] {
  */
 async function rolledPage(
   query: DiscoverQuery,
+  moods: Mood[],
   language?: string,
   excluded = new Set<string>(),
 ): Promise<{ items: CatalogResult[]; filtered: boolean }> {
@@ -674,29 +782,57 @@ async function rolledPage(
     if (anime.length >= THIN) return { items: anime, filtered: false };
   }
 
-  const page = 1 + Math.floor(Math.random() * ROLL_PAGES);
+  const page = (pages: number) => 1 + Math.floor(Math.random() * pages);
+  const ask = (extra: Partial<DiscoverQuery>) =>
+    quietly(() => tmdbProvider.discoverBy({ ...query, language, ...extra }));
+
+  // A keyword is the provider's alone: the index has no column for it, so the
+  // listing is also the only way to know what the server holds of it. It is
+  // read deep enough to find some.
+  if (query.keyword) {
+    const pages = await Promise.all(
+      Array.from({ length: KEYWORD_PAGES }, (_, index) =>
+        ask({
+          page: index + 1,
+          sortBy: "popularity",
+          voteCountGte: RELAXED_VOTES,
+        }),
+      ),
+    );
+    return listed(unseen(uniqueBy(pages.flat(), (item) => item.providerId)));
+  }
+
+  // Two readings of the same question: the best rated, which on its own is the
+  // same canon every evening, and what people are actually watching.
+  // Several moods at once are asked a third time, for what is all of them.
+  const together = everyMood(query, moods);
+  const [both, rated, popular] = await Promise.all([
+    together
+      ? quietly(() =>
+          tmdbProvider.discoverBy({
+            ...together,
+            language,
+            sortBy: "popularity",
+            voteCountGte: POPULAR_VOTES[query.kind],
+          }),
+        )
+      : [],
+    ask({ page: page(RATED_PAGES) }),
+    ask({
+      page: page(POPULAR_PAGES),
+      sortBy: "popularity",
+      voteCountGte: POPULAR_VOTES[query.kind],
+    }),
+  ]);
   const rolled = unseen(
-    await quietly(() => tmdbProvider.discoverBy({ ...query, language, page })),
+    uniqueBy([...both, ...rated, ...popular], (item) => item.providerId),
   );
-  if (rolled.length >= THIN) return listed(rolled);
+  if (rolled.length >= PICKS_PER_SECTION) return listed(rolled);
 
-  const otherPage = page === ROLL_PAGES ? 1 : page + 1;
-  const second = unseen(
-    await quietly(() =>
-      tmdbProvider.discoverBy({ ...query, language, page: otherPage }),
-    ),
+  const first = uniqueBy(
+    [...rolled, ...unseen(await ask({ page: 1 }))],
+    (item) => item.providerId,
   );
-  const combined = uniqueBy([...rolled, ...second], (item) => item.providerId);
-  if (combined.length >= THIN) return listed(combined);
-
-  const first =
-    page === 1
-      ? combined
-      : unseen(
-          await quietly(() =>
-            tmdbProvider.discoverBy({ ...query, language, page: 1 }),
-          ),
-        );
   if (first.length >= THIN) return listed(first);
 
   // Still thin. The narrow moods stack their filters, and a runtime ceiling on
@@ -730,12 +866,19 @@ function interleave<T>(left: T[], right: T[]): T[] {
   return out;
 }
 
-/** Takes one item from every answer in turn so selected filters share the result. */
-function interleaveMany<T>(lists: T[][]): T[] {
+/**
+ * One list out of several, a title from each in turn so every answer given
+ * shows, the strongest list first: what leads is what fits best, not whichever
+ * kind happens to be asked about first.
+ */
+function mix<T>(lists: { item: T; score: number }[][]): T[] {
+  const ordered = [...lists].sort(
+    (a, b) => (b[0]?.score ?? 0) - (a[0]?.score ?? 0),
+  );
   const out: T[] = [];
-  const longest = Math.max(0, ...lists.map((list) => list.length));
+  const longest = Math.max(0, ...ordered.map((list) => list.length));
   for (let index = 0; index < longest; index += 1)
-    for (const list of lists) if (list[index]) out.push(list[index]);
+    for (const list of ordered) if (list[index]) out.push(list[index].item);
   return out;
 }
 

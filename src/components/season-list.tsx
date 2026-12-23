@@ -10,6 +10,7 @@ import {
   ClockIcon,
 } from "@/components/icons";
 import { LoadingRegion, TextLine } from "@/components/skeletons";
+import { SectionHeading } from "@/components/section";
 import { Badge } from "@/components/ui/badge";
 import { UpdateAsk } from "@/components/update-ask";
 import { isOnServer, type Availability } from "@/lib/domain/availability";
@@ -113,19 +114,29 @@ export function SeasonList({
 
   if (seasons.length === 0) return null;
 
-  return (
-    <section className="space-y-3">
-      <h2 className="text-lg font-semibold tracking-tight">
-        {t("season.heading")}
-      </h2>
+  // A season just answered counts as whole here as it does on its own line.
+  const listedInAll = seasons.reduce((sum, one) => sum + one.episodeCount, 0);
+  const held = seasons.reduce(
+    (sum, one) =>
+      sum +
+      (isSettled(settled, one.seasonNumber) ? one.episodeCount : one.onServer),
+    0,
+  );
 
-      <ul className="divide-border/60 border-border/60 divide-y rounded-xl border">
-        {seasons.map((season, index) => {
+  return (
+    <section className="grid gap-x-12 gap-y-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <div>
+        <SectionHeading title={t("season.heading")} className="mb-1" />
+        <p className="text-muted-foreground text-base">
+          {held > 0 && held < listedInAll
+            ? t("season.partial", { count: held, total: listedInAll })
+            : t("season.episodes", { count: listedInAll })}
+        </p>
+      </div>
+
+      <ul className="divide-border/60 border-border/60 divide-y border-y">
+        {seasons.map((season) => {
           const expanded = open === season.seasonNumber;
-          // The row fills a corner of the list, so its hover has to take the
-          // same curve or it paints a square over it.
-          const first = index === 0;
-          const last = index === seasons.length - 1;
           const listed = episodes[season.seasonNumber];
           const released = isSeasonReleased(season);
           const complete =
@@ -153,12 +164,10 @@ export function SeasonList({
                 onClick={() => void toggle(season.seasonNumber)}
                 aria-expanded={expanded}
                 className={cn(
-                  "focus-visible:ring-ring/50 flex w-full items-center gap-3 px-3 py-3 text-left transition-colors outline-none focus-visible:ring-3",
+                  "focus-visible:ring-ring/50 flex w-full items-center gap-4 px-1 py-5 text-left sm:px-3 transition-colors outline-none focus-visible:ring-3",
                   expanded
                     ? "hover:bg-[color-mix(in_oklab,var(--muted)_40%,var(--umbra-surface,var(--background)))]"
                     : "hover:bg-muted/40",
-                  first && "rounded-t-xl",
-                  last && !expanded && "rounded-b-xl",
                   // Kept in sight while its own episodes scroll under it: a
                   // list of twenty lines otherwise loses the season it belongs
                   // to on the first swipe.
@@ -173,11 +182,11 @@ export function SeasonList({
                 )}
 
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-medium">
+                  <span className="umbra-heading-3 block">
                     {t("season.number", { number: season.seasonNumber })}
                   </span>
                   {season.episodeCount > 0 ? (
-                    <span className="text-muted-foreground block text-xs">
+                    <span className="text-muted-foreground block text-sm">
                       {t("season.episodes", { count: season.episodeCount })}
                     </span>
                   ) : null}
@@ -191,7 +200,7 @@ export function SeasonList({
               </button>
 
               {expanded ? (
-                <div className="space-y-3 px-3 pb-3">
+                <div className="space-y-4 px-2 pb-5 sm:pr-3 sm:pl-11">
                   {loading === season.seasonNumber ? (
                     <EpisodeRowsSkeleton
                       count={season.episodeCount}
@@ -267,18 +276,18 @@ function EpisodeRow({ episode }: { episode: EpisodeState }) {
   const upcoming = !episode.onServer && isUnaired(episode.airDate);
 
   return (
-    <li className="flex items-center gap-3 py-2 text-sm">
-      <span className="text-muted-foreground w-8 shrink-0 text-xs tabular-nums">
+    <li className="flex items-center gap-3 py-3 text-base">
+      <span className="text-muted-foreground w-9 shrink-0 text-sm tabular-nums">
         {number}
       </span>
       <span className="min-w-0 flex-1 truncate">{episode.title ?? number}</span>
       {episode.onServer ? (
-        <span className="text-primary flex shrink-0 items-center gap-1.5 text-xs">
+        <span className="text-primary flex shrink-0 items-center gap-1.5 text-sm">
           <CheckIcon />
           <span className="sr-only sm:not-sr-only">{t("season.onServer")}</span>
         </span>
       ) : upcoming && episode.airDate ? (
-        <span className="text-muted-foreground flex shrink-0 items-center gap-1.5 text-xs">
+        <span className="text-muted-foreground flex shrink-0 items-center gap-1.5 text-sm">
           <ClockIcon />
           <span className="sr-only">{t("season.airsOn")}</span>
           <time dateTime={episode.airDate} className="tabular-nums">
@@ -286,7 +295,7 @@ function EpisodeRow({ episode }: { episode: EpisodeState }) {
           </time>
         </span>
       ) : (
-        <span className="text-muted-foreground flex shrink-0 items-center gap-1.5 text-xs">
+        <span className="text-muted-foreground flex shrink-0 items-center gap-1.5 text-sm">
           <CircleIcon />
           <span className="sr-only sm:not-sr-only">
             {t("season.notOnServer")}
@@ -296,6 +305,8 @@ function EpisodeRow({ episode }: { episode: EpisodeState }) {
     </li>
   );
 }
+
+const BADGE = "h-8 px-3 text-sm";
 
 /**
  * Three states, exactly like a title: here, partly here, not here. A season the
@@ -315,21 +326,30 @@ function SeasonBadge({
 }) {
   const t = useTranslator();
 
-  if (!released) return <Badge variant="outline">{t("season.upcoming")}</Badge>;
+  if (!released)
+    return (
+      <Badge variant="outline" className={BADGE}>
+        {t("season.upcoming")}
+      </Badge>
+    );
 
   if (!complete && isSeasonMissing(season))
-    return <Badge variant="outline">{t("season.notOnServer")}</Badge>;
+    return (
+      <Badge variant="outline" className={BADGE}>
+        {t("season.notOnServer")}
+      </Badge>
+    );
 
   if (complete)
     return (
-      <Badge variant="secondary">
+      <Badge variant="secondary" className={BADGE}>
         <CheckIcon />
         {t("season.complete")}
       </Badge>
     );
 
   return (
-    <Badge variant="outline">
+    <Badge variant="outline" className={BADGE}>
       {t("season.partial", {
         count: season.onServer,
         total: season.episodeCount || season.onServer,
@@ -354,9 +374,9 @@ function EpisodeRowsSkeleton({
   return (
     <LoadingRegion label={label} className="divide-border/40 divide-y">
       {Array.from({ length: Math.min(count || 4, 10) }, (_, index) => (
-        <div key={index} className="flex items-center gap-3 py-2">
+        <div key={index} className="flex items-center gap-3 py-3">
           <TextLine size="xs" className="w-8 shrink-0" />
-          <TextLine size="sm" className={widths[index % widths.length]} />
+          <TextLine size="base" className={widths[index % widths.length]} />
           <TextLine size="xs" className="ml-auto w-4 shrink-0 sm:w-20" />
         </div>
       ))}

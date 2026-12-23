@@ -6,6 +6,7 @@ import { cache } from "react";
 import {
   LOCALE_COOKIE,
   createTranslator,
+  DEFAULT_SERVER_NAME,
   isLocale,
   resolveLocale,
   type Locale,
@@ -33,12 +34,21 @@ export const getLocale = cache(async (): Promise<Locale> => {
   return resolveLocale(override, store.get("accept-language"));
 });
 
+/**
+ * What this installation calls its Plex server: "Umbra for ...", "Available on
+ * ...". Read when a page is drawn, so one image serves any server, and straight
+ * from the process rather than through `env()`: a wording never stops a page.
+ */
+export function serverName(): string {
+  return process.env.SERVER_NAME?.trim() || DEFAULT_SERVER_NAME;
+}
+
 export const getTranslator = cache(async (): Promise<Translator> => {
-  return createTranslator(await getLocale());
+  return createTranslator(await getLocale(), serverName());
 });
 
 /** Both at once, for pages that need to pass the language down to a client component. */
 export async function getI18n(): Promise<{ locale: Locale; t: Translator }> {
   const locale = await getLocale();
-  return { locale, t: createTranslator(locale) };
+  return { locale, t: createTranslator(locale, serverName()) };
 }

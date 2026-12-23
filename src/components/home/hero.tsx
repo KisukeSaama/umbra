@@ -1,95 +1,67 @@
-import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { UmbraFigure } from "@/components/brand";
 import { SearchField } from "@/components/command-palette";
 import { SparkleIcon } from "@/components/icons";
+import { SunArea } from "@/components/sun-area";
 import { Button } from "@/components/ui/button";
-import type { RecentItem } from "@/lib/domain/library";
 import type { TranslationKey } from "@/lib/i18n";
 import { getTranslator } from "@/lib/i18n/server";
 
 /**
- * The first thing anyone sees.
+ * The front door: a greeting, the search, then the news and one's own requests.
  *
- * The wall behind the messenger is made of the posters that actually landed on
- * the server this week, blurred back until it is weather rather than content.
- * It is not a decorative stock image and it is not a glass panel: it is the
- * library itself, out of focus, which is why the page feels different in a week
- * where a lot arrived.
+ * Those two are not under the opening, they are in it: they stand across the
+ * edge of the orange, and the dog sits on them. What a member comes back for is
+ * on the first screen, and nobody scrolls past a slogan to reach it.
  *
  * The greeting follows the hour of the machine Umbra runs on. That machine is
  * the media server, sitting in the same house as the people reading this, so it
  * is the right clock to use.
  */
-export async function Hero({ posters }: { posters: RecentItem[] }) {
+export async function Hero({
+  children,
+}: {
+  /** What stands across the edge. */
+  children: ReactNode;
+}) {
   const t = await getTranslator();
-  // Six is as many as the wall can show once it is this far out of focus, and
-  // the home page is the heaviest one there is: four fewer requests for a
-  // picture nobody looks at directly.
-  const wall = posters.filter((item) => item.posterUrl).slice(0, 6);
 
   return (
-    <section
-      data-umbra-hero
-      className="border-border/60 relative isolate overflow-hidden border-b"
-    >
-      {wall.length > 0 ? (
-        <div className="umbra-backdrop absolute inset-0 -z-10" aria-hidden>
-          {/* Stronger after dark: the wash over it is near black then, and at
-              the daytime opacity the wall disappeared into it. */}
-          <div className="flex h-full scale-110 gap-2 opacity-45 blur-2xl dark:opacity-70">
-            {wall.map((item) => (
-              <div key={item.ratingKey} className="relative h-full flex-1">
-                <Image
-                  src={item.posterUrl as string}
-                  alt=""
-                  fill
-                  sizes="10vw"
-                  className="object-cover"
-                />
-              </div>
-            ))}
+    <div className="relative">
+      <SunArea>
+        <div className="umbra-container grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 pt-3 pb-[calc(var(--umbra-slant)+9rem)] sm:pt-5">
+          <h1 className="umbra-title-1 self-end pb-4">
+            {t(`home.greeting.${partOfDay()}` as TranslationKey)}
+          </h1>
+          <UmbraFigure
+            alt={t("brand.alt")}
+            preload
+            sizes="(min-width: 1024px) 14rem, 6rem"
+            className="-mb-1 w-24 self-end sm:w-32 lg:row-span-2 lg:mr-10 lg:-mb-2 lg:w-52"
+          />
+          <div className="col-span-2 flex flex-col items-start gap-2.5 pb-5 md:flex-row md:items-center lg:col-span-1 lg:pb-7">
+            <div className="w-full min-w-0 md:max-w-2xl md:flex-1">
+              <SearchField />
+            </div>
+            <Button
+              variant="ghost"
+              size="lg"
+              className="h-13 shrink-0 rounded-xl px-4 text-sm"
+              render={<Link href="/discover" />}
+            >
+              <SparkleIcon />
+              {t("picker.open")}
+            </Button>
           </div>
-          <div className="umbra-grain absolute inset-0 opacity-40" />
         </div>
-      ) : null}
+      </SunArea>
 
-      <div className="umbra-glow absolute inset-0 -z-10" aria-hidden />
-
-      {/* Shorter on a phone: the first poster should be in sight without a
-          scroll, and the messenger does not need a hall to sit in. */}
-      <div className="umbra-container flex flex-col items-center py-10 text-center sm:py-24">
-        <UmbraFigure
-          alt={t("brand.alt")}
-          preload
-          sizes="(min-width: 640px) 9rem, 6rem"
-          className="mb-5 w-24 sm:mb-6 sm:w-36"
-        />
-        <p className="text-muted-foreground text-sm">
-          {t(`home.greeting.${partOfDay()}` as TranslationKey)}
-        </p>
-        <h1 className="mt-2 mb-6 text-4xl tracking-tight text-balance sm:mt-3 sm:mb-8 sm:text-6xl">
-          {t("home.title")}
-        </h1>
-
-        {/* The field first and full width, the way an app opens on its search,
-            then the way in for an evening without an idea. The field opens the
-            one palette the page has, in the header: two dialogs meant one
-            shortcut opened both. */}
-        <div className="flex w-full max-w-xl flex-col items-center gap-3">
-          <SearchField />
-          <Button
-            size="lg"
-            className="w-full rounded-full px-6 sm:w-auto"
-            render={<Link href="/discover" />}
-          >
-            <SparkleIcon />
-            {t("picker.open")}
-          </Button>
-        </div>
+      <div className="umbra-container relative z-10 -mt-[calc(var(--umbra-slant)+9rem)]">
+        {children}
       </div>
-    </section>
+    </div>
   );
 }
 

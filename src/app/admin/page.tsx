@@ -1,370 +1,592 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense, type ReactNode } from "react";
 
-import { ActionButton } from "@/components/admin/action-button";
-import { StatStrip } from "@/components/admin/stat-strip";
-import { formatPercent } from "@/components/formatting";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Errand, Errands } from "@/components/admin/desk/errands";
+import { Rail } from "@/components/admin/desk/rail";
+import { DeskRailSkeleton } from "@/components/admin/desk/skeleton";
+import {
+  Triage,
+  type TriageDetail,
+  type TriageItem,
+} from "@/components/admin/desk/triage";
+import { AdminHeading } from "@/components/admin/heading";
+import {
+  place,
+  reportMoves,
+  requestMoves,
+  titleFacts,
+} from "@/components/admin/queue-moves";
+import { titleHref } from "@/components/admin/queue-table";
+import { wanted } from "@/components/admin/report-item";
+import { codes, episodeMoves } from "@/components/admin/season-item";
+import { since, waitingSince } from "@/components/admin/since";
+import { UmbraFigure } from "@/components/brand";
+import { formatScore } from "@/components/formatting";
+import { ChevronRightIcon } from "@/components/icons";
 import { requireStaffPage } from "@/lib/auth/session";
+import {
+  askedEpisodes,
+  estimate,
+  foldSeasons,
+  missingEpisodes,
+  weighs,
+} from "@/lib/desk";
+import { seasonLengths, typicalWeights } from "@/lib/domain/admin";
+import { titleDetail } from "@/lib/domain/catalog";
 import {
   lastReportAt,
   listReports,
+  waitingOnReports,
   type ReportRow,
 } from "@/lib/domain/reports";
 import {
-  LIVE_REQUEST_STATUSES,
   lastRequestAt,
   listRequests,
+  waitingOnRequests,
   type RequestRow,
 } from "@/lib/domain/requests";
-import { type SeasonGap, seasonGaps } from "@/lib/domain/season-gap";
-import {
-  countOpenEpisodeTasks,
-  listOpenEpisodeTasks,
-} from "@/lib/domain/series";
-import { storageOverview } from "@/lib/domain/storage";
-import { formatDateTime, formatEpisodeCode } from "@/lib/format";
-import type { TranslationKey } from "@/lib/i18n";
+import { listEnabledSearchSites } from "@/lib/domain/search-sites";
+import { seasonGaps } from "@/lib/domain/season-gap";
+import { listOpenSeasons } from "@/lib/domain/series";
+import { storageOutlook } from "@/lib/domain/storage";
+import { formatDate, formatRuntime } from "@/lib/format";
+import type { Locale, Translator } from "@/lib/i18n";
 import { getI18n, getTranslator } from "@/lib/i18n/server";
 import {
-  LIVE_REPORT_STATUSES,
-  canTransition,
-  reasonKey,
-} from "@/lib/reports/reasons";
+  REPORT_STAGE_STATUSES,
+  REQUEST_STAGE_STATUSES,
+  compareQueueRows,
+} from "@/lib/queue";
+import { isAsk, reasonKey } from "@/lib/reports/reasons";
+import { searchLinksFor } from "@/lib/search-sites";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslator();
   return { title: t("meta.admin", { section: t("admin.nav.dashboard") }) };
 }
 
+/** What waits in line under the one in hand, before the queue takes over. */
+const IN_LINE = 12;
+/** Rows an errand list shows before sending the reader to its queue. */
+const SHOWN = 6;
+/** Below this an average is a handful of opinions, as on the title page. */
+const SCORE_MIN_VOTES = 20;
+const GENRES_SHOWN = 2;
+
+type Row =
+  { kind: "request"; row: RequestRow } | { kind: "report"; row: ReportRow };
+
+const oldestFirst = compareQueueRows("oldest");
+const byAge = (left: Row, right: Row) => oldestFirst(left.row, right.row);
+
 /**
- * The dashboard.
+ * The desk.
  *
- * Two readings, in this order. A strip of figures, so the state of the place is
- * one glance rather than four visits, then the queues themselves: everything
- * waiting on a decision, in the order it arrived, with the decision available
- * on the row rather than three pages away.
+ * Opened for two minutes to clear what waits, so the whole of the common work
+ * is done here, in the order it is done: answer what is new, go and find what
+ * was accepted, put right what was reported. An answer is weighed, so it is
+ * given one ask at a time with everything that bears on it in view; an errand
+ * is not, so it is a line. Whoever has waited longest comes first, as in the
+ * queues, where the rest of each list is found in the same order.
  *
- * A queue holds what is live, which for a request means taken in hand as well
- * as new. Accepting one keeps it here, so the work stays on the desk once it
- * has started and its next move is a row away. A report stays until it
- * closes, and the two are one queue read twice: what leaves is what is
- * settled.
- *
- * The figures are counts of work, never a scoreboard: no trend arrow, no
- * gauge, and nothing about whether the server is up. If Umbra answered, it is.
- *
- * When every queue is empty the page says so and stops, which is the only
- * honest thing a page like this can do on a quiet day.
+ * Beside the work, what else an answer or a visit may depend on: see `Rail`.
  */
 export default async function AdminDashboardPage() {
   await requireStaffPage();
   const { t, locale } = await getI18n();
 
-  /** What the board shows of a queue before sending the reader to it. */
-  const PREVIEW = 6;
+  const [requested, open, accepted, takenUp, seasons, sites, storage] =
+    await Promise.all([
+      listRequests(REQUEST_STAGE_STATUSES.todo),
+      listReports(REPORT_STAGE_STATUSES.todo),
+      listRequests(REQUEST_STAGE_STATUSES.doing),
+      listReports(REPORT_STAGE_STATUSES.doing),
+      listOpenSeasons(),
+      listEnabledSearchSites(),
+      storageOutlook(),
+    ]);
 
-  const [
-    requests,
-    asks,
-    reports,
-    tasks,
-    openTasks,
-    storage,
-    latestRequest,
-    latestReport,
-  ] = await Promise.all([
-    listRequests([...LIVE_REQUEST_STATUSES], undefined, "recent"),
-    listReports([...LIVE_REPORT_STATUSES], undefined, "ask", "recent"),
-    listReports([...LIVE_REPORT_STATUSES], undefined, "fault", "recent"),
-    // The six shown, and the figure apart: a tracker catching up raises
-    // hundreds of these, and a board is not the place to load them.
-    listOpenEpisodeTasks({ limit: PREVIEW, offset: 0 }),
-    countOpenEpisodeTasks(),
-    storageOverview(),
-    lastRequestAt(),
-    lastReportAt(),
-  ]);
-
-  // A season asked for is filed as a report and listed with the requests, as
-  // on the request queue and on the member's follow-up page.
-  const asked = [
-    ...requests.map((request) => ({ kind: "request" as const, request })),
-    ...asks.map((ask) => ({ kind: "ask" as const, ask })),
-  ].sort(
-    (left, right) => createdAt(right).getTime() - createdAt(left).getTime(),
+  const asks = takenUp.filter(({ reason }) => isAsk(reason));
+  const faults = takenUp.filter(({ reason }) => !isAsk(reason));
+  // An accepted series and the episodes it lacks are one errand, not two.
+  const { byRequest, rest } = foldSeasons(
+    seasons,
+    new Set(
+      accepted.flatMap(({ media }) =>
+        media.kind === "tv" ? [media.providerId] : [],
+      ),
+    ),
+    asks.map(({ media, seasonNumber }) => ({
+      providerId: media.providerId,
+      seasonNumber,
+    })),
   );
 
-  const quiet = asked.length === 0 && reports.length === 0 && openTasks === 0;
-  const shownAsked = asked.slice(0, PREVIEW);
-  // Measured for the asks on the board alone, in one read for all of them.
-  const gaps = await seasonGaps(
-    shownAsked.flatMap((entry) => (entry.kind === "ask" ? [entry.ask] : [])),
-  );
+  const decide = rowsOf(requested, open);
+  const add = rowsOf(accepted, asks);
+  const inLine = decide.slice(0, IN_LINE);
+  // People first: whatever the tracker raised by itself has nobody waiting.
+  const addShown = add.slice(0, SHOWN);
+  const seasonsShown = rest.slice(0, SHOWN - addShown.length);
+  const fixShown = faults.slice(0, SHOWN);
 
-  // The last time a member asked for something, request or report alike. It
-  // tells the administration how warm the place is, which a job timestamp
-  // does not.
-  const lastSubmission = [latestRequest, latestReport]
-    .filter((date): date is Date => date !== null)
-    .sort((a, b) => b.getTime() - a.getTime())[0];
+  const shownReports = [
+    ...[...inLine, ...addShown].flatMap((one) =>
+      one.kind === "report" ? [one.row] : [],
+    ),
+    ...fixShown,
+  ];
+  const [waitingRequests, waitingReports, gaps, units, lengths] =
+    await Promise.all([
+      waitingOnRequests(
+        inLine.flatMap((one) => (one.kind === "request" ? [one.row.id] : [])),
+      ),
+      waitingOnReports(shownReports.map(({ id }) => id)),
+      seasonGaps(shownReports),
+      typicalWeights(),
+      seasonLengths(
+        inLine.flatMap(({ row: { media } }) =>
+          media.kind === "tv" ? [media.providerId] : [],
+        ),
+      ),
+    ]);
+
+  const toItem = (one: Row): TriageItem => {
+    const { media } = one.row;
+    const known = lengths.get(media.providerId);
+    const shared = {
+      id: one.row.id,
+      href: titleHref(media),
+      title: media.title,
+      posterUrl: media.posterUrl,
+      facts: titleFacts(media, t),
+      since: {
+        label: waitingSince(one.row.createdAt, t, locale),
+        date: formatDate(one.row.createdAt, locale),
+      },
+      detail: detailOf(
+        media,
+        one.kind === "report" ? one.row : null,
+        units.episodeBytes,
+        t,
+        locale,
+      ),
+    };
+    if (one.kind === "request") {
+      const { decide: answers, links, menu } = requestMoves(one.row, sites, t);
+      return {
+        ...shared,
+        fault: null,
+        waiting: waitingRequests.get(one.row.id) ?? [],
+        reasked: one.row.reasked ? t("admin.requests.reasked") : null,
+        removed: one.row.removedAt
+          ? t("admin.requests.removedBefore", {
+              date: formatDate(one.row.removedAt, locale),
+            })
+          : null,
+        size: spare(
+          media.kind === "movie"
+            ? weighs(units.movieBytes, 1)
+            : weighs(units.episodeBytes, missingEpisodes(known)),
+        ),
+        // A new ask always has its three answers: see `TRANSITIONS`.
+        decide: answers!,
+        links,
+        menu,
+      };
+    }
+    const report = one.row;
+    const moves = reportMoves(report, sites, t);
+    const gap = gaps.get(report.id);
+    return {
+      ...shared,
+      facts: [place(report, t), gap?.missing ? gap.codes : null]
+        .filter(Boolean)
+        .join(" · "),
+      fault: t(reasonKey(report)),
+      waiting: waitingReports.get(report.id) ?? [],
+      reasked: null,
+      removed: null,
+      size: isAsk(report.reason)
+        ? spare(
+            weighs(
+              units.episodeBytes,
+              askedEpisodes(report, gap?.missing, known),
+            ),
+          )
+        : null,
+      decide: moves.decide!,
+      links: moves.links,
+      menu: moves.menu,
+    };
+  };
+
+  const errands = add.length + rest.length;
+  const quiet = decide.length + errands + faults.length === 0;
 
   return (
-    <>
-      <StatStrip
-        stats={[
-          { label: t("admin.stat.requests"), value: asked.length },
-          { label: t("admin.stat.reports"), value: reports.length },
-          { label: t("admin.stat.episodes"), value: openTasks },
-          {
-            label: t("section.storage"),
-            value: storage
-              ? formatPercent(storage.usedRatio, locale)
-              : t("storage.unknown"),
-          },
-        ]}
-      />
+    <div className="-mx-4 -mt-6 grid max-w-none! sm:-mx-6 lg:-mx-10 lg:-mt-12 xl:grid-cols-[minmax(0,1fr)_clamp(27rem,36%,36rem)] xl:grid-rows-[auto_1fr]">
+      <section
+        aria-labelledby="decide"
+        className="umbra-sun umbra-cut-foot xl:[clip-path:polygon(0_0,100%_0,calc(100%-3.5rem)_100%,0_100%)]!"
+      >
+        <Triage
+          id="decide"
+          total={decide.length}
+          items={inLine.map(toItem)}
+          freeBytes={storage?.availableBytes ?? null}
+          more={<More links={overflow(decide.slice(IN_LINE), t)} />}
+          empty={<Clear quiet={quiet} t={t} locale={locale} />}
+        />
+      </section>
 
-      {quiet ? (
-        <Card>
-          <CardContent className="text-muted-foreground py-8 text-center text-sm">
-            {t("admin.inbox.clear")}
-          </CardContent>
-        </Card>
-      ) : null}
-
-      {/* Two columns from the large breakpoint, and never stretched to a
-          neighbour's height: an empty queue stays a short card rather than a
-          tall blank one. */}
-      <div className="grid gap-6 xl:grid-cols-2 xl:items-start">
-        {asked.length > 0 ? (
-          <Queue
-            title={t("admin.inbox.requests", { count: asked.length })}
-            href="/admin/requests"
-            label={t("admin.nav.requests")}
-            more={asked.length - PREVIEW}
-          >
-            {shownAsked.map((entry) => {
-              if (entry.kind === "ask")
+      <div className="min-w-0 space-y-12 px-4 pt-8 sm:px-6 lg:px-10 xl:row-span-2 xl:pt-10 xl:pr-8 xl:pl-6">
+        {errands > 0 ? (
+          <section aria-labelledby="add">
+            <AdminHeading
+              leads
+              id="add"
+              title={t("admin.desk.add")}
+              count={errands}
+              aside={
+                sites.length > 0 ? null : (
+                  <Link href="/admin/search-sites" className={LINK}>
+                    {t("admin.desk.addSite")}
+                  </Link>
+                )
+              }
+            />
+            <Errands>
+              {addShown.map((one) => {
+                const { media } = one.row;
+                const isRequest = one.kind === "request";
+                const { close, links, menu } = isRequest
+                  ? requestMoves(one.row, sites, t)
+                  : reportMoves(one.row, sites, t);
+                const missing =
+                  isRequest && media.kind === "tv"
+                    ? byRequest.get(media.providerId)?.map(codes).join(", ")
+                    : undefined;
                 return (
-                  <ReportQueueRow
-                    key={entry.ask.id}
-                    report={entry.ask}
-                    gap={gaps.get(entry.ask.id)}
+                  <Errand
+                    key={one.row.id}
+                    media={media}
+                    what={
+                      isRequest ? (
+                        missing ? (
+                          <Code>{missing}</Code>
+                        ) : (
+                          // The year is on the page of the title: here it
+                          // would push the wait onto a line of its own.
+                          t(
+                            media.kind === "movie"
+                              ? "common.movie"
+                              : "common.series",
+                          )
+                        )
+                      ) : (
+                        <>
+                          {place(one.row, t)}
+                          {/* The place says it all of a season missing whole. */}
+                          {one.row.reason === "missing_season" &&
+                          one.row.seasonNumber !== null ? null : (
+                            <>
+                              {" · "}
+                              {wanted(one.row, gaps.get(one.row.id), t)}
+                            </>
+                          )}
+                        </>
+                      )
+                    }
+                    when={<When date={one.row.createdAt} locale={locale} />}
+                    note={one.row.adminNote}
+                    links={links}
+                    // An ask is closed by hand when the sync cannot tell.
+                    menu={close ? [close, ...(menu ?? [])] : menu}
                   />
                 );
-              const { request } = entry;
-              return (
-                <Row
-                  key={request.id}
-                  main={request.media.title}
-                  waiting={request.waiting}
-                  aside={
-                    request.status === "requested" && request.reasked
-                      ? t("admin.requests.reasked")
-                      : request.status === "requested"
-                        ? request.media.year
-                          ? String(request.media.year)
-                          : undefined
-                        : t(
-                            `admin.requests.status.${request.status}` as TranslationKey,
-                          )
-                  }
-                >
-                  {request.status === "requested" ? (
-                    <>
-                      <ActionButton
-                        url={`/api/admin/requests/${request.id}`}
-                        body={{ status: "accepted" }}
-                        size="xs"
-                      >
-                        {t("admin.requests.accept")}
-                      </ActionButton>
-                      <ActionButton
-                        url={`/api/admin/requests/${request.id}`}
-                        body={{ status: "rejected" }}
-                        size="xs"
-                        variant="ghost"
-                      >
-                        {t("admin.requests.reject")}
-                      </ActionButton>
-                    </>
-                  ) : null}
-                </Row>
-              );
-            })}
-          </Queue>
+              })}
+              {seasonsShown.map((season) => {
+                const only =
+                  season.episodes.length === 1 ? season.episodes[0] : null;
+                return (
+                  <Errand
+                    key={`${season.providerId}:${season.seasonNumber}`}
+                    media={{ ...season, kind: "tv" }}
+                    what={<Code>{codes(season)}</Code>}
+                    when={
+                      season.airDate ? (
+                        <time
+                          dateTime={season.airDate}
+                          title={formatDate(season.airDate, locale)}
+                        >
+                          {t("admin.episodes.airedSince", {
+                            when: since(season.airDate, locale),
+                          })}
+                        </time>
+                      ) : null
+                    }
+                    links={searchLinksFor(sites, {
+                      kind: "tv",
+                      title: season.title,
+                      season: season.seasonNumber,
+                      episode: only?.number,
+                    })}
+                    // Nothing has to be pressed when they are found: the sync
+                    // closes each one as it lands. Saying so by hand is in
+                    // the menu for one, on the tracker's page for several.
+                    menu={only ? episodeMoves(only.taskId, t) : []}
+                    open={
+                      only
+                        ? undefined
+                        : {
+                            href: "/admin/series#tasks",
+                            label: t("admin.row.episodes"),
+                          }
+                    }
+                  />
+                );
+              })}
+            </Errands>
+            <More
+              links={[
+                ...overflow(add.slice(SHOWN), t, "?stage=doing"),
+                ...(rest.length > seasonsShown.length
+                  ? [
+                      {
+                        href: "/admin/series",
+                        label: t("admin.desk.more.seasons", {
+                          count: rest.length - seasonsShown.length,
+                        }),
+                      },
+                    ]
+                  : []),
+              ]}
+            />
+          </section>
         ) : null}
 
-        {reports.length > 0 ? (
-          <Queue
-            title={t("admin.inbox.reports", { count: reports.length })}
-            href="/admin/reports"
-            label={t("admin.nav.reports")}
-            more={reports.length - PREVIEW}
-          >
-            {reports.slice(0, PREVIEW).map((report) => (
-              <ReportQueueRow key={report.id} report={report} />
-            ))}
-          </Queue>
-        ) : null}
-
-        {openTasks > 0 ? (
-          <Queue
-            title={t("admin.inbox.episodes", { count: openTasks })}
-            href="/admin/series"
-            label={t("admin.nav.series")}
-            more={openTasks - PREVIEW}
-          >
-            {tasks.map((task) => (
-              <Row
-                key={task.id}
-                main={task.seriesTitle}
-                aside={formatEpisodeCode(task.seasonNumber, task.episodeNumber)}
-              >
-                <ActionButton
-                  url={`/api/admin/episodes/tasks/${task.id}`}
-                  body={{ status: "done" }}
-                  size="xs"
-                  variant="secondary"
-                >
-                  {t("admin.episodes.done")}
-                </ActionButton>
-              </Row>
-            ))}
-          </Queue>
+        {faults.length > 0 ? (
+          <section aria-labelledby="fix">
+            <AdminHeading
+              leads
+              id="fix"
+              title={t("admin.desk.fix")}
+              count={faults.length}
+            />
+            <Errands>
+              {fixShown.map((report) => {
+                const { close, links, menu } = reportMoves(report, sites, t);
+                return (
+                  <Errand
+                    key={report.id}
+                    media={report.media}
+                    lead={t(reasonKey(report))}
+                    what={[
+                      // The kind and the year of a film add nothing here.
+                      report.media.kind === "tv" ? place(report, t) : null,
+                      report.status === "in_progress"
+                        ? t("report.status.in_progress")
+                        : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                    when={<When date={report.createdAt} locale={locale} />}
+                    note={report.adminNote}
+                    close={close}
+                    links={links}
+                    menu={menu}
+                  />
+                );
+              })}
+            </Errands>
+            <More
+              links={overflow(
+                rowsOf([], faults.slice(SHOWN)),
+                t,
+                "?stage=doing",
+              )}
+            />
+          </section>
         ) : null}
       </div>
 
-      <p className="text-muted-foreground text-sm">
-        {lastSubmission ? (
-          <>
-            {t("admin.inbox.lastSubmission")}{" "}
-            <span className="text-foreground tabular-nums">
-              {formatDateTime(lastSubmission, locale)}
-            </span>
-          </>
-        ) : (
-          t("admin.inbox.noSubmission")
-        )}
-      </p>
-    </>
+      <aside className="min-w-0 px-4 pt-12 sm:px-6 lg:px-10 xl:pr-16">
+        <Suspense fallback={<DeskRailSkeleton />}>
+          <Rail storage={storage} />
+        </Suspense>
+      </aside>
+    </div>
   );
 }
 
-function createdAt(
-  entry:
-    { kind: "request"; request: RequestRow } | { kind: "ask"; ask: ReportRow },
-) {
-  return entry.kind === "request"
-    ? entry.request.createdAt
-    : entry.ask.createdAt;
+function rowsOf(requests: RequestRow[], reports: ReportRow[]): Row[] {
+  return [
+    ...requests.map((row) => ({ kind: "request" as const, row })),
+    ...reports.map((row) => ({ kind: "report" as const, row })),
+  ].sort(byAge);
 }
 
-/** A live report on the desk, fault or ask, with the one move that comes next. */
-async function ReportQueueRow({
-  report,
-  gap,
-}: {
-  report: ReportRow;
-  /** Read by the page for every ask on the board: see `seasonGaps`. */
-  gap?: SeasonGap;
-}) {
-  const t = await getTranslator();
-  return (
-    <Row
-      main={report.media.title}
-      waiting={report.waiting}
-      aside={
-        gap && gap.missing > 0
-          ? `${t("report.toFetch", { count: gap.missing })} · ${gap.codes}`
-          : t(reasonKey(report))
-      }
-    >
-      {report.status === "open" ? (
-        <ActionButton
-          url={`/api/admin/reports/${report.id}`}
-          body={{ status: "acknowledged" }}
-          size="xs"
-        >
-          {t("admin.reports.acknowledge")}
-        </ActionButton>
-      ) : canTransition(report.status, "resolved", report.reason, report) ? (
-        <ActionButton
-          url={`/api/admin/reports/${report.id}`}
-          body={{ status: "resolved" }}
-          size="xs"
-        >
-          {t("admin.reports.resolve")}
-        </ActionButton>
-      ) : null}
-    </Row>
-  );
+const spare = (bytes: number | null) =>
+  bytes === null ? null : estimate(bytes);
+
+/**
+ * What the provider knows of a title, cut to what the desk shows.
+ *
+ * Handed over as a promise, so the answers can be given before it is there, and
+ * null rather than a failure: a provider that is down takes a few figures away,
+ * never the buttons.
+ */
+async function detailOf(
+  media: RequestRow["media"],
+  /** The report in hand, when it is not the whole title that is asked for. */
+  report: ReportRow | null,
+  episodeBytes: number | null,
+  t: Translator,
+  locale: Locale,
+): Promise<TriageDetail | null> {
+  try {
+    const detail = await titleDetail(media.kind, media.providerId, locale);
+    const { seasons, runtime, voteAverage } = detail;
+    const episodes = seasons.reduce(
+      (total, season) => total + season.episodeCount,
+      0,
+    );
+    const lengths = seasons.map(({ seasonNumber, episodeCount, onServer }) => ({
+      seasonNumber,
+      listed: episodeCount,
+      missing: Math.max(0, episodeCount - onServer),
+    }));
+    const toFetch = report
+      ? isAsk(report.reason)
+        ? askedEpisodes(report, undefined, lengths)
+        : null
+      : missingEpisodes(lengths);
+    return {
+      genres: detail.genres
+        .slice(0, GENRES_SHOWN)
+        .map(({ name }) => name)
+        .join(", "),
+      length:
+        media.kind === "movie"
+          ? runtime
+            ? formatRuntime(runtime)
+            : null
+          : episodes > 0
+            ? t("admin.desk.seasons", { count: seasons.length })
+            : null,
+      score:
+        voteAverage !== null && detail.voteCount >= SCORE_MIN_VOTES
+          ? {
+              value: formatScore(voteAverage, locale),
+              title: t(
+                detail.scoreSource === "myanimelist"
+                  ? "title.scoreMal"
+                  : "title.score",
+                { score: formatScore(voteAverage, locale) },
+              ),
+            }
+          : null,
+      size: media.kind === "tv" ? spare(weighs(episodeBytes, toFetch)) : null,
+    };
+  } catch (error) {
+    console.warn(`[desk] no detail providerId=${media.providerId}`, error);
+    return null;
+  }
 }
 
-function Queue({
-  title,
-  href,
-  label,
-  more = 0,
-  children,
-}: {
-  title: string;
-  href: string;
-  label: string;
-  /** Rows the card is not showing. Nothing is drawn when there are none. */
-  more?: number;
-  children?: React.ReactNode;
-}) {
+/** What a list is not showing, told apart by the queue it is found in. */
+function overflow(hidden: Row[], t: Translator, query = "") {
+  const faults = hidden.filter(
+    (one) => one.kind === "report" && !isAsk(one.row.reason),
+  ).length;
+  const asked = hidden.length - faults;
+  return [
+    ...(asked > 0
+      ? [
+          {
+            href: `/admin/requests${query}`,
+            label: t("admin.desk.more.requests", { count: asked }),
+          },
+        ]
+      : []),
+    ...(faults > 0
+      ? [
+          {
+            href: `/admin/reports${query}`,
+            label: t("admin.desk.more.reports", { count: faults }),
+          },
+        ]
+      : []),
+  ];
+}
+
+const LINK =
+  "focus-visible:ring-ring/50 inline-flex items-center gap-1 rounded-md text-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3 pointer-coarse:min-h-11";
+
+function More({ links }: { links: { href: string; label: string }[] }) {
+  if (links.length === 0) return null;
   return (
-    <Card className="gap-3">
-      <CardHeader>
-        <CardTitle className="text-sm">{title}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        {children ? (
-          <ul className="divide-border/60 -mt-2 divide-y">{children}</ul>
-        ) : null}
-        <Link
-          href={href}
-          className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 mt-3 inline-block rounded-md text-xs transition-colors outline-none focus-visible:ring-3"
-        >
+    <p className="mt-2 flex flex-wrap gap-x-6">
+      {links.map(({ href, label }) => (
+        <Link key={href} href={href} className={LINK}>
           {label}
-          {more > 0 ? ` (+${more})` : ""}
+          <ChevronRightIcon className="size-3" />
         </Link>
-      </CardContent>
-    </Card>
+      ))}
+    </p>
   );
 }
 
-async function Row({
-  main,
-  aside,
-  waiting = 1,
-  children,
-}: {
-  main: string;
-  aside?: string;
-  /** Members waiting on the row. Said only when it is more than one. */
-  waiting?: number;
-  children?: React.ReactNode;
-}) {
-  const t = await getTranslator();
+function When({ date, locale }: { date: Date; locale: Locale }) {
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2">
-      <span className="min-w-0 flex-1 truncate text-sm">{main}</span>
-      {waiting > 1 ? (
-        <Badge variant="secondary" className="shrink-0">
-          {t("admin.waiting", { count: waiting })}
-        </Badge>
-      ) : null}
-      {aside ? (
-        <Badge variant="outline" className="shrink-0">
-          {aside}
-        </Badge>
-      ) : null}
-      <span className="ml-auto flex shrink-0 gap-1.5">{children}</span>
-    </li>
+    <time dateTime={date.toISOString()} title={formatDate(date, locale)}>
+      {since(date, locale)}
+    </time>
+  );
+}
+
+function Code({ children }: { children: ReactNode }) {
+  return <span className="font-mono text-[0.9em]">{children}</span>;
+}
+
+/** Nobody waiting for an answer, which is the point of the page. */
+async function Clear({
+  quiet,
+  t,
+  locale,
+}: {
+  /** Nothing to fetch nor to put right either. */
+  quiet: boolean;
+  t: Translator;
+  locale: Locale;
+}) {
+  const [request, report] = await Promise.all([
+    lastRequestAt(),
+    lastReportAt(),
+  ]);
+  const last = [request, report]
+    .filter((date): date is Date => date !== null)
+    .sort((left, right) => right.getTime() - left.getTime())[0];
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col-reverse justify-between gap-6 @xl:flex-row @xl:items-end">
+      <div className="space-y-4 @xl:self-center">
+        <p className="umbra-heading-1 text-balance">
+          {t(quiet ? "admin.desk.clear" : "admin.desk.decideNone")}
+        </p>
+        {last ? (
+          <p className="text-lg font-medium">
+            {t("admin.desk.last", { when: since(last, locale) })}
+          </p>
+        ) : null}
+      </div>
+      <UmbraFigure
+        alt=""
+        className="ml-auto w-52 shrink-0 @xl:w-[clamp(16rem,40cqw,24rem)]"
+        sizes="24rem"
+      />
+    </div>
   );
 }

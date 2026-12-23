@@ -107,6 +107,7 @@ export const personPage = cache(async function personPage(
   );
   return {
     ...cardOf(person),
+    photoUrl: profileUrl(person.profilePath, "h632"),
     groups: groups.map((group) => ({
       role: group.role,
       titles: group.titles
