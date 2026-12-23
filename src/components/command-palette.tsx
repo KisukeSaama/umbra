@@ -222,7 +222,7 @@ export function CommandPalette() {
           most, and the one thing in the header drawn as an object. On a phone
           it takes whatever the row has left. */}
       <DialogTrigger
-        className="border-border bg-card text-muted-foreground hover:border-foreground/25 hover:text-foreground focus-visible:ring-ring/50 dark:bg-foreground/5 flex h-10 min-w-11 flex-1 items-center gap-2 rounded-full border px-3 sm:px-3.5 text-left text-sm transition-colors outline-none focus-visible:ring-3 sm:max-w-44 xl:max-w-64"
+        className="border-border bg-card text-muted-foreground hover:border-foreground/25 hover:text-foreground focus-visible:ring-ring/50 flex h-10 min-w-11 flex-1 items-center gap-2 rounded-full border px-3 sm:px-3.5 text-left text-sm transition-colors outline-none focus-visible:ring-3 sm:max-w-44 xl:max-w-64"
         title={t("home.searchHint")}
       >
         <SearchIcon className="text-foreground" />
@@ -236,48 +236,51 @@ export function CommandPalette() {
           so the field the eye is on jumps with each keystroke. Anchored, the
           panel grows downwards and the field stays put.
 
-          The field is the head of the panel, edge to edge: a title saying
-          "search" over a field that says it too was one line too many. */}
+          The field lies on an orange head, as it does on the home page, so
+          the two are recognised as one tool. A phone gives it the whole screen:
+          a panel in a margin only took width from the titles. */}
       <DialogContent
         showCloseButton={false}
-        className="top-[max(0.75rem,env(safe-area-inset-top))] max-w-[calc(100%-1.5rem)] translate-y-0 rounded-2xl sm:top-[12vh] sm:max-w-2xl [&>[data-slot=dialog-body]]:gap-0 [&>[data-slot=dialog-body]]:overflow-hidden [&>[data-slot=dialog-body]]:p-0"
+        className="top-0 h-dvh max-h-dvh max-w-full translate-y-0 rounded-none text-base ring-0 sm:top-[8vh] sm:h-auto sm:max-h-[84vh] sm:max-w-[min(48rem,calc(100%-2rem))] sm:rounded-3xl [&>[data-slot=dialog-body]]:flex [&>[data-slot=dialog-body]]:min-h-0 [&>[data-slot=dialog-body]]:flex-1 [&>[data-slot=dialog-body]]:flex-col [&>[data-slot=dialog-body]]:gap-0 [&>[data-slot=dialog-body]]:overflow-hidden [&>[data-slot=dialog-body]]:p-0"
       >
         <DialogTitle className="sr-only">{t("common.search")}</DialogTitle>
         <DialogDescription className="sr-only">
           {t("search.subtitle")}
         </DialogDescription>
 
-        <div className="border-border/70 flex items-center gap-3 border-b pr-2 pl-4 sm:pr-3 sm:pl-6">
-          {loading ? (
-            <SpinnerIcon className="text-muted-foreground size-5" />
-          ) : (
-            <SearchIcon className="text-muted-foreground size-5" />
-          )}
-          <Input
-            autoFocus
-            autoComplete="off"
-            autoCorrect="off"
-            autoCapitalize="off"
-            spellCheck={false}
-            data-1p-ignore
-            data-lpignore="true"
-            value={palette.query}
-            onChange={(event) => setQuery(event.target.value)}
-            onKeyDown={onFieldKeyDown}
-            placeholder={t("search.placeholder")}
-            aria-label={t("common.search")}
-            role="combobox"
-            aria-expanded={visible.length > 0}
-            aria-controls="umbra-search-results"
-            aria-activedescendant={active < 0 ? undefined : optionId(active)}
-            className="h-15 border-0 bg-transparent px-0 text-base text-ellipsis shadow-none focus-visible:ring-0 sm:h-17 md:text-lg pointer-coarse:h-15 dark:bg-transparent"
-          />
+        <div className="umbra-sun flex shrink-0 items-center gap-2 px-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-4 sm:gap-3 sm:p-5">
+          <div className="umbra-paper bg-card text-foreground flex min-w-0 flex-1 items-center gap-3 rounded-2xl pl-4 sm:pl-5">
+            {loading ? (
+              <SpinnerIcon className="text-muted-foreground size-5" />
+            ) : (
+              <SearchIcon className="text-muted-foreground size-5" />
+            )}
+            <Input
+              autoFocus
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              data-1p-ignore
+              data-lpignore="true"
+              value={palette.query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={onFieldKeyDown}
+              placeholder={t("search.placeholder")}
+              aria-label={t("common.search")}
+              role="combobox"
+              aria-expanded={visible.length > 0}
+              aria-controls="umbra-search-results"
+              aria-activedescendant={active < 0 ? undefined : optionId(active)}
+              className="h-14 border-0 bg-transparent px-0 text-lg text-ellipsis shadow-none focus-visible:ring-0 sm:h-17 sm:text-[1.375rem] md:text-[1.375rem] pointer-coarse:h-14 dark:bg-transparent"
+            />
+          </div>
           <DialogClose
             render={
               <Button
                 variant="ghost"
                 size="icon"
-                className="hover:bg-foreground/6 bg-transparent inset-ring-0 pointer-coarse:size-11"
+                className="hover:bg-foreground/10 [&_svg]:text-foreground size-12 rounded-xl bg-transparent inset-ring-0 pointer-coarse:size-12 [&_svg]:size-5"
               />
             }
           >
@@ -296,30 +299,30 @@ export function CommandPalette() {
         </p>
 
         {tooShort || (results === null && !loading) ? (
-          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 p-2 sm:px-3 sm:py-3">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 p-3 sm:p-4">
             {/* A lone letter is told what it lacks; an empty field is offered
                 the other door, for whoever came without a title. */}
             {trimmed.length === 1 ? (
-              <p className="text-muted-foreground px-3 py-2.5 text-sm">
+              <p className="text-muted-foreground px-3 py-3 text-base">
                 {t("search.hint")}
               </p>
             ) : (
               <Link
                 href="/discover"
                 onClick={() => setOpen(false)}
-                className="hover:bg-secondary/70 focus-visible:ring-ring/50 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-3"
+                className="hover:bg-secondary/70 focus-visible:ring-ring/50 flex items-center gap-3 rounded-xl px-3 py-3 text-lg font-medium transition-colors outline-none focus-visible:ring-3"
               >
-                <CompassIcon className="size-5" aria-hidden />
-                {t("search.noIdea")}
+                <CompassIcon className="size-6" aria-hidden />
+                {t("picker.open")}
               </Link>
             )}
             <ShortcutHint />
           </div>
         ) : results === null ? (
-          <LoadingRegion label={t("common.loading")} className="p-2 sm:p-3">
+          <LoadingRegion label={t("common.loading")} className="p-2 sm:p-4">
             {[0, 1, 2].map((index) => (
               <div key={index} className="flex items-center gap-4 p-2 sm:p-3">
-                <Skeleton className="aspect-[2/3] w-13 rounded-md sm:w-14" />
+                <Skeleton className="aspect-[2/3] w-16 rounded-md sm:w-18" />
                 <div className="flex-1">
                   <TextLine size="base" className="w-1/2" />
                   <TextLine size="xs" className="w-1/4" />
@@ -329,10 +332,10 @@ export function CommandPalette() {
           </LoadingRegion>
         ) : results.length === 0 ? (
           <div className="px-4 py-6 sm:px-6 sm:py-8">
-            <p className="text-base font-medium break-words">
+            <p className="font-heading text-[1.75rem] leading-tight break-words">
               {t("search.noResults", { query: trimmed })}
             </p>
-            <p className="text-muted-foreground mt-1 text-sm">
+            <p className="text-muted-foreground mt-2 text-base">
               {t("search.noResultsHint")}
             </p>
           </div>
@@ -341,7 +344,7 @@ export function CommandPalette() {
             id="umbra-search-results"
             role="listbox"
             aria-label={t("section.results")}
-            className="max-h-[min(36rem,calc(100dvh-6.5rem))] overflow-y-auto overscroll-contain p-2 sm:max-h-[min(36rem,70vh)] sm:p-3"
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:p-3"
           >
             {visible.map((result, index) => {
               const key = `${result.kind}:${result.providerId}`;
@@ -360,11 +363,11 @@ export function CommandPalette() {
                     highlighted && "pointer-fine:bg-secondary/70",
                   )}
                 >
-                  <div className="w-13 shrink-0 sm:w-14">
+                  <div className="w-16 shrink-0 sm:w-18">
                     <Poster
                       src={result.posterUrl}
                       alt={result.title}
-                      sizes="3.5rem"
+                      sizes="4.5rem"
                       captioned
                       className="rounded-md"
                     />
@@ -377,10 +380,10 @@ export function CommandPalette() {
                     onClick={() => open(result)}
                     className="after:focus-visible:ring-ring/50 min-w-0 flex-1 text-left outline-none after:absolute after:inset-0 after:rounded-xl after:focus-visible:ring-3"
                   >
-                    <span className="line-clamp-2 text-base leading-snug font-semibold">
+                    <span className="font-heading line-clamp-2 text-[1.25rem] leading-tight sm:text-[1.5rem]">
                       {result.title}
                     </span>
-                    <span className="text-muted-foreground mt-0.5 block text-sm">
+                    <span className="text-muted-foreground mt-1 block text-sm sm:text-base">
                       {result.kind === "movie"
                         ? t("common.movie")
                         : t("common.series")}
@@ -433,7 +436,7 @@ function Answer({
           ? ([CircleHalfIcon, "status.partialPill"] as const)
           : ([CheckIcon, "status.requestedShort"] as const);
     return (
-      <span className="flex shrink-0 items-center gap-1.5 text-sm font-medium">
+      <span className="flex shrink-0 items-center gap-1.5 text-sm font-medium sm:text-base">
         <Icon
           className={cn(
             "size-3.5",
@@ -455,7 +458,8 @@ function Answer({
   );
   return (
     <Button
-      className="relative z-10 pointer-coarse:h-11"
+      size="lg"
+      className="relative z-10 h-11 rounded-xl px-4 text-base pointer-coarse:h-11 sm:px-5"
       aria-label={`${label} : ${result.title}`}
       disabled={sending}
       onClick={onAsk}
@@ -506,26 +510,32 @@ export function SearchField() {
     () => false,
   );
   // Drawn as the field it stands for, placeholder and all, rather than as a
-  // button that says "Search": a front door is recognised by its shape. It is
-  // the one resting element allowed a shadow. A button underneath, since it
-  // opens a dialog rather than taking the text itself.
+  // button that says "Search": a front door is recognised by its shape. A
+  // button underneath, since it opens a dialog rather than taking the text
+  // itself.
   return (
     <button
       type="button"
       onClick={() => openPalette()}
       title={t("home.searchHint")}
-      className="bg-card text-muted-foreground ring-foreground/10 hover:text-foreground focus-visible:ring-ring/50 flex h-13 w-full items-center gap-3 rounded-full px-5 text-left text-sm shadow-lg ring-1 transition-colors outline-none focus-visible:ring-3 sm:h-14 sm:px-6"
+      className="umbra-paper bg-card text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 flex h-16 w-full items-center gap-3 rounded-2xl py-2 pr-2 pl-5 text-left text-base transition-colors outline-none focus-visible:ring-3 sm:h-18 sm:pl-6 sm:text-lg"
     >
       <SearchIcon className="size-5 shrink-0" aria-hidden />
       <span className="min-w-0 flex-1 truncate">
         {t("home.searchPlaceholder")}
       </span>
       <span
-        className="hidden shrink-0 items-center gap-1 sm:pointer-fine:flex"
+        className="hidden shrink-0 items-center gap-1 lg:pointer-fine:flex"
         aria-hidden
       >
         <kbd>{apple ? "Cmd" : "Ctrl"}</kbd>
         <kbd>K</kbd>
+      </span>
+      <span
+        className="bg-foreground text-background flex h-full shrink-0 items-center rounded-xl px-4 text-base font-medium sm:px-6"
+        aria-hidden
+      >
+        {t("common.search")}
       </span>
     </button>
   );

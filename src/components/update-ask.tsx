@@ -96,7 +96,7 @@ export function UpdateAsk({
 
   if (sent)
     return (
-      <span className="text-muted-foreground flex items-center gap-1.5 text-xs">
+      <span className="text-muted-foreground flex items-center gap-1.5 text-sm">
         <CheckIcon />
         {t("update.asked")}
       </span>
@@ -105,7 +105,8 @@ export function UpdateAsk({
   return (
     <Button
       variant={variant}
-      size="sm"
+      size="lg"
+      className="pointer-coarse:h-11"
       onClick={() => void send()}
       disabled={sending}
     >

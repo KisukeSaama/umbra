@@ -32,25 +32,25 @@ export function ShareLine({
   if (list.length === 0) return null;
 
   return (
-    <div className={cn("flex items-center gap-5", className)}>
+    <div className={cn("flex items-center gap-7", className)}>
       {share.posters.length > 0 ? (
-        <div className="flex shrink-0 -space-x-5" aria-hidden>
+        <div className="flex shrink-0 -space-x-8" aria-hidden>
           {share.posters.map((src, index) => (
             <Image
               key={src}
               src={src}
               alt=""
-              width={48}
-              height={72}
+              width={72}
+              height={108}
               className={cn(
-                "ring-background h-18 w-12 rounded-md object-cover ring-3",
+                "ring-background h-27 w-18 rounded-lg object-cover ring-3",
                 index % 2 === 0 ? "-rotate-3" : "rotate-3",
               )}
             />
           ))}
         </div>
       ) : null}
-      <p className="max-w-[46ch] text-lg leading-snug text-pretty">
+      <p className="max-w-[36ch] text-xl leading-snug text-pretty sm:text-2xl sm:leading-snug">
         {t("news.share", { list: new Intl.ListFormat(locale).format(list) })}
       </p>
     </div>

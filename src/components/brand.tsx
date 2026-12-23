@@ -5,7 +5,7 @@ import logoMark from "@/assets/logo-mark.png";
 import { cn } from "@/lib/utils";
 
 /**
- * The Umbra mark: the messenger, cropped to the head and the letter it carries.
+ * The Umbra mark: the dog, cropped to the head and the letter it carries.
  *
  * The full figure loses its subject below roughly 40px, so anything small (the
  * header, the footer, a tab) gets this crop instead of a shrunken portrait.
@@ -23,11 +23,9 @@ export function UmbraMark({ className }: { className?: string }) {
 }
 
 /**
- * The messenger, whole and seated.
- *
- * Reserved for the screens that have room to be quiet about it: the sign-in
- * page and the home hero. `alt` is a real description because on sign-in this
- * image is the only thing on the page besides the wordmark.
+ * The dog, whole and seated: on the orange that opens a page, and at the foot
+ * of every one. `alt` describes it where it is the subject, on the front door
+ * and on sign-in, and stays empty where it only keeps company.
  */
 export function UmbraFigure({
   alt,
@@ -81,19 +79,23 @@ export function UmbraWordmark({
       <span
         className={cn(
           "flex flex-col leading-none",
-          !withMark && "items-center",
           markOnlyBelowSm && "hidden sm:flex",
         )}
       >
         <span
           className={cn(
-            "font-semibold tracking-[0.22em] uppercase",
-            compact ? "text-sm" : "text-base",
+            "font-heading leading-none",
+            compact ? "text-[1.625rem]" : "text-4xl",
           )}
         >
           Umbra
         </span>
-        <span className="text-muted-foreground mt-1 text-xs whitespace-nowrap">
+        <span
+          className={cn(
+            "text-muted-foreground whitespace-nowrap",
+            compact ? "text-xs leading-tight" : "mt-1 text-base",
+          )}
+        >
           {forLabel}
         </span>
       </span>

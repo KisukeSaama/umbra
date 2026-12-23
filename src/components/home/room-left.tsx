@@ -13,7 +13,7 @@ import { getI18n } from "@/lib/i18n/server";
  * and a film means something to all of them (ADR 0019).
  *
  * The bar is ink in every state. It shares its band with the notes, a
- * fundraiser among them, and an ochre bar filling up near that button would
+ * fundraiser among them, and an orange bar filling up near that button would
  * read as money coming in: there is no such thing here (ADR 0010). Once the
  * disk is tight, the pace says so in words. No device names, no mount points,
  * no volume layout: those are in the admin area.
@@ -28,9 +28,9 @@ export async function RoomLeft({ storage }: { storage: StorageOutlook }) {
 
   return (
     <div>
-      <h3 className="text-sm font-medium">{t("home.diskRoom")}</h3>
+      <h3 className="text-base font-medium">{t("home.diskRoom")}</h3>
       <p className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="umbra-figure text-6xl sm:text-7xl">
+        <span className="umbra-figure text-primary text-7xl sm:text-8xl">
           {formatBytes(storage.availableBytes, locale)}
         </span>
         <span className="text-muted-foreground text-sm tabular-nums">

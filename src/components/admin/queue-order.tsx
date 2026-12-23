@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { TOOL } from "@/components/admin/filters";
 import {
   AccountsIcon,
   ArrowDownIcon,
@@ -48,9 +49,9 @@ export function QueueOrderMenu({
       <DropdownMenuTrigger
         render={
           <Button
-            size="sm"
+            size="lg"
             variant="ghost"
-            className="pointer-coarse:h-11"
+            className={TOOL}
             aria-label={`${t("admin.queue.order")}: ${t(ORDERS[order].key)}`}
           />
         }

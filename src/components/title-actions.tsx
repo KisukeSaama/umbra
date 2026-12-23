@@ -25,7 +25,7 @@ import { REQUEST_STEPS } from "@/lib/requests";
 import { cn } from "@/lib/utils";
 
 /** The one thing to do: the width of a phone, and a clear size on a desk. */
-const MAIN_KEY = "h-12 w-full px-6 text-base sm:w-auto";
+const MAIN_KEY = "h-14 w-full rounded-xl px-8 text-lg sm:w-auto [&_svg]:size-5";
 
 /**
  * What a member can do about a title, and never more than the state allows.
@@ -141,7 +141,7 @@ export function TitleActions({
     const partial = state === "partial";
     return (
       <div className="space-y-3">
-        <p className="flex items-center gap-2 text-base font-medium">
+        <p className="flex items-center gap-2 text-lg font-medium">
           {partial ? (
             <CircleHalfIcon />
           ) : (
@@ -174,11 +174,11 @@ export function TitleActions({
   if (state === "requested" && own) {
     const reached = (REQUEST_STEPS as readonly string[]).indexOf(own.status);
     return (
-      <div className="max-w-md space-y-3">
+      <div className="max-w-lg space-y-3">
         <div className="flex items-baseline justify-between gap-3">
-          <p className="text-base font-medium">{t("title.yourRequest")}</p>
+          <p className="text-lg font-medium">{t("title.yourRequest")}</p>
           {reached >= 0 ? (
-            <p className="text-muted-foreground text-sm">
+            <p className="text-base">
               {t(`activity.timeline.${REQUEST_STEPS[reached]}`)}
             </p>
           ) : null}
@@ -197,7 +197,7 @@ export function TitleActions({
             href="/activity"
             className={cn(
               buttonVariants({ variant: "ink" }),
-              "pointer-coarse:h-11",
+              "h-12 rounded-xl px-5 text-base",
             )}
           >
             {t("nav.activity")}
@@ -205,7 +205,7 @@ export function TitleActions({
           {own.status === "requested" ? (
             <Button
               variant="ghost"
-              className="pointer-coarse:h-11"
+              className="h-12 rounded-xl px-5 text-base"
               onClick={() => void cancel()}
               disabled={cancelling}
             >
@@ -254,7 +254,7 @@ export function TitleActions({
     <div className="flex flex-col items-start gap-3">
       {button}
       {notes.map((note) => (
-        <p key={note} className="text-muted-foreground max-w-prose text-sm">
+        <p key={note} className="text-foreground/80 max-w-prose text-base">
           {note}
         </p>
       ))}

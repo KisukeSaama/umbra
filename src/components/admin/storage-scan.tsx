@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { formatElapsed } from "@/components/admin/duration";
-import { SpinnerIcon } from "@/components/icons";
+import { BIG_BUTTON } from "@/components/admin/page-action";
+import { SpinnerIcon, SyncIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { formatBytes } from "@/lib/format";
 import { translateError } from "@/lib/i18n";
@@ -36,10 +37,14 @@ const POLL_MS = 2000;
 
 export function StorageScan({
   initial,
-  variant = "default",
+  measured,
+  quiet = false,
 }: {
   initial: ScanState;
-  variant?: "default" | "secondary";
+  /** When the last measure was taken, said beside the button that takes one. */
+  measured?: { label: string; detail: string };
+  /** Beside the measure it repeats, rather than in the place of one. */
+  quiet?: boolean;
 }) {
   const t = useTranslator();
   const locale = useLocale();
@@ -47,7 +52,9 @@ export function StorageScan({
 
   const [state, setState] = useState(initial);
   const [starting, setStarting] = useState(false);
-  const [now, setNow] = useState(() => Date.now());
+  // Null until the clock has ticked here: read while rendering, it would be one
+  // second on the server and another in the browser, and the two must match.
+  const [now, setNow] = useState<number | null>(null);
 
   // The state that came with the page wins over anything polled before it: a
   // refresh after a walk ends must not be overwritten by an in-flight answer.
@@ -122,41 +129,64 @@ export function StorageScan({
 
   if (!state.running)
     return (
-      <Button
-        variant={variant}
-        size="sm"
-        disabled={starting}
-        onClick={() => void start()}
-      >
-        {starting ? <SpinnerIcon /> : null}
-        {t("admin.storage.measure")}
-      </Button>
+      <>
+        {measured ? (
+          <span
+            title={measured.detail}
+            className="text-muted-foreground text-sm tabular-nums max-sm:order-1"
+          >
+            {measured.label}
+          </span>
+        ) : null}
+        <Button
+          size="lg"
+          variant={quiet ? "ghost" : "default"}
+          className={BIG_BUTTON}
+          disabled={starting}
+          onClick={() => void start()}
+        >
+          {starting ? <SpinnerIcon /> : <SyncIcon />}
+          {t("admin.storage.measure")}
+        </Button>
+      </>
     );
 
-  const elapsed = state.startedAt
-    ? Math.max(0, now - new Date(state.startedAt).getTime())
-    : 0;
+  const elapsed =
+    state.startedAt && now !== null
+      ? Math.max(0, now - new Date(state.startedAt).getTime())
+      : null;
   const progress = state.progress;
 
   return (
-    <div className="border-border/60 bg-secondary/40 flex w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border px-3 py-2">
-      <span className="flex items-center gap-2 text-sm font-medium">
+    <div
+      role="status"
+      className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm lg:self-center"
+    >
+      <span className="flex items-center gap-2 font-medium">
         <SpinnerIcon className="text-primary" />
         {t("admin.storage.scanning")}
       </span>
-
-      {progress ? (
-        <span className="text-muted-foreground text-xs tabular-nums">
-          {t("admin.storage.scanProgress", { count: progress.items })}
-          {progress.bytes ? ` · ${formatBytes(progress.bytes, locale)}` : ""}
-          {progress.where
-            ? ` · ${t("admin.storage.scanRoot", { label: progress.where })}`
-            : ""}
-        </span>
-      ) : null}
-
-      <span className="text-muted-foreground ml-auto text-xs tabular-nums">
-        {t("admin.storage.scanElapsed", { value: formatElapsed(elapsed, t) })}
+      <span
+        className="text-muted-foreground tabular-nums"
+        title={
+          progress?.where
+            ? t("admin.storage.scanRoot", { label: progress.where })
+            : undefined
+        }
+      >
+        {[
+          progress
+            ? t("admin.storage.scanProgress", { count: progress.items })
+            : null,
+          progress?.bytes ? formatBytes(progress.bytes, locale) : null,
+          elapsed === null
+            ? null
+            : t("admin.storage.scanElapsed", {
+                value: formatElapsed(elapsed, t),
+              }),
+        ]
+          .filter(Boolean)
+          .join(" · ")}
       </span>
     </div>
   );

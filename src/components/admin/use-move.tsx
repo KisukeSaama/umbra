@@ -46,6 +46,8 @@ export type Move = {
   note?: NoteField;
   /** Asks first, in these words. For what cannot be taken back. */
   confirm?: string;
+  /** Asks first too, for what reaches everybody but takes nothing away. */
+  ask?: string;
   /** What the toast says once it is done. */
   done?: string;
 };
@@ -81,8 +83,15 @@ function following(row: HTMLElement | null) {
  * `anchor` is whatever was pressed. When the row it sits in leaves the list,
  * the focus goes to the same place in the next row, so a queue is worked by
  * pressing Enter again rather than by tabbing back from the top of the page.
+ *
+ * `ahead` is for a place that shows the next thing without waiting for the
+ * answer: the move is told as it leaves, and told again if it was refused.
+ * Nothing is busy in between, since what is pressed next is another item.
  */
-export function useMove() {
+export function useMove(ahead?: {
+  leave: (move: Move) => void;
+  back: (move: Move) => void;
+}) {
   const router = useRouter();
   const locale = useLocale();
   const t = useTranslator();
@@ -95,7 +104,12 @@ export function useMove() {
   const [asked, setAsked] = useState<Move | null>(null);
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState("");
-  const busy = sending || refreshing;
+  const busy = !ahead && (sending || refreshing);
+  // Read when the move leaves, so a new pair of functions starts nothing.
+  const early = useRef(ahead);
+  useEffect(() => {
+    early.current = ahead;
+  });
 
   // The row fades while the page is read again, and comes back if the move
   // left it where it was.
@@ -118,7 +132,12 @@ export function useMove() {
 
   const run = useCallback(
     async (move: Move, word?: string) => {
+      const { leave, back } = early.current ?? {};
       setSending(true);
+      if (leave) {
+        setOpen(false);
+        leave(move);
+      }
       try {
         await request(move.url, {
           method: move.method ?? "PATCH",
@@ -130,7 +149,7 @@ export function useMove() {
             : move.body,
         });
         if (move.done) toast.success(move.done);
-        const here = anchor.current?.closest("li") ?? null;
+        const here = leave ? null : (anchor.current?.closest("li") ?? null);
         row.current = here;
         here?.setAttribute("data-leaving", "");
         next.current = (here?.nextElementSibling ??
@@ -139,9 +158,13 @@ export function useMove() {
         startRefresh(() => router.refresh());
       } catch (error) {
         toast.error(requestError(locale, error));
+        back?.(move);
+        // Refused most often because somebody else answered it first.
+        if (back) startRefresh(() => router.refresh());
       } finally {
         setSending(false);
-        setOpen(false);
+        // Another item's box may be open by now, when the move left early.
+        if (!leave) setOpen(false);
       }
     },
     [locale, router],
@@ -150,7 +173,7 @@ export function useMove() {
   /** Runs the move, or opens the dialog it asks through. */
   const start = useCallback(
     (move: Move) => {
-      if (!move.confirm && !move.note) return void run(move);
+      if (!move.confirm && !move.ask && !move.note) return void run(move);
       setNote(move.note?.defaultValue ?? "");
       setAsked(move);
       setOpen(true);
@@ -163,8 +186,8 @@ export function useMove() {
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
           <DialogTitle>{asked.label}</DialogTitle>
-          {asked.confirm ? (
-            <DialogDescription>{asked.confirm}</DialogDescription>
+          {(asked.confirm ?? asked.ask) ? (
+            <DialogDescription>{asked.confirm ?? asked.ask}</DialogDescription>
           ) : null}
         </DialogHeader>
 

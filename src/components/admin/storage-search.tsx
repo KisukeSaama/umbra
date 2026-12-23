@@ -23,23 +23,24 @@ export function StorageSearch({
   const t = useTranslator();
   const id = useId();
   const [title, setTitle] = useState(() => storageSearchTitle(path));
-  if (sites.length === 0 || path.length === 0) return null;
+  // A shelf is not a title, and an empty box would ask for one.
+  if (sites.length === 0 || storageSearchTitle(path) === "") return null;
   const links = searchableTitle(title)
     ? searchLinksFor(sites, { kind: "tv", title })
     : [];
   return (
-    <div className="space-y-1.5 py-1">
-      <Label htmlFor={id}>{t("admin.storage.searchTitle")}</Label>
-      <div className="flex flex-wrap items-center gap-2">
-        <Input
-          id={id}
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          className="h-8 flex-1 basis-48"
-          autoComplete="off"
-        />
-        <SearchSiteButtons links={links} />
-      </div>
+    <div className="flex min-w-0 flex-wrap items-center gap-2 max-sm:w-full">
+      <Label htmlFor={id} className="sr-only">
+        {t("admin.storage.searchTitle")}
+      </Label>
+      <Input
+        id={id}
+        value={title}
+        onChange={(event) => setTitle(event.target.value)}
+        className="h-8 sm:w-72 pointer-coarse:h-10"
+        autoComplete="off"
+      />
+      <SearchSiteButtons links={links} />
     </div>
   );
 }

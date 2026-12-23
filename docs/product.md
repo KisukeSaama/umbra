@@ -247,8 +247,12 @@ it, and the title has to be askable again.
 ### Working the queue
 
 The workspace opens on the desk: what is to decide, what is to add, what is to
-fix, oldest first, with the same buttons as the queues, so two minutes are enough
-to clear a day without leaving the page. An accepted series and the episodes it
+fix, oldest first. What is to decide comes one title at a time with what the
+answer rests on: who waits and since when, its length, and the weight it is
+likely to take against the room left. That weight is an estimate drawn from the
+typical film and episode of the measured library, and it is left out when nothing
+allows one. Three answers, a key for each, and the next title takes its place, so
+two minutes are enough to clear a day without leaving the page. An accepted series and the episodes it
 lacks are one errand and share a row. An accepted title carries "Search on X", and
 nobody marks it as added: it leaves the desk when the sync finds it on Kisuflix.
 
@@ -430,18 +434,13 @@ render and dropped (see `docs/adr/0015-suggestions-seeded-on-titles.md`). Every
 card carries its state, so "is this already here" is answered by looking rather
 than by searching.
 
-The guided picker opens on an answer rather than on a form. Somebody who does
-not know what to watch should not have to fill in six questions to be told, so
-the page arrives with a selection drawn from what they like, and the moods
-standing above it change it as they are pressed. Nothing is compulsory and there
-is nothing to submit. The format sits beside the moods, and the finer answers
-(style, era, original language, length) wait behind one word.
-
-One title leads, with its picture, its story, its length and one thing to do:
-watch it when it is on Kisuflix, read about it when it is not. A row of equal
-posters hands the question back to whoever asked it. "Another idea" sets aside
-everything on screen and draws again. The rest follows in two runs, what can be
-watched tonight and what can be asked for. The selection is kept for the tab, so
+The guided picker asks one question at a time, film or series, how long, what
+kind, each answered with one press, and then shows one title with its picture.
+Somebody who does not want to answer presses "Choose for me" at any point and gets
+a selection drawn from what they like. The finer answers (style, era, original
+language) wait behind "More criteria", beside the film. "Another idea" sets aside
+everything on screen and draws again. What else can be watched tonight and what
+can be asked for follow in two runs, and the selection is kept for the tab, so
 opening a title and coming back finds it again.
 
 The answers: one or more moods; films, series or both; anime (Japanese
@@ -511,7 +510,8 @@ destination.
 3. On every sync, each episode is compared with the server library: present means
    available and closes its task, aired but absent means to add and raises a
    task, otherwise scheduled.
-4. Open tasks are listed in the administration, where they are handled.
+4. The administration shows each show with its season drawn, episode by episode,
+   and handles the missing ones there.
 
 Nothing there depends on running at a precise moment. If Umbra is down for a week,
 the next run sees every date that has passed and catches up.
@@ -536,6 +536,10 @@ series is the title alone, since release names leave a show's year out. The
 title is folded to what a release spells: no accents, no apostrophes, and every
 other sign, a colon or an ampersand, turned into a space.
 
+Nobody has to know what a GET argument is: pasting the address of a results page
+is enough, and Umbra finds which part of it is the search. The parts stay
+correctable by hand. The first site in the order is the button.
+
 Storage offers the same enabled sites, in the same order, beside the current
 folder. Opening a folder from either the map or the list suggests a search title
 without release groups, quality or encoding details. Season and extras folders
@@ -544,13 +548,24 @@ opening a source to look for a smaller release; the correction is not saved and
 resets on navigation. Volume roots offer no search, and category folders start
 with an empty suggestion.
 
+## Making room
+
+The storage page answers one question: where the room can come from, at the least
+cost to people. It ranks the titles of the last measurement by weight, by age, or
+by whether nobody asked for them, and says who asked for the ones somebody did.
+It never says whether a title was watched, because Umbra does not know. Several
+can be ticked to see what they add up to before anything is decided, and only the
+administrator can delete, under the rules of
+`docs/adr/0012-files-are-deleted-from-the-storage-page.md`.
+
 ## What the administration says
 
 The administration speaks through notes: a title, a body, a category, and
 optional blocks hanging off it, a visual, a link, an embedded page, a question.
 Members read them on the news page and on the home page, react with a thumb up
 or down, and answer the question when there is one, in one press. They never
-write anything back.
+write anything back. The administration reads how many members have seen a note,
+from the date of the news page's last visit, and never which ones.
 
 The news page, "What's new", is built for somebody who will not read a feed. It
 answers three questions. What matters: one note at the front, the featured one or
@@ -569,7 +584,7 @@ always comes with a description the staff write for whoever cannot see it.
 Notes went unnoticed, so two things now point at them. The "news" entry of the
 nav carries a dot while a note has gone out since the member last opened the
 feed, with words for screen readers; opening the feed takes it off. And the
-staff can feature one published note at the top of the home page, beside the
+staff can feature one published note at the top of the home page, right under the
 search, with its visual, until a date or until they take
 it off. One note at a time: featuring another takes the pin off the first, and a
 pin past its date simply stops showing. See

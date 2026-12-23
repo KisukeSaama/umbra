@@ -32,19 +32,19 @@ export async function CastRail({ cast }: { cast: CastCard[] }) {
           return (
             <div
               key={member.personId}
-              className="w-26 shrink-0 snap-start sm:w-32"
+              className="w-28 shrink-0 snap-start sm:w-40"
             >
               <Link
                 href={`/person/${member.personId}`}
                 className="group focus-visible:ring-ring/50 block rounded-2xl text-center outline-none focus-visible:ring-3"
               >
-                <div className="bg-secondary relative mx-auto aspect-square w-24 overflow-hidden rounded-full sm:w-28">
+                <div className="bg-secondary relative mx-auto aspect-square w-28 overflow-hidden rounded-full sm:w-36">
                   {member.photoUrl ? (
                     <Image
                       src={member.photoUrl}
                       alt=""
                       fill
-                      sizes="7rem"
+                      sizes="9rem"
                       className="object-cover object-[50%_20%] transition-transform duration-500 ease-out-quint group-hover:scale-[1.04]"
                     />
                   ) : (
@@ -55,14 +55,14 @@ export async function CastRail({ cast }: { cast: CastCard[] }) {
                   )}
                 </div>
                 <p
-                  className="mt-3 line-clamp-2 text-sm leading-snug font-medium text-balance group-hover:underline"
+                  className="mt-3 line-clamp-2 text-base leading-snug font-medium text-balance group-hover:underline"
                   title={member.name}
                 >
                   {member.name}
                 </p>
                 {role ? (
                   <p
-                    className="text-muted-foreground truncate text-xs"
+                    className="text-muted-foreground truncate text-sm"
                     title={role}
                   >
                     {role}

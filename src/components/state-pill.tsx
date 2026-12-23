@@ -31,12 +31,12 @@ export function StatePill({
   if (!availability || availability === "absent") return null;
   const { label, icon: Icon } = STATES[availability];
   return (
-    <span className="absolute top-1.5 left-1.5 flex h-7 max-w-[calc(100%-0.75rem)] items-center gap-1 rounded-md bg-[oklch(0.16_0.008_262/0.92)] px-2 text-xs leading-none font-medium text-[oklch(0.95_0.008_85)]">
+    <span className="absolute top-2 left-2 flex h-8 max-w-[calc(100%-1rem)] items-center gap-1.5 rounded-lg bg-[oklch(0.185_0.005_40/0.92)] px-2.5 text-sm leading-none font-medium text-[oklch(0.955_0.01_80)]">
       <Icon
         className={
           availability === "available"
-            ? "size-3 text-[oklch(0.735_0.13_57)]"
-            : "size-3"
+            ? "size-3.5 text-[oklch(0.735_0.155_57)]"
+            : "size-3.5"
         }
         aria-hidden
       />

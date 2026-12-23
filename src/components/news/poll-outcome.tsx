@@ -37,15 +37,12 @@ export function PollOutcome({
 
   const percent = formatPercent(winners[0].share, locale);
   return (
-    <div
-      id={poll.id}
-      className={cn("bg-secondary/60 rounded-xl p-5 sm:p-6", className)}
-    >
+    <div id={poll.id} className={cn("bg-secondary rounded-2xl p-6", className)}>
       <p className="text-muted-foreground text-sm">{t("poll.outcome")}</p>
-      <p className="mt-0.5 text-2xl leading-tight font-semibold tracking-tight text-balance">
+      <p className="font-heading mt-1 text-3xl leading-[1.05] text-balance">
         {list(winners.map((option) => option.label))}
       </p>
-      <p className="text-muted-foreground mt-1.5 text-sm text-pretty">
+      <p className="text-muted-foreground mt-2 text-sm text-pretty">
         {others.length > 0
           ? t("poll.outcome.ahead", {
               percent,

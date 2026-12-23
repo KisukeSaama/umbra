@@ -31,7 +31,7 @@ export async function TitleCard({
   voteCount,
   availability,
   preload = false,
-  sizes = "(min-width: 640px) 11rem, 9rem",
+  sizes = "(min-width: 640px) 13rem, 10rem",
 }: {
   kind: MediaKind;
   providerId: string;
@@ -67,7 +67,7 @@ export async function TitleCard({
       </div>
 
       {/* The hover is answered by the poster lifting and by the title being
-          underlined: ochre is the lamp, and a rail of card titles lighting up
+          underlined: orange is for the one act, and a rail of card titles lighting up
           would be a screenful of them. */}
       <p
         className="mt-2.5 truncate text-sm font-medium group-hover:underline"

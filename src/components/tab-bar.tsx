@@ -28,9 +28,8 @@ import { cn } from "@/lib/utils";
  * for the longest word at that rate, so there each takes what its word needs.
  *
  * The same four destinations as the desktop nav, in the same order, with the
- * admin entry for the staff. Active is the filled glyph, ink text and the
- * ochre line the desktop nav draws, on the edge that faces the page in both, so
- * the two are one nav and not two. The bar is licensed to blur, since the page scrolls under it, and it
+ * admin entry for the staff. The one you are on stands on the collar's orange,
+ * which is seen at arm's length where a line two pixels high was not. The bar is licensed to blur, since the page scrolls under it, and it
  * sets `--umbra-tabbar` on the body through the stylesheet, so the title dock
  * and the toasts step over it without being told.
  */
@@ -79,31 +78,30 @@ export function TabBar({
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "focus-visible:ring-ring/50 relative flex h-full flex-col items-center justify-center gap-1 px-1 text-xs transition-colors outline-none focus-visible:ring-3 focus-visible:ring-inset",
+                  "focus-visible:ring-ring/50 relative flex h-full flex-col items-center justify-center gap-0.5 px-1 text-xs transition-colors outline-none focus-visible:ring-3 focus-visible:ring-inset",
                   active
-                    ? "text-foreground"
+                    ? "text-foreground font-medium"
                     : "text-muted-foreground active:text-foreground",
                 )}
               >
-                <span className="relative">
+                <span
+                  className={cn(
+                    "relative flex h-7 w-13 items-center justify-center rounded-full transition-colors",
+                    active && "bg-primary text-primary-foreground",
+                  )}
+                >
                   <Icon
                     className="size-6"
                     weight={active ? "fill" : "light"}
                     aria-hidden
                   />
                   {tab.href === "/news" && unread ? (
-                    <NewsDot className="absolute -top-0.5 -right-1 ml-0 size-2" />
+                    <NewsDot className="absolute top-0.5 right-3 ml-0 size-2" />
                   ) : null}
                 </span>
                 <span className="max-w-full truncate leading-none">
                   {t(tab.key)}
                 </span>
-                {active ? (
-                  <span
-                    className="bg-primary absolute -top-px h-0.5 w-9 rounded-full"
-                    aria-hidden
-                  />
-                ) : null}
               </Link>
             </li>
           );

@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
 
-import { QueueList } from "@/components/admin/queue-row";
 import {
   QueueSelectPage,
   QueueSelectToggle,
   QueueSelection,
 } from "@/components/admin/queue-selection";
+import { QueueTable } from "@/components/admin/queue-table";
 import { QueueToolbar } from "@/components/admin/queue-toolbar";
-import { ReportItem } from "@/components/admin/report-item";
+import { AskItem } from "@/components/admin/report-item";
 import { RequestItem } from "@/components/admin/request-item";
 import { EmptyNote } from "@/components/empty-note";
 import { RequestIcon } from "@/components/icons";
 import { Pagination } from "@/components/pagination";
 import { requireStaffPage } from "@/lib/auth/session";
+import { askedEpisodes, estimate, missingEpisodes, weighs } from "@/lib/desk";
+import { seasonLengths, typicalWeights } from "@/lib/domain/admin";
 import {
   countReports,
   listReports,
@@ -27,6 +29,7 @@ import {
 } from "@/lib/domain/requests";
 import { seasonGaps } from "@/lib/domain/season-gap";
 import { listEnabledSearchSites } from "@/lib/domain/search-sites";
+import { formatBytes } from "@/lib/format";
 import { getI18n, getTranslator } from "@/lib/i18n/server";
 import {
   mergePageBy,
@@ -65,8 +68,8 @@ const PER_PAGE = 20;
 /**
  * Requests, cut by stage and opening on those waiting for a decision.
  *
- * The rows themselves, and what each move does, are described in
- * `RequestItem` and `ReportItem`. Rows can also be ticked and moved together,
+ * The rows themselves are described in `RequestItem` and `AskItem`, and what
+ * each move does in `queue-moves`. Rows can also be ticked and moved together,
  * a page at a time: see `QueueSelection`.
  *
  * A search narrows every stage at once, by title, by member or by note: see
@@ -76,6 +79,10 @@ const PER_PAGE = 20;
  * settled request is what the administration comes back to look up, so it sits
  * under its own stage rather than between two new ones, at an address that can
  * be shared.
+ *
+ * What is still to decide says what it would take on the disks, from what a
+ * film and an episode usually weigh here. A series the tracker has no calendar
+ * of is left blank: a page of rows is not worth a provider call each.
  *
  * A season or an episode asked for is listed here too, interleaved with the
  * requests, as it is on the member's follow-up page: it is filed as a report
@@ -87,7 +94,7 @@ export default async function AdminRequestsPage({
   searchParams,
 }: PageProps<"/admin/requests">) {
   await requireStaffPage();
-  const { t } = await getI18n();
+  const { t, locale } = await getI18n();
 
   const params = toSearchParams(await searchParams);
   const stage = parseQueueStage(params.get("stage"));
@@ -129,12 +136,42 @@ export default async function AdminRequestsPage({
   const asks = entries.flatMap((entry) =>
     entry.kind === "ask" ? [entry.ask] : [],
   );
-  const [waiting, waitingOnAsks, searchSites, gaps] = await Promise.all([
-    waitingOnRequests(requests.map(({ id }) => id)),
-    waitingOnReports(asks.map(({ id }) => id)),
-    listEnabledSearchSites(),
-    seasonGaps(asks),
-  ]);
+  // The room it takes is what decides, and nothing once it is decided.
+  const weighed = stage === "todo" || stage === "later";
+  const [waiting, waitingOnAsks, searchSites, gaps, units, lengths] =
+    await Promise.all([
+      waitingOnRequests(requests.map(({ id }) => id)),
+      waitingOnReports(asks.map(({ id }) => id)),
+      listEnabledSearchSites(),
+      seasonGaps(asks),
+      typicalWeights(),
+      seasonLengths(
+        weighed
+          ? [...requests, ...asks].flatMap(({ media }) =>
+              media.kind === "tv" ? [media.providerId] : [],
+            )
+          : [],
+      ),
+    ]);
+  const spell = (bytes: number | null) =>
+    bytes === null ? null : formatBytes(estimate(bytes), locale);
+  const sizeOf = (entry: Entry): string | null | undefined => {
+    if (!weighed) return undefined;
+    const { media } = rowOf(entry);
+    const seasons = lengths.get(media.providerId);
+    if (entry.kind === "ask")
+      return spell(
+        weighs(
+          units.episodeBytes,
+          askedEpisodes(entry.ask, gaps.get(entry.ask.id)?.missing, seasons),
+        ),
+      );
+    return spell(
+      media.kind === "movie"
+        ? weighs(units.movieBytes, 1)
+        : weighs(units.episodeBytes, missingEpisodes(seasons)),
+    );
+  };
 
   // An empty queue says so; an empty search keeps its box, to be changed.
   if (counts.all === 0 && !search) {
@@ -173,30 +210,38 @@ export default async function AdminRequestsPage({
       ) : (
         <div>
           <QueueSelectPage />
-          <QueueList>
+          <QueueTable
+            columns={weighed ? "weighed" : "requests"}
+            heads={[
+              t("admin.table.title"),
+              t("admin.table.askedBy"),
+              t("admin.table.since"),
+              ...(weighed ? [t("admin.table.weight")] : []),
+            ]}
+          >
             {entries.map((entry) =>
               entry.kind === "ask" ? (
-                <ReportItem
+                <AskItem
                   key={entry.ask.id}
-                  report={entry.ask}
+                  ask={entry.ask}
                   gap={gaps.get(entry.ask.id)}
                   waiting={waitingOnAsks.get(entry.ask.id) ?? []}
+                  size={sizeOf(entry)}
                   showStatus={showStatus}
                   searchSites={searchSites}
-                  selectable
                 />
               ) : (
                 <RequestItem
                   key={entry.request.id}
                   request={entry.request}
                   waiting={waiting.get(entry.request.id) ?? []}
+                  size={sizeOf(entry)}
                   showStatus={showStatus}
                   searchSites={searchSites}
-                  selectable
                 />
               ),
             )}
-          </QueueList>
+          </QueueTable>
         </div>
       )}
 

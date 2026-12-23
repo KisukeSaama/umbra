@@ -2178,3 +2178,464 @@ describe.skipIf(!hasDatabase)("the journal", () => {
     });
   });
 });
+
+describe.skipIf(!hasDatabase)("the tracker as the page reads it", () => {
+  beforeEach(emptyDatabase);
+
+  const day = (offset: number) => {
+    const date = new Date();
+    date.setDate(date.getDate() + offset);
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  };
+
+  /** A show and its episodes, as [season, number, days from now, status]. */
+  async function show(
+    title: string,
+    values: { enabled?: boolean; providerStatus?: string },
+    list: [
+      number,
+      number,
+      number,
+      "available" | "aired_missing" | "scheduled",
+    ][],
+  ) {
+    const [item] = await db()
+      .insert(schema.media)
+      .values({ providerId: title, mediaType: "tv", title })
+      .returning({ id: schema.media.id });
+    const [tracked] = await db()
+      .insert(schema.trackedSeries)
+      .values({ mediaId: item.id, ...values })
+      .returning({ id: schema.trackedSeries.id });
+    for (const [seasonNumber, episodeNumber, offset, status] of list) {
+      const [episode] = await db()
+        .insert(schema.episodes)
+        .values({
+          seriesId: tracked.id,
+          seasonNumber,
+          episodeNumber,
+          airDate: day(offset),
+          status,
+          plexAvailable: status === "available",
+        })
+        .returning({ id: schema.episodes.id });
+      if (status === "aired_missing")
+        await db()
+          .insert(schema.episodeTasks)
+          .values({ episodeId: episode.id });
+    }
+  }
+
+  async function shelf() {
+    await show("Quiet", { providerStatus: "Ended", enabled: false }, [
+      [1, 1, -900, "available"],
+    ]);
+    await show("Later", {}, [[1, 1, 9, "scheduled"]]);
+    await show("Sooner", {}, [[1, 1, 2, "scheduled"]]);
+    await show("Held", { enabled: false }, [[1, 1, -5, "available"]]);
+    await show("Late", {}, [[1, 1, -3, "aired_missing"]]);
+    await show("Latest", {}, [
+      [1, 1, -800, "aired_missing"],
+      [2, 1, -400, "available"],
+      [3, 1, -30, "available"],
+    ]);
+  }
+
+  const all = { filter: "all", limit: 30, offset: 0 } as const;
+
+  it("puts the oldest gap first, then the next broadcast, then the rest", async () => {
+    await shelf();
+    const shows = await series.listTracker(all);
+    expect(shows.map(({ title }) => title)).toEqual([
+      "Latest",
+      "Late",
+      "Sooner",
+      "Later",
+      "Held",
+      "Quiet",
+    ]);
+    const slice = await series.listTracker({ ...all, limit: 2, offset: 2 });
+    expect(slice.map(({ title }) => title)).toEqual(["Sooner", "Later"]);
+  });
+
+  it("reads the season on the air and the ones that lack something", async () => {
+    await shelf();
+    const [latest] = await series.listTracker(all);
+    expect(latest.seasons.map(({ number }) => number)).toEqual([1, 3]);
+    expect(latest.missing).toBe(1);
+  });
+
+  it("counts what each filter holds, search included", async () => {
+    await shelf();
+    expect(await series.countTracker()).toEqual({
+      all: 6,
+      behind: 2,
+      airing: 4,
+      ended: 1,
+      paused: 1,
+    });
+    expect((await series.countTracker(["late"])).all).toBe(3);
+    const behind = await series.listTracker({ ...all, filter: "behind" });
+    expect(behind).toHaveLength(2);
+  });
+});
+
+describe.skipIf(!hasDatabase)("running one step alone", () => {
+  beforeEach(emptyDatabase);
+
+  it("runs that one, and holds the cycle while it does", async () => {
+    const jobs = await import("@/lib/jobs");
+    const alone = await jobs.startSyncCycle("episode-reconcile");
+    expect(await jobs.startSyncCycle()).toBeNull();
+    expect(await alone?.finished).toEqual([
+      { job: "episode-reconcile", items: 0 },
+    ]);
+
+    const status = await jobs.syncStatus();
+    expect(status.cycle).toBeNull();
+    // A step alone is not a pass.
+    expect(status.lastPassAt).toBeNull();
+    expect(
+      status.steps.find(({ jobName }) => jobName === "episode-reconcile")?.last
+        ?.status,
+    ).toBe("success");
+  });
+
+  it("says since when a step fails, past the runs it lists", async () => {
+    const jobs = await import("@/lib/jobs");
+    const at = (hours: number) => new Date(Date.now() - hours * 3_600_000);
+    await db()
+      .insert(schema.jobRuns)
+      .values([
+        {
+          jobName: "housekeeping",
+          status: "success" as const,
+          startedAt: at(21),
+          finishedAt: at(21),
+        },
+        ...Array.from({ length: 20 }, (_, index) => ({
+          jobName: "housekeeping",
+          status: "failure" as const,
+          startedAt: at(index + 1),
+          finishedAt: at(index + 1),
+        })),
+      ]);
+    const { steps } = await jobs.syncStatus();
+    const step = steps.find(({ jobName }) => jobName === "housekeeping");
+    expect(step?.runs).toHaveLength(jobs.HISTORY_RUNS);
+    expect(step?.failingSince?.getTime()).toBeCloseTo(at(20).getTime(), -4);
+  });
+});
+
+/** One measured folder, as the walk writes it. */
+const directory = (
+  name: string,
+  bytes: number,
+  children: import("@/lib/db/schema").StorageNode[] = [],
+) => ({
+  name,
+  bytes,
+  kind: "directory" as const,
+  children,
+});
+
+describe.skipIf(!hasDatabase)("the storage ranking", () => {
+  let reclaim: typeof import("@/lib/domain/storage-reclaim");
+  let storage: typeof import("@/lib/domain/storage");
+
+  beforeAll(async () => {
+    storage = await import("@/lib/domain/storage");
+    reclaim = await import("@/lib/domain/storage-reclaim");
+  });
+  beforeEach(async () => {
+    await emptyDatabase();
+    await db()
+      .insert(schema.storageTreeSnapshots)
+      .values({
+        totalBytes: 90,
+        roots: [
+          directory("Media", 90, [
+            directory("Films", 60, [
+              directory("Dune (2021)", 40),
+              directory("Heat (1995)", 20),
+            ]),
+            directory("Series", 30, [
+              directory("Silo (2023)", 30, [directory("Season 01", 30)]),
+            ]),
+          ]),
+        ],
+      });
+    await db()
+      .insert(schema.libraryItems)
+      .values([
+        {
+          ratingKey: "1",
+          kind: "movie",
+          title: "Dune",
+          year: 2021,
+          tmdbId: "7",
+        },
+        {
+          ratingKey: "2",
+          kind: "show",
+          title: "Silo",
+          year: 2023,
+          tmdbId: "7",
+        },
+        ...[1, 2, 3].map((episode) => ({
+          ratingKey: `e${episode}`,
+          kind: "episode" as const,
+          title: `Episode ${episode}`,
+          grandparentRatingKey: "2",
+        })),
+      ]);
+  });
+
+  it("names whoever asked, for the right kind and only while it stands", async () => {
+    const { accounts, media, mediaRequests, requestFollowers } = schema;
+    const [first, second] = await db()
+      .insert(accounts)
+      .values([
+        { plexAccountId: "a", username: "Ada" },
+        { plexAccountId: "b", username: "Bo" },
+      ])
+      .returning();
+    // A film and a series can carry the same provider id.
+    const [film] = await db()
+      .insert(media)
+      .values({ providerId: "7", mediaType: "movie", title: "Dune" })
+      .returning();
+    const [live] = await db()
+      .insert(mediaRequests)
+      .values({ mediaId: film.id, requestedBy: first.id, status: "available" })
+      .returning();
+    await db()
+      .insert(requestFollowers)
+      .values([
+        { requestId: live.id, accountId: first.id, createdAt: new Date(1) },
+        { requestId: live.id, accountId: second.id, createdAt: new Date(2) },
+      ]);
+
+    const all = await reclaim.storageTitles({
+      order: "heaviest",
+      kind: "all",
+      limit: 10,
+    });
+    expect(
+      all.titles.map(({ title, known, episodes, requestedBy }) => ({
+        title,
+        known,
+        episodes,
+        requestedBy,
+      })),
+    ).toEqual([
+      {
+        title: "Dune",
+        known: true,
+        episodes: null,
+        requestedBy: ["Ada", "Bo"],
+      },
+      { title: "Silo", known: true, episodes: 3, requestedBy: [] },
+      { title: "Heat", known: false, episodes: null, requestedBy: [] },
+    ]);
+
+    const free = await reclaim.storageTitles({
+      order: "unrequested",
+      kind: "all",
+      limit: 1,
+    });
+    expect(free).toMatchObject({ total: 2, heaviestBytes: 30 });
+    expect(free.titles.map(({ title }) => title)).toEqual(["Silo"]);
+  });
+
+  it("takes two deletions made at once off the tree", async () => {
+    await Promise.all([
+      storage.forgetStorageEntries("Media", ["Films"], ["Dune (2021)"]),
+      storage.forgetStorageEntries("Media", ["Series"], ["Silo (2023)"]),
+    ]);
+    const tree = await storage.storageTree();
+    expect(tree?.totalBytes).toBe(20);
+    const left = await reclaim.storageTitles({
+      order: "heaviest",
+      kind: "all",
+      limit: 10,
+    });
+    expect(left.titles.map(({ name }) => name)).toEqual(["Heat (1995)"]);
+  });
+});
+
+describe.skipIf(!hasDatabase)("the community sections of the dashboard", () => {
+  let announcements: typeof import("@/lib/domain/announcements");
+  let accounts: typeof import("@/lib/domain/accounts");
+  let sites: typeof import("@/lib/domain/search-sites");
+
+  beforeAll(async () => {
+    if (!hasDatabase) return;
+    announcements = await import("@/lib/domain/announcements");
+    accounts = await import("@/lib/domain/accounts");
+    sites = await import("@/lib/domain/search-sites");
+  });
+
+  beforeEach(async () => {
+    await emptyDatabase();
+    // Tied to no account, so emptying the others leaves it as it was.
+    await db().delete(schema.searchSites);
+  });
+
+  const day = (number: number) => new Date(Date.UTC(2026, 0, number));
+
+  async function people(
+    rows: (Partial<typeof schema.accounts.$inferInsert> & {
+      username: string;
+    })[],
+  ) {
+    return db()
+      .insert(schema.accounts)
+      .values(
+        rows.map((row) => ({ plexAccountId: `test:${row.username}`, ...row })),
+      )
+      .returning();
+  }
+
+  it("counts who had the news open since a note came out", async () => {
+    await people([
+      { username: "before", newsSeenAt: day(1) },
+      { username: "after", newsSeenAt: day(9) },
+      { username: "never", newsSeenAt: null },
+    ]);
+    await db()
+      .insert(schema.announcements)
+      .values([
+        {
+          title: "Old",
+          content: "x",
+          published: true,
+          publishedAt: day(1),
+        },
+        {
+          title: "New",
+          content: "x",
+          published: true,
+          publishedAt: day(5),
+        },
+        { title: "Draft", content: "x", published: false },
+      ]);
+
+    const history = await announcements.publishedHistory({
+      limit: 10,
+      offset: 0,
+    });
+    expect(history.map(({ title, seenBy }) => [title, seenBy])).toEqual([
+      ["New", 1],
+      ["Old", 2],
+    ]);
+    const drafts = await announcements.draftAnnouncements();
+    expect(drafts.map(({ title }) => title)).toEqual(["Draft"]);
+  });
+
+  it("rewrites the question of a draft, and never of a note that was out", async () => {
+    const { id } = await announcements.createAnnouncement({
+      title: "A note",
+      content: "x",
+      category: "information",
+      published: false,
+      poll: { question: "Which?", options: ["A", "B"] },
+    });
+    const asked = async () =>
+      (await announcements.announcementToEdit(id))?.poll ?? null;
+
+    await announcements.updateAnnouncement(id, {
+      poll: { question: "Which one?", options: ["A", "C", "D"] },
+    });
+    expect(await asked()).toMatchObject({ question: "Which one?" });
+    expect((await asked())?.options.map(({ label }) => label)).toEqual([
+      "A",
+      "C",
+      "D",
+    ]);
+
+    await announcements.updateAnnouncement(id, { published: true });
+    await announcements.updateAnnouncement(id, { published: false });
+    await expect(
+      announcements.updateAnnouncement(id, { poll: null }),
+    ).rejects.toMatchObject({ messageKey: "error.badRequest" });
+    expect(await asked()).toMatchObject({ question: "Which one?" });
+  });
+
+  it("finds somebody by name or note, the team apart", async () => {
+    await people([
+      { username: "Zoe", role: "admin", lastSeenAt: day(1) },
+      { username: "Ada", role: "assistant", lastSeenAt: day(9) },
+      { username: "Bo", lastSeenAt: day(3), staffNote: "Cousin, 100%" },
+      { username: "Cy", lastSeenAt: day(4) },
+    ]);
+    const names = async (group: "team" | "members", search?: string) =>
+      (await accounts.listAccounts(group, search)).map(
+        ({ username }) => username,
+      );
+
+    expect(await names("team")).toEqual(["Zoe", "Ada"]);
+    expect(await names("members")).toEqual(["Cy", "Bo"]);
+    expect(await names("members", "cousin")).toEqual(["Bo"]);
+    // A percent sign is one, not a wildcard.
+    expect(await names("members", "%")).toEqual(["Bo"]);
+    expect(await accounts.countDirectory("members", "cy")).toBe(1);
+  });
+
+  it("counts what is in flight and says where it stands", async () => {
+    const [ada, bo] = await people([{ username: "Ada" }, { username: "Bo" }]);
+    const titles = await db()
+      .insert(schema.media)
+      .values(
+        ["1", "2", "3"].map((providerId) => ({
+          providerId,
+          mediaType: "movie" as const,
+          title: providerId,
+        })),
+      )
+      .returning();
+    const opened = await db()
+      .insert(schema.mediaRequests)
+      .values([
+        { mediaId: titles[0].id, requestedBy: ada.id, status: "accepted" },
+        { mediaId: titles[1].id, requestedBy: ada.id, status: "available" },
+        { mediaId: titles[2].id, requestedBy: bo.id, status: "rejected" },
+      ])
+      .returning();
+    await db()
+      .insert(schema.requestFollowers)
+      .values(
+        opened.map(({ id, requestedBy }) => ({
+          requestId: id,
+          accountId: requestedBy!,
+        })),
+      );
+
+    const inFlight = await accounts.requestsInFlight([ada.id, bo.id]);
+    expect(inFlight.get(ada.id)).toEqual({ count: 1, stage: "doing" });
+    expect(inFlight.has(bo.id)).toBe(false);
+  });
+
+  it("adds a site last and keeps the order it is given", async () => {
+    const add = (name: string) =>
+      sites.createSearchSite({
+        name,
+        url: "https://site.tld/search",
+        queryParam: "q",
+        params: [],
+        enabled: true,
+      });
+    for (const name of ["A", "B", "C"]) await add(name);
+    const [a, b, c] = await sites.listSearchSites();
+    expect([a.name, b.name, c.name]).toEqual(["A", "B", "C"]);
+
+    await sites.reorderSearchSites([c.id, a.id, b.id]);
+    await add("D");
+    expect((await sites.listSearchSites()).map(({ name }) => name)).toEqual([
+      "C",
+      "A",
+      "B",
+      "D",
+    ]);
+  });
+});

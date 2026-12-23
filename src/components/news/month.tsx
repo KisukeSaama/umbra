@@ -18,6 +18,7 @@ import { dateParts, formatDate } from "@/lib/format";
 import type { Locale, Translator } from "@/lib/i18n";
 import { monthName } from "@/lib/months";
 import { splitLong } from "@/lib/note-text";
+import { bindPunctuation } from "@/lib/typography";
 import { cn } from "@/lib/utils";
 
 /**
@@ -46,23 +47,23 @@ export function Month({
   return (
     <section
       aria-labelledby={heading}
-      className="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-x-12"
+      className="lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-x-12"
     >
       <div className="mb-5 flex items-baseline justify-between gap-4 lg:mb-0 lg:block">
         <h2
           id={heading}
-          className="text-4xl leading-none font-light tracking-[-0.03em] sm:text-5xl"
+          className="font-heading text-5xl leading-none sm:text-6xl"
         >
           {name}
           {year ? (
-            <span className="text-muted-foreground text-xl tracking-normal lg:mt-2 lg:block">
+            <span className="text-muted-foreground text-2xl lg:mt-2 lg:block">
               {" "}
               {year}
             </span>
           ) : null}
         </h2>
         {month.arrivals ? (
-          <p className="text-muted-foreground text-sm tabular-nums lg:mt-3">
+          <p className="text-muted-foreground text-base tabular-nums lg:mt-3">
             {t("news.arrivals", { count: month.arrivals })}
           </p>
         ) : null}
@@ -76,7 +77,7 @@ export function Month({
           <ol
             className={cn(
               "divide-foreground/10 divide-y",
-              month.titles.length > 0 && "mt-8",
+              month.titles.length > 0 && "mt-10",
             )}
           >
             {month.notes.map((note) => (
@@ -147,12 +148,12 @@ function Entry({
   const awaits = poll && !poll.closed && !poll.votedOptionId ? poll : null;
 
   return (
-    <article className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3 py-7 group-first/entry:pt-1 sm:grid-cols-[3.5rem_minmax(0,1fr)] sm:py-8 sm:group-first/entry:pt-1">
+    <article className="grid gap-y-1 py-9 group-first/entry:pt-0 sm:grid-cols-[5rem_minmax(0,1fr)] sm:py-12 sm:group-first/entry:pt-0">
       {note.publishedAt ? (
         <time
           dateTime={note.publishedAt.toISOString()}
           aria-label={formatDate(note.publishedAt, locale, "long")}
-          className="umbra-figure text-muted-foreground text-2xl"
+          className="umbra-figure text-primary text-4xl sm:text-5xl"
         >
           {dateParts(note.publishedAt, locale).day}
         </time>
@@ -164,17 +165,17 @@ function Entry({
         className={cn(
           "min-w-0",
           aside &&
-            "grid gap-x-12 gap-y-6 xl:grid-cols-[minmax(0,1fr)_18rem] xl:items-start",
+            "grid gap-x-12 gap-y-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start",
         )}
       >
         {/* The thumbs stand at the end of the title where there is room, and
             under the note on a phone. */}
         <div className="grid min-w-0 gap-x-6 sm:grid-cols-[minmax(0,1fr)_auto]">
           <div className="min-w-0">
-            <h3 className="text-xl leading-snug font-semibold tracking-tight text-balance">
-              {note.title}
+            <h3 className="font-heading text-[1.875rem] leading-[1.05] text-balance sm:text-[2.5rem]">
+              {bindPunctuation(note.title)}
             </h3>
-            <div className="mt-2">
+            <div className="mt-3">
               {rest ? (
                 <Unfold
                   lead={<Markdown content={lead} className={body} />}
@@ -198,7 +199,7 @@ function Entry({
                 {awaits ? (
                   <Link
                     href={`/news#${awaits.id}`}
-                    className="focus-visible:ring-ring/50 inline-flex min-h-9 items-center rounded-md text-sm font-medium underline underline-offset-4 outline-none focus-visible:ring-3 pointer-coarse:min-h-11"
+                    className="focus-visible:ring-ring/50 inline-flex min-h-11 items-center rounded-md text-base font-medium underline underline-offset-4 outline-none focus-visible:ring-3"
                   >
                     {t("poll.goTo")}
                   </Link>
@@ -219,7 +220,7 @@ function Entry({
             {image ? (
               <NoteImage
                 image={image}
-                className="ring-foreground/10 max-h-96 rounded-xl object-cover ring-1"
+                className="max-h-96 rounded-2xl object-cover"
               />
             ) : null}
             {poll?.closed ? (

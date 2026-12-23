@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect } from "react";
 
-import { UmbraMark } from "@/components/brand";
+import { SunMessage } from "@/components/sun-message";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useTranslator } from "@/lib/i18n/client";
 
@@ -25,20 +25,23 @@ export default function ErrorPage({
   }, [error]);
 
   return (
-    <main className="umbra-glow flex min-h-dvh flex-col items-center justify-center px-4 py-16 text-center">
-      <UmbraMark className="mb-6 size-16" />
-      <h1 className="text-4xl leading-tight tracking-tight text-balance sm:text-5xl">
-        {t("error.title")}
-      </h1>
-      <p className="text-muted-foreground mt-3 max-w-md text-base text-balance">
-        {t("error.hint")}
-      </p>
-      <div className="mt-8 flex gap-2">
-        <Button onClick={reset}>{t("common.retry")}</Button>
-        <Link href="/" className={buttonVariants({ variant: "secondary" })}>
-          {t("common.home")}
-        </Link>
-      </div>
+    <main className="flex-1">
+      <SunMessage title={t("error.title")} hint={t("error.hint")} alone>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Button className="h-13 rounded-xl px-6 text-base" onClick={reset}>
+            {t("common.retry")}
+          </Button>
+          <Link
+            href="/"
+            className={buttonVariants({
+              variant: "ghost",
+              className: "h-13 rounded-xl px-6 text-base",
+            })}
+          >
+            {t("common.home")}
+          </Link>
+        </div>
+      </SunMessage>
     </main>
   );
 }

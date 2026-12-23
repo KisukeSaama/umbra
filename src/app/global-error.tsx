@@ -5,7 +5,7 @@ import { useEffect, useSyncExternalStore } from "react";
 
 import "./globals.css";
 
-import { UmbraMark } from "@/components/brand";
+import { SunMessage } from "@/components/sun-message";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   createTranslator,
@@ -48,20 +48,26 @@ export default function GlobalError({
   return (
     <html lang={locale} className="h-full antialiased">
       <body className="flex min-h-full flex-col">
-        <main className="umbra-glow flex min-h-dvh flex-col items-center justify-center px-4 py-16 text-center">
-          <UmbraMark className="mb-6 size-12" />
-          <h1 className="text-3xl tracking-tight text-balance sm:text-4xl">
-            {t("error.title")}
-          </h1>
-          <p className="text-muted-foreground mt-2 max-w-md text-sm">
-            {t("error.hint")}
-          </p>
-          <div className="mt-8 flex gap-2">
-            <Button onClick={() => retry()}>{t("common.retry")}</Button>
-            <Link href="/" className={buttonVariants({ variant: "secondary" })}>
-              {t("common.home")}
-            </Link>
-          </div>
+        <main className="flex-1">
+          <SunMessage title={t("error.title")} hint={t("error.hint")} alone>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Button
+                className="h-13 rounded-xl px-6 text-base"
+                onClick={() => retry()}
+              >
+                {t("common.retry")}
+              </Button>
+              <Link
+                href="/"
+                className={buttonVariants({
+                  variant: "ghost",
+                  className: "h-13 rounded-xl px-6 text-base",
+                })}
+              >
+                {t("common.home")}
+              </Link>
+            </div>
+          </SunMessage>
         </main>
       </body>
     </html>

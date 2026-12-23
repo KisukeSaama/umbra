@@ -61,7 +61,15 @@ export function ReportFlow({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant={variant} size="sm" />}>
+      <DialogTrigger
+        render={
+          <Button
+            variant={variant}
+            size="lg"
+            className="h-12 rounded-xl px-4 text-base"
+          />
+        }
+      >
         <FlagIcon />
         {t("title.report")}
       </DialogTrigger>
@@ -202,6 +210,8 @@ function ReportSteps({
   );
 }
 
+const PLACE = "h-11 rounded-xl px-4 text-base pointer-coarse:h-11";
+
 /** What is being asked, and about which title once there is one. */
 function Question({
   about,
@@ -212,11 +222,11 @@ function Question({
 }) {
   return (
     <div>
-      <p className="text-xl leading-tight font-semibold tracking-tight text-balance">
+      <p className="font-heading text-[1.75rem] leading-[1.05] text-balance sm:text-[2rem]">
         {children}
       </p>
       {about ? (
-        <p className="text-muted-foreground mt-1.5 text-sm">{about}</p>
+        <p className="text-muted-foreground mt-2 text-base">{about}</p>
       ) : null}
     </div>
   );
@@ -240,7 +250,7 @@ function Choice({
         type="button"
         disabled={disabled}
         onClick={onPick}
-        className="group/choice hover:bg-secondary/70 focus-visible:ring-ring/50 flex min-h-12 w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-base transition-colors outline-none focus-visible:ring-3 disabled:opacity-50"
+        className="group/choice hover:bg-secondary/70 focus-visible:ring-ring/50 flex min-h-14 w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-base sm:text-lg transition-colors outline-none focus-visible:ring-3 disabled:opacity-50"
       >
         <span className="min-w-0 flex-1">{children}</span>
         {waiting ? (
@@ -299,7 +309,7 @@ function TitleStep({ onPick }: { onPick: (match: Target) => void }) {
   return (
     <div className="space-y-3">
       <Question>{t("report.step.what")}</Question>
-      <div className="border-border/70 focus-within:border-primary/50 flex items-center gap-2 rounded-lg border px-3 transition-colors">
+      <div className="border-border/70 focus-within:border-primary/50 flex items-center gap-3 rounded-xl border px-4 transition-colors">
         <SearchIcon className="text-muted-foreground" />
         <Input
           autoFocus
@@ -313,7 +323,7 @@ function TitleStep({ onPick }: { onPick: (match: Target) => void }) {
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t("report.searchPlaceholder")}
           aria-label={t("report.searchPlaceholder")}
-          className="h-10 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0 dark:bg-transparent"
+          className="h-13 border-0 bg-transparent px-0 text-base pointer-coarse:h-13 shadow-none focus-visible:ring-0 dark:bg-transparent"
         />
         {loading ? <SpinnerIcon className="text-muted-foreground" /> : null}
       </div>
@@ -435,7 +445,7 @@ function PlaceStep({
         <div className="flex flex-wrap gap-2">
           {/* The series as a whole is an answer whatever happens to the
               seasons, so it is drawn for real from the first paint. */}
-          <Button variant="secondary" onClick={() => onPick(null, null)}>
+          <Button className={PLACE} onClick={() => onPick(null, null)}>
             {t("report.wholeSeries")}
           </Button>
           {seasons === null && !failed ? (
@@ -445,6 +455,7 @@ function PlaceStep({
               <Button
                 key={number}
                 variant="outline"
+                className={PLACE}
                 onClick={() => chooseSeason(number)}
               >
                 {t("report.season", { number })}
@@ -466,7 +477,7 @@ function PlaceStep({
         {t("report.season", { number: season })}
       </Question>
       <div className="flex flex-wrap gap-2">
-        <Button variant="secondary" onClick={() => onPick(season, null)}>
+        <Button className={PLACE} onClick={() => onPick(season, null)}>
           {t("report.wholeSeason")}
         </Button>
         {episodes === null && !failed ? (
@@ -476,6 +487,7 @@ function PlaceStep({
             <Button
               key={episode.episodeNumber}
               variant="outline"
+              className={PLACE}
               onClick={() => onPick(season, episode.episodeNumber)}
             >
               {t("report.episode", { number: episode.episodeNumber })}
@@ -488,7 +500,11 @@ function PlaceStep({
           {t("season.unavailable")}
         </p>
       ) : null}
-      <Button variant="ghost" size="sm" onClick={() => chooseSeason(null)}>
+      <Button
+        variant="ghost"
+        className={PLACE}
+        onClick={() => chooseSeason(null)}
+      >
         {t("common.back")}
       </Button>
     </div>
@@ -503,7 +519,7 @@ function PlaceSkeleton({ label }: { label: string }) {
   return (
     <LoadingRegion label={label} className="flex flex-wrap gap-2">
       {[0, 1, 2, 3].map((index) => (
-        <Skeleton key={index} className="h-9 w-24 rounded-lg" />
+        <Skeleton key={index} className="h-11 w-24 rounded-xl" />
       ))}
     </LoadingRegion>
   );

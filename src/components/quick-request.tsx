@@ -4,11 +4,12 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { request, requestError } from "@/components/client-api";
-import { PlusIcon, SpinnerIcon } from "@/components/icons";
+import { ClockIcon, PlusIcon, SpinnerIcon } from "@/components/icons";
 import { StateMark, StatePill } from "@/components/state-pill";
 import { Button } from "@/components/ui/button";
 import { useLocale, useTranslator } from "@/lib/i18n/client";
 import type { MediaKind } from "@/lib/providers/metadata";
+import { cn } from "@/lib/utils";
 
 const CHANGED = "umbra:request-changed";
 
@@ -30,18 +31,24 @@ export function QuickRequest({
   kind,
   providerId,
   title,
-  inRow = false,
+  look = "poster",
+  asked = false,
+  className,
 }: {
   kind: MediaKind;
   providerId: string;
   title: string;
-  /** At the end of a line of text rather than on a poster. */
-  inRow?: boolean;
+  /** On a poster, at the end of a line of text, or as the act of a screen. */
+  look?: "poster" | "row" | "key";
+  /** Already asked for, where the key keeps its place either way. */
+  asked?: boolean;
+  /** The size of the key, given by the screen it is the act of. */
+  className?: string;
 }) {
   const t = useTranslator();
   const locale = useLocale();
   const [state, setState] = useState<"absent" | "sending" | "requested">(
-    "absent",
+    asked ? "requested" : "absent",
   );
   const key = `${kind}:${providerId}`;
 
@@ -96,26 +103,45 @@ export function QuickRequest({
     }
   }
 
-  const glyph =
-    state === "sending" ? (
-      <SpinnerIcon className="size-3" />
+  const Glyph = state === "sending" ? SpinnerIcon : PlusIcon;
+  const label = `${t("status.request")} : ${title}`;
+
+  if (look === "key")
+    return state === "requested" ? (
+      <span
+        className={cn(
+          "bg-foreground/12 flex items-center justify-center gap-2 font-medium",
+          className,
+        )}
+      >
+        <ClockIcon aria-hidden />
+        {t("status.requestedShort")}
+      </span>
     ) : (
-      <PlusIcon className="size-3" aria-hidden />
+      <Button
+        size="lg"
+        disabled={state === "sending"}
+        aria-label={label}
+        onClick={() => void ask()}
+        className={className}
+      >
+        <Glyph aria-hidden />
+        {t("status.request")}
+      </Button>
     );
 
-  if (inRow) {
+  if (look === "row") {
     if (state === "requested")
       return <StateMark availability="requested" t={t} />;
     return (
       <Button
-        variant="outline"
-        size="sm"
+        size="lg"
         disabled={state === "sending"}
-        aria-label={`${t("status.request")} : ${title}`}
+        aria-label={label}
         onClick={() => void ask()}
         className="pointer-coarse:h-11"
       >
-        {glyph}
+        <Glyph className="size-3.5" aria-hidden />
         {t("status.request")}
       </Button>
     );
@@ -128,16 +154,16 @@ export function QuickRequest({
       {state === "requested" ? (
         <StatePill availability="requested" t={t} />
       ) : (
-        // A finger is given the corner around the key as well: 44px to land on
-        // for a key that hides less of the picture.
+        // Orange among the dark pills of the others: on a rail it is the one
+        // thing to press. A finger is given the corner around it as well.
         <button
           type="button"
           disabled={state === "sending"}
-          aria-label={`${t("status.request")} : ${title}`}
+          aria-label={label}
           onClick={() => void ask()}
-          className="focus-visible:ring-ring/50 pointer-events-auto absolute top-1.5 left-1.5 flex h-8 items-center gap-1 rounded-md bg-[oklch(0.95_0.008_85)] px-2.5 text-xs font-semibold text-[oklch(0.24_0.012_265)] ring-1 ring-[oklch(0.24_0.012_265/0.12)] transition-colors outline-none before:absolute before:-inset-1.5 hover:bg-[oklch(0.99_0.004_85)] focus-visible:ring-3 active:translate-y-px"
+          className="bg-primary text-primary-foreground focus-visible:ring-foreground pointer-events-auto absolute top-2 left-2 flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold transition-[filter,translate] outline-none before:absolute before:-inset-2 hover:brightness-108 focus-visible:ring-3 active:translate-y-px"
         >
-          {glyph}
+          <Glyph className="size-3.5" aria-hidden />
           {t("status.request")}
         </button>
       )}

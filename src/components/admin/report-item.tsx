@@ -1,224 +1,191 @@
-import { QueueRow } from "@/components/admin/queue-row";
+import { place, reportMoves } from "@/components/admin/queue-moves";
 import { QueueSelectBox } from "@/components/admin/queue-selection";
-import type { RowMove } from "@/components/admin/row-actions";
-import { since } from "@/components/admin/since";
-import { WaitingList } from "@/components/admin/waiting-list";
+import { QueueTableRow, TitleLink } from "@/components/admin/queue-table";
 import { Badge } from "@/components/ui/badge";
 import type { ReportStatus } from "@/lib/db/schema";
 import type { ReportRow } from "@/lib/domain/reports";
 import type { SeasonGap } from "@/lib/domain/season-gap";
-import { formatDate } from "@/lib/format";
 import type { TranslationKey, Translator } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
 import { BULK_MOVES, bulkAskTarget } from "@/lib/queue";
-import { isAsk, isLive, nextStatuses, reasonKey } from "@/lib/reports/reasons";
-import { searchLinksFor, type SearchSiteView } from "@/lib/search-sites";
+import { nextStatuses, reasonKey } from "@/lib/reports/reasons";
+import type { SearchSiteView } from "@/lib/search-sites";
 
 /**
- * One report row as the administration works it.
+ * A season or an episode asked for, in the request queue.
  *
- * Shared by the desk, the report queue, which holds the faults, and the request
- * queue, which holds the asks: a season asked for is filed as a report and keeps the
- * report lifecycle, whichever heading it is listed under.
- *
- * The buttons come from the state machine in `src/lib/reports/reasons.ts`, so a
- * move that is not legal is never offered here and is refused by the domain if
- * it arrives anyway from a stale tab.
- *
- * The row also carries the way out to the search pages the administration
- * fetches from, aimed at the place the member pointed at: the season and the
- * episode where there are any, the title alone otherwise.
+ * It is filed as a report and keeps the report lifecycle, but the member asked
+ * for it, so it reads as the requests around it do: the title first, then what
+ * is wanted of it.
  */
-export async function ReportItem({
-  report,
+export async function AskItem({
+  ask,
   gap,
   waiting,
-  showStatus = true,
+  size,
+  showStatus,
   searchSites,
-  selectable = false,
 }: {
-  report: ReportRow;
+  ask: ReportRow;
   /**
    * What a season asked for as a whole lacks in files, read by the page for
    * all its rows at once: see `seasonGaps`.
    */
   gap?: SeasonGap;
-  /** Who is waiting on it, by name, the first being whoever reported first. */
+  /** Who is waiting on it, by name, the first being whoever asked first. */
   waiting: string[];
+  size?: string | null;
   /** Left out where the list shown holds a single status. */
-  showStatus?: boolean;
+  showStatus: boolean;
   /** Read once by the page: a row never queries for its own buttons. */
   searchSites: SearchSiteView[];
-  /**
-   * Carries a box, inside a `QueueSelection`. Only an ask is worked that way,
-   * in the request queue: a fault is looked at one at a time.
-   */
-  selectable?: boolean;
 }) {
-  const { t, locale } = await getI18n();
-  const { media, status } = report;
-  const url = `/api/admin/reports/${report.id}`;
-  const moves = nextStatuses(status, report.reason, report);
-  const where = place(report, t);
-
-  const word = {
-    name: "adminNote",
-    label: t("admin.reports.note"),
-    placeholder: t("admin.reports.notePlaceholder"),
-    defaultValue: report.adminNote,
-  };
-  // Taking a report up is one press, since it can be taken back. What closes
-  // it opens on the box: the note is where the outcome is read.
-  const move = (
-    to: ReportStatus,
-    label: TranslationKey,
-    silent = false,
-  ): RowMove | undefined =>
-    moves.includes(to)
-      ? {
-          label: t(label),
-          url,
-          body: { status: to },
-          done: `${media.title} · ${t(`report.status.${to}` as TranslationKey)}`,
-          note: silent ? undefined : word,
-        }
-      : undefined;
-
-  const accept = move("acknowledged", "admin.reports.acknowledge", true);
-  const refuse = move("rejected", "admin.reports.reject");
-  const duplicate = move("duplicate", "admin.reports.duplicate");
-  // Not while it is open: there the word belongs to taking it up. Closed
-  // reports keep it: their note is the outcome, and can be worded better.
-  const note: RowMove = {
-    label: t(
-      report.adminNote ? "admin.reports.editNote" : "admin.reports.addNote",
-    ),
-    url,
-    body: {},
-    note: word,
-  };
-  const menu = accept
-    ? [move("acknowledged", "admin.reports.acknowledgeNote"), duplicate]
-    : [
-        move("in_progress", "admin.reports.start"),
-        note,
-        duplicate,
-        refuse,
-        move("open", "admin.reports.reopen", true),
-      ];
+  const { t } = await getI18n();
+  const { media, status } = ask;
+  const where = place(ask, t);
+  const moves = nextStatuses(status, ask.reason, ask);
+  const { decide, close, links, menu } = reportMoves(ask, searchSites, t);
 
   return (
-    <QueueRow
+    <QueueTableRow
       select={
-        selectable ? (
-          <QueueSelectBox
-            kind="ask"
-            id={report.id}
-            title={`${media.title} · ${where}`}
-            moves={BULK_MOVES.filter((one) => {
-              const target = bulkAskTarget(one);
-              return target !== null && moves.includes(target);
-            })}
-          />
-        ) : undefined
+        <QueueSelectBox
+          kind="ask"
+          id={ask.id}
+          title={`${media.title} · ${where}`}
+          moves={BULK_MOVES.filter((one) => {
+            const target = bulkAskTarget(one);
+            return target !== null && moves.includes(target);
+          })}
+        />
       }
       media={media}
-      facts={where}
-      badge={
-        (showStatus && status !== "open") || status === "in_progress" ? (
-          <Badge variant={statusVariant(status)}>
-            {t(`report.status.${status}` as TranslationKey)}
-          </Badge>
-        ) : null
-      }
-      detail={
-        /* The gap in files, when there is one to measure: what to fetch
-           first, then where the season stands. Otherwise the reason. */
-        gap && gap.missing > 0 ? (
-          <>
-            {t("report.toFetch", { count: gap.missing })}
-            {" · "}
-            <span className="font-mono text-[0.9em]">{gap.codes}</span>
-            <span className="text-muted-foreground">
-              {" · "}
-              {t("report.heldOf", { held: gap.held, aired: gap.aired })}
-            </span>
-          </>
-        ) : (
-          <>
-            {t(reasonKey(report))}
-            {gap ? (
-              <span className="text-muted-foreground">
-                {" · "}
-                {t("report.onServer", { count: gap.held })}
-              </span>
-            ) : null}
-          </>
-        )
-      }
-      meta={
+      main={
         <>
-          {waiting.length > 0 ? (
-            <>
-              <WaitingList names={waiting} title={media.title} />
-              {" · "}
-            </>
-          ) : null}
-          <time
-            dateTime={report.createdAt.toISOString()}
-            title={formatDate(report.createdAt, locale)}
-          >
-            {since(report.createdAt, locale)}
-          </time>
-          {report.libraryRatingKey ? (
-            <span className="font-mono text-xs">
-              {" "}
-              · {report.libraryRatingKey}
+          <p className="line-clamp-2 text-base leading-snug font-medium">
+            <TitleLink media={media} />
+          </p>
+          <p className="text-muted-foreground flex flex-wrap items-center gap-x-2 text-sm">
+            <span>
+              {where} · {wanted(ask, gap, t)}
             </span>
-          ) : null}
+            <StatusBadge status={status} shown={showStatus} />
+          </p>
         </>
       }
-      note={report.adminNote}
-      actions={{
-        decide: accept ? { accept, refuse } : undefined,
-        close: move(
-          "resolved",
-          isAsk(report.reason)
-            ? "admin.reports.resolveAsk"
-            : "admin.reports.resolve",
-        ),
-        links: isLive(status)
-          ? searchLinksFor(searchSites, {
-              kind: media.kind,
-              title: media.title,
-              year: media.year,
-              season: report.seasonNumber,
-              episode: report.episodeNumber,
-            })
-          : [],
-        menu: menu.filter((one) => one !== undefined),
-      }}
+      waiting={waiting}
+      createdAt={ask.createdAt}
+      size={size}
+      note={ask.adminNote}
+      actions={{ decide, close, links, menu }}
     />
   );
 }
 
-/** Where the member pointed, in the same words they were given. */
-function place(
-  { media, seasonNumber, episodeNumber }: ReportRow,
+/**
+ * What an ask comes to: the files to fetch when they can be counted, then
+ * where the season stands, and the reason as the member gave it otherwise.
+ */
+export function wanted(
+  ask: ReportRow,
+  gap: SeasonGap | undefined,
   t: Translator,
 ) {
-  if (media.kind === "movie")
-    return [t("common.movie"), media.year].filter(Boolean).join(" · ");
-  if (episodeNumber !== null && seasonNumber !== null)
-    return `${t("report.season", { number: seasonNumber })} · ${t("report.episode", { number: episodeNumber })}`;
-  if (seasonNumber !== null)
-    return t("report.season", { number: seasonNumber });
-  return t("report.wholeSeries");
+  if (gap && gap.missing > 0)
+    return (
+      <span title={t("report.heldOf", { held: gap.held, aired: gap.aired })}>
+        {t("report.toFetch", { count: gap.missing })}{" "}
+        <span className="font-mono text-[0.9em]">{gap.codes}</span>
+      </span>
+    );
+  return [
+    t(reasonKey(ask)),
+    gap ? t("report.onServer", { count: gap.held }) : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
-/** Quiet, whatever it says: an open report has its buttons, and a refusal is not an error. */
-function statusVariant(status: ReportStatus) {
-  if (status === "rejected" || status === "duplicate")
-    return "outline" as const;
-  return "secondary" as const;
+/**
+ * One fault in the report queue.
+ *
+ * What is worked is the fault, so that is what the row says first and largest;
+ * which title it is on comes second, in its own column.
+ */
+export async function ReportItem({
+  report,
+  waiting,
+  showStatus,
+  searchSites,
+}: {
+  report: ReportRow;
+  /** Who is waiting on it, by name, the first being whoever reported first. */
+  waiting: string[];
+  /** Left out where the list shown holds a single status. */
+  showStatus: boolean;
+  /** Read once by the page: a row never queries for its own buttons. */
+  searchSites: SearchSiteView[];
+}) {
+  const { t } = await getI18n();
+  const { media, status } = report;
+  const { decide, close, links, menu } = reportMoves(report, searchSites, t);
+
+  return (
+    <QueueTableRow
+      media={media}
+      main={
+        <p className="flex flex-wrap items-center gap-x-2.5 text-base leading-snug font-medium">
+          {t(reasonKey(report))}
+          <StatusBadge status={status} shown={showStatus} />
+        </p>
+      }
+      facts={
+        /* The key is how the entry is found on the media server itself. */
+        <span
+          role="cell"
+          title={report.libraryRatingKey ?? undefined}
+          className="min-w-0 max-xl:basis-full max-xl:after:hidden"
+        >
+          <TitleLink media={media} className="text-foreground" />
+          <span className="xl:hidden"> · </span>
+          <span className="xl:block">{place(report, t)}</span>
+        </span>
+      }
+      waiting={waiting}
+      createdAt={report.createdAt}
+      note={report.adminNote}
+      actions={{ decide, close, links, menu }}
+    />
+  );
+}
+
+/** Being worked on is worth saying anywhere; the rest only where it varies. */
+function StatusBadge({
+  status,
+  shown,
+}: {
+  status: ReportStatus;
+  shown: boolean;
+}) {
+  if (status !== "in_progress" && (!shown || status === "open")) return null;
+  return <StatusLabel status={status} />;
+}
+
+/**
+ * Quiet, whatever it says: an open report has its buttons, and a refusal is not
+ * an error.
+ */
+async function StatusLabel({ status }: { status: ReportStatus }) {
+  const { t } = await getI18n();
+  return (
+    <Badge
+      variant={
+        status === "rejected" || status === "duplicate"
+          ? "outline"
+          : "secondary"
+      }
+    >
+      {t(`report.status.${status}` as TranslationKey)}
+    </Badge>
+  );
 }

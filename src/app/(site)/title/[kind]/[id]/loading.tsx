@@ -15,12 +15,15 @@ export default async function TitleLoading() {
 
   return (
     <>
-      <div className="dark umbra-night">
-        <div className="umbra-container flex min-h-[34rem] flex-col justify-between gap-10 pt-5 pb-10 sm:pt-7 sm:pb-14 lg:min-h-[min(48rem,calc(100svh-7rem))]">
+      <div
+        data-umbra-top="night"
+        className="dark umbra-night umbra-cut-foot dark:[--background:var(--card)]!"
+      >
+        <div className="umbra-container flex min-h-[34rem] flex-col justify-between gap-10 pt-5 pb-[calc(var(--umbra-slant)+2rem)] sm:pt-7 lg:min-h-[clamp(38rem,calc(100svh-6rem),60rem)]">
           <div>
             <BackLink
               fallback="/discover"
-              className="ml-0 pointer-coarse:h-11"
+              className="ml-0 h-11 rounded-xl px-4 pointer-coarse:h-11"
             />
           </div>
           <LoadingRegion label={t("common.loading")}>
@@ -28,7 +31,7 @@ export default async function TitleLoading() {
           </LoadingRegion>
         </div>
       </div>
-      <div className="umbra-container py-14 sm:py-20">
+      <div className="umbra-container pt-8 pb-14 sm:pt-12 sm:pb-20">
         <ShelfSkeleton />
       </div>
     </>

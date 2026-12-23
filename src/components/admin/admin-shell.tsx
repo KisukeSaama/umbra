@@ -90,10 +90,10 @@ export function AdminShell({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <div className="flex w-full flex-1">
+      <div data-umbra-top="night" className="flex w-full flex-1">
         {/* Resting sidebar, wide screens only. Sticky under the site header,
             with its own scroll so a long list never pushes the page down. */}
-        <aside className="border-border/60 sticky top-16 hidden h-[calc(100svh-4rem)] w-60 shrink-0 flex-col overflow-y-auto border-r px-3 py-6 lg:flex">
+        <aside className="dark umbra-night umbra-hairline sticky top-16 hidden h-[calc(100svh-4rem)] w-60 shrink-0 flex-col overflow-y-auto border-r px-3 py-6 lg:flex">
           <NavList links={links} counts={counts} pathname={pathname} />
           <BackToSite className="mt-auto" />
         </aside>
@@ -101,13 +101,30 @@ export function AdminShell({
         <div className="flex min-w-0 flex-1 flex-col">
           <SectionBar current={current} counts={counts} />
 
-          <main className="w-full max-w-7xl min-w-0 flex-1 px-4 pt-6 pb-16 sm:px-6 lg:px-10 lg:pt-10">
-            {/* On a narrow screen the bar above already carries the name. */}
-            <h1 className="text-4xl tracking-tight max-lg:sr-only lg:mb-8">
+          <main className="relative w-full min-w-0 flex-1 px-4 pt-6 pb-20 sm:px-6 lg:px-10 lg:pt-12">
+            {/* On a narrow screen the bar above already carries the name. The
+                desk opens on its work, which fills the first screen. Where a
+                section opens on an area, the name stands on it: see
+                `AdminArea`, which counts on these heights. */}
+            <h1
+              className={
+                current.href === "/admin"
+                  ? "sr-only"
+                  : cn(
+                      "relative z-10 w-fit text-6xl leading-none max-lg:sr-only lg:mb-10",
+                      current.area === "sun" && "umbra-sun bg-transparent!",
+                      current.area === "night" &&
+                        "dark umbra-night bg-transparent!",
+                    )
+              }
+            >
               {t(current.key)}
             </h1>
 
-            <div className="space-y-6">{children}</div>
+            {/* A line is read up to a width; an area runs to the edge. */}
+            <div className="space-y-6 [&>*:not([data-area])]:max-w-[75rem]">
+              {children}
+            </div>
           </main>
         </div>
 
@@ -134,13 +151,13 @@ function SectionBar({
   const t = useTranslator();
 
   return (
-    <div className="border-border/60 bg-background/90 sticky top-16 z-30 border-b px-4 backdrop-blur sm:px-6 lg:hidden">
+    <div className="dark umbra-night umbra-hairline sticky top-16 z-30 border-b px-4 sm:px-6 lg:hidden">
       <DialogTrigger
         aria-label={`${t("admin.nav.sections")}: ${t(current.key)}`}
         className="focus-visible:ring-ring/50 flex h-14 w-full items-center gap-3 rounded-md text-left outline-none focus-visible:ring-3"
       >
         <MenuIcon className="size-5 shrink-0" />
-        <span className="font-heading truncate text-2xl leading-none">
+        <span className="font-heading truncate text-[1.75rem] leading-none">
           {t(current.key)}
         </span>
         <Count link={current} counts={counts} />
@@ -217,15 +234,15 @@ function NavList({
                       className={cn(
                         "focus-visible:ring-ring/50 flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors outline-none focus-visible:ring-3 pointer-coarse:min-h-11",
                         active
-                          ? "bg-secondary text-foreground font-medium"
-                          : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
+                          ? "bg-primary text-primary-foreground font-medium"
+                          : "text-foreground/80 hover:bg-secondary/60 hover:text-foreground",
                       )}
                     >
                       <Icon className="shrink-0" />
                       <span className="min-w-0 flex-1 truncate">
                         {t(link.key)}
                       </span>
-                      <Count link={link} counts={counts} />
+                      <Count link={link} counts={counts} active={active} />
                     </Link>
                   </li>
                 );
@@ -245,7 +262,16 @@ function NavList({
  * badge saying nothing there. A failing job is the one count that turns red,
  * because it is the only one that is not simply work waiting.
  */
-function Count({ link, counts }: { link: AdminLink; counts: AdminCounts }) {
+function Count({
+  link,
+  counts,
+  active = false,
+}: {
+  link: AdminLink;
+  counts: AdminCounts;
+  /** On the lit row, where the lamp's own colour would vanish. */
+  active?: boolean;
+}) {
   if (!link.count) return null;
   const value = counts[link.count];
   if (!value) return null;
@@ -254,9 +280,11 @@ function Count({ link, counts }: { link: AdminLink; counts: AdminCounts }) {
     <span
       className={cn(
         "shrink-0 rounded-full px-1.5 py-0.5 text-xs font-medium tabular-nums",
-        link.alarming
-          ? "bg-destructive/10 text-destructive"
-          : "bg-primary/10 text-primary",
+        active
+          ? "bg-primary-foreground/12"
+          : link.alarming
+            ? "bg-destructive/10 text-destructive"
+            : "bg-primary/10 text-primary",
       )}
     >
       {value}

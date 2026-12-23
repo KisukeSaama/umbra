@@ -3,7 +3,10 @@ import { z } from "zod";
 
 import { jsonBody, route } from "@/lib/api";
 import { requireAdmin, requireStaff } from "@/lib/auth/session";
-import { recordStorageSnapshot } from "@/lib/domain/storage";
+import {
+  forgetStorageEntries,
+  recordStorageSnapshot,
+} from "@/lib/domain/storage";
 import {
   deleteStorageEntries,
   listStorageDirectory,
@@ -51,13 +54,20 @@ export async function DELETE(request: NextRequest) {
 
     const result = await deleteStorageEntries(volume, path, names);
 
-    // The gauge should say what just happened without waiting for the
-    // scheduled pass. The measurement is a system call, not a walk; the map
-    // is left to the next scan.
-    if (result.deleted.length > 0)
+    // The gauge and the map should say what just happened without waiting for
+    // the scheduled pass. Neither is a walk: one is a system call, the other
+    // takes the names off the tree already measured. The files are gone
+    // whatever happens to either, so neither may turn the answer into an error.
+    if (result.deleted.length > 0) {
       await recordStorageSnapshot().catch((error) => {
         console.warn("[storage] snapshot after deletion failed", error);
       });
+      await forgetStorageEntries(volume, path, result.deleted).catch(
+        (error) => {
+          console.warn("[storage] map after deletion failed", error);
+        },
+      );
+    }
 
     return result;
   });

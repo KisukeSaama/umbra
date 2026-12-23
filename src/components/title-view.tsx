@@ -36,9 +36,9 @@ const SCORE_MIN_VOTES = 20;
  * The room has its lights down: the picture fills it, and the words stand at
  * its foot on the side the picture dissolves into. Under the name comes the
  * answer the member came for, whether it is here, with the one thing to do
- * about it; the synopsis reads after. The poster is there on a wide screen,
- * where it is what the member recognised on the shelf they came from; a phone
- * gives its width to the picture, and falls back on the poster without one.
+ * about it; the synopsis reads after. The poster only stands in for a picture
+ * the provider does not have: beside one, it said the same film twice and took
+ * the room of the name.
  */
 export async function TitleView({
   detail,
@@ -95,8 +95,11 @@ export async function TitleView({
   ].filter(Boolean);
 
   return (
-    <article className="dark umbra-night relative">
-      <NightPicture className="[--words:16rem]">
+    <article
+      data-umbra-top="night"
+      className="dark umbra-night umbra-cut-foot relative dark:[--background:var(--card)]!"
+    >
+      <NightPicture>
         <Still
           backdropUrl={detail.backdropUrl}
           posterUrl={detail.posterUrl}
@@ -104,63 +107,55 @@ export async function TitleView({
         />
       </NightPicture>
 
-      <div className="umbra-container relative flex min-h-[34rem] flex-col justify-between gap-10 pt-5 pb-10 sm:pt-7 sm:pb-14 lg:min-h-[min(48rem,calc(100svh-7rem))]">
+      <div className="umbra-container relative flex min-h-[34rem] flex-col justify-between gap-10 pt-5 pb-[calc(var(--umbra-slant)+2rem)] sm:pt-7 lg:min-h-[clamp(38rem,calc(100svh-6rem),60rem)]">
         {back}
 
-        <div className="flex items-end gap-12">
-          <div className="hidden w-60 shrink-0 lg:block">
-            <Poster
-              src={detail.posterUrl}
-              alt={detail.title}
-              captioned
-              sizes="15rem"
-            />
-          </div>
+        <div
+          className={cn(
+            "lg:flex lg:items-end lg:gap-12",
+            // What is seen of the picture on a phone before the words begin.
+            detail.backdropUrl && "pt-44 sm:pt-64 lg:pt-0",
+          )}
+        >
+          {detail.backdropUrl || !detail.posterUrl ? null : (
+            <div className="mb-6 w-40 shrink-0 lg:mb-0 lg:w-72">
+              <Poster
+                src={detail.posterUrl}
+                alt={detail.title}
+                captioned
+                sizes="(min-width: 1024px) 18rem, 10rem"
+              />
+            </div>
+          )}
 
-          <div
-            className={cn(
-              "min-w-0 flex-1",
-              // What is seen of the picture on a phone before the words begin.
-              detail.backdropUrl && "pt-44 sm:pt-52 lg:pt-0",
-            )}
-          >
-            {detail.backdropUrl || !detail.posterUrl ? null : (
-              <div className="mb-6 w-36 lg:hidden">
-                <Poster
-                  src={detail.posterUrl}
-                  alt={detail.title}
-                  captioned
-                  sizes="9rem"
-                />
-              </div>
-            )}
+          <div className="min-w-0 flex-1">
             <h1
               className={cn(
-                "max-w-[52rem] pb-[0.1em] text-balance",
+                "max-w-[58rem] pb-[0.1em] text-balance",
                 detail.title.length > 26
-                  ? "text-[2.5rem] sm:text-[3.5rem] lg:text-[4.25rem]"
-                  : "text-[3.25rem] sm:text-[4.5rem] lg:text-[6rem]",
-                "leading-[0.98]",
+                  ? "text-[2.75rem] sm:text-[4rem] lg:text-[5rem]"
+                  : "text-[3.5rem] sm:text-[5rem] lg:text-[7rem]",
+                "leading-[0.95]",
               )}
             >
               {bindPunctuation(detail.title)}
             </h1>
             {detail.originalTitle ? (
-              <p className="text-muted-foreground mt-1 text-base">
+              <p className="text-foreground/80 mt-1 text-base sm:text-lg">
                 {detail.originalTitle}
               </p>
             ) : null}
 
             {/* The score and the genres are what a title is worth and what it
-                is, read before the synopsis. The star is ink, not ochre: it is
+                is, read before the synopsis. The star is ink, not orange: it is
                 a fact about the title, not something to act on. */}
-            <p className="text-muted-foreground mt-3 text-sm tabular-nums sm:text-base">
+            <p className="text-foreground/80 mt-3 text-base tabular-nums sm:text-lg">
               {score ? (
                 <span
-                  className="text-foreground mr-2.5 inline-flex items-center gap-1 font-medium"
+                  className="text-foreground mr-2.5 inline-flex items-center gap-1.5 font-medium"
                   title={t(scoreKey, { score })}
                 >
-                  <StarIcon className="size-3.5" aria-hidden />
+                  <StarIcon className="size-4" aria-hidden />
                   <span aria-hidden>{score}</span>
                   <span className="sr-only">{t(scoreKey, { score })}</span>
                 </span>
@@ -169,7 +164,7 @@ export async function TitleView({
               {/* The cut sits with the year and the kind, because it is what
                   the title is here rather than something that is late. */}
               {detail.alternateCut ? (
-                <Badge variant="secondary" className="ml-2.5">
+                <Badge variant="secondary" className="ml-2.5 h-7 px-3 text-sm">
                   <CutIcon />
                   {t("title.cut", { cut: t(`cut.${detail.alternateCut}`) })}
                 </Badge>
@@ -193,17 +188,17 @@ export async function TitleView({
             </div>
 
             {detail.overview ? (
-              <p className="mt-7 max-w-[62ch] text-base leading-relaxed text-pretty lg:text-[1.0625rem]">
+              <p className="mt-7 max-w-[62ch] text-base leading-relaxed text-pretty lg:text-lg">
                 {detail.overview}
               </p>
             ) : null}
             {detail.alternateCut ? (
-              <p className="text-muted-foreground mt-4 max-w-[62ch] text-sm leading-relaxed">
+              <p className="text-foreground/80 mt-4 max-w-[62ch] text-base leading-relaxed">
                 {t("title.cut.note")}
               </p>
             ) : null}
             {leads.length > 0 ? (
-              <p className="text-muted-foreground mt-4 text-sm">
+              <p className="text-foreground/80 mt-4 text-base">
                 {t(
                   detail.kind === "movie"
                     ? "title.directedBy"

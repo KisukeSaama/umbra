@@ -85,7 +85,7 @@ describe("plurals", () => {
 
   it("leaves keys without a singular variant untouched", () => {
     const en = createTranslator("en");
-    expect(en("admin.jobs.took", { value: "2s" })).toBe("in 2s");
+    expect(en("admin.series.season", { number: 2 })).toBe("S2");
   });
 
   it("uses the singular where one is written", () => {

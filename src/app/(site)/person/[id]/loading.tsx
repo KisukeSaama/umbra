@@ -12,15 +12,21 @@ export default async function PersonLoading() {
 
   return (
     <>
-      <div className="dark umbra-night">
-        <div className="umbra-container pt-5 pb-10 sm:pt-7 sm:pb-14">
-          <BackLink fallback="/discover" className="ml-0 pointer-coarse:h-11" />
+      <div
+        data-umbra-top="night"
+        className="dark umbra-night umbra-cut-foot dark:[--background:var(--card)]!"
+      >
+        <div className="umbra-container pt-5 pb-[calc(var(--umbra-slant)+2rem)] sm:pt-7">
+          <BackLink
+            fallback="/discover"
+            className="ml-0 h-11 rounded-xl px-4 pointer-coarse:h-11"
+          />
           <LoadingRegion label={t("common.loading")}>
             <PersonSkeleton />
           </LoadingRegion>
         </div>
       </div>
-      <div className="umbra-container py-14 sm:py-20">
+      <div className="umbra-container pt-8 pb-14 sm:pt-12 sm:pb-20">
         <ShelfSkeleton />
       </div>
     </>

@@ -5,6 +5,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import {
+  ArrowDownIcon,
+  ArrowUpIcon,
   ChevronUpIcon,
   DiskIcon,
   FileIcon,
@@ -14,23 +16,18 @@ import {
   TrashIcon,
 } from "@/components/icons";
 import { EpisortLink } from "@/components/admin/episort-link";
+import { DeleteDialog } from "@/components/admin/storage/delete-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type {
-  StorageDeletion,
-  StorageEntry,
-  StorageListing,
-  StorageWeight,
-} from "@/lib/domain/storage-files";
+import type { StorageEntry, StorageListing } from "@/lib/domain/storage-files";
 import { MIN_DELETE_DEPTH } from "@/lib/domain/storage-rules";
-import { formatBytes, formatDateTime } from "@/lib/format";
+import { formatBytes, formatDate, formatDateTime } from "@/lib/format";
 import { translateError } from "@/lib/i18n";
 import { useLocale, useTranslator } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
@@ -62,8 +59,6 @@ export type ExplorerVolume = {
   totalBytes: number;
 };
 
-type Selection = { volume: string; path: string[]; names: string[] };
-
 /** No tick at all, one object, so a fresh set is not made on every render. */
 const NOTHING: ReadonlySet<string> = new Set<string>();
 
@@ -78,6 +73,15 @@ type Row = {
   entry: StorageEntry | null;
 };
 
+type SortBy = "name" | "size" | "modified";
+
+/** The listing arrives by name, folders first, so that order needs no rule. */
+const SORTS = {
+  size: (a: Row, b: Row) => (b.bytes ?? -1) - (a.bytes ?? -1),
+  modified: (a: Row, b: Row) =>
+    (b.modifiedAt ?? "").localeCompare(a.modifiedAt ?? ""),
+} as const;
+
 export function FileExplorer({
   volumes,
   volume,
@@ -89,6 +93,8 @@ export function FileExplorer({
   canDelete,
   hovered,
   onHover,
+  version: outside,
+  hueOf,
 }: {
   volumes: ExplorerVolume[];
   /** Null is the floor above the volumes, where they are the entries. */
@@ -112,6 +118,10 @@ export function FileExplorer({
   canDelete: boolean;
   hovered: string | null;
   onHover: (name: string | null) => void;
+  /** Changes when something else deleted from the disk: read it again. */
+  version: number;
+  /** The colour a row has on the map, where the rows are told apart by one. */
+  hueOf?: (name: string) => string | undefined;
 }) {
   const t = useTranslator();
   const locale = useLocale();
@@ -172,7 +182,7 @@ export function FileExplorer({
     return () => {
       cancelled = true;
     };
-  }, [volume, path, locale, onNavigate, onListing, version]);
+  }, [volume, path, locale, onNavigate, onListing, version, outside]);
 
   // The listing says where it was read; while that is not where the page is,
   // the page is on its way there. No flag to keep in step with the fetch.
@@ -207,6 +217,18 @@ export function FileExplorer({
     }));
   }, [volume, volumes, listing, stale, sizes]);
 
+  // Heaviest first, as the map draws them; the other two are one press away
+  // and hold while moving from folder to folder.
+  const [sort, setSort] = useState<SortBy>("size");
+  const sorted = useMemo(
+    () => (sort === "name" ? rows : [...rows].sort(SORTS[sort])),
+    [rows, sort],
+  );
+  const heaviest = rows.reduce(
+    (most, row) => Math.max(most, row.bytes ?? 0),
+    0,
+  );
+
   const allSelected = rows.length > 0 && selected.size === rows.length;
   // The libraries at the root are not deletable, so they are not tickable:
   // a checkbox that leads to a refusal is a checkbox that lies.
@@ -232,8 +254,8 @@ export function FileExplorer({
     });
   }
 
-  const selection: Selection = useMemo(
-    () => ({ volume: volume ?? "", path, names: [...selected] }),
+  const doomed = useMemo(
+    () => [...selected].map((name) => ({ volume: volume ?? "", path, name })),
     [volume, path, selected],
   );
   // Stable, because the dialog weighs the selection once per opening and a
@@ -247,192 +269,228 @@ export function FileExplorer({
     (row) => selected.has(row.name) && row.kind === "directory",
   ).length;
 
+  const heading = (by: SortBy, label: string) => (
+    <button
+      type="button"
+      aria-pressed={sort === by}
+      onClick={() => setSort(by)}
+      className="hover:text-foreground aria-pressed:text-foreground focus-visible:ring-ring/50 inline-flex items-center gap-1 rounded-sm outline-none focus-visible:ring-3 pointer-coarse:min-h-10"
+    >
+      {label}
+      {sort === by ? (
+        by === "name" ? (
+          <ArrowUpIcon className="size-3" />
+        ) : (
+          <ArrowDownIcon className="size-3" />
+        )
+      ) : null}
+    </button>
+  );
+
   return (
     <div className="space-y-3" onMouseLeave={() => onHover(null)}>
-      <div className="border-border/60 overflow-x-auto rounded-lg border">
-        <table className="w-full text-sm">
-          <thead className="text-muted-foreground bg-secondary/40 text-xs">
-            <tr>
-              {selectable ? (
-                <th className="w-8 px-2 py-1.5">
-                  <input
-                    type="checkbox"
-                    className="accent-primary size-3.5 align-middle"
-                    checked={allSelected}
-                    disabled={rows.length === 0}
-                    onChange={toggleAll}
-                    aria-label={t("admin.storage.selectAll")}
-                  />
-                </th>
-              ) : null}
-              <th className="px-2 py-1.5 text-left font-medium">
-                {t("admin.storage.name")}
+      <table className="border-border/70 w-full border-b text-sm">
+        <thead className="text-muted-foreground border-border/70 border-b text-xs">
+          <tr className="[&>th]:py-2 [&>th]:font-medium [&>th]:whitespace-nowrap">
+            {selectable ? (
+              <th className="w-px px-2">
+                <input
+                  type="checkbox"
+                  className="accent-primary size-4 align-middle"
+                  checked={allSelected}
+                  disabled={rows.length === 0}
+                  onChange={toggleAll}
+                  aria-label={t("admin.storage.selectAll")}
+                />
               </th>
-              <th className="w-24 px-2 py-1.5 text-right font-medium">
-                {t("admin.storage.size")}
-              </th>
-              <th className="hidden w-40 px-2 py-1.5 text-right font-medium sm:table-cell">
-                {t("admin.storage.modified")}
-              </th>
-              <th className="w-8 px-2 py-1.5" />
-            </tr>
-          </thead>
-          <tbody className="divide-border/60 divide-y">
-            {/* The way out, where a file manager has always put it: the first
-                line of the folder, before anything the folder holds. */}
-            {parent ? (
-              <tr className="hover:bg-muted/40">
-                {selectable ? <td className="px-2 py-1" /> : null}
-                <td className="px-2 py-1" colSpan={4}>
-                  <button
-                    type="button"
-                    className="text-muted-foreground hover:text-foreground flex items-center gap-2 text-left"
-                    onClick={() => onNavigate(parent)}
-                  >
-                    <ChevronUpIcon className="size-4 shrink-0" />
-                    <span className="font-medium">..</span>
-                    <span className="sr-only">{t("admin.storage.up")}</span>
-                  </button>
-                </td>
-              </tr>
             ) : null}
+            <th className="w-full px-2 text-left" scope="col">
+              {heading("name", t("admin.storage.name"))}
+            </th>
+            <th className="px-2 text-right" scope="col">
+              {heading("size", t("admin.storage.size"))}
+            </th>
+            <th className="hidden px-2 text-right md:table-cell" scope="col">
+              {volume === null
+                ? null
+                : heading("modified", t("admin.storage.modified"))}
+            </th>
+            <th className="w-px px-1" />
+          </tr>
+        </thead>
+        <tbody className="divide-border/60 divide-y">
+          {/* The way out, where a file manager has always put it: the first
+              line of the folder, before anything the folder holds. */}
+          {parent ? (
+            <tr>
+              {selectable ? <td /> : null}
+              <td className="p-0" colSpan={4}>
+                <button
+                  type="button"
+                  className="text-muted-foreground hover:text-foreground hover:bg-muted/40 focus-visible:ring-ring/50 flex w-full items-center gap-2 px-2 py-2 text-left outline-none focus-visible:ring-3 focus-visible:ring-inset pointer-coarse:min-h-11"
+                  onClick={() => onNavigate(parent)}
+                >
+                  <ChevronUpIcon className="size-4 shrink-0" />
+                  {t("admin.storage.up")}
+                </button>
+              </td>
+            </tr>
+          ) : null}
 
-            {loading && listing === null ? (
-              <tr>
-                <td
-                  colSpan={5}
-                  className="text-muted-foreground px-2 py-6 text-center"
-                >
+          {loading && listing === null ? (
+            <tr>
+              <td
+                colSpan={5}
+                className="text-muted-foreground px-2 py-6 text-center"
+              >
+                <SpinnerIcon className="inline" />
+              </td>
+            </tr>
+          ) : rows.length === 0 ? (
+            <tr>
+              <td
+                colSpan={5}
+                className="text-muted-foreground px-2 py-6 text-center"
+              >
+                {loading ? (
                   <SpinnerIcon className="inline" />
-                </td>
-              </tr>
-            ) : rows.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={5}
-                  className="text-muted-foreground px-2 py-6 text-center"
+                ) : (
+                  t("admin.storage.emptyDir")
+                )}
+              </td>
+            </tr>
+          ) : (
+            sorted.map((row) => {
+              const isSelected = selected.has(row.name);
+              const hue = hueOf?.(row.name);
+              const Glyph =
+                row.kind === "file"
+                  ? FileIcon
+                  : volume === null
+                    ? DiskIcon
+                    : FolderIcon;
+              const name = (
+                <>
+                  {hue ? (
+                    <span
+                      className="size-3 shrink-0 rounded-[3px]"
+                      style={{ backgroundColor: hue }}
+                    />
+                  ) : (
+                    <Glyph className="text-muted-foreground size-4 shrink-0" />
+                  )}
+                  <span className="truncate">{row.name}</span>
+                </>
+              );
+              return (
+                <tr
+                  key={row.name}
+                  onPointerEnter={(event) => {
+                    if (event.pointerType === "mouse") onHover(row.name);
+                  }}
+                  className={cn(
+                    "transition-colors",
+                    hovered === row.name && "bg-foreground/5",
+                    isSelected && "bg-primary/8",
+                  )}
                 >
-                  {t("admin.storage.emptyDir")}
-                </td>
-              </tr>
-            ) : (
-              rows.map((row) => {
-                const isSelected = selected.has(row.name);
-                return (
-                  <tr
-                    key={row.name}
-                    onMouseEnter={() => onHover(row.name)}
-                    className={cn(
-                      "hover:bg-muted/40",
-                      isSelected && "bg-primary/5",
-                      hovered === row.name &&
-                        "bg-primary/5 ring-primary/40 ring-1 ring-inset",
-                      loading && "opacity-60",
-                    )}
-                  >
-                    {selectable ? (
-                      <td className="px-2 py-1">
+                  {selectable ? (
+                    <td className="p-0">
+                      <label className="flex cursor-pointer items-center justify-center px-2 py-2.5 pointer-coarse:min-h-11 pointer-coarse:min-w-11">
                         <input
                           type="checkbox"
-                          className="accent-primary size-3.5 align-middle"
+                          className="accent-primary size-4"
                           checked={isSelected}
                           onChange={() => toggle(row.name)}
                           aria-label={t("admin.storage.select", {
                             name: row.name,
                           })}
                         />
-                      </td>
-                    ) : null}
-                    <td className="max-w-0 px-2 py-1">
-                      {row.kind === "directory" ? (
-                        <button
-                          type="button"
-                          className="flex w-full min-w-0 items-center gap-2 text-left hover:underline"
-                          onClick={() => open(row.name)}
-                          onFocus={() => onHover(row.name)}
-                          onBlur={() => onHover(null)}
-                          aria-label={t("admin.storage.open", {
-                            name: row.name,
-                          })}
-                        >
-                          {volume === null ? (
-                            <DiskIcon className="text-muted-foreground size-4 shrink-0" />
-                          ) : (
-                            <FolderIcon className="text-muted-foreground size-4 shrink-0" />
-                          )}
-                          <span className="truncate">{row.name}</span>
-                        </button>
-                      ) : (
-                        <span className="flex min-w-0 items-center gap-2">
-                          <FileIcon className="text-muted-foreground size-4 shrink-0" />
-                          <span className="truncate">{row.name}</span>
-                        </span>
-                      )}
+                      </label>
                     </td>
-                    <td className="text-muted-foreground px-2 py-1 text-right text-xs tabular-nums">
-                      {row.bytes === null ? (
-                        ""
-                      ) : row.measured ? (
+                  ) : null}
+                  <td className="max-w-0 p-0" title={row.name}>
+                    {row.kind === "directory" ? (
+                      <button
+                        type="button"
+                        className="focus-visible:ring-ring/50 flex w-full min-w-0 items-center gap-2.5 px-2 py-2 text-left font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-inset pointer-coarse:min-h-11"
+                        onClick={() => open(row.name)}
+                        onFocus={() => onHover(row.name)}
+                        onBlur={() => onHover(null)}
+                        aria-label={t("admin.storage.open", {
+                          name: row.name,
+                        })}
+                      >
+                        {name}
+                      </button>
+                    ) : (
+                      <span className="flex min-w-0 items-center gap-2.5 px-2 py-2">
+                        {name}
+                      </span>
+                    )}
+                  </td>
+                  <td
+                    className="px-2 py-2 whitespace-nowrap tabular-nums"
+                    title={
+                      row.measured ? t("admin.storage.measuredSize") : undefined
+                    }
+                  >
+                    <span className="flex items-center justify-end gap-3">
+                      <span className="bg-foreground/8 hidden h-1.5 w-40 overflow-hidden rounded-full lg:block xl:w-56">
                         <span
-                          className="opacity-80"
-                          title={t("admin.storage.measuredSize")}
-                        >
-                          {t("admin.storage.approxSize", {
-                            value: formatBytes(row.bytes, locale),
-                          })}
-                        </span>
-                      ) : (
-                        formatBytes(row.bytes, locale)
-                      )}
-                    </td>
-                    <td className="text-muted-foreground hidden px-2 py-1 text-right text-xs tabular-nums sm:table-cell">
-                      {row.modifiedAt === null
-                        ? ""
-                        : formatDateTime(new Date(row.modifiedAt), locale)}
-                    </td>
-                    <td className="px-1 py-1 text-right">
-                      {row.entry?.playable ? (
-                        <Button
-                          variant="ghost"
-                          size="icon-xs"
-                          onClick={() => setPlaying(row.entry)}
-                          aria-label={t("admin.storage.play", {
-                            name: row.name,
-                          })}
-                        >
-                          <PlayIcon />
-                        </Button>
-                      ) : null}
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      {canDelete && volume !== null && !selectable && rows.length > 0 ? (
-        <p className="text-muted-foreground text-xs">
-          {t("admin.storage.rootProtected")}
-        </p>
-      ) : null}
+                          className="bg-foreground/45 block h-full rounded-full"
+                          style={{
+                            width: `${((row.bytes ?? 0) / (heaviest || 1)) * 100}%`,
+                          }}
+                        />
+                      </span>
+                      <span className="min-w-16 text-right">
+                        {row.bytes === null
+                          ? null
+                          : formatBytes(row.bytes, locale)}
+                      </span>
+                    </span>
+                  </td>
+                  <td className="text-muted-foreground hidden py-2 pr-2 pl-6 text-right whitespace-nowrap tabular-nums md:table-cell">
+                    {row.modifiedAt === null ? null : (
+                      <span
+                        title={formatDateTime(new Date(row.modifiedAt), locale)}
+                      >
+                        {formatDate(new Date(row.modifiedAt), locale)}
+                      </span>
+                    )}
+                  </td>
+                  <td className="px-1 text-right">
+                    {row.entry?.playable ? (
+                      <Button
+                        variant="ghost"
+                        size="icon-xs"
+                        onClick={() => setPlaying(row.entry)}
+                        aria-label={t("admin.storage.play", {
+                          name: row.name,
+                        })}
+                      >
+                        <PlayIcon />
+                      </Button>
+                    ) : null}
+                  </td>
+                </tr>
+              );
+            })
+          )}
+        </tbody>
+      </table>
 
       {selectable && selected.size > 0 ? (
-        <div className="border-border/60 bg-secondary/40 sticky bottom-0 flex flex-wrap items-center gap-3 rounded-lg border px-3 py-2 text-sm backdrop-blur">
-          <span className="font-medium tabular-nums">
-            {t("admin.storage.selected", { count: selected.size })}
-          </span>
-          {selectedBytes > 0 || selectedFolders > 0 ? (
-            <span className="text-muted-foreground text-xs tabular-nums">
-              {selectedBytes > 0 ? formatBytes(selectedBytes, locale) : null}
-              {selectedBytes > 0 && selectedFolders > 0 ? " + " : null}
-              {selectedFolders > 0 ? (
-                <FolderIcon className="inline size-3.5 align-text-bottom" />
-              ) : null}
-              {selectedFolders > 0 ? ` ${selectedFolders}` : null}
+        <div className="bg-card/95 ring-foreground/10 pointer-coarse:[&_button]:h-11 sticky bottom-3 z-20 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl p-2 pl-4 text-sm shadow-lg ring-1 backdrop-blur">
+          {selectedBytes > 0 ? (
+            <span className="umbra-figure text-2xl">
+              {formatBytes(selectedBytes, locale)}
             </span>
           ) : null}
+          <span className="tabular-nums">
+            {t("admin.storage.selected", { count: selected.size })}
+          </span>
           <span className="ml-auto flex items-center gap-2">
             {volume !== null ? (
               <EpisortLink
@@ -467,22 +525,13 @@ export function FileExplorer({
 
       {selectable && confirming ? (
         <DeleteDialog
-          selection={selection}
-          folders={selectedFolders}
+          items={doomed}
+          folders={selectedFolders > 0}
+          heading={t("admin.storage.deleteTitle", { count: doomed.length })}
           onClose={closeConfirm}
-          onDeleted={(result) => {
+          onDeleted={() => {
             setConfirming(false);
             clearSelection();
-            if (result.deleted.length > 0)
-              toast.success(
-                t("admin.storage.deleted", { count: result.deleted.length }),
-              );
-            if (result.failed.length > 0)
-              toast.error(
-                t("admin.storage.deleteFailed", {
-                  count: result.failed.length,
-                }),
-              );
             setVersion((previous) => previous + 1);
             // The figures above read from a snapshot the deletion just wrote.
             router.refresh();
@@ -497,145 +546,6 @@ export function FileExplorer({
         onClose={() => setPlaying(null)}
       />
     </div>
-  );
-}
-
-/**
- * The question before the deletion.
- *
- * Mounted for as long as it is open, so its state is born with it and dies
- * with it. Opening it asks the server what the selection weighs; the
- * destructive button waits for the answer, so the figure is always read
- * before it is acted on.
- */
-function DeleteDialog({
-  selection,
-  folders,
-  onClose,
-  onDeleted,
-}: {
-  selection: Selection;
-  folders: number;
-  onClose: () => void;
-  onDeleted: (result: StorageDeletion) => void;
-}) {
-  const t = useTranslator();
-  const locale = useLocale();
-  const [weight, setWeight] = useState<StorageWeight | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const response = await fetch("/api/admin/storage/files/weigh", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(selection),
-        });
-        const body = await response.json();
-        if (!response.ok)
-          throw new Error(translateError(locale, body.messageKey));
-        if (!cancelled) setWeight(body as StorageWeight);
-      } catch (error) {
-        if (cancelled) return;
-        toast.error(
-          error instanceof Error
-            ? error.message
-            : translateError(locale, undefined),
-        );
-        onClose();
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [selection, locale, onClose]);
-
-  async function remove() {
-    setBusy(true);
-    try {
-      const response = await fetch("/api/admin/storage/files", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(selection),
-      });
-      const body = await response.json();
-      if (!response.ok)
-        throw new Error(translateError(locale, body.messageKey));
-      onDeleted(body as StorageDeletion);
-    } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : translateError(locale, undefined),
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  const count = selection.names.length;
-
-  return (
-    <Dialog open onOpenChange={(next) => (next ? null : onClose())}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{t("admin.storage.deleteTitle", { count })}</DialogTitle>
-          <DialogDescription>
-            {t("admin.storage.deleteWarning")}
-            {folders > 0 ? ` ${t("admin.storage.deleteFolders")}` : ""}
-          </DialogDescription>
-        </DialogHeader>
-
-        <p className="flex items-center gap-2 text-sm tabular-nums">
-          {weight ? (
-            weight.partial ? (
-              t("admin.storage.weightPartial", {
-                bytes: formatBytes(weight.bytes, locale),
-              })
-            ) : (
-              t("admin.storage.weight", {
-                bytes: formatBytes(weight.bytes, locale),
-                count: weight.files,
-              })
-            )
-          ) : (
-            <>
-              <SpinnerIcon className="text-primary" />
-              <span className="text-muted-foreground">
-                {t("admin.storage.weighing")}
-              </span>
-            </>
-          )}
-        </p>
-
-        <ul className="border-border/60 max-h-48 overflow-y-auto rounded-md border text-xs">
-          {selection.names.map((name) => (
-            <li
-              key={name}
-              className="border-border/60 truncate border-b px-2 py-1 last:border-b-0"
-            >
-              {name}
-            </li>
-          ))}
-        </ul>
-
-        <DialogFooter>
-          <Button variant="ghost" onClick={onClose} disabled={busy}>
-            {t("common.cancel")}
-          </Button>
-          <Button
-            variant="destructive"
-            disabled={busy || weight === null}
-            onClick={() => void remove()}
-          >
-            {busy ? <SpinnerIcon /> : <TrashIcon />}
-            {t("admin.storage.deleteTitle", { count })}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
   );
 }
 

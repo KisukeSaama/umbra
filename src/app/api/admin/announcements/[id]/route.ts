@@ -8,6 +8,7 @@ import {
   featureSchema,
   imageSchema,
   linkSchema,
+  pollSchema,
 } from "@/app/api/admin/announcements/schema";
 import { ANNOUNCEMENT_CATEGORIES } from "@/lib/announcements";
 import {
@@ -27,6 +28,8 @@ const schema = z.object({
   image: imageSchema.nullish(),
   /** `null` takes the pin off; absent leaves it as it is. */
   featured: featureSchema.nullish(),
+  /** `null` takes the question off a draft; refused once the note went out. */
+  poll: pollSchema.nullish(),
 });
 
 export async function PATCH(

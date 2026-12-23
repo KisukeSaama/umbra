@@ -129,8 +129,8 @@ export function SignInFlow({ devLoginEnabled }: { devLoginEnabled: boolean }) {
 
   if (phase === "denied") {
     return (
-      <div className="space-y-3 text-center">
-        <p className="text-xl leading-snug font-semibold tracking-tight text-balance">
+      <div className="mt-8 max-w-md space-y-3">
+        <p className="font-heading text-3xl leading-tight text-balance">
           {t("auth.notMember")}
         </p>
         <p className="text-muted-foreground text-base text-pretty">
@@ -141,11 +141,11 @@ export function SignInFlow({ devLoginEnabled }: { devLoginEnabled: boolean }) {
   }
 
   return (
-    <div className="space-y-10">
+    <div className="mt-8 max-w-md space-y-8 sm:mt-10">
       {phase === "idle" ? (
-        <div className="space-y-5 text-center">
+        <div className="space-y-5">
           <Button
-            className="h-12 w-full text-base pointer-coarse:h-12"
+            className="h-14 w-full rounded-xl px-8 text-lg pointer-coarse:h-14 sm:w-auto"
             onClick={() => void start()}
             disabled={busy}
           >
@@ -154,29 +154,28 @@ export function SignInFlow({ devLoginEnabled }: { devLoginEnabled: boolean }) {
           </Button>
           {/* What the button does, before it does it: a tab opening on its own
               is a surprise to anyone who has not done this before. */}
-          <p className="text-muted-foreground text-sm text-pretty">
+          <p className="text-base text-pretty">
             {t("auth.beforeSignIn")} {t("auth.subtitle")}
           </p>
         </div>
       ) : (
-        <div className="space-y-4 text-center">
-          <div className="bg-card ring-foreground/10 rounded-2xl px-6 py-5 ring-1">
+        <div className="space-y-4">
+          <div className="umbra-paper bg-card text-foreground rounded-2xl px-6 py-5 text-center">
             <p className="text-muted-foreground text-sm">{t("auth.code")}</p>
             {/* The tracking adds a space after the last letter as well; the
                 indent puts the word back in the middle. */}
-            <p className="mt-1 indent-[0.3em] font-mono text-4xl tracking-[0.3em]">
+            <p className="mt-1 indent-[0.3em] font-mono text-5xl tracking-[0.3em]">
               {pin?.code}
             </p>
           </div>
 
-          <p className="text-muted-foreground flex items-center justify-center gap-2 py-1 text-sm">
+          <p className="flex items-center gap-2 py-1 text-base">
             <SpinnerIcon />
             {t("auth.waiting")}
           </p>
 
           <Button
-            variant="secondary"
-            className="h-11 w-full pointer-coarse:h-11"
+            className="h-13 w-full rounded-xl text-base pointer-coarse:h-13"
             render={
               <a
                 href={pin?.authorizeUrl}
@@ -191,7 +190,7 @@ export function SignInFlow({ devLoginEnabled }: { devLoginEnabled: boolean }) {
 
           <Button
             variant="ghost"
-            className="h-11 w-full bg-transparent inset-ring-0 pointer-coarse:h-11"
+            className="h-12 w-full rounded-xl text-base pointer-coarse:h-12"
             onClick={() => {
               if (pollTimer.current) clearTimeout(pollTimer.current);
               setPhase("idle");
@@ -204,8 +203,8 @@ export function SignInFlow({ devLoginEnabled }: { devLoginEnabled: boolean }) {
       )}
 
       {devLoginEnabled ? (
-        <div className="border-border/70 space-y-2 border-t pt-5">
-          <p className="text-muted-foreground text-xs">{t("auth.devLogin")}</p>
+        <div className="space-y-2">
+          <p className="text-muted-foreground text-sm">{t("auth.devLogin")}</p>
           <div className="flex gap-2">
             <Input
               value={devUsername}

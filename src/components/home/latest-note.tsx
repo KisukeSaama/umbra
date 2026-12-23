@@ -32,7 +32,7 @@ export async function LatestNote({
         href={`/news#${announcement.id}`}
         className="group focus-visible:ring-ring/50 block rounded-md outline-none focus-visible:ring-3"
       >
-        <p className="text-muted-foreground text-xs">
+        <p className="text-muted-foreground text-sm">
           {t(`news.category.${announcement.category}` as TranslationKey)}
           {announcement.publishedAt ? (
             <>
@@ -43,7 +43,7 @@ export async function LatestNote({
             </>
           ) : null}
         </p>
-        <h3 className="mt-3 max-w-[22ch] text-[1.75rem] leading-[1.12] font-semibold tracking-[-0.025em] text-balance group-hover:underline sm:text-4xl lg:text-3xl xl:text-[2.75rem]">
+        <h3 className="mt-3 font-heading max-w-[22ch] text-3xl leading-[1.05] text-balance group-hover:underline sm:text-4xl xl:text-5xl">
           {bindPunctuation(announcement.title)}
         </h3>
         {/* A teaser is a sentence that stops, so the marks come off here
@@ -68,7 +68,7 @@ export async function LatestNote({
                 variant: funding ? "default" : "outline",
                 size: "lg",
               }),
-              "max-w-full pointer-coarse:h-11",
+              "h-12 max-w-full rounded-xl px-5 text-base",
             )}
           >
             <span className="truncate">{linkLabel(announcement, t)}</span>
@@ -79,7 +79,7 @@ export async function LatestNote({
             href={`/news#${announcement.id}`}
             className={cn(
               buttonVariants({ variant: "outline", size: "lg" }),
-              "pointer-coarse:h-11",
+              "h-12 rounded-xl px-5 text-base",
             )}
           >
             {t("news.readMore")}

@@ -45,7 +45,10 @@ export function MainNav({
     : LINKS;
 
   return (
-    <nav aria-label={t("nav.primary")} className="flex h-16 items-stretch">
+    <nav
+      aria-label={t("nav.primary")}
+      className="flex h-16 items-center gap-0.5"
+    >
       {links.map((link) => {
         const active =
           link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
@@ -55,17 +58,14 @@ export function MainNav({
             href={link.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "focus-visible:ring-ring/50 relative flex items-center rounded-md px-2.5 text-sm whitespace-nowrap xl:px-3 transition-colors outline-none focus-visible:ring-3 focus-visible:ring-inset",
+              "focus-visible:ring-ring/50 flex h-9 items-center rounded-full px-3 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-3 xl:px-3.5",
               active
-                ? "text-foreground font-medium"
-                : "text-muted-foreground hover:text-foreground",
+                ? "bg-foreground text-background"
+                : "text-foreground/80 hover:bg-foreground/8 hover:text-foreground",
             )}
           >
             {t(link.key)}
             {link.href === "/news" && unread ? <NewsDot /> : null}
-            {active ? (
-              <span className="bg-primary absolute inset-x-2.5 -bottom-px xl:inset-x-3 h-0.5 rounded-full" />
-            ) : null}
           </Link>
         );
       })}

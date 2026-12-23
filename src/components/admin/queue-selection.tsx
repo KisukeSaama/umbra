@@ -13,6 +13,7 @@ import {
 } from "react";
 import { toast } from "sonner";
 
+import { TOOL } from "@/components/admin/filters";
 import { FollowUpIcon, SpinnerIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,6 +30,7 @@ import type { QueueMoveOutcome } from "@/lib/domain/queue-moves";
 import { translateError, type TranslationKey } from "@/lib/i18n";
 import { useLocale, useTranslator } from "@/lib/i18n/client";
 import { bulkMovesFor, type BulkMove, type QueueItemKind } from "@/lib/queue";
+import { cn } from "@/lib/utils";
 
 /**
  * Several rows of the request queue, worked in one gesture.
@@ -227,6 +229,10 @@ function between(from: string, to: string): string[] {
   return order.slice(Math.min(start, end), Math.max(start, end) + 1);
 }
 
+/** What is done to several rows at once, held at the foot of the screen. */
+export const SELECTION_BAR =
+  "dark umbra-night dark:bg-card! sticky bottom-3 z-20 mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl p-3 pl-5 shadow-lg [&_button]:h-11";
+
 /** What brings the boxes out, and puts them away. Sits in the toolbar. */
 export function QueueSelectToggle() {
   const t = useTranslator();
@@ -235,11 +241,14 @@ export function QueueSelectToggle() {
 
   return (
     <Button
-      size="sm"
+      size="lg"
       variant="ghost"
       aria-pressed={active}
       aria-label={t("admin.queue.selectMode")}
-      className="aria-pressed:bg-foreground/12 pointer-coarse:h-11"
+      className={cn(
+        TOOL,
+        "aria-pressed:bg-foreground aria-pressed:text-background aria-pressed:[&_svg]:text-background",
+      )}
       onClick={() => (active ? clear() : setActive(true))}
     >
       <FollowUpIcon />
@@ -257,7 +266,7 @@ export function QueueSelectPage() {
   const some = selected.size > 0 && !all;
 
   return (
-    <label className="text-muted-foreground mb-3 flex w-fit cursor-pointer items-center gap-4 px-4 text-sm sm:px-5 pointer-coarse:min-h-11">
+    <label className="text-muted-foreground mb-3 flex w-fit cursor-pointer items-center gap-3.5 text-sm pointer-coarse:min-h-11">
       <input
         type="checkbox"
         className="accent-primary size-4"
@@ -406,31 +415,33 @@ function BulkBar() {
 
   return (
     <>
-      <div className="bg-card/95 ring-foreground/10 pointer-coarse:[&_button]:h-11 sticky bottom-3 z-20 mt-4 flex flex-wrap items-center gap-2 rounded-xl p-2 pl-4 shadow-lg ring-1 backdrop-blur">
-        <p className="mr-auto text-sm tabular-nums">
+      <div className={SELECTION_BAR}>
+        <p className="mr-auto text-base font-medium tabular-nums">
           {t("admin.queue.selected", { count: chosen.length })}
         </p>
-        {offered.map(({ move, count }) => (
-          <Button
-            key={move}
-            size="sm"
-            variant={move === "accept" ? "default" : "ghost"}
-            disabled={busy}
-            onClick={() => {
-              setNote("");
-              setPending(move);
-            }}
-          >
-            {t(wording(move, chosen).label)}
-            {/* Said when the move reaches only part of the selection. */}
-            {count < chosen.length ? (
-              <span className="tabular-nums opacity-70">{count}</span>
-            ) : null}
+        <span className="flex flex-wrap items-center gap-2 max-sm:w-full">
+          {offered.map(({ move, count }) => (
+            <Button
+              key={move}
+              size="lg"
+              variant={move === "accept" ? "default" : "ghost"}
+              disabled={busy}
+              onClick={() => {
+                setNote("");
+                setPending(move);
+              }}
+            >
+              {t(wording(move, chosen).label)}
+              {/* Said when the move reaches only part of the selection. */}
+              {count < chosen.length ? (
+                <span className="tabular-nums opacity-70">{count}</span>
+              ) : null}
+            </Button>
+          ))}
+          <Button size="lg" variant="ghost" disabled={busy} onClick={clear}>
+            {t("admin.queue.clearSelection")}
           </Button>
-        ))}
-        <Button size="sm" variant="ghost" disabled={busy} onClick={clear}>
-          {t("admin.queue.clearSelection")}
-        </Button>
+        </span>
       </div>
 
       <Dialog

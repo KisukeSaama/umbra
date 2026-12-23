@@ -20,7 +20,7 @@ export function StepBar({
         <span
           key={index}
           className={cn(
-            "h-1 flex-1 rounded-full",
+            "h-1.5 flex-1 rounded-full",
             index <= reached ? "bg-primary" : "bg-foreground/12",
           )}
         />

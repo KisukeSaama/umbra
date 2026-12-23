@@ -74,7 +74,7 @@ export function NoteLink({
       rel="noreferrer noopener"
       className={cn(
         buttonVariants({ variant, size: "lg" }),
-        "max-w-full pointer-coarse:h-11",
+        "h-13 max-w-full rounded-xl px-6 text-base",
         className,
       )}
     >

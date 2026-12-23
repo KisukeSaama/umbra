@@ -93,7 +93,7 @@ export default async function TitlePage({
           />
         }
       />
-      <div className="umbra-container space-y-16 py-14 sm:space-y-20 sm:py-20">
+      <div className="umbra-container space-y-16 pt-8 pb-14 sm:space-y-24 sm:pt-12 sm:pb-20">
         <TitleSeasons detail={detail} />
         <CastRail cast={crew.cast} />
         {detail.collection ? (
@@ -195,17 +195,17 @@ async function MoreFrom({
         className="group focus-visible:ring-ring/50 flex items-center gap-4 self-start rounded-2xl outline-none focus-visible:ring-3 lg:flex-col lg:items-start lg:gap-5"
       >
         {person.photoUrl ? (
-          <span className="bg-secondary relative size-16 shrink-0 overflow-hidden rounded-full lg:size-28">
+          <span className="bg-secondary relative size-20 shrink-0 overflow-hidden rounded-full lg:size-40">
             <Image
               src={person.photoUrl}
               alt=""
               fill
-              sizes="7rem"
+              sizes="10rem"
               className="object-cover object-[50%_20%]"
             />
           </span>
         ) : null}
-        <h2 className="text-[1.375rem] leading-tight font-semibold tracking-[-0.02em] text-balance underline-offset-4 group-hover:underline sm:text-[1.75rem]">
+        <h2 className="font-heading text-[1.75rem] leading-[1.05] text-balance underline-offset-4 group-hover:underline sm:text-[2.25rem]">
           {heading}
         </h2>
       </Link>
@@ -214,7 +214,7 @@ async function MoreFrom({
           {items.map((item) => (
             <div
               key={`${item.kind}:${item.providerId}`}
-              className="w-32 shrink-0 snap-start sm:w-36"
+              className="w-40 shrink-0 snap-start sm:w-48"
             >
               <TitleCard
                 kind={item.kind}

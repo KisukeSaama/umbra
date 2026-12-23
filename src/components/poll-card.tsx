@@ -24,13 +24,16 @@ import { applyVote } from "@/lib/votes";
  * vote. A closed poll shows them to everyone: there is no vote left to steer.
  * They show the moment the answer is pressed, and go back if it is refused.
  *
- * `bare` leaves out the word "poll" above the question, for the news page,
- * where the heading over the card already says what is expected.
+ * It has no box of its own: it stands in a column of whatever area it is put in.
+ * `wide` is the same question given the width of the page, set as large as it
+ * matters, the answers beside it on a desk; it then lies on a black sheet unless
+ * it is asked to stay `plain` on the page.
  */
 export function PollCard({
   poll: serverPoll,
   daysLeft = null,
-  bare = false,
+  wide = false,
+  plain = false,
 }: {
   poll: PollView | null;
   /**
@@ -40,7 +43,8 @@ export function PollCard({
    * screen.
    */
   daysLeft?: number | null;
-  bare?: boolean;
+  wide?: boolean;
+  plain?: boolean;
 }) {
   const t = useTranslator();
   const locale = useLocale();
@@ -132,19 +136,73 @@ export function PollCard({
     options.current[(index + step + total) % total]?.focus();
   }
 
+  const standing = (
+    <div
+      className={cn(
+        "text-muted-foreground flex flex-wrap items-baseline gap-x-4 gap-y-1 tabular-nums",
+        wide ? "mt-5 text-base" : "mt-5 text-sm",
+      )}
+    >
+      <p role="status">
+        {hasVoted && !poll.closed ? (
+          <span className="text-foreground font-medium">
+            {t("poll.thanks")}{" "}
+          </span>
+        ) : null}
+        {poll.totalVotes === 0
+          ? poll.closed
+            ? t("poll.votes", { count: 0 })
+            : t("poll.first")
+          : // Out of the people who could answer, never out of the whole server.
+            poll.memberCount > 0
+            ? t("poll.votesOfMembers", {
+                count: poll.totalVotes,
+                members: poll.memberCount,
+              })
+            : t("poll.votes", { count: poll.totalVotes })}
+      </p>
+      {timeLeft ? <span>{timeLeft}</span> : null}
+    </div>
+  );
+
   return (
-    <div className="bg-card text-card-foreground ring-foreground/10 rounded-2xl p-5 ring-1 sm:p-6">
-      {bare ? null : (
-        <p className="text-muted-foreground mb-1 text-sm">
+    <div
+      className={cn(
+        wide &&
+          "lg:grid lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-16 xl:gap-x-24",
+        wide &&
+          !plain &&
+          "dark umbra-night dark:bg-card! rounded-3xl p-6 sm:p-10 lg:p-12",
+      )}
+    >
+      <div>
+        <p
+          className={cn(
+            "text-sm",
+            wide ? "text-primary font-medium" : "text-muted-foreground",
+          )}
+        >
           {t("section.poll")}
         </p>
-      )}
-      <p className="text-xl leading-snug font-semibold tracking-tight text-balance">
-        {poll.question}
-      </p>
+        <p
+          className={cn(
+            "font-heading text-balance",
+            wide
+              ? "mt-3 text-[2.25rem] leading-[1.05] sm:text-5xl xl:text-6xl"
+              : "mt-3 text-3xl leading-[1.05]",
+          )}
+        >
+          {poll.question}
+        </p>
+      </div>
 
       <div
-        className="mt-5 space-y-2"
+        className={cn(
+          "space-y-2.5",
+          wide
+            ? "mt-7 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:self-center"
+            : "mt-6",
+        )}
         role={poll.closed ? "list" : "radiogroup"}
         aria-label={poll.question}
       >
@@ -161,25 +219,27 @@ export function PollCard({
                   className={cn(
                     "absolute inset-y-0 left-0 transition-[width] duration-500 ease-out-quint",
                     justVoted && "umbra-fill",
-                    own ? "bg-primary/20" : "bg-foreground/6",
+                    own ? "bg-primary/45" : "bg-foreground/10",
                   )}
                   style={{ width: `${share}%` }}
                 />
               ) : null}
               <span
                 className={cn(
-                  "relative min-w-0 flex-1 text-base leading-snug",
+                  "relative min-w-0 flex-1",
+                  wide ? "text-lg leading-snug" : "text-base leading-snug",
                   own && "font-semibold",
                 )}
               >
                 {option.label}
               </span>
-              {own ? <CheckIcon className="text-primary relative" /> : null}
+              {own ? <CheckIcon className="relative size-5" /> : null}
               {showResults ? (
                 <span
                   className={cn(
-                    "relative text-sm tabular-nums",
-                    own ? "font-semibold" : "text-muted-foreground",
+                    "umbra-figure relative",
+                    wide ? "text-3xl" : "text-2xl",
+                    !own && "text-muted-foreground",
                   )}
                 >
                   {formatPercent(option.share, locale)}
@@ -187,16 +247,15 @@ export function PollCard({
               ) : null}
             </>
           );
-          const row =
-            "relative flex min-h-12 w-full items-center gap-3 overflow-hidden rounded-xl px-4 py-2.5 text-left ring-1 ring-inset";
+          const row = cn(
+            showResults ? "bg-foreground/6" : "bg-card",
+            "relative flex w-full items-center gap-3 overflow-hidden rounded-xl text-left ring-inset",
+            wide ? "min-h-16 px-5 py-3" : "min-h-14 px-4 py-2.5",
+          );
 
           if (poll.closed)
             return (
-              <div
-                key={option.id}
-                role="listitem"
-                className={cn(row, "ring-foreground/10")}
-              >
+              <div key={option.id} role="listitem" className={row}>
                 {inside}
               </div>
             );
@@ -215,10 +274,10 @@ export function PollCard({
               onKeyDown={(event) => onOptionKeyDown(event, index)}
               className={cn(
                 row,
-                "hover:bg-foreground/4 active:bg-foreground/8 focus-visible:outline-ring transition-colors outline-2 outline-offset-2 outline-transparent",
+                "hover:bg-foreground/12 active:bg-foreground/16 focus-visible:outline-ring transition-colors outline-2 outline-offset-2 outline-transparent",
                 own
-                  ? "ring-primary/60"
-                  : "ring-foreground/15 hover:ring-foreground/30",
+                  ? "ring-primary ring-2"
+                  : "ring-foreground/20 hover:ring-foreground/40 ring-1",
               )}
             >
               {inside}
@@ -227,27 +286,7 @@ export function PollCard({
         })}
       </div>
 
-      <div className="text-muted-foreground mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm tabular-nums">
-        <p role="status">
-          {hasVoted && !poll.closed ? (
-            <span className="text-foreground font-medium">
-              {t("poll.thanks")}{" "}
-            </span>
-          ) : null}
-          {poll.totalVotes === 0
-            ? poll.closed
-              ? t("poll.votes", { count: 0 })
-              : t("poll.first")
-            : // Out of the people who could answer, never out of the whole server.
-              poll.memberCount > 0
-              ? t("poll.votesOfMembers", {
-                  count: poll.totalVotes,
-                  members: poll.memberCount,
-                })
-              : t("poll.votes", { count: poll.totalVotes })}
-        </p>
-        {timeLeft ? <span>{timeLeft}</span> : null}
-      </div>
+      {standing}
     </div>
   );
 }

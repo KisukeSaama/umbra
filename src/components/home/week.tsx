@@ -88,7 +88,7 @@ export async function Week({
                   <span className="block text-sm first-letter:uppercase">
                     {now ? t("week.today") : parts.weekday}
                   </span>
-                  <span className="umbra-figure mt-1 block text-4xl lg:text-[2.75rem]">
+                  <span className="umbra-figure mt-1 block text-5xl lg:text-6xl">
                     {parts.day}
                   </span>
                   <span className="sr-only">{parts.month}</span>
@@ -114,7 +114,7 @@ export async function Week({
         <div className="umbra-hairline mt-2 space-y-6 border-t pt-6 lg:mt-6">
           {runs.map((run) => (
             <div key={run.title} className="lg:flex lg:items-center lg:gap-10">
-              <h3 className="mb-4 text-base font-semibold lg:mb-0 lg:w-32 lg:shrink-0">
+              <h3 className="font-heading mb-4 text-2xl leading-tight lg:mb-0 lg:w-40 lg:shrink-0">
                 {run.title}
               </h3>
               <ul className="grid flex-1 grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-3 lg:flex lg:flex-wrap lg:gap-x-10">
@@ -140,13 +140,13 @@ function DayShow({ show, lead }: { show: Show; lead: boolean }) {
       href={`/title/tv/${show.providerId}`}
       className="group focus-visible:ring-ring/50 flex items-center gap-3 rounded-md outline-none focus-visible:ring-3 lg:block"
     >
-      <div className="w-14 shrink-0 lg:w-24 xl:w-28">
+      <div className="w-20 shrink-0 lg:w-full lg:max-w-40">
         <Poster
           src={posterUrl(show.posterPath)}
           alt={show.seriesTitle}
           captioned
-          sizes="(min-width: 1280px) 7rem, (min-width: 1024px) 6rem, 3.5rem"
-          className="rounded-md lg:rounded-lg"
+          sizes="(min-width: 1024px) 10rem, 5rem"
+          className="rounded-lg"
         />
       </div>
       <div className="min-w-0 lg:mt-2.5">
@@ -162,12 +162,12 @@ function ShowRow({ show }: { show: Show }) {
       href={`/title/tv/${show.providerId}`}
       className="group focus-visible:ring-ring/50 flex items-center gap-3 rounded-md outline-none focus-visible:ring-3"
     >
-      <div className="w-10 shrink-0">
+      <div className="w-12 shrink-0">
         <Poster
           src={posterUrl(show.posterPath)}
           alt={show.seriesTitle}
           captioned
-          sizes="2.5rem"
+          sizes="3rem"
           className="rounded-md"
         />
       </div>

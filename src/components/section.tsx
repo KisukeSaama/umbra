@@ -20,7 +20,7 @@ export function SectionHeading({
   className?: string;
 }) {
   const heading = (
-    <h2 className="text-[1.375rem] leading-tight font-semibold tracking-[-0.02em] text-balance sm:text-[1.75rem]">
+    <h2 className="font-heading text-[1.75rem] leading-[1.05] text-balance sm:text-[2.5rem]">
       {title}
       {href ? (
         <span className="text-muted-foreground ml-1.5 text-base">&rsaquo;</span>
@@ -31,7 +31,7 @@ export function SectionHeading({
   return (
     <div
       className={cn(
-        "mb-5 flex items-baseline justify-between gap-4",
+        "mb-6 flex items-baseline justify-between gap-4",
         className,
       )}
     >

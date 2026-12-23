@@ -71,12 +71,12 @@ export default async function HomePage() {
   );
 
   const question = poll ? (
-    <PollCard poll={poll} daysLeft={daysUntil(poll.endsAt)} />
+    <PollCard poll={poll} daysLeft={daysUntil(poll.endsAt)} wide={pollFirst} />
   ) : null;
 
   return (
     <>
-      <Hero posters={recent}>
+      <Hero>
         {featured ? (
           <FeaturedNote announcement={featured} />
         ) : pollFirst ? (

@@ -34,11 +34,15 @@ export type RowActionsProps = {
   menu?: RowMove[];
   /** The page where the row is worked in detail. */
   open?: { href: string; label: string };
-  /** Nothing but the menu: it takes the corner of the row on a narrow screen. */
-  bare?: boolean;
+  /**
+   * In a table, where the columns carry the row: each move says its short name
+   * and a search site is its name alone.
+   */
+  dense?: boolean;
 };
 
-const TOUCH = "pointer-coarse:h-11";
+/** The size of a button in a row, whichever list the row is in. */
+export const ROW_BUTTON = "h-10 rounded-lg pointer-coarse:h-11";
 
 /**
  * The buttons of one row, in places that never move.
@@ -58,9 +62,8 @@ export function RowActions({
   links = [],
   menu = [],
   open,
-  bare = false,
+  dense = false,
 }: RowActionsProps) {
-  const t = useTranslator();
   const { anchor, busy, start, dialog } = useMove();
 
   const button = (
@@ -74,10 +77,14 @@ export function RowActions({
         variant={variant}
         disabled={busy}
         data-row-first={first || undefined}
-        className={cn(TOUCH, "w-full px-1.5", !decide && "max-sm:px-3")}
+        aria-label={dense && move.short ? move.label : undefined}
+        title={dense && move.short ? move.label : undefined}
+        className={cn(ROW_BUTTON, "w-full px-1.5", !decide && "max-sm:px-3")}
         onClick={() => start(move)}
       >
-        {move.short ? (
+        {dense ? (
+          (move.short ?? move.label)
+        ) : move.short ? (
           <>
             <span className="sm:hidden">{move.short}</span>
             <span className="hidden sm:inline">{move.label}</span>
@@ -90,75 +97,22 @@ export function RowActions({
       <span aria-hidden />
     );
 
-  const listed = decide ? links : [];
-  const more =
-    menu.length + listed.length + (open ? 1 : 0) > 0 ? (
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              size="icon-sm"
-              variant="ghost"
-              disabled={busy}
-              aria-label={t("admin.row.more", { title })}
-              className="ml-auto bg-transparent inset-ring-0 pointer-coarse:size-11"
-            />
-          }
-        >
-          <MoreIcon className="size-5" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-64">
-          {listed.map((link) => (
-            <DropdownMenuItem
-              key={link.id}
-              className={ITEM}
-              render={
-                <a href={link.url} target="_blank" rel="noopener noreferrer" />
-              }
-            >
-              <ExternalLinkIcon />
-              <span className="truncate">
-                {t("admin.searchSites.searchOn", { name: link.name })}
-              </span>
-            </DropdownMenuItem>
-          ))}
-          {listed.length > 0 && menu.length > 0 ? (
-            <DropdownMenuSeparator />
-          ) : null}
-          {open ? (
-            <DropdownMenuItem
-              className={ITEM}
-              render={<Link href={open.href} />}
-            >
-              {open.label}
-            </DropdownMenuItem>
-          ) : null}
-          {menu.map((move) => (
-            <DropdownMenuItem
-              key={move.label}
-              className={ITEM}
-              variant={move.confirm ? "destructive" : "default"}
-              onClick={() => start(move)}
-            >
-              {move.label}
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
-    ) : (
-      <span aria-hidden />
-    );
-
   return (
     <div
       ref={anchor}
       className={cn(
         "gap-2",
         decide
-          ? "grid grid-cols-[1.25fr_1fr_1fr_2.75rem] items-center sm:grid-cols-[8rem_9.5rem_6rem_2.75rem]"
-          : "flex items-center xl:justify-end",
-        bare &&
-          "max-xl:absolute max-xl:top-2.5 max-xl:right-2 sm:max-xl:right-3",
+          ? cn(
+              "grid grid-cols-[1.25fr_1fr_1fr_2.75rem] items-center",
+              dense
+                ? "sm:grid-cols-[6rem_6rem_5.5rem_2.5rem] sm:gap-1.5 sm:pointer-coarse:grid-cols-[6rem_6rem_5.5rem_2.75rem]"
+                : "sm:grid-cols-[8rem_9.5rem_6rem_2.75rem]",
+            )
+          : cn(
+              "flex items-center",
+              dense ? "sm:justify-end sm:gap-1.5" : "xl:justify-end",
+            ),
       )}
     >
       {decide ? (
@@ -170,25 +124,121 @@ export function RowActions({
       ) : (
         <>
           {close ? (
-            <div className="shrink-0 sm:w-36">
+            <div className={cn("shrink-0", dense ? "sm:w-28" : "sm:w-36")}>
               {button(close, "secondary", true)}
             </div>
           ) : null}
           {links.length > 0 ? (
             <SearchSiteButtons
               links={links}
-              brief={close !== undefined}
-              className="min-w-0 flex-1 sm:w-60 sm:flex-none"
+              className={cn("min-w-0 flex-1 sm:flex-none", "sm:w-40")}
             />
           ) : null}
         </>
       )}
-      <div className="flex w-11 shrink-0 justify-end not-sm:ml-auto">
-        {more}
+      <div
+        className={cn(
+          "flex w-11 shrink-0 justify-end not-sm:ml-auto",
+          dense && "sm:w-10 sm:pointer-coarse:w-11",
+        )}
+      >
+        <RowMenu
+          title={title}
+          links={decide ? links : []}
+          menu={menu}
+          open={open}
+          busy={busy}
+          start={start}
+        />
       </div>
       {dialog}
     </div>
   );
 }
 
-const ITEM = "px-2.5 py-1.5 pointer-coarse:min-h-11";
+/** Everything a row can do besides its buttons, behind the last one. */
+export function RowMenu({
+  title,
+  links = [],
+  menu = [],
+  open,
+  busy = false,
+  start,
+}: Pick<RowActionsProps, "title" | "links" | "menu" | "open"> & {
+  busy?: boolean;
+  start: (move: Move) => void;
+}) {
+  const t = useTranslator();
+  if (menu.length + links.length + (open ? 1 : 0) === 0)
+    return <span aria-hidden />;
+
+  return (
+    <DropdownMenu>
+      <MoreTrigger title={title} disabled={busy} />
+      <DropdownMenuContent align="end" className="w-64">
+        {links.map((link) => (
+          <DropdownMenuItem
+            key={link.id}
+            className={MENU_ITEM}
+            render={
+              <a href={link.url} target="_blank" rel="noopener noreferrer" />
+            }
+          >
+            <ExternalLinkIcon />
+            <span className="truncate">
+              {t("admin.searchSites.searchOn", { name: link.name })}
+            </span>
+          </DropdownMenuItem>
+        ))}
+        {links.length > 0 && menu.length > 0 ? <DropdownMenuSeparator /> : null}
+        {open ? (
+          <DropdownMenuItem
+            className={MENU_ITEM}
+            render={<Link href={open.href} />}
+          >
+            {open.label}
+          </DropdownMenuItem>
+        ) : null}
+        {menu.map((move) => (
+          <DropdownMenuItem
+            key={move.label}
+            className={MENU_ITEM}
+            variant={move.confirm ? "destructive" : "default"}
+            onClick={() => start(move)}
+          >
+            {move.label}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/** The last button of every row, which opens the rest of what it can do. */
+export function MoreTrigger({
+  title,
+  disabled,
+}: {
+  /** Names the row for a reader who only hears "more actions". */
+  title: string;
+  disabled?: boolean;
+}) {
+  const t = useTranslator();
+  return (
+    <DropdownMenuTrigger
+      render={
+        <Button
+          size="icon-lg"
+          variant="ghost"
+          disabled={disabled}
+          aria-label={t("admin.row.more", { title })}
+          className="ml-auto bg-transparent inset-ring-0 pointer-coarse:size-11"
+        />
+      }
+    >
+      <MoreIcon className="size-5" />
+    </DropdownMenuTrigger>
+  );
+}
+
+export const MENU_ITEM = "px-2.5 py-1.5 pointer-coarse:min-h-11";

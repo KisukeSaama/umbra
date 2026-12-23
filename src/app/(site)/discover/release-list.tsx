@@ -36,7 +36,7 @@ export async function ReleaseList({
   return (
     <section className="umbra-fade">
       <SectionHeading title={title} />
-      <ul className="divide-border/60 border-border/60 divide-y border-t">
+      <ul className="space-y-6">
         {dated.map((item) => {
           const { day, month } = airDayParts(item.releaseDate!, locale);
           const score = formatPosterScore(
@@ -45,17 +45,19 @@ export async function ReleaseList({
             locale,
           );
           return (
-            <li key={item.providerId} className="flex items-center gap-4 py-3">
+            <li key={item.providerId} className="flex items-center gap-4">
               <Link
                 href={`/title/${item.kind}/${item.providerId}`}
                 className="group focus-visible:ring-ring/50 flex min-w-0 flex-1 items-center gap-4 rounded-lg outline-none focus-visible:ring-3"
               >
                 <time
                   dateTime={item.releaseDate!}
-                  className="w-12 shrink-0 text-center"
+                  className="w-14 shrink-0 sm:w-20"
                 >
-                  <span className="umbra-figure block text-[2rem]">{day}</span>
-                  <span className="text-muted-foreground block text-xs">
+                  <span className="umbra-figure block text-[2.75rem] sm:text-[3.5rem]">
+                    {day}
+                  </span>
+                  <span className="text-muted-foreground block text-sm">
                     {month}
                   </span>
                 </time>
@@ -63,24 +65,24 @@ export async function ReleaseList({
                   src={item.posterUrl}
                   alt={item.title}
                   captioned
-                  sizes="4rem"
-                  className="w-12 shrink-0 rounded-md sm:w-14"
+                  sizes="5rem"
+                  className="w-14 shrink-0 rounded-md sm:w-18"
                 />
                 <span className="min-w-0">
-                  <span className="line-clamp-2 text-base leading-snug font-medium group-hover:underline">
+                  <span className="font-heading line-clamp-2 text-[1.25rem] leading-tight group-hover:underline sm:text-[1.375rem]">
                     {item.title}
                   </span>
                   {score ? (
                     <Score
                       value={score}
-                      className="text-muted-foreground mt-1 text-xs tabular-nums"
+                      className="text-muted-foreground mt-1 text-sm tabular-nums"
                     />
                   ) : null}
                 </span>
               </Link>
               {item.availability === "absent" ? (
                 <QuickRequest
-                  inRow
+                  look="row"
                   kind={item.kind}
                   providerId={item.providerId}
                   title={item.title}

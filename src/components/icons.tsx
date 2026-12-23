@@ -16,30 +16,42 @@ import {
   CircleNotch,
   Clock,
   Compass,
+  Detective,
   DiceFive,
   DotsThree,
   File,
+  FilmSlate,
   Flag,
   FolderSimple,
+  Ghost,
   HandHeart,
   HardDrives,
+  Heart,
   House,
   ImageSquare,
   Info,
+  LinkSimple,
   List,
+  ListBullets,
   ListChecks,
   MagnifyingGlass,
+  MaskSad,
   Megaphone,
+  Mountains,
   NotePencil,
   Play,
   PushPin,
   Plus,
+  RocketLaunch,
   Scissors,
   SignOut,
+  SmileyWink,
   Sparkle,
   SquaresFour,
+  Stack,
   Star,
   Television,
+  TextB,
   ThumbsDown,
   ThumbsUp,
   Trash,
@@ -138,6 +150,22 @@ export const NoteIcon = icon(NotePencil, "regular");
 export const ImageIcon = icon(ImageSquare);
 export const PinIcon = icon(PushPin, "regular");
 export const UploadIcon = icon(UploadSimple, "regular");
+export const BoldIcon = icon(TextB, "bold");
+export const BulletsIcon = icon(ListBullets, "regular");
+export const LinkIcon = icon(LinkSimple, "regular");
+
+/* The answers of the picker, drawn large on a card, so they are filled. */
+export const ShortIcon = icon(Clock, "fill");
+export const LongIcon = icon(Stack, "fill");
+export const MovieIcon = icon(FilmSlate, "fill");
+export const TelevisionIcon = icon(Television, "fill");
+export const ComedyIcon = icon(SmileyWink, "fill");
+export const ThrillerIcon = icon(Detective, "fill");
+export const HorrorIcon = icon(Ghost, "fill");
+export const AdventureIcon = icon(Mountains, "fill");
+export const RomanceIcon = icon(Heart, "fill");
+export const SpaceIcon = icon(RocketLaunch, "fill");
+export const DramaIcon = icon(MaskSad, "fill");
 
 /** Waiting. The only icon that carries motion. */
 export function SpinnerIcon({ className, ...props }: IconProps) {

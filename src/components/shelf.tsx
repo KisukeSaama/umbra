@@ -39,7 +39,7 @@ export function Shelf({
             className={
               size === "compact"
                 ? "w-28 shrink-0 snap-start sm:w-32"
-                : "w-36 shrink-0 snap-start sm:w-44"
+                : "w-40 shrink-0 snap-start sm:w-52"
             }
           >
             <TitleCard

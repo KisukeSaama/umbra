@@ -213,7 +213,7 @@ export function NotificationBell({ unread }: { unread: number }) {
               is something to clear: under the list it was a last line one had to
               scroll to. */}
           <div className="flex min-h-13 items-center justify-between gap-3 py-1.5 pr-1.5 pl-4">
-            <DropdownMenuLabel className="text-foreground p-0 text-base font-semibold">
+            <DropdownMenuLabel className="font-heading text-foreground p-0 text-2xl leading-none">
               {t("notifications.title")}
             </DropdownMenuLabel>
             {count > 0 ? (

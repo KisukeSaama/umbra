@@ -6,7 +6,7 @@ import { getI18n } from "@/lib/i18n/server";
 import { cn } from "@/lib/utils";
 
 /**
- * What keeps the server going, gathered in one band across the page.
+ * What keeps the server going, gathered in one dark area across the page.
  *
  * The latest note, the open question and the room left are one subject, so they
  * share one plane, told apart by hairlines rather than boxed into cards: a
@@ -37,8 +37,8 @@ export async function ServerLife({
   const columns = Children.toArray(children);
 
   return (
-    <section className="bg-secondary/50 umbra-hairline border-y">
-      <div className="umbra-container py-14 sm:py-20">
+    <section className="dark umbra-night dark:bg-card! umbra-cut-head">
+      <div className="umbra-container pt-[calc(var(--umbra-slant)+3.5rem)] pb-16 sm:pt-[calc(var(--umbra-slant)+5rem)] sm:pb-24">
         <SectionHeading
           title={t("section.serverLife")}
           href="/news"
@@ -82,7 +82,7 @@ export async function ServerLife({
                   <dt className="text-muted-foreground text-xs leading-snug sm:text-sm">
                     {t(key, { count })}
                   </dt>
-                  <dd className="umbra-figure text-4xl">
+                  <dd className="umbra-figure text-5xl">
                     {number.format(count)}
                   </dd>
                 </div>

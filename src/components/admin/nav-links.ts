@@ -28,6 +28,9 @@ import type { TranslationKey } from "@/lib/i18n";
 
 export type AdminGroup = "work" | "community" | "server";
 
+/** The colour of the strong area a section opens on. */
+export type AdminTone = "sun" | "night";
+
 export type AdminLink = {
   href: string;
   key: TranslationKey;
@@ -38,6 +41,11 @@ export type AdminLink = {
   /** A count worth an alarm rather than a tally. */
   alarming?: boolean;
   adminOnly?: boolean;
+  /**
+   * Set where the section opens on an area rather than on paper: the name
+   * stands on it, and the shell has to know before the page is there.
+   */
+  area?: AdminTone;
 };
 
 export const ADMIN_GROUPS: { group: AdminGroup; key: TranslationKey }[] = [
@@ -80,6 +88,7 @@ export const ADMIN_LINKS: AdminLink[] = [
     icon: AnnounceIcon,
     group: "community",
     count: "drafts",
+    area: "sun",
   },
   {
     href: "/admin/accounts",
@@ -98,6 +107,7 @@ export const ADMIN_LINKS: AdminLink[] = [
     key: "admin.nav.storage",
     icon: DiskIcon,
     group: "server",
+    area: "sun",
   },
   {
     href: "/admin/sync",
@@ -105,6 +115,7 @@ export const ADMIN_LINKS: AdminLink[] = [
     icon: SyncIcon,
     group: "server",
     count: "failingJobs",
+    area: "night",
     alarming: true,
   },
 ];

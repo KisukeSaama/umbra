@@ -76,8 +76,7 @@ export async function GET(request: NextRequest) {
       mode === "surprise",
       excluded,
     );
-    // The selection the page opens on was not asked for, so it is not counted.
-    if (!params.has("auto")) await bumpMetric("discovery_rolls");
+    await bumpMetric("discovery_rolls");
     return selection;
   });
 }

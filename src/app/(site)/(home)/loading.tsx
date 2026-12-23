@@ -25,7 +25,7 @@ export default async function HomeLoading() {
 
   return (
     <>
-      <Hero posters={[]} />
+      <Hero />
       <LoadingRegion
         label={t("common.loading")}
         className="umbra-container space-y-16 pt-10 pb-16 sm:space-y-20 sm:pt-12 sm:pb-20"

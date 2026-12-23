@@ -18,7 +18,7 @@ const LINES = {
   sm: { box: "h-5", bar: "h-3" },
   base: { box: "h-6", bar: "h-3.5" },
   /** A section heading, on the two sizes of `SectionHeading`. */
-  h2: { box: "h-7 sm:h-9", bar: "h-5 sm:h-6" },
+  h2: { box: "h-[1.85rem] sm:h-[2.625rem]", bar: "h-6 sm:h-8" },
   /** A title or person heading: text-3xl leading-snug, text-4xl from the small breakpoint up. */
   title: { box: "h-10 sm:h-12", bar: "h-6 sm:h-7" },
   /** The serif page title: text-3xl, text-4xl from the small breakpoint up. */
@@ -76,19 +76,19 @@ export function ShelfSkeleton({
   size = "default",
 }: {
   count?: number;
-  /** Large is the rail of arrivals on the home page. */
+  /** Large is the rail of arrivals on the home page, whose first one leads. */
   size?: "default" | "large";
 }) {
   return (
     <div>
-      <TextLine size="h2" className="mb-5 w-40" />
+      <TextLine size="h2" className="mb-6 w-40" />
       <div className="umbra-rail -mx-4 flex gap-4 overflow-hidden px-4 pb-2 sm:mx-0 sm:px-0">
         {Array.from({ length: count }, (_, index) => (
           <div
             key={index}
             className={cn(
-              "shrink-0",
-              size === "large" ? "w-44 sm:w-56" : "w-36 sm:w-44",
+              "shrink-0 self-end",
+              size === "large" && index === 0 ? "w-56 sm:w-80" : "w-40 sm:w-52",
             )}
           >
             <Skeleton className="aspect-[2/3] w-full rounded-lg" />
@@ -120,35 +120,6 @@ export function TitleRowSkeleton({
   );
 }
 
-/**
- * The requests page: its title and the lines of what is on its way. The dark
- * room of what just arrived is not promised, since most weeks do not have one.
- */
-export function ActivitySkeleton() {
-  return (
-    <>
-      <TextLine size="title" className="w-64 max-w-full" />
-      <div>
-        <TextLine size="h2" className="mb-2 w-40" />
-        <div className="divide-border/70 divide-y">
-          {[0, 1, 2, 3].map((index) => (
-            <div key={index} className="flex gap-4 py-4 sm:gap-5">
-              <Skeleton className="aspect-[2/3] w-14 shrink-0 rounded-md sm:w-16" />
-              <div className="grid flex-1 gap-x-10 gap-y-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,19rem)] sm:items-center">
-                <TextLine size="base" className="w-1/2" />
-                <div className="space-y-2">
-                  <Skeleton className="h-1 w-full rounded-full" />
-                  <TextLine size="sm" className="w-1/2" />
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </>
-  );
-}
-
 /** A card with its title and a few lines of content, on the card's own ring. */
 export function CardSkeleton({ lines = 2 }: { lines?: number }) {
   const widths = ["w-full", "w-5/6", "w-2/3"];
@@ -171,32 +142,33 @@ export function CardSkeleton({ lines = 2 }: { lines?: number }) {
 /** The night header of a person: the portrait and the name. */
 export function PersonSkeleton() {
   return (
-    <div className="flex items-end gap-5 pt-6 sm:gap-8">
-      <Skeleton className="aspect-[2/3] w-28 shrink-0 rounded-lg sm:w-44" />
-      <Skeleton className="mb-3 h-10 w-1/2 sm:h-16" />
+    <div className="flex items-end gap-5 pt-6 sm:gap-10 sm:pt-8">
+      <Skeleton className="aspect-[2/3] w-32 shrink-0 rounded-lg sm:w-56 lg:w-72" />
+      <Skeleton className="mb-3 h-10 w-1/2 rounded-lg sm:h-24" />
     </div>
   );
 }
 
 /**
- * The title that leads the discover page, before it is known. The block of
- * words stands at the foot of the room it will be read in, over its two keys.
+ * The title a picker leads to, before it is known: the block of words at the
+ * foot of the room it will be read in, over its two keys. The room itself
+ * belongs to the picker, and this fills it.
  */
 export function StageLeadSkeleton({ label }: { label: string }) {
   return (
-    <LoadingRegion label={label}>
-      <div className="flex min-h-[clamp(18rem,calc(100svh-24.5rem),30rem)] flex-col justify-end lg:min-h-[clamp(25rem,calc(100svh-25rem),36rem)]">
-        <Skeleton className="h-12 w-4/5 max-w-[30rem] lg:h-20" />
+    <LoadingRegion label={label} className="flex flex-1 flex-col">
+      <div className="flex flex-1 flex-col justify-end pt-40 lg:pt-16">
+        <Skeleton className="h-14 w-4/5 max-w-[36rem] rounded-lg sm:h-20 lg:h-28" />
         <TextLine size="base" className="mt-4 w-56" />
-        <div className="mt-4 max-w-[34rem]">
+        <div className="mt-4 max-w-[36rem]">
           <TextLine size="base" className="w-full" />
           <TextLine size="base" className="w-full" />
           <TextLine size="base" className="w-2/3" />
         </div>
       </div>
-      <div className="mt-5 grid min-h-[6.25rem] grid-cols-2 content-start gap-2 sm:mt-7 sm:flex sm:min-h-12 sm:gap-3">
-        <Skeleton className="h-12 rounded-lg sm:w-[13.5rem]" />
-        <Skeleton className="h-12 rounded-lg sm:w-36" />
+      <div className="mt-5 grid min-h-[6.75rem] grid-cols-2 content-start gap-2 sm:mt-7 sm:flex sm:min-h-13 sm:gap-3">
+        <Skeleton className="h-13 rounded-xl sm:w-[14.5rem]" />
+        <Skeleton className="h-13 rounded-xl sm:w-44" />
       </div>
     </LoadingRegion>
   );
@@ -207,14 +179,14 @@ export function StageRunsSkeleton() {
   return (
     <div
       aria-hidden
-      className="umbra-container relative mt-8 grid gap-x-12 gap-y-10 sm:mt-10 lg:grid-cols-2"
+      className="umbra-container relative mt-6 grid gap-x-12 gap-y-12 sm:mt-10 lg:grid-cols-2"
     >
       {[0, 1].map((run) => (
         <div key={run} className="min-w-0">
-          <TextLine size="base" className="mb-4 w-44" />
+          <Skeleton className="mb-5 h-6 w-44 sm:h-8" />
           <div className="flex gap-4 overflow-hidden pb-2">
             {[0, 1, 2, 3, 4].map((index) => (
-              <div key={index} className="w-32 shrink-0 sm:w-36">
+              <div key={index} className="w-36 shrink-0 sm:w-44">
                 <Skeleton className="aspect-[2/3] w-full rounded-lg" />
                 <TextLine size="sm" className="mt-2.5 w-3/4" />
                 <TextLine size="xs" className="w-1/2" />
@@ -227,15 +199,26 @@ export function StageRunsSkeleton() {
   );
 }
 
-/** The week's ranking: posters with room kept for the numeral beside each. */
+/** The week's ranking: room for the number beside each, the first one leading. */
 export function RankingSkeleton() {
   return (
     <div>
-      <TextLine size="h2" className="mb-5 w-52" />
-      <div className="flex gap-3 overflow-hidden pb-2 sm:gap-6">
+      <TextLine size="h2" className="mb-6 w-52" />
+      <div className="flex gap-4 overflow-hidden pb-2">
         {[0, 1, 2, 3, 4, 5].map((index) => (
-          <div key={index} className="shrink-0 pl-14 sm:pl-20">
-            <Skeleton className="aspect-[2/3] w-32 rounded-lg sm:w-40" />
+          <div
+            key={index}
+            className={cn(
+              "shrink-0 self-end",
+              index === 0 ? "pl-18 sm:pr-4 sm:pl-30" : "pl-16 sm:pr-4 sm:pl-24",
+            )}
+          >
+            <Skeleton
+              className={cn(
+                "aspect-[2/3] rounded-lg",
+                index === 0 ? "w-48 sm:w-72" : "w-32 sm:w-44",
+              )}
+            />
             <TextLine size="sm" className="mt-2.5 w-3/4" />
             <TextLine size="xs" className="w-1/2" />
           </div>
@@ -249,14 +232,16 @@ export function RankingSkeleton() {
 export function TitleLinesSkeleton({ count = 6 }: { count?: number }) {
   return (
     <div>
-      <TextLine size="h2" className="mb-5 w-40" />
-      <div className="divide-border/60 divide-y">
+      <TextLine size="h2" className="mb-6 w-40" />
+      <div className="space-y-6">
         {Array.from({ length: count }, (_, index) => (
-          <div key={index} className="flex items-center gap-4 py-3">
-            <Skeleton className="h-9 w-12 shrink-0" />
-            <Skeleton className="aspect-[2/3] w-12 shrink-0 rounded-md" />
+          <div key={index} className="flex items-center gap-4">
+            <div className="w-14 shrink-0 sm:w-20">
+              <Skeleton className="h-14 w-12 sm:w-16" />
+            </div>
+            <Skeleton className="aspect-[2/3] w-14 shrink-0 rounded-md sm:w-18" />
             <div className="flex-1">
-              <TextLine size="sm" className="w-1/2" />
+              <TextLine size="base" className="w-1/2" />
               <TextLine size="xs" className="w-1/4" />
             </div>
           </div>
@@ -267,31 +252,25 @@ export function TitleLinesSkeleton({ count = 6 }: { count?: number }) {
 }
 
 /**
- * The member's own requests, as the home page opens on them: what landed in its
- * lit card, then what is on its way in the open.
+ * The member's own requests, as the home page opens on them: what landed on its
+ * orange card, then what is on its way in the open.
  */
 export function RequestsRailSkeleton({ count = 4 }: { count?: number }) {
   return (
     <div>
-      <TextLine size="h2" className="mb-5 w-40" />
+      <TextLine size="h2" className="mb-6 w-40" />
       <div className="umbra-rail -mx-4 flex gap-4 overflow-hidden px-4 pb-2 sm:mx-0 sm:px-0">
-        <div className="ring-foreground/10 flex w-76 shrink-0 items-center gap-4 rounded-2xl p-3 pr-5 ring-1 ring-inset sm:w-84">
-          <Skeleton className="aspect-[2/3] w-20 shrink-0 rounded-lg" />
-          <div className="flex-1 space-y-2">
-            <TextLine size="base" className="w-3/4" />
-            <TextLine size="sm" className="w-1/2" />
-          </div>
-        </div>
+        <Skeleton className="h-47 w-80 shrink-0 rounded-3xl sm:w-96" />
         {Array.from({ length: count }, (_, index) => (
           <div
             key={index}
-            className="flex w-60 shrink-0 items-center gap-3.5 px-2"
+            className="flex w-72 shrink-0 items-center gap-4 px-2"
           >
-            <Skeleton className="aspect-[2/3] w-14 shrink-0 rounded-md" />
+            <Skeleton className="aspect-[2/3] w-24 shrink-0 rounded-lg" />
             <div className="flex-1">
-              <TextLine size="sm" className="w-3/4" />
-              <TextLine size="xs" className="mb-2.5 w-1/3" />
-              <Skeleton className="h-1 w-full rounded-full" />
+              <TextLine size="base" className="w-3/4" />
+              <TextLine size="sm" className="mb-2.5 w-1/3" />
+              <Skeleton className="h-1.5 w-full rounded-full" />
             </div>
           </div>
         ))}
@@ -304,7 +283,7 @@ export function RequestsRailSkeleton({ count = 4 }: { count?: number }) {
 export function WeekSkeleton() {
   return (
     <div>
-      <TextLine size="h2" className="mb-5 w-64" />
+      <TextLine size="h2" className="mb-6 w-64" />
       <div className="umbra-hairline lg:grid lg:grid-cols-7 lg:border-t">
         {Array.from({ length: 7 }, (_, index) => (
           <div
@@ -317,9 +296,9 @@ export function WeekSkeleton() {
           >
             <div className="w-20 shrink-0 lg:mb-5">
               <TextLine size="sm" className="w-10" />
-              <Skeleton className="mt-1 h-9 w-11 lg:h-11" />
+              <Skeleton className="mt-1 h-12 w-12 lg:h-15" />
             </div>
-            <Skeleton className="aspect-[2/3] w-14 rounded-md lg:w-24 xl:w-28 lg:rounded-lg" />
+            <Skeleton className="aspect-[2/3] w-20 rounded-lg lg:w-full lg:max-w-40" />
           </div>
         ))}
       </div>
@@ -328,23 +307,19 @@ export function WeekSkeleton() {
 }
 
 /**
- * A title before the provider has answered: the poster where the screen is wide
- * enough to have one, the name, the one thing to do and the story, at the foot
- * of the night room as the title view draws them.
+ * A title before the provider has answered: the name, the one thing to do and
+ * the story, at the foot of the night room as the title view draws them.
  */
 export function TitleSkeleton() {
   return (
-    <div className="flex items-end gap-12">
-      <Skeleton className="hidden aspect-[2/3] w-60 shrink-0 rounded-lg lg:block" />
-      <div className="min-w-0 flex-1">
-        <Skeleton className="h-12 w-3/4 max-w-xl lg:h-20" />
-        <TextLine size="base" className="mt-4 w-56" />
-        <Skeleton className="mt-6 h-12 w-full rounded-lg sm:w-56" />
-        <div className="mt-6 max-w-[62ch]">
-          <TextLine size="base" className="w-full" />
-          <TextLine size="base" className="w-full" />
-          <TextLine size="base" className="w-3/4" />
-        </div>
+    <div>
+      <Skeleton className="h-14 w-4/5 max-w-2xl rounded-lg sm:h-20 lg:h-28" />
+      <TextLine size="base" className="mt-4 w-64" />
+      <Skeleton className="mt-6 h-14 w-full rounded-xl sm:w-64" />
+      <div className="mt-7 max-w-[62ch]">
+        <TextLine size="base" className="w-full" />
+        <TextLine size="base" className="w-full" />
+        <TextLine size="base" className="w-3/4" />
       </div>
     </div>
   );

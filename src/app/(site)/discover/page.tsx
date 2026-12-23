@@ -32,8 +32,8 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * The cosy half of Umbra.
  *
- * It opens on the guided picker, in the one room with the lights down, for the
- * evenings where even a shelf is too much. Under it, on paper, what there is to
+ * It opens on the guided picker, for the evenings where even a shelf is too
+ * much: its questions on orange, then its answer in the dark. Under it, on paper, what there is to
  * browse without a question in mind, each part in the shape of what it says: a
  * ranking is numbered, a personal selection is a run of posters, what is on at
  * the moment is a wall, and cinema releases are read by their date.
@@ -60,7 +60,7 @@ export default async function DiscoverPage({
       {typeof q === "string" && q ? <SearchOnArrival query={q} /> : null}
       <MoodPicker />
 
-      <div className="umbra-container space-y-16 py-14 sm:space-y-20 sm:py-20">
+      <div className="umbra-container space-y-16 pt-10 pb-14 sm:space-y-24 sm:pt-14 sm:pb-20">
         <Suspense fallback={<RankingSkeleton />}>
           <Trending locale={locale} />
         </Suspense>
@@ -154,11 +154,11 @@ async function Airing({ locale }: { locale: string }) {
   return (
     <section className="umbra-fade min-w-0">
       <SectionHeading title={t("section.airing")} />
-      <div className="umbra-rail -mx-4 flex snap-x scroll-pl-4 gap-4 overflow-x-auto overscroll-x-contain px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-4 sm:gap-x-5 sm:gap-y-7 sm:overflow-visible sm:px-0">
+      <div className="umbra-rail -mx-4 flex snap-x scroll-pl-4 gap-4 overflow-x-auto overscroll-x-contain px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-4 sm:gap-x-5 sm:gap-y-8 sm:overflow-visible sm:px-0">
         {items.map((item) => (
           <div
             key={item.providerId}
-            className="w-36 shrink-0 snap-start sm:w-auto"
+            className="w-40 shrink-0 snap-start sm:w-auto"
           >
             <TitleCard
               kind={item.kind}
