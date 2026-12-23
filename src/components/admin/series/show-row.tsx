@@ -111,7 +111,7 @@ export function ShowRow({
       className={cn(
         "relative grid grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-x-4 transition-opacity duration-200 data-leaving:opacity-40 sm:grid-cols-[2.5rem_minmax(0,1fr)_auto_auto]",
         late
-          ? "gap-y-3 py-4 xl:grid-cols-[2.5rem_12.5rem_minmax(0,1fr)_5rem_auto] xl:gap-x-5"
+          ? "gap-y-3 py-4 xl:grid-cols-[2.5rem_12.5rem_minmax(0,1fr)_5rem_auto] xl:gap-x-5 2xl:grid-cols-[2.5rem_20rem_minmax(0,1fr)_5rem_auto]"
           : "border-border/60 content-start gap-y-1.5 border-b py-3",
       )}
     >

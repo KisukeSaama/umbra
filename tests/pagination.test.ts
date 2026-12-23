@@ -13,7 +13,13 @@ import {
   compareQueueRows,
   parseQueueOrder,
   parseQueueStage,
+  queueHref,
 } from "@/lib/queue";
+import {
+  DEFAULT_DIRECTORY_SORT,
+  nextDirectorySort,
+  parseDirectorySort,
+} from "@/lib/directory-sort";
 
 describe("ordering an administration queue", () => {
   it("opens on what waits for a decision", () => {
@@ -37,8 +43,9 @@ describe("ordering an administration queue", () => {
     expect(parseQueueOrder("oldest", "done")).toBe("oldest");
   });
 
-  const row = (id: string, waiting: number, day: number) => ({
+  const row = (id: string, waiting: number, day: number, title = "") => ({
     id,
+    media: { title },
     waiting,
     createdAt: new Date(Date.UTC(2026, 0, day)),
   });
@@ -73,6 +80,63 @@ describe("ordering an administration queue", () => {
       compareQueueRows("wanted"),
     ).map(({ id }) => id);
     expect(ids).toEqual(["r2", "a1", "a2", "r1"]);
+  });
+
+  it("merges two tables by title, accents and case aside", () => {
+    const requests = [row("r1", 1, 5, "Élite"), row("r2", 1, 2, "zorro")];
+    const asks = [row("a1", 1, 3, "Dune"), row("a2", 1, 1, "Fargo")];
+    const ids = (order: "title" | "title-desc") =>
+      mergePageBy(
+        paginate(4, 1, 10),
+        [requests, asks],
+        compareQueueRows(order),
+      ).map(({ id }) => id);
+    expect(ids("title")).toEqual(["a1", "r1", "a2", "r2"]);
+    expect(ids("title-desc")).toEqual(["r2", "a2", "r1", "a1"]);
+  });
+
+  it("writes an address that carries only what is not the default", () => {
+    const from = { stage: "doing", order: "recent" } as const;
+    const params = new URLSearchParams("stage=doing&order=recent&page=3&q=du");
+    const href = (change: Parameters<typeof queueHref>[3], current = from) =>
+      queueHref("/q", params, current, change);
+    expect(href({ stage: "todo" })).toBe("/q?q=du");
+    expect(href({ order: "oldest" })).toBe("/q?stage=doing&q=du");
+    expect(href({ order: "title" })).toBe("/q?stage=doing&order=title&q=du");
+    expect(
+      queueHref(
+        "/q",
+        params,
+        { stage: "doing", order: "title" },
+        { stage: "all" },
+      ),
+    ).toBe("/q?stage=all&order=title&q=du");
+  });
+});
+
+describe("sorting the directory by a column", () => {
+  it("opens on the last sign-in, whatever is typed in the address", () => {
+    expect(parseDirectorySort(null)).toEqual(DEFAULT_DIRECTORY_SORT);
+    expect(parseDirectorySort("-nonsense")).toEqual(DEFAULT_DIRECTORY_SORT);
+    expect(parseDirectorySort("-name")).toEqual({
+      column: "name",
+      descending: true,
+    });
+  });
+
+  it("goes one way, then the other, then back to how it opens", () => {
+    const walk = (column: "name" | "requests" | "seen") => {
+      const steps: (string | null)[] = [];
+      let at: string | null = null;
+      for (let press = 0; press < 3; press++) {
+        at = nextDirectorySort(parseDirectorySort(at), column);
+        steps.push(at);
+      }
+      return steps;
+    };
+    expect(walk("name")).toEqual(["name", "-name", null]);
+    expect(walk("requests")).toEqual(["-requests", "requests", null]);
+    expect(walk("seen")).toEqual(["seen", null, "seen"]);
   });
 });
 

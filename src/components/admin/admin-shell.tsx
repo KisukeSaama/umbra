@@ -95,7 +95,7 @@ export function AdminShell({
             with its own scroll so a long list never pushes the page down. */}
         <aside
           aria-label={t("admin.nav.sections")}
-          className="dark umbra-night umbra-hairline sticky top-16 hidden h-[calc(100svh-4rem)] w-60 shrink-0 flex-col overflow-y-auto border-r px-3 py-6 lg:flex"
+          className="dark umbra-night umbra-hairline sticky top-16 hidden h-[calc(100svh-4rem)] w-60 shrink-0 flex-col overflow-y-auto border-r [scrollbar-color:color-mix(in_oklab,var(--foreground)_25%,transparent)_transparent] [scrollbar-width:thin] px-3 py-6 lg:flex"
         >
           <NavList links={links} counts={counts} pathname={pathname} />
           <BackToSite className="mt-auto" />
@@ -124,8 +124,10 @@ export function AdminShell({
               {t(current.key)}
             </h1>
 
-            {/* A line is read up to a width; an area runs to the edge. */}
-            <div className="space-y-6 [&>*:not([data-area])]:max-w-[75rem]">
+            {/* The width is there to work in, up to where the two ends of a row
+                stop reading as one; an area runs to the edge. Under a pinned
+                bar the page is never too short to keep it pinned. */}
+            <div className="space-y-6 lg:has-data-pinned-bar:min-h-[calc(100svh-4rem)] [&>*:not([data-area],[data-pinned-bar])]:max-w-[140rem]">
               {children}
             </div>
           </main>

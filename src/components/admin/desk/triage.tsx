@@ -334,7 +334,7 @@ export function Triage({
 
 /** As tall as what it holds, and as wide as the lists under it. */
 const ROOM =
-  "@container flex max-w-[80rem] flex-col px-4 pt-6 sm:px-6 lg:px-10 lg:pt-10";
+  "@container flex max-w-[145rem] flex-col px-4 pt-6 sm:px-6 lg:px-10 lg:pt-10";
 
 /** The picture of a title, faded in once there is something to show. */
 function Backdrop({

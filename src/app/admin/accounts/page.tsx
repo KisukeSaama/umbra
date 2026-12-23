@@ -5,7 +5,7 @@ import {
   DirectoryHead,
 } from "@/components/admin/accounts/directory";
 import { AdminHeading } from "@/components/admin/heading";
-import { PageAction } from "@/components/admin/page-action";
+import { PinnedBar } from "@/components/admin/pinned-bar";
 import { SearchBox } from "@/components/admin/search-box";
 import { EmptyNote } from "@/components/empty-note";
 import { AccountsIcon } from "@/components/icons";
@@ -19,6 +19,10 @@ import {
 } from "@/lib/domain/accounts";
 import { serverMemberCount } from "@/lib/domain/membership";
 import { requireStaffPage } from "@/lib/auth/session";
+import {
+  isDefaultDirectorySort,
+  parseDirectorySort,
+} from "@/lib/directory-sort";
 import { getI18n, getTranslator } from "@/lib/i18n/server";
 import { isQuiet } from "@/lib/last-visit";
 import { paginate, parsePage, toSearchParams } from "@/lib/pagination";
@@ -28,6 +32,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslator();
   return { title: t("meta.admin", { section: t("admin.nav.accounts") }) };
 }
+
+const PATHNAME = "/admin/accounts";
 
 /** Members per page. One line each, so the page holds more than a queue does. */
 const PER_PAGE = 40;
@@ -60,6 +66,7 @@ export default async function AdminAccountsPage({
 
   const params = toSearchParams(await searchParams);
   const search = parseQueueSearch(params.get("q"));
+  const sort = parseDirectorySort(params.get("sort"));
   // How many people have the server, against how many of them ever opened
   // Umbra. Counted by the membership sweep, so this page waits on no gateway.
   const [total, onServer, found] = await Promise.all([
@@ -69,24 +76,28 @@ export default async function AdminAccountsPage({
   ]);
   const page = paginate(found, parsePage(params.get("page")), PER_PAGE);
   const [team, members] = await Promise.all([
-    page.page === 1 ? listAccounts("team", search) : [],
-    listAccounts("members", search, {
-      limit: page.perPage,
-      offset: page.offset,
-    }),
+    page.page === 1 ? listAccounts("team", search, undefined, sort) : [],
+    listAccounts(
+      "members",
+      search,
+      { limit: page.perPage, offset: page.offset },
+      sort,
+    ),
   ]);
   const inFlight = await requestsInFlight(
     [...team, ...members].map(({ id }) => id),
   );
 
-  // Read last sign-in first, so the quiet ones are the end of the list.
+  // Read last sign-in first, so the quiet ones are the end of the list. Read
+  // by any other column they are wherever it puts them, and nothing is cut off.
   const now = new Date();
-  const firstQuiet = members.findIndex(({ lastSeenAt }) =>
-    isQuiet(lastSeenAt, now),
-  );
+  const firstQuiet = isDefaultDirectorySort(sort)
+    ? members.findIndex(({ lastSeenAt }) => isQuiet(lastSeenAt, now))
+    : -1;
   const around = firstQuiet === -1 ? members : members.slice(0, firstQuiet);
   const quiet = firstQuiet === -1 ? [] : members.slice(firstQuiet);
 
+  const head = <DirectoryHead t={t} sort={sort} params={params} />;
   const lines = (accounts: AccountRow[], calm = false) =>
     accounts.map((account) => (
       <AccountLine
@@ -101,72 +112,87 @@ export default async function AdminAccountsPage({
     ));
 
   return (
-    <div className="space-y-12">
-      <PageAction>
+    <>
+      <PinnedBar
+        showing={params.toString()}
+        className="flex flex-wrap items-center gap-x-4 gap-y-3 lg:py-2 xl:shadow-none!"
+      >
         <SearchBox
-          pathname="/admin/accounts"
+          pathname={PATHNAME}
           query={params.toString()}
           search={search}
           placeholder={t("admin.accounts.search")}
           label={t("admin.accounts.search")}
-          className="w-full sm:w-80 sm:max-w-none"
+          className="sm:max-w-96"
         />
-      </PageAction>
+        <Pagination
+          page={page}
+          pathname={PATHNAME}
+          params={params}
+          label={t("pagination.accounts")}
+          compact
+          still
+          className="ml-auto"
+        />
+      </PinnedBar>
 
-      {team.length + members.length === 0 ? (
-        <EmptyNote icon={AccountsIcon}>
-          {t(search ? "admin.accounts.nobody" : "common.empty")}
-        </EmptyNote>
-      ) : null}
+      <div className="space-y-12">
+        {team.length + members.length === 0 ? (
+          <EmptyNote icon={AccountsIcon}>
+            {t(search ? "admin.accounts.nobody" : "common.empty")}
+          </EmptyNote>
+        ) : null}
 
-      {team.length > 0 ? (
-        <section>
-          <AdminHeading title={t("admin.accounts.team")} />
-          <DirectoryHead t={t} />
-          <ul className="divide-border/70 border-border/70 divide-y border-y">
-            {lines(team)}
-          </ul>
-        </section>
-      ) : null}
-
-      {members.length > 0 ? (
-        <section>
-          <AdminHeading
-            title={t("admin.accounts.members")}
-            count={found}
-            aside={
-              onServer !== null && !search
-                ? t("admin.accounts.reach", {
-                    members: onServer,
-                    accounts: total,
-                  })
-                : null
-            }
-          />
-          <DirectoryHead t={t} />
-          {around.length > 0 ? (
+        {team.length > 0 ? (
+          <section>
+            <AdminHeading title={t("admin.accounts.team")} />
+            {head}
             <ul className="divide-border/70 border-border/70 divide-y border-y">
-              {lines(around)}
+              {lines(team)}
             </ul>
-          ) : null}
-          {quiet.length > 0 ? (
-            <>
-              <h3 className="text-muted-foreground mt-8 mb-2 text-sm">
-                {t("admin.accounts.quiet")}
-              </h3>
-              <ul className="divide-border/60 border-border/60 divide-y border-y">
-                {lines(quiet, true)}
+          </section>
+        ) : null}
+
+        {members.length > 0 ? (
+          <section>
+            <AdminHeading
+              title={t("admin.accounts.members")}
+              count={found}
+              aside={
+                onServer !== null && !search
+                  ? t("admin.accounts.reach", {
+                      members: onServer,
+                      accounts: total,
+                    })
+                  : null
+              }
+            />
+            {head}
+            {around.length > 0 ? (
+              <ul className="divide-border/70 border-border/70 divide-y border-y">
+                {lines(around)}
               </ul>
-            </>
-          ) : null}
-          <Pagination
-            page={page}
-            pathname="/admin/accounts"
-            params={params}
-            label={t("pagination.accounts")}
-          />
-        </section>
-      ) : null}
-    </div>
+            ) : null}
+            {quiet.length > 0 ? (
+              <>
+                <h3 className="text-muted-foreground mt-8 mb-2 text-sm">
+                  {t("admin.accounts.quiet")}
+                </h3>
+                <ul className="divide-border/60 border-border/60 divide-y border-y">
+                  {lines(quiet, true)}
+                </ul>
+              </>
+            ) : null}
+            <Pagination
+              page={page}
+              pathname={PATHNAME}
+              params={params}
+              label={t("pagination.accounts")}
+              still
+            />
+          </section>
+        ) : null}
+      </div>
+    </>
   );
 }

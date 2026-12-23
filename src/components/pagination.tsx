@@ -23,6 +23,10 @@ import { getI18n } from "@/lib/i18n/server";
  * link lands on the heading of the list that moved rather than at the top of
  * the screen.
  *
+ * `still` leaves the scroll to the list: the workspace pins the bar its lists
+ * are worked with, and turning a page must not throw the reader to the top of
+ * the screen. See `PinnedBar`.
+ *
  * The compact form is the same bar drawn small enough to sit in a toolbar above
  * the list: the steps keep their icon and lose their word, which stays for a
  * screen reader. A queue worked through page after page needs the next step
@@ -36,6 +40,7 @@ export async function Pagination({
   hash,
   label,
   compact = false,
+  still = false,
   className,
 }: {
   page: Page;
@@ -47,6 +52,8 @@ export async function Pagination({
   label: string;
   /** Icon steps around the position, for a toolbar above the list. */
   compact?: boolean;
+  /** The list keeps its own place when the page turns. */
+  still?: boolean;
   className?: string;
 }) {
   const { t } = await getI18n();
@@ -79,6 +86,7 @@ export async function Pagination({
       {page.page > 1 ? (
         <Link
           href={pageHref(pathname, params, paramKey, previous, hash)}
+          scroll={!still}
           className={step}
           rel="prev"
           title={compact ? t("pagination.previous") : undefined}
@@ -107,6 +115,7 @@ export async function Pagination({
       {page.page < page.pageCount ? (
         <Link
           href={pageHref(pathname, params, paramKey, next, hash)}
+          scroll={!still}
           className={step}
           rel="next"
           title={compact ? t("pagination.next") : undefined}

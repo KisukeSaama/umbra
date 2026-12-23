@@ -1,9 +1,15 @@
 import Link from "next/link";
 
-import { PinnedBar } from "@/components/admin/pinned-bar";
+import { PINNED_HEAD } from "@/components/admin/filters";
 import { RowActions } from "@/components/admin/row-actions";
+import { SortLink } from "@/components/admin/sort-link";
 import { StaffNote } from "@/components/admin/staff-note";
 import { Badge } from "@/components/ui/badge";
+import {
+  nextDirectorySort,
+  type DirectoryColumn,
+  type DirectorySort,
+} from "@/lib/directory-sort";
 import {
   STAFF_NOTE_MAX,
   type AccountRow,
@@ -16,23 +22,63 @@ import { cn } from "@/lib/utils";
 
 /** One set of columns for every group, so the eye goes down any of them. */
 const COLUMNS =
-  "xl:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_9.5rem_6.5rem_8rem_2.75rem]";
+  "xl:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_11rem_7.5rem_9rem_2.75rem]";
 
-/** The names of the columns, where there are any, kept over their group. */
-export function DirectoryHead({ t }: { t: Translator }) {
+const HEADS = [
+  ["name", "admin.accounts.name"],
+  ["who", "admin.accounts.who"],
+  ["seen", "admin.accounts.lastSeen"],
+  ["requests", "admin.accounts.requests"],
+  ["since", "admin.accounts.memberSince"],
+] as const satisfies readonly [DirectoryColumn, TranslationKey][];
+
+/**
+ * The names of the columns, where there are any, kept over their group. Each
+ * sorts the whole directory, not the page of it on screen.
+ */
+export function DirectoryHead({
+  t,
+  sort,
+  params,
+}: {
+  t: Translator;
+  sort: DirectorySort;
+  params: URLSearchParams;
+}) {
+  const href = (column: DirectoryColumn) => {
+    const next = new URLSearchParams(params);
+    next.delete("page");
+    const value = nextDirectorySort(sort, column);
+    if (value) next.set("sort", value);
+    else next.delete("sort");
+    const query = next.toString();
+    return `/admin/accounts${query ? `?${query}` : ""}`;
+  };
   return (
-    <PinnedBar
+    <div
       className={cn(
-        "text-muted-foreground border-border/70 shadow-none! hidden gap-x-5 border-b py-2.5 text-sm xl:grid",
+        "text-muted-foreground border-border/70 hidden gap-x-5 border-b py-2.5 text-sm xl:grid",
         COLUMNS,
+        PINNED_HEAD,
       )}
     >
-      <span className="pl-12">{t("admin.accounts.name")}</span>
-      <span>{t("admin.accounts.who")}</span>
-      <span>{t("admin.accounts.lastSeen")}</span>
-      <span>{t("admin.accounts.requests")}</span>
-      <span>{t("admin.accounts.memberSince")}</span>
-    </PinnedBar>
+      {HEADS.map(([column, key]) => (
+        <span key={column} className="first:pl-12">
+          <SortLink
+            href={href(column)}
+            direction={
+              sort.column !== column
+                ? null
+                : sort.descending
+                  ? "descending"
+                  : "ascending"
+            }
+          >
+            {t(key)}
+          </SortLink>
+        </span>
+      ))}
+    </div>
   );
 }
 

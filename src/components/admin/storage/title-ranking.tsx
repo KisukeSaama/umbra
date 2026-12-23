@@ -171,7 +171,10 @@ export function TitleRanking({
   return (
     <section>
       <AdminHeading title={t("admin.storage.reclaim")} />
-      <PinnedBar className="mb-1 flex flex-wrap items-center gap-2 py-2 sm:justify-between">
+      <PinnedBar
+        showing={`${view.order} ${view.kind}`}
+        className="mb-1 flex flex-wrap items-center gap-2 py-2 sm:justify-between"
+      >
         <Filters role="group" label={t("admin.queue.order")}>
           {(["heaviest", "oldest", "unrequested"] as const).map((order) => (
             <FilterButton

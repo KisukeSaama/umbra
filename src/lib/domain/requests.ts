@@ -18,6 +18,7 @@ import { availabilityFor, ensureMedia, yearOf } from "@/lib/domain/catalog";
 import { notify } from "@/lib/domain/notifications";
 import { queueSearchFilter } from "@/lib/domain/queue-search";
 import { trackSeries } from "@/lib/domain/series";
+import { sortKeyColumn } from "@/lib/domain/sort-key";
 import { ConflictError, ForbiddenError, NotFoundError } from "@/lib/errors";
 import { queueSearchTerms, type QueueOrder } from "@/lib/queue";
 import type { MediaKind } from "@/lib/providers/metadata";
@@ -539,7 +540,7 @@ export async function listRequests(
   window?: { limit: number; offset: number },
   /**
    * Oldest first by default; `recent` turns that over, `wanted` puts the most
-   * followed first.
+   * followed first, `title` and `title-desc` read the alphabet.
    */
   order: QueueOrder = "oldest",
   /** What the staff typed in the queue's search box, if anything. */
@@ -553,6 +554,8 @@ export async function listRequests(
     .where(queueFilter(statuses, search))
     .orderBy(
       ...(order === "wanted" ? [desc(waitingColumn)] : []),
+      ...(order === "title" ? [asc(sortKeyColumn(media.title))] : []),
+      ...(order === "title-desc" ? [desc(sortKeyColumn(media.title))] : []),
       order === "recent"
         ? desc(mediaRequests.createdAt)
         : asc(mediaRequests.createdAt),

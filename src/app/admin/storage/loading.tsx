@@ -21,7 +21,7 @@ export default async function StorageLoading() {
         </div>
       </AdminArea>
 
-      <div className="max-w-[75rem]">
+      <div className="max-w-[140rem]">
         <TextLine size="h2" className="mb-4 w-72 max-w-full" />
         <Skeleton className="mb-3 h-12 w-96 max-w-full rounded-xl" />
         <div className="divide-border/70 border-border/70 divide-y border-y">

@@ -5,7 +5,7 @@ import {
   QueueSelectToggle,
   QueueSelection,
 } from "@/components/admin/queue-selection";
-import { QueueTable } from "@/components/admin/queue-table";
+import { queueHeads, QueueTable } from "@/components/admin/queue-table";
 import { QueueToolbar } from "@/components/admin/queue-toolbar";
 import { AskItem } from "@/components/admin/report-item";
 import { RequestItem } from "@/components/admin/request-item";
@@ -48,6 +48,7 @@ import {
   parseQueueOrder,
   parseQueueSearch,
   parseQueueStage,
+  queueHref,
 } from "@/lib/queue";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -173,6 +174,18 @@ export default async function AdminRequestsPage({
     );
   };
 
+  const heads = queueHeads(
+    {
+      title: t("admin.table.title"),
+      waiting: t("admin.table.askedBy"),
+      since: t("admin.table.since"),
+    },
+    order,
+    stage,
+    (next) =>
+      queueHref("/admin/requests", params, { stage, order }, { order: next }),
+  );
+
   // An empty queue says so; an empty search keeps its box, to be changed.
   if (counts.all === 0 && !search) {
     return <EmptyNote icon={RequestIcon}>{t("common.empty")}</EmptyNote>;
@@ -199,6 +212,7 @@ export default async function AdminRequestsPage({
             params={params}
             label={t("pagination.requests")}
             compact
+            still
           />
         }
       />
@@ -214,9 +228,9 @@ export default async function AdminRequestsPage({
             selectPage={<QueueSelectPage head />}
             columns={weighed ? "weighed" : "requests"}
             heads={[
-              t("admin.table.title"),
-              t("admin.table.askedBy"),
-              t("admin.table.since"),
+              heads.title,
+              heads.waiting,
+              heads.since,
               ...(weighed ? [t("admin.table.weight")] : []),
             ]}
           >
@@ -251,6 +265,7 @@ export default async function AdminRequestsPage({
         pathname="/admin/requests"
         params={params}
         label={t("pagination.requests")}
+        still
       />
     </QueueSelection>
   );

@@ -38,7 +38,7 @@ export function AdminArea({
       )}
     >
       {/* Not positioned: the action hangs from the area itself. */}
-      <div className="max-w-[75rem]">{children}</div>
+      <div className="max-w-[140rem]">{children}</div>
     </section>
   );
 }

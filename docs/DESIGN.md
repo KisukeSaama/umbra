@@ -388,10 +388,12 @@ date and its state in words.
 large breakpoint `PinnedBar` holds the filters, the order and the pager under the
 header, on one line, and the names of the columns pin under it. No ground at rest,
 the page's own and a hairline once rows pass beneath. On a phone nothing more is
-pinned: the header and the name of the section are enough. The search stands on the
-line of the section's name, and "/" reaches it from any row.
+pinned: the header and the name of the section are enough. The search stands in the
+bar too, and a filter, a sort or another page changes the list without moving the
+bar. A column whose name can be pressed sorts the whole list by it, then backwards,
+then gives back the order the section opens on.
 
-**Queues.** One toolbar: the stages with their counts, the order, and
+**Queues.** One toolbar: the stages with their counts, the search, and
 "Select", which brings the checkboxes out only when they are wanted, the one for
 the whole page in the head of the columns. On
 a wide screen the rows align in named columns. The note composer has the note as

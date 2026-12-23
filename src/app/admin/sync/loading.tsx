@@ -14,7 +14,7 @@ export default async function SyncLoading() {
           <TextLine size="base" className="w-72 max-w-full" />
         </div>
       </AdminArea>
-      <div className="max-w-[75rem] divide-border/70 border-border/70 divide-y border-y">
+      <div className="max-w-[140rem] divide-border/70 border-border/70 divide-y border-y">
         {[0, 1, 2, 3, 4, 5, 6].map((index) => (
           <div
             key={index}

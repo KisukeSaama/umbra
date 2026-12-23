@@ -72,7 +72,7 @@ const IN_LINE = 12;
 /** Rows an errand list shows before sending the reader to its queue. */
 const SHOWN = 6;
 /** What stands under the ask in hand, in line with it. */
-const UNDER = "max-w-[80rem] px-4 pt-10 sm:px-6 lg:px-10";
+const UNDER = "max-w-[145rem] px-4 pt-10 sm:px-6 lg:px-10";
 const BESIDE =
   "grid gap-x-16 gap-y-12 xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-x-20";
 /** Below this an average is a handful of opinions, as on the title page. */

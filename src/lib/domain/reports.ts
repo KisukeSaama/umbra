@@ -32,6 +32,7 @@ import { isSeasonReleased } from "@/lib/domain/seasons";
 import type { FollowUpStage } from "@/lib/domain/requests";
 import { trackSeries } from "@/lib/domain/series";
 import { settledAsksFor } from "@/lib/domain/settled";
+import { sortKeyColumn } from "@/lib/domain/sort-key";
 import { BadRequestError, ConflictError, NotFoundError } from "@/lib/errors";
 import { queueSearchTerms, type QueueOrder } from "@/lib/queue";
 import type { MediaKind } from "@/lib/providers/metadata";
@@ -482,7 +483,7 @@ export async function listReports(
   nature?: ReportNature,
   /**
    * Oldest first by default; `recent` turns that over, `wanted` puts the most
-   * followed first.
+   * followed first, `title` and `title-desc` read the alphabet.
    */
   order: QueueOrder = "oldest",
   /** What the staff typed in the queue's search box, if anything. */
@@ -498,6 +499,8 @@ export async function listReports(
     )
     .orderBy(
       ...(order === "wanted" ? [desc(waitingColumn)] : []),
+      ...(order === "title" ? [asc(sortKeyColumn(media.title))] : []),
+      ...(order === "title-desc" ? [desc(sortKeyColumn(media.title))] : []),
       order === "recent" ? desc(reports.createdAt) : asc(reports.createdAt),
     );
 

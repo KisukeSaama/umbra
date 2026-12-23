@@ -26,6 +26,12 @@ import {
 } from "@/lib/db/schema";
 import { containsPattern } from "@/lib/domain/library";
 import { serverMembersOrNull, stillOnServer } from "@/lib/domain/membership";
+import { sortKeyColumn } from "@/lib/domain/sort-key";
+import {
+  DEFAULT_DIRECTORY_SORT,
+  isDefaultDirectorySort,
+  type DirectorySort,
+} from "@/lib/directory-sort";
 import { BadRequestError, NotFoundError } from "@/lib/errors";
 import {
   queueSearchTerms,
@@ -71,9 +77,9 @@ export type AccountRow = {
 export type AccountGroup = "team" | "members";
 
 /**
- * One half of the directory, last sign-in first.
+ * One half of the directory, last sign-in first unless a column says otherwise.
  *
- * The staff come in order of role, the administrator ahead of the assistants:
+ * Left to that order, the staff come by role, the administrator ahead of the assistants:
  * there are few of them, and who they are matters more than when they came.
  */
 export async function listAccounts(
@@ -82,6 +88,7 @@ export async function listAccounts(
   search = "",
   /** The slice to read, when the caller pages. Everything, when it does not. */
   window?: { limit: number; offset: number },
+  sort: DirectorySort = DEFAULT_DIRECTORY_SORT,
 ): Promise<AccountRow[]> {
   const query = db()
     .select({
@@ -96,7 +103,10 @@ export async function listAccounts(
     .from(accounts)
     .where(directoryFilter(group, search))
     .orderBy(
-      ...(group === "team" ? [asc(accounts.role)] : []),
+      ...(group === "team" && isDefaultDirectorySort(sort)
+        ? [asc(accounts.role)]
+        : []),
+      ...directoryOrder(sort),
       desc(accounts.lastSeenAt),
       asc(accounts.id),
     );
@@ -111,6 +121,39 @@ export async function listAccounts(
     onServer: stillOnServer(plexAccountId, shared),
   }));
 }
+
+/** One column of the directory; whoever has no note comes last either way. */
+function directoryOrder({ column, descending }: DirectorySort) {
+  const way = descending ? desc : asc;
+  switch (column) {
+    case "name":
+      return [way(sortKeyColumn(accounts.username))];
+    case "who":
+      return [
+        sql`${accounts.staffNote} IS NULL`,
+        way(sortKeyColumn(accounts.staffNote)),
+      ];
+    case "seen":
+      return [way(accounts.lastSeenAt)];
+    case "since":
+      return [way(accounts.createdAt)];
+    case "requests":
+      return [way(inFlightCount)];
+  }
+}
+
+/** What `requestsInFlight` counts for one account, as something to sort by. */
+const inFlightCount = sql`(
+  (SELECT count(*) FROM ${requestFollowers}
+     JOIN ${mediaRequests} ON ${mediaRequests.id} = ${requestFollowers.requestId}
+    WHERE ${requestFollowers.accountId} = ${accounts.id}
+      AND ${notInArray(mediaRequests.status, [...CLOSED_REQUEST_STATUSES, "available"])})
+  + (SELECT count(*) FROM ${reportFollowers}
+       JOIN ${reports} ON ${reports.id} = ${reportFollowers.reportId}
+      WHERE ${reportFollowers.accountId} = ${accounts.id}
+        AND ${inArray(reports.reason, [...ASK_REASONS])}
+        AND ${isNull(reports.closedAt)})
+)`;
 
 /** How many members a search of the directory finds, for its pager. */
 export async function countDirectory(

@@ -28,7 +28,7 @@ export function AdminSkeleton() {
   const desk = usePathname() === "/admin";
   if (!desk)
     return (
-      <div className="max-w-[75rem] space-y-6">
+      <div className="max-w-[140rem] space-y-6">
         <div className="flex flex-wrap justify-between gap-3">
           <Skeleton className="h-15 w-full rounded-xl sm:h-12 sm:max-w-md" />
           <Skeleton className="h-11 w-full rounded-xl sm:w-80" />
@@ -40,7 +40,7 @@ export function AdminSkeleton() {
   return (
     <div className="-mx-4 -mt-6 sm:-mx-6 lg:-mx-10 lg:-mt-12">
       <div className="dark umbra-night umbra-cut-foot dark:[--background:var(--card)]!">
-        <div className="@container max-w-[80rem] px-4 pt-6 pb-[calc(var(--umbra-slant)+1.5rem)] sm:px-6 lg:px-10 lg:pt-10">
+        <div className="@container max-w-[145rem] px-4 pt-6 pb-[calc(var(--umbra-slant)+1.5rem)] sm:px-6 lg:px-10 lg:pt-10">
           <Skeleton className="h-9 w-40" />
           <div className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-5 @xl:mt-6 @xl:grid-rows-[1fr_auto] @xl:gap-x-8">
             <Skeleton className="aspect-[2/3] w-24 rounded-xl @xl:row-span-2 @xl:w-48" />
@@ -57,7 +57,7 @@ export function AdminSkeleton() {
           </div>
         </div>
       </div>
-      <div className="grid max-w-[80rem] gap-x-16 gap-y-12 px-4 pt-10 sm:px-6 lg:px-10 xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-x-20">
+      <div className="grid max-w-[145rem] gap-x-16 gap-y-12 px-4 pt-10 sm:px-6 lg:px-10 xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-x-20">
         <div className="min-w-0">
           <TextLine size="h2" className="mb-4 w-40" />
           <Rows count={5} />
