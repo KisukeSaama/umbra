@@ -645,7 +645,7 @@ html.dark .umbra-sun .umbra-paper {
   /* A photograph on black, screened so only its light is added. */
   html.dark .umbra-sky::before {
     --words-end: 40%;
-    background: url("../assets/sky.webp") 71% 0 / max(100%, 80rem, 178svh) auto
+    background: url("../assets/sky.avif") 71% 0 / max(100%, 80rem, 178svh) auto
       no-repeat;
     mix-blend-mode: screen;
     /* On a phone the words run right across it. */
@@ -662,7 +662,7 @@ html.dark .umbra-sun .umbra-paper {
   /* The end of the page looks the other way: the winter sky, its stars alone. */
   html.dark footer.umbra-sky::before {
     --foot: 72%;
-    background-image: url("../assets/sky-foot.webp");
+    background-image: url("../assets/sky-foot.avif");
     background-size: max(100%, 80rem) auto;
   }
   @media (width >= 64rem) {
