@@ -52,7 +52,7 @@ export default function HomePage({ data }: PageProps<"home">) {
           {note ? (
             <NewsCard note={note} other={other} question={unanswered} />
           ) : unanswered ? (
-            <div className="dark umbra-night dark:bg-card! rounded-3xl p-5 sm:p-7">
+            <div className="dark umbra-night umbra-notice rounded-3xl p-5 sm:p-7">
               <PollCard
                 poll={unanswered}
                 daysLeft={daysUntil(unanswered.endsAt)}

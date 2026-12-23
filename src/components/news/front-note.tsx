@@ -66,7 +66,7 @@ export function FrontNote({
   );
 
   return (
-    <article className="dark umbra-night overflow-hidden rounded-3xl">
+    <article className="dark umbra-night umbra-notice overflow-hidden rounded-3xl">
       <div
         className={cn(
           "grid grid-cols-1",

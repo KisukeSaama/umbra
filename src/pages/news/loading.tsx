@@ -18,7 +18,7 @@ export default function NewsLoading() {
           <p className="umbra-title-1 pt-10 pb-6 text-balance sm:pt-14 sm:pb-8">
             {t("news.title")}
           </p>
-          <div className="dark umbra-night grid overflow-hidden rounded-3xl lg:min-h-96 lg:grid-cols-2">
+          <div className="dark umbra-night umbra-notice grid overflow-hidden rounded-3xl lg:min-h-96 lg:grid-cols-2">
             <Skeleton className="h-72 rounded-none lg:order-last lg:h-auto" />
             <div className="px-6 py-7 sm:p-9">
               <TextLine size="sm" className="w-48" />

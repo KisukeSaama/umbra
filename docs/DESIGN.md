@@ -97,11 +97,12 @@ nothing to scroll: what jumps cannot be graceful.
 **Areas are scopes.** A class on the wrapper hands every token inside the value
 it has there, so what stands in an area needs no colour of its own.
 
-| Class              | The area                                                                   |
-| ------------------ | -------------------------------------------------------------------------- |
-| `umbra-sun`        | what a page opens on: pale mist by day, the grey of a late sky at night    |
-| `dark umbra-night` | black. After dark it takes `dark:bg-card!` where it must still stand apart |
-| `umbra-paper`      | a light sheet lying on another colour: the search field on the home page   |
+| Class              | The area                                                                                                                          |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `umbra-sun`        | what a page opens on: pale mist by day, the grey of a late sky at night                                                           |
+| `dark umbra-night` | black. After dark it takes `dark:bg-card!` where it must still stand apart                                                        |
+| `umbra-notice`     | on a black sheet that carries what the staff says: after dark, the lightest sheet of the page, as it is the only black one by day |
+| `umbra-paper`      | a light sheet lying on another colour: the search field on the home page                                                          |
 
 **The Accent Is Not A Ground Rule.** Nothing larger than a button is filled with
 Collar Orange: no area, no header, no sheet, no band. It was once the whole
