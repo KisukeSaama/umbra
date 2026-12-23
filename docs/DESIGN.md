@@ -373,6 +373,11 @@ section carries a line only when that line is information the member did not
 have. When something is not understood, the label is rewritten or the action is
 brought closer; a subtitle is never the fix.
 
+A sentence may still be there for warmth: the greeting that follows the hour, the
+free space told in films and episodes. Those are welcome because they are rare
+and quiet, in muted ink at the body size, and because the screen reads just as
+well without them.
+
 **The word of the day.** The home hero has two halves: on the left the search
 and the way in without an idea, on the right the one thing the server has to
 say, a card with the messenger sitting on it. The featured note takes it, else

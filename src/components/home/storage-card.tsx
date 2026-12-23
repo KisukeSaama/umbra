@@ -20,9 +20,9 @@ import { cn } from "@/lib/utils";
  * Public storage view: what is free, and what it comes to.
  *
  * The free space is the figure a member reads first, set large; the total and
- * the share used are context around it. Then the same space in titles, in a
- * strip of two cells like the figures strip, because a terabyte means nothing to
- * most members and a film means something to all of them (ADR 0019).
+ * the share used are context around it. Then the same space in titles, said in
+ * one quiet sentence, because a terabyte means nothing to most members and a
+ * film means something to all of them (ADR 0019).
  *
  * It stays quiet while there is room: the bar is ink, not ochre, and nothing
  * else is added. Once the disk is tight the bar takes the lamp and the pace is
@@ -37,8 +37,7 @@ export async function StorageCard({
   className?: string;
 }) {
   const { t, locale } = await getI18n();
-  const count = new Intl.NumberFormat(locale);
-  const room = storage ? roomCells(storage, t, count) : [];
+  const room = storage ? roomLine(storage, t, locale) : null;
   const pace =
     storage && storage.state !== "roomy" && storage.daysLeft !== null
       ? paceLine(storage.daysLeft, t)
@@ -89,34 +88,9 @@ export async function StorageCard({
               />
             </div>
 
-            {room.length > 0 ? (
-              <div className="space-y-2">
-                <p className="text-muted-foreground text-sm">
-                  {t("storage.roomIntro")}
-                </p>
-                <ul
-                  className={cn(
-                    "border-border/60 divide-border/60 grid divide-x rounded-lg border",
-                    room.length === 2 ? "grid-cols-2" : "grid-cols-1",
-                  )}
-                >
-                  {room.map((cell) => (
-                    <li key={cell.key} className="px-3 py-2.5">
-                      <p className="text-xl font-semibold tabular-nums">
-                        {cell.value}
-                      </p>
-                      <p className="text-muted-foreground text-sm">
-                        {cell.unit}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-
-            {pace ? (
+            {room || pace ? (
               <p className="text-muted-foreground text-sm tabular-nums">
-                {pace}
+                {[room, pace].filter(Boolean).join(" ")}
               </p>
             ) : null}
           </>
@@ -129,30 +103,31 @@ export async function StorageCard({
 }
 
 /** The free space in titles, with whichever kinds the server can weigh. */
-function roomCells(
+function roomLine(
   storage: StorageOutlook,
   t: Translator,
-  count: Intl.NumberFormat,
-): { key: string; value: string; unit: string }[] {
-  const cells = [];
+  locale: string,
+): string | null {
   const { movies, episodes } = storage.room;
-  if (movies !== null) {
-    const n = roughly(movies);
-    cells.push({
-      key: "movies",
-      value: count.format(n),
-      unit: t("storage.unit.movies", { count: n }),
-    });
-  }
-  if (episodes !== null) {
-    const n = roughly(episodes);
-    cells.push({
-      key: "episodes",
-      value: count.format(n),
-      unit: t("storage.unit.episodes", { count: n }),
-    });
-  }
-  return cells;
+  const kinds = [
+    { key: "storage.unit.movies", count: movies },
+    { key: "storage.unit.episodes", count: episodes },
+  ] as const;
+  const number = new Intl.NumberFormat(locale);
+  const list = kinds.flatMap(({ key, count }) =>
+    count === null
+      ? []
+      : [
+          t(key, {
+            count: roughly(count),
+            value: number.format(roughly(count)),
+          }),
+        ],
+  );
+  if (list.length === 0) return null;
+  return t("storage.room", {
+    list: new Intl.ListFormat(locale, { type: "disjunction" }).format(list),
+  });
 }
 
 /** The pace in the unit a person would use: days up close, weeks further out. */

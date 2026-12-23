@@ -63,7 +63,10 @@ export function ReportFlow({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{t("report.title")}</DialogTitle>
-          <DialogDescription>{t("report.subtitle")}</DialogDescription>
+          {/* Read aloud with the dialog; on screen the title is enough. */}
+          <DialogDescription className="sr-only">
+            {t("report.subtitle")}
+          </DialogDescription>
         </DialogHeader>
         {open ? (
           <ReportSteps preset={preset} onDone={() => setOpen(false)} />

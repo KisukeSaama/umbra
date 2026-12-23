@@ -236,7 +236,10 @@ export function CommandPalette() {
       <DialogContent className="top-[max(1rem,env(safe-area-inset-top))] translate-y-0 sm:top-[12vh] sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{t("common.search")}</DialogTitle>
-          <DialogDescription>{t("search.subtitle")}</DialogDescription>
+          {/* Read aloud with the dialog; on screen the title is enough. */}
+          <DialogDescription className="sr-only">
+            {t("search.subtitle")}
+          </DialogDescription>
         </DialogHeader>
 
         <div className="border-border/70 focus-within:border-primary/50 flex items-center gap-2 rounded-lg border px-3 transition-colors">
@@ -274,7 +277,12 @@ export function CommandPalette() {
 
         {tooShort || results === null ? (
           <div className="space-y-3">
-            <p className="text-muted-foreground text-sm">{t("search.hint")}</p>
+            {/* Only once a lone letter asks for it. */}
+            {trimmed.length === 1 ? (
+              <p className="text-muted-foreground text-sm">
+                {t("search.hint")}
+              </p>
+            ) : null}
             <ShortcutHint />
           </div>
         ) : results.length === 0 ? (
