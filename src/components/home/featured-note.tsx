@@ -43,7 +43,7 @@ export async function FeaturedNote({
   const image = announcement.image;
   const action = cn(
     buttonVariants({ size: "lg" }),
-    "h-12 max-w-full shrink-0 rounded-xl px-6 text-base",
+    "h-11 max-w-full shrink-0 rounded-xl px-6 text-base",
   );
 
   return (

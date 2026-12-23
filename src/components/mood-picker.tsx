@@ -678,7 +678,7 @@ function Questions({
         <h1
           ref={headingRef}
           tabIndex={-1}
-          className="umbra-title-1 mt-1.5 text-balance outline-none"
+          className="umbra-title-2 mt-0.5 text-balance outline-none"
         >
           {t(
             step === "format"
@@ -696,23 +696,13 @@ function Questions({
           </p>
         ) : null}
 
-        <div
-          className={cn(
-            "mt-5 grid auto-rows-fr gap-2.5 sm:mt-6 sm:gap-4",
-            step === "mood"
-              ? "grid-cols-2 lg:grid-cols-4"
-              : cards.length === 2
-                ? "sm:grid-cols-2"
-                : "sm:grid-cols-3",
-          )}
-        >
+        <div className="mt-4 flex flex-wrap items-center gap-2.5 sm:gap-3">
           {cards.map(({ key, label, icon, patch }) => (
             <Answer
               key={key}
               label={label}
               icon={icon}
               open={key === "any" || key === "either"}
-              small={step === "mood"}
               on={
                 step === "mood" && key !== "any"
                   ? answers.moods.includes(key as Mood)
@@ -725,21 +715,22 @@ function Questions({
               }
             />
           ))}
+          {step === "format" ? (
+            <Button
+              variant="ghost"
+              size="lg"
+              className={STEP_KEY}
+              onClick={() => onGo(OPEN)}
+            >
+              <DiceIcon className="size-5" />
+              {t("picker.surprise")}
+            </Button>
+          ) : null}
         </div>
       </div>
 
-      <div className="mt-4 flex items-center gap-3">
-        {step === "format" ? (
-          <Button
-            variant="ghost"
-            size="lg"
-            className={STEP_KEY}
-            onClick={() => onGo(OPEN)}
-          >
-            <DiceIcon className="size-5" />
-            {t("picker.surprise")}
-          </Button>
-        ) : (
+      <div className="mt-4 flex items-center gap-3 empty:hidden">
+        {step === "format" ? null : (
           <Button
             variant="ghost"
             size="lg"
@@ -767,22 +758,21 @@ function Questions({
 const STEP_KEY = "h-12 rounded-xl px-5 text-base";
 
 /**
- * One answer, as a card of paper lying on the orange. The one that leaves it
- * open is the orange itself, a shade lighter, so the real choices come first.
- * Chosen, it turns to ink: only the genres stay on screen long enough to.
+ * One answer, a button of paper lying on the orange, no larger than its word
+ * needs. The one that leaves it open is the orange itself, a shade lighter, so
+ * the real choices come first. Chosen, it turns to ink: only the genres stay on
+ * screen long enough to.
  */
 function Answer({
   label,
   icon: Icon,
   open,
-  small,
   on,
   onClick,
 }: {
   label: string;
   icon: ((props: { className?: string }) => React.ReactNode) | null;
   open: boolean;
-  small: boolean;
   /** Undefined for an answer that leads straight to the next question. */
   on?: boolean;
   onClick: () => void;
@@ -793,42 +783,20 @@ function Answer({
       aria-pressed={on}
       onClick={onClick}
       className={cn(
-        "group/answer focus-visible:ring-foreground relative flex min-w-0 overflow-hidden rounded-2xl px-4 py-3 text-left transition-[translate,background-color,color] duration-200 outline-none focus-visible:ring-4 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.985] sm:px-6 pointer-fine:hover:-translate-y-1",
-        small
-          ? "min-h-16 items-center gap-3 sm:min-h-19"
-          : "min-h-19 items-center sm:min-h-34",
+        "focus-visible:ring-foreground focus-visible:ring-offset-background flex h-12 items-center gap-2.5 rounded-xl px-4 text-base font-medium transition-colors duration-200 outline-none focus-visible:ring-3 focus-visible:ring-offset-2 active:scale-[0.985] sm:px-5",
         on
           ? "bg-foreground text-background"
           : open
-            ? "bg-secondary"
-            : "bg-card text-card-foreground",
+            ? "bg-secondary hover:bg-secondary/70"
+            : "bg-card text-card-foreground hover:bg-card/80",
       )}
     >
-      {Icon ? (
-        <Icon
-          className={cn(
-            "transition-transform duration-300 ease-out-quint pointer-fine:group-hover/answer:scale-110",
-            small
-              ? "size-7 shrink-0 sm:size-8"
-              : "absolute top-1/2 right-5 size-12 -translate-y-1/2 sm:size-16 lg:right-7 lg:size-20",
-          )}
-          aria-hidden
-        />
-      ) : null}
-      <span
-        className={cn(
-          "min-w-0",
-          small ? "umbra-title-4" : "umbra-title-3 max-w-[8em]",
-        )}
-      >
-        {label}
-      </span>
       {on ? (
-        <CheckIcon
-          className="absolute top-2.5 right-2.5 size-4 sm:static sm:ml-auto sm:size-5"
-          aria-hidden
-        />
+        <CheckIcon className="size-5 shrink-0" aria-hidden />
+      ) : Icon ? (
+        <Icon className="size-5 shrink-0" aria-hidden />
       ) : null}
+      {label}
     </button>
   );
 }

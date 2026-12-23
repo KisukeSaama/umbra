@@ -22,9 +22,9 @@ import { cn } from "@/lib/utils";
  * What is already decided and only waits to be done: gone and fetched, or put
  * right.
  *
- * Nothing is weighed here any more, so a row says what, for whom and since
- * when, and has one button, the thing to do about it, always in the same
- * column. Everything else is in its menu.
+ * Nothing is weighed here any more, so a row says what and since when, on two
+ * lines, and has one button, the thing to do about it, always in the same column.
+ * Everything else is in its menu, and who asked is in the queue.
  */
 export function Errands({ children }: { children: ReactNode }) {
   return (
@@ -38,7 +38,6 @@ export function Errand({
   media,
   lead,
   what,
-  who,
   when,
   note,
   close,
@@ -55,7 +54,6 @@ export function Errand({
   /** What is wrong, when that comes before the title. */
   lead?: string;
   what?: ReactNode;
-  who?: ReactNode;
   when?: ReactNode;
   note?: string | null;
   /** Its button, where the work ends here and not on a search page. */
@@ -93,12 +91,8 @@ export function Errand({
           {lead ? <span className="text-foreground">{title}</span> : null}
           {lead && what ? " · " : null}
           {what}
-          {what && when ? " · " : null}
+          {(lead || what) && when ? " · " : null}
           {when ? <span className="whitespace-nowrap">{when}</span> : null}
-        </p>
-        <p className="text-muted-foreground flex min-w-0 text-sm">
-          {/* The name has the line to itself: two of them often start alike. */}
-          {who ? <span className="truncate">{who}</span> : null}
           {note ? (
             <span
               title={note}

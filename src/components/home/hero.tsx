@@ -48,7 +48,7 @@ export async function Hero({
             <Button
               variant="ghost"
               size="lg"
-              className="h-12 shrink-0 rounded-xl px-4 text-sm"
+              className="h-13 shrink-0 rounded-xl px-4 text-sm"
               render={<Link href="/discover" />}
             >
               <SparkleIcon />

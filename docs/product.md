@@ -407,11 +407,11 @@ carries a bell that says whether any of it changed. The page does not repeat the
 bell: notifications are read where they arrive, and a second copy of the same
 feed only made the page longer.
 
-The page is called "My requests", in the nav as in its title. What arrived this
-week leads it, with its picture and the way to watch it, since that is the end of
-the wait. What is still on its way comes next with its steps, then what waits for
-room, set apart because nothing is moving there, and the reports stand beside
-them. What had its answer long ago is a compact list at the foot.
+The page is called "My requests", in the nav as in its title. It is one list, one
+line a title: what it is and when it was asked, where it has got to, what can be
+done about it. What arrived this week comes first with the way to watch it, then
+what is on its way with its steps, then what waits for room. The reports and what
+had its answer long ago stand beside the list.
 
 A title the member already asked for says so in the search too, rather than
 offering to be asked for again; one somebody else asked for offers "Me too".

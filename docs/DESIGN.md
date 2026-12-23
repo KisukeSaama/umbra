@@ -107,6 +107,9 @@ longer goes from the title to its sentence. Nothing written goes over 72px, the
 rank beside a poster aside, and the serif is never set in bold nor under 25px,
 where its thin strokes stop being easy to read.
 
+**The Ordinary Button Rule.** A button is 40 to 52px high, whatever the page. A
+choice is made easy by its word and its place, never by filling the screen.
+
 **The Every Age Rule.** Kisuflix is watched by teenagers and by their
 grandparents. What is read is large, nothing user-visible on the member side goes
 under 14px, and every size is in rem, so the "Text size" setting in the account
@@ -251,11 +254,16 @@ gesture each. Under it, a month at a time: its name in large, the posters of wha
 arrived, then what was said. A closed question is told as a decision, the choice
 in large, and the figures as one sentence.
 
-**Picker.** One question at a time on orange, its answers as low cards large
-enough for any thumb, so the shelves show under them, and "Choose for me" for whoever does not want to answer. Then black
-falls over the orange on the slant and the film has the screen: its picture, its
-title, one thing to do, "Another idea" beside it. The buttons do not move from one
-idea to the next.
+**Picker.** One question at a time on orange, its answers as ordinary buttons on
+one line, no larger than their word needs, and "Choose for me" beside them for
+whoever does not want to answer. The shelves show right under. Then black falls
+over the orange on the slant and the film has the screen: its picture, its title,
+one thing to do, "Another idea" beside it.
+
+**Requests.** One list on one sheet, read like an order being followed. Every line
+has the same four places: the poster, the title and the day it was asked, the
+state with its bar, the act. What landed comes first with the way to watch it.
+Reports and what is over stand in a narrow column beside it.
 
 **Step bar.** Three segments, filled in orange as far as a request has gone:
 requested, being added, available. It always comes with the name of the step in
@@ -270,11 +278,12 @@ left for storage, the state of the last pass for synchronisation, what is live f
 announcements. The others stay on paper. Every figure leads to a decision or to a
 page.
 
-**The desk.** What waits for an answer is one title at a time, on orange, with
-what decides: who waits and since when, the weight against the room left, the
-length, the score. Three buttons that never move, and a key for each. The others
-wait as a strip of posters. Beside it, what is to add and to fix, as rows. A count
-in the sidebar means a decision is waiting, never that something exists. An empty
+**The desk.** What waits for an answer is one title at a time, on orange, and
+only what decides is said: what it is on one line, who waits and since when on
+one line, the weight against the room left. The story is behind the title. Three
+buttons that never move, and a key for each. The others wait as a strip of
+posters. Beside it, what is to add and to fix, as rows of two lines. A count in
+the sidebar means a decision is waiting, never that something exists. An empty
 desk is the dog, resting.
 
 **Tracked series.** One row per show with its season drawn, a cell per episode:

@@ -18,12 +18,9 @@ import {
 } from "@/components/admin/row-actions";
 import { useMove, type Move } from "@/components/admin/use-move";
 import { WaitingList } from "@/components/admin/waiting-list";
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  FlagIcon,
-} from "@/components/icons";
+import { FlagIcon } from "@/components/icons";
 import { Poster } from "@/components/poster";
+import { Score } from "@/components/score";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatBytes } from "@/lib/format";
@@ -32,16 +29,13 @@ import { cn } from "@/lib/utils";
 
 /** What the metadata provider adds, when it answers. */
 export type TriageDetail = {
-  overview: string | null;
   genres: string;
   /** How long it is: the hours of a film, the episodes of a series. */
-  length: TriageFigure | null;
-  score: TriageFigure | null;
+  length: string | null;
+  score: { value: string; title: string } | null;
   /** In bytes, for a series whose length only the provider knows. */
   size: number | null;
 };
-
-export type TriageFigure = { value: string; label: string; title?: string };
 
 export type TriageItem = {
   id: string;
@@ -68,12 +62,12 @@ export type TriageItem = {
 /**
  * What waits for an answer, one at a time, on the orange of the workspace.
  *
- * What it is, who has been waiting since when, and the figures an answer is
- * weighed on: the size against the room left first of all. The poster stands
- * beside them, and the three answers never move: a
- * dozen asks are cleared by pressing the same spot, or the same key. The next
- * one takes the place as soon as an answer leaves, and the one answered comes
- * back if the answer was refused.
+ * The poster, the title, one line of what it is, one line of who waits, and the
+ * room it takes against the room left. Nothing else: the story of a film is one
+ * press away, behind its title, and nobody reads it to answer. The three answers
+ * stand right under, always at the same spot: a dozen asks are cleared by
+ * pressing it, or the same key. The next one takes the place as soon as an answer
+ * leaves, and the one answered comes back if the answer was refused.
  *
  * What the provider knows arrives behind: the buttons work before it does, and
  * without it.
@@ -203,11 +197,10 @@ export function Triage({
   const detail = details.get(item.id) ?? item.detail;
 
   return (
-    // One height whatever is in hand, so the answers stay where they are.
     <div ref={anchor} className={ROOM}>
       <div className="flex items-start justify-between gap-4">
         {heading}
-        <p className="flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1 text-sm font-medium">
+        <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1 text-sm font-medium">
           {item.fault ? (
             <span className="flex items-center gap-1.5">
               <FlagIcon aria-hidden />
@@ -216,29 +209,41 @@ export function Triage({
           ) : null}
           {item.reasked ? <Badge>{item.reasked}</Badge> : null}
           {item.removed ? <span>{item.removed}</span> : null}
-        </p>
+          <span>
+            <RowMenu
+              title={item.title}
+              links={item.links}
+              menu={item.menu}
+              start={start}
+            />
+          </span>
+        </div>
       </div>
 
-      <div className="mt-4 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-5 @xl:mt-8 @xl:gap-x-8">
-        <div className="min-w-0" aria-live="polite">
-          <p className="text-base leading-snug font-medium @xl:text-lg">
-            {item.waiting.length > 0 ? (
-              <>
-                <WaitingList names={item.waiting} title={item.title} />{" "}
-                <span title={item.since.date}>
-                  {t("admin.desk.waits", {
-                    count: item.waiting.length,
-                    since: item.since.label,
-                  })}
-                </span>
-              </>
-            ) : (
-              <span title={item.since.date}>{item.since.label}</span>
-            )}
-          </p>
+      <div className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-5 @xl:mt-6 @xl:gap-x-8">
+        {/* The next one is hung behind already, so it is there at once. */}
+        <div className="relative w-24 self-start @xl:row-span-2 @xl:w-44">
+          {[next, item].map((one) =>
+            one ? (
+              <Poster
+                key={one.id}
+                src={one.posterUrl}
+                alt={one.title}
+                captioned
+                sizes="(min-width: 640px) 11rem, 6rem"
+                className={cn(
+                  "rounded-xl border-0 transition-opacity duration-200 motion-reduce:transition-none",
+                  one !== item && "absolute inset-0 opacity-0",
+                )}
+              />
+            ) : null,
+          )}
+        </div>
+
+        <div className="min-w-0 @xl:min-h-49" aria-live="polite">
           <h3
             className={cn(
-              "mt-1.5 line-clamp-4 pb-1 text-balance break-words",
+              "line-clamp-3 pb-1 text-balance break-words",
               titleSize(item.title),
             )}
           >
@@ -251,132 +256,49 @@ export function Triage({
           </h3>
           <Suspense
             key={item.id}
-            fallback={<Facts item={item} detail={null} />}
+            fallback={<Facts item={item} detail={null} freeBytes={freeBytes} />}
           >
-            <Told item={item} detail={detail} as={Facts} />
-          </Suspense>
-          <div className="hidden @xl:block">
-            <Suspense
-              key={item.id}
-              fallback={
-                <Weighing item={item} detail={null} freeBytes={freeBytes} />
-              }
-            >
-              <Told
-                item={item}
-                detail={detail}
-                freeBytes={freeBytes}
-                as={Weighing}
-              />
-            </Suspense>
-          </div>
-        </div>
-
-        {/* The next one is hung behind already, so it is there at once. */}
-        <div className="relative w-28 @xl:w-[clamp(12rem,31cqw,21rem)]">
-          {[next, item].map((one) =>
-            one ? (
-              <Poster
-                key={one.id}
-                src={one.posterUrl}
-                alt={one.title}
-                captioned
-                sizes="(min-width: 640px) 21rem, 7rem"
-                className={cn(
-                  "rotate-3 rounded-lg shadow-xl transition-opacity duration-200 motion-reduce:transition-none @xl:rounded-2xl",
-                  one !== item && "absolute inset-0 opacity-0",
-                )}
-              />
-            ) : null,
-          )}
-        </div>
-
-        <div className="col-span-full @xl:hidden">
-          <Suspense
-            key={item.id}
-            fallback={
-              <Weighing item={item} detail={null} freeBytes={freeBytes} />
-            }
-          >
-            <Told
-              item={item}
-              detail={detail}
-              freeBytes={freeBytes}
-              as={Weighing}
-            />
+            <Told item={item} detail={detail} freeBytes={freeBytes} />
           </Suspense>
         </div>
-      </div>
 
-      <div className="mt-5 flex items-end gap-3">
-        <div className="min-w-0 flex-1">
-          {left.length > 1 ? (
-            <Line items={left} current={item.id} choose={setChosen} />
-          ) : null}
-          {more}
-        </div>
-        <div className="flex shrink-0 items-center gap-1.5">
-          {left.length > 1 ? (
-            <>
-              <Button
-                size="icon-lg"
-                variant="ghost"
-                aria-label={t("admin.desk.previous")}
-                disabled={at === 0}
-                onClick={() => step(-1)}
-                className="pointer-coarse:size-11 max-sm:hidden"
-              >
-                <ChevronLeftIcon />
-              </Button>
-              <Button
-                size="icon-lg"
-                variant="ghost"
-                aria-label={t("admin.desk.next")}
-                disabled={at === left.length - 1}
-                onClick={() => step(1)}
-                className="pointer-coarse:size-11 max-sm:hidden"
-              >
-                <ChevronRightIcon />
-              </Button>
-            </>
-          ) : null}
-          <RowMenu
-            title={item.title}
-            links={item.links}
-            menu={item.menu}
+        <div className="col-span-full grid max-w-xl grid-cols-[1.2fr_1.2fr_1fr] gap-2 self-end @xl:col-span-1">
+          <Answer
+            move={item.decide.accept}
             start={start}
+            hint="A"
+            className="bg-primary text-primary-foreground hover:bg-primary/85"
+          />
+          <Answer
+            move={item.decide.hold}
+            start={start}
+            hint={!item.fault ? t("admin.desk.holdKey") : undefined}
+            className="bg-card text-card-foreground hover:bg-card/80"
+          />
+          <Answer
+            move={item.decide.refuse}
+            start={start}
+            hint="R"
+            className="bg-secondary text-secondary-foreground hover:bg-secondary/75"
           />
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-[1.35fr_1fr_1fr] gap-2 @xl:mt-5 @xl:grid-cols-[1.6fr_1fr_1fr] @xl:gap-3">
-        <Answer
-          move={item.decide.accept}
-          start={start}
-          hint="A"
-          className="bg-primary text-primary-foreground hover:bg-primary/85"
-        />
-        <Answer
-          move={item.decide.hold}
-          start={start}
-          hint={!item.fault ? t("admin.desk.holdKey") : undefined}
-          className="bg-card text-card-foreground hover:bg-card/80"
-        />
-        <Answer
-          move={item.decide.refuse}
-          start={start}
-          hint="R"
-          className="bg-secondary text-secondary-foreground hover:bg-secondary/75"
-        />
-      </div>
+      {left.length > 1 ? (
+        <div className="mt-7">
+          <p className="mb-1 text-sm font-medium">{t("admin.desk.line")}</p>
+          <Line items={left} current={item.id} choose={setChosen} />
+        </div>
+      ) : null}
+      {more}
       {dialog}
     </div>
   );
 }
 
-/** The first screen, whole: under the header, and under the bar on a phone. */
+/** As tall as what it holds, with room for the slant at its foot. */
 const ROOM =
-  "@container flex min-h-[max(39rem,calc(100svh-7.5rem))] flex-col px-4 pt-6 pb-[calc(var(--umbra-slant)+1rem)] sm:px-6 lg:min-h-[clamp(44rem,calc(100svh-4rem),60rem)] lg:px-10 lg:pt-10 xl:pr-20 xl:pb-10";
+  "@container flex flex-col px-4 pt-6 pb-[calc(var(--umbra-slant)+1rem)] sm:px-6 lg:px-10 lg:pt-10 xl:pr-20 xl:pb-10";
 
 /** A long title is read, not cut. */
 function titleSize(title: string): string {
@@ -422,12 +344,13 @@ function Answer({
   return (
     <Button
       aria-keyshortcuts={hint}
+      title={hint ? `${String(move.label)} (${hint})` : undefined}
       // A second press of the same gesture would answer the next one unread.
       onClick={(event) => {
         if (event.detail <= 1) start(move);
       }}
       className={cn(
-        "h-14 min-w-0 rounded-xl px-2 text-base font-semibold pointer-coarse:h-14 @xl:h-17 @xl:rounded-2xl @xl:text-lg",
+        "h-12 min-w-0 rounded-xl px-2 text-base font-semibold pointer-coarse:h-12",
         className,
       )}
     >
@@ -442,7 +365,7 @@ function Answer({
       {hint ? (
         <kbd
           aria-hidden
-          className="ml-1.5 hidden h-6 min-w-6 border-current/40 bg-transparent text-current @xl:pointer-fine:inline-flex"
+          className="ml-1.5 hidden h-6 min-w-6 border-current/40 bg-transparent text-current @2xl:pointer-fine:inline-flex"
         >
           {hint}
         </kbd>
@@ -458,90 +381,79 @@ type Known = {
 };
 
 /** The same words, once the provider has answered. */
-function Told({
-  detail,
-  as: Words,
-  ...rest
-}: Omit<Known, "detail"> & {
-  detail: Detail;
-  as: (props: Known) => React.ReactNode;
-}) {
-  return <Words detail={use(detail)} {...rest} />;
+function Told({ detail, ...rest }: Omit<Known, "detail"> & { detail: Detail }) {
+  return <Facts detail={use(detail)} {...rest} />;
 }
 
-/** The kind of title it is, or the place that is wrong. */
-function Facts({ item, detail }: Known) {
-  return (
-    <p className="mt-3 text-base leading-snug @xl:text-lg">
-      {[item.facts, item.fault ? null : detail?.genres]
-        .filter(Boolean)
-        .join(" · ")}
-    </p>
-  );
-}
-
-/** What the answer is weighed on, then what it is about. */
-function Weighing({ item, detail, freeBytes = null }: Known) {
+/** What it is, who waits, and what it weighs: a line each. */
+function Facts({ item, detail, freeBytes = null }: Known) {
   const t = useTranslator();
   const locale = useLocale();
   const size = detail?.size ?? item.size;
   const tooBig = size !== null && freeBytes !== null && size > freeBytes;
 
   return (
-    <>
+    <div className="mt-1.5 space-y-1.5 text-base">
       {item.fault ? (
-        <p className="umbra-title-3 mt-5 text-balance">{item.fault}</p>
+        <p className="text-lg font-semibold text-balance">{item.fault}</p>
       ) : null}
-      <dl className="mt-5 flex min-h-15 flex-wrap gap-x-4 gap-y-4 @xl:mt-7 @xl:gap-x-7">
-        {size !== null ? (
-          <Figure
-            value={formatBytes(size, locale)}
-            // Said in ink on its own ground: red is not read on the orange.
-            strong={tooBig}
-            label={
-              freeBytes === null
-                ? t("admin.desk.weight")
-                : t("admin.desk.weightOf", {
-                    free: formatBytes(freeBytes, locale),
-                  })
-            }
-          />
+      <p className="flex flex-wrap items-center gap-x-3">
+        {[item.facts, ...(item.fault ? [] : [detail?.length, detail?.genres])]
+          .filter(Boolean)
+          .join(" · ")}
+        {!item.fault && detail?.score ? (
+          <span title={detail.score.title}>
+            <Score value={detail.score.value} className="text-foreground" />
+          </span>
         ) : null}
-        {item.fault || !detail ? null : (
+      </p>
+      <p>
+        {item.waiting.length > 0 ? (
           <>
-            {detail.length ? <Figure {...detail.length} /> : null}
-            {detail.score ? <Figure {...detail.score} /> : null}
+            <WaitingList names={item.waiting} title={item.title} />{" "}
+            <span title={item.since.date}>
+              {t("admin.desk.waits", {
+                count: item.waiting.length,
+                since: item.since.label,
+              })}
+            </span>
           </>
+        ) : (
+          <span title={item.since.date}>{item.since.label}</span>
         )}
-      </dl>
-      {!item.fault && detail?.overview ? (
-        <p className="mt-5 line-clamp-2 max-w-[52ch] lg:line-clamp-6 text-base text-pretty">
-          {detail.overview}
-        </p>
+      </p>
+      {size !== null ? (
+        <div className="max-w-80 pt-2">
+          <p className="tabular-nums">
+            <span
+              className={cn(
+                "text-lg font-semibold",
+                // Said in ink on its own ground: red is not read on the orange.
+                tooBig &&
+                  "bg-foreground text-background -ml-1.5 rounded-md px-1.5",
+              )}
+            >
+              {formatBytes(size, locale)}
+            </span>{" "}
+            {freeBytes === null
+              ? t("admin.desk.weight")
+              : t("admin.desk.weightOf", {
+                  free: formatBytes(freeBytes, locale),
+                })}
+          </p>
+          {freeBytes ? (
+            <span
+              aria-hidden
+              className="bg-foreground/20 mt-1.5 block h-1.5 overflow-hidden rounded-full"
+            >
+              <span
+                className="bg-foreground block h-full min-w-1.5 rounded-full"
+                style={{ width: `${Math.min(100, (size / freeBytes) * 100)}%` }}
+              />
+            </span>
+          ) : null}
+        </div>
       ) : null}
-    </>
-  );
-}
-
-function Figure({
-  value,
-  label,
-  title,
-  strong = false,
-}: TriageFigure & { strong?: boolean }) {
-  return (
-    <div title={title} className="flex flex-col-reverse justify-end">
-      <dt className="mt-1 text-xs @xl:text-sm">{label}</dt>
-      <dd>
-        <span
-          className={cn(
-            "umbra-figure umbra-figure-2 whitespace-nowrap",
-            strong && "bg-foreground text-background -mx-1.5 rounded-lg px-1.5",
-          )}
-        >
-          {value}
-        </span>
-      </dd>
     </div>
   );
 }
@@ -594,7 +506,7 @@ function Line({
               title={item.title}
               onClick={() => choose(item.id)}
               className={cn(
-                "focus-visible:ring-ring/50 relative block w-11 rounded-md transition-transform outline-none focus-visible:ring-3 @xl:w-16",
+                "focus-visible:ring-ring/50 relative block w-11 rounded-md transition-transform outline-none focus-visible:ring-3 @xl:w-14",
                 lit
                   ? "ring-foreground ring-3"
                   : "hover:-translate-y-1 motion-reduce:hover:translate-y-0",

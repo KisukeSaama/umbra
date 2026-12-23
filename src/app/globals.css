@@ -106,7 +106,7 @@
   font-size: --value(--figure-size-*);
 }
 @theme {
-  --figure-size-1: clamp(3.25rem, 2.8rem + 1.9vw, 4.5rem);
+  --figure-size-1: clamp(2.75rem, 2.5rem + 1vw, 3.5rem);
   --figure-size-2: 2.5rem;
   --figure-size-3: 1.625rem;
 }

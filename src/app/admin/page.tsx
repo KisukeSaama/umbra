@@ -21,7 +21,6 @@ import { titleHref } from "@/components/admin/queue-table";
 import { wanted } from "@/components/admin/report-item";
 import { codes, episodeMoves } from "@/components/admin/season-item";
 import { since, waitingSince } from "@/components/admin/since";
-import { WaitingList } from "@/components/admin/waiting-list";
 import { UmbraFigure } from "@/components/brand";
 import { formatScore } from "@/components/formatting";
 import { ChevronRightIcon } from "@/components/icons";
@@ -70,7 +69,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** What waits in line under the one in hand, before the queue takes over. */
 const IN_LINE = 12;
 /** Rows an errand list shows before sending the reader to its queue. */
-const SHOWN = 8;
+const SHOWN = 6;
 /** Below this an average is a handful of opinions, as on the title page. */
 const SCORE_MIN_VOTES = 20;
 const GENRES_SHOWN = 2;
@@ -132,15 +131,16 @@ export default async function AdminDashboardPage() {
   const seasonsShown = rest.slice(0, SHOWN - addShown.length);
   const fixShown = faults.slice(0, SHOWN);
 
-  const shown = [...inLine, ...addShown];
   const shownReports = [
-    ...shown.flatMap((one) => (one.kind === "report" ? [one.row] : [])),
+    ...[...inLine, ...addShown].flatMap((one) =>
+      one.kind === "report" ? [one.row] : [],
+    ),
     ...fixShown,
   ];
   const [waitingRequests, waitingReports, gaps, units, lengths] =
     await Promise.all([
       waitingOnRequests(
-        shown.flatMap((one) => (one.kind === "request" ? [one.row.id] : [])),
+        inLine.flatMap((one) => (one.kind === "request" ? [one.row.id] : [])),
       ),
       waitingOnReports(shownReports.map(({ id }) => id)),
       seasonGaps(shownReports),
@@ -260,10 +260,6 @@ export default async function AdminDashboardPage() {
               {addShown.map((one) => {
                 const { media } = one.row;
                 const isRequest = one.kind === "request";
-                const names =
-                  (isRequest ? waitingRequests : waitingReports).get(
-                    one.row.id,
-                  ) ?? [];
                 const { close, links, menu } = isRequest
                   ? requestMoves(one.row, sites, t)
                   : reportMoves(one.row, sites, t);
@@ -301,9 +297,6 @@ export default async function AdminDashboardPage() {
                           )}
                         </>
                       )
-                    }
-                    who={
-                      <WaitingList names={names} title={media.title} brief />
                     }
                     when={<When date={one.row.createdAt} locale={locale} />}
                     note={one.row.adminNote}
@@ -397,13 +390,6 @@ export default async function AdminDashboardPage() {
                     ]
                       .filter(Boolean)
                       .join(" · ")}
-                    who={
-                      <WaitingList
-                        names={waitingReports.get(report.id) ?? []}
-                        title={report.media.title}
-                        brief
-                      />
-                    }
                     when={<When date={report.createdAt} locale={locale} />}
                     note={report.adminNote}
                     close={close}
@@ -476,7 +462,6 @@ async function detailOf(
         : null
       : missingEpisodes(lengths);
     return {
-      overview: detail.overview,
       genres: detail.genres
         .slice(0, GENRES_SHOWN)
         .map(({ name }) => name)
@@ -484,22 +469,15 @@ async function detailOf(
       length:
         media.kind === "movie"
           ? runtime
-            ? { value: formatRuntime(runtime), label: t("admin.desk.runtime") }
+            ? formatRuntime(runtime)
             : null
           : episodes > 0
-            ? {
-                value: String(episodes),
-                label: [
-                  t("admin.desk.episodes", { count: episodes }),
-                  t("admin.desk.seasons", { count: seasons.length }),
-                ].join(", "),
-              }
+            ? t("admin.desk.seasons", { count: seasons.length })
             : null,
       score:
         voteAverage !== null && detail.voteCount >= SCORE_MIN_VOTES
           ? {
               value: formatScore(voteAverage, locale),
-              label: t("admin.desk.outOfTen"),
               title: t(
                 detail.scoreSource === "myanimelist"
                   ? "title.scoreMal"

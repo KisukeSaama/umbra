@@ -513,14 +513,14 @@ export function SearchField() {
       type="button"
       onClick={() => openPalette()}
       title={t("home.searchHint")}
-      className="umbra-paper bg-card text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 flex h-16 w-full items-center gap-3 rounded-2xl py-2 pr-2 pl-5 text-left text-base transition-colors outline-none focus-visible:ring-3 sm:h-18 sm:pl-6 sm:text-lg"
+      className="umbra-paper bg-card text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 flex h-13 w-full items-center gap-3 rounded-xl py-1.5 pr-1.5 pl-4 text-left text-base transition-colors outline-none focus-visible:ring-3"
     >
       <SearchIcon className="size-5 shrink-0" aria-hidden />
       <span className="min-w-0 flex-1 truncate">
         {t("home.searchPlaceholder")}
       </span>
       <span
-        className="bg-foreground text-background flex h-full shrink-0 items-center rounded-xl px-4 text-base font-medium sm:px-6"
+        className="bg-foreground text-background flex h-full shrink-0 items-center rounded-lg px-4 text-base font-medium sm:px-5"
         aria-hidden
       >
         {t("common.search")}
