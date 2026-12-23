@@ -24,7 +24,7 @@ export function Room({
       <p className="text-muted-foreground text-base">
         {t(films ? "news.room" : "news.room.free")}
       </p>
-      <p className="umbra-figure mt-2 text-6xl sm:text-7xl">
+      <p className="umbra-figure umbra-figure-1 mt-2">
         {films
           ? t("storage.unit.movies", {
               count: films,

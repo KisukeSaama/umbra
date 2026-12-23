@@ -132,10 +132,7 @@ export async function TitleView({
             <h1
               className={cn(
                 "max-w-[58rem] pb-[0.1em] text-balance",
-                detail.title.length > 26
-                  ? "text-[2.75rem] sm:text-[4rem] lg:text-[5rem]"
-                  : "text-[3.5rem] sm:text-[5rem] lg:text-[7rem]",
-                "leading-[0.95]",
+                detail.title.length > 26 ? "umbra-title-2" : "umbra-title-1",
               )}
             >
               {bindPunctuation(detail.title)}

@@ -181,10 +181,7 @@ export function Triage({
   // Counted down here, so the figure leaves with the answer.
   const waiting = total - answered.size;
   const heading = (
-    <h2
-      id={id}
-      className="font-heading text-[1.75rem] leading-[1.1] sm:text-4xl"
-    >
+    <h2 id={id} className="umbra-title-3">
       {t("admin.desk.decide")}
       {waiting > 0 ? (
         <span className="text-muted-foreground ml-2.5 tabular-nums">
@@ -241,10 +238,8 @@ export function Triage({
           </p>
           <h3
             className={cn(
-              "font-heading mt-2 line-clamp-4 pb-1 text-balance break-words",
+              "mt-1.5 line-clamp-4 pb-1 text-balance break-words",
               titleSize(item.title),
-              // After the size, which would set it back.
-              "leading-[0.98]",
             )}
           >
             <Link
@@ -383,13 +378,9 @@ export function Triage({
 const ROOM =
   "@container flex min-h-[max(39rem,calc(100svh-7.5rem))] flex-col px-4 pt-6 pb-[calc(var(--umbra-slant)+1rem)] sm:px-6 lg:min-h-[clamp(44rem,calc(100svh-4rem),60rem)] lg:px-10 lg:pt-10 xl:pr-20 xl:pb-10";
 
-/** As large as its length lets it be: a long title is read, not cut. */
+/** A long title is read, not cut. */
 function titleSize(title: string): string {
-  if (title.length <= 14)
-    return "text-[2.75rem] @xl:text-[clamp(3.5rem,12cqw,6.25rem)]";
-  if (title.length <= 30)
-    return "text-[2.25rem] @xl:text-[clamp(3rem,9cqw,5rem)]";
-  return "text-[1.75rem] @xl:text-[clamp(2.25rem,6cqw,3.5rem)]";
+  return title.length <= 30 ? "umbra-title-2" : "umbra-title-3";
 }
 
 type Detail = TriageItem["detail"];
@@ -499,9 +490,7 @@ function Weighing({ item, detail, freeBytes = null }: Known) {
   return (
     <>
       {item.fault ? (
-        <p className="font-heading mt-5 text-2xl leading-tight text-balance @xl:mt-7 @xl:text-4xl">
-          {item.fault}
-        </p>
+        <p className="umbra-title-3 mt-5 text-balance">{item.fault}</p>
       ) : null}
       <dl className="mt-5 flex min-h-15 flex-wrap gap-x-4 gap-y-4 @xl:mt-7 @xl:gap-x-7">
         {size !== null ? (
@@ -526,7 +515,7 @@ function Weighing({ item, detail, freeBytes = null }: Known) {
         )}
       </dl>
       {!item.fault && detail?.overview ? (
-        <p className="mt-5 line-clamp-2 max-w-[52ch] text-base text-pretty">
+        <p className="mt-5 line-clamp-2 max-w-[52ch] lg:line-clamp-6 text-base text-pretty">
           {detail.overview}
         </p>
       ) : null}
@@ -542,11 +531,11 @@ function Figure({
 }: TriageFigure & { strong?: boolean }) {
   return (
     <div title={title} className="flex flex-col-reverse justify-end">
-      <dt className="mt-1 text-[0.8125rem] font-medium @xl:text-sm">{label}</dt>
+      <dt className="mt-1 text-xs @xl:text-sm">{label}</dt>
       <dd>
         <span
           className={cn(
-            "umbra-figure text-[2rem] whitespace-nowrap @xl:text-5xl",
+            "umbra-figure umbra-figure-2 whitespace-nowrap",
             strong && "bg-foreground text-background -mx-1.5 rounded-lg px-1.5",
           )}
         >

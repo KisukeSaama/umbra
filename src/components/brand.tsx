@@ -85,7 +85,7 @@ export function UmbraWordmark({
         <span
           className={cn(
             "font-heading leading-none",
-            compact ? "text-[1.625rem]" : "text-4xl",
+            compact ? "text-[1.75rem]" : "text-4xl",
           )}
         >
           Umbra

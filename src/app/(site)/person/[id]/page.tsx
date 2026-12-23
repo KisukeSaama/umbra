@@ -70,14 +70,14 @@ export default async function PersonPage({
                 preload
               />
             </div>
-            <h1 className="min-w-0 pb-[0.1em] text-[2.75rem] leading-[0.95] text-balance sm:text-[5rem] lg:text-[7rem]">
+            <h1 className="umbra-title-1 min-w-0 pb-[0.1em] text-balance">
               {person.name}
             </h1>
           </div>
         </div>
       </header>
 
-      <div className="umbra-container space-y-16 pt-8 pb-14 sm:space-y-24 sm:pt-12 sm:pb-20">
+      <div className="umbra-container space-y-12 pt-8 pb-12 sm:space-y-16 sm:pt-10 sm:pb-16">
         {person.groups.length > 0 ? (
           person.groups.map((group, index) =>
             // What they are known for is laid out whole; the rest are runs.

@@ -93,7 +93,7 @@ export default async function TitlePage({
           />
         }
       />
-      <div className="umbra-container space-y-16 pt-8 pb-14 sm:space-y-24 sm:pt-12 sm:pb-20">
+      <div className="umbra-container space-y-12 pt-8 pb-12 sm:space-y-16 sm:pt-10 sm:pb-16">
         <TitleSeasons detail={detail} />
         <CastRail cast={crew.cast} />
         {detail.collection ? (
@@ -205,7 +205,7 @@ async function MoreFrom({
             />
           </span>
         ) : null}
-        <h2 className="font-heading text-[1.75rem] leading-[1.05] text-balance underline-offset-4 group-hover:underline sm:text-[2.25rem]">
+        <h2 className="umbra-title-3 text-balance underline-offset-4 group-hover:underline">
           {heading}
         </h2>
       </Link>

@@ -100,7 +100,7 @@ export async function QueueToolbar({
         ))}
       </Filters>
 
-      <div className="flex min-w-0 flex-1 items-center gap-2 max-xl:basis-full xl:justify-end">
+      <div className="flex min-w-0 flex-1 items-center gap-2 max-2xl:basis-full 2xl:justify-end">
         <SearchBox
           pathname={pathname}
           query={params.toString()}

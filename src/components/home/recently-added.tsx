@@ -6,9 +6,8 @@ import { SectionHeading } from "@/components/section";
 import { TitleCard } from "@/components/title-card";
 import type { RecentItem } from "@/lib/domain/library";
 import { getI18n } from "@/lib/i18n/server";
-import { cn } from "@/lib/utils";
 
-const SMALL = "(min-width: 640px) 13rem, 10rem";
+const SIZES = "(min-width: 640px) 12rem, 9rem";
 
 /**
  * The reason to come back when nothing is being requested: what landed on the
@@ -38,11 +37,7 @@ export async function RecentlyAdded({ items }: { items: RecentItem[] }) {
           return (
             <div
               key={item.ratingKey}
-              className={cn(
-                "shrink-0 snap-start self-end",
-                // The latest one leads, as large as the page allows.
-                index === 0 ? "w-56 sm:w-80" : "w-40 sm:w-52",
-              )}
+              className="w-36 shrink-0 snap-start sm:w-48"
             >
               {item.providerId ? (
                 <TitleCard
@@ -54,9 +49,7 @@ export async function RecentlyAdded({ items }: { items: RecentItem[] }) {
                   voteAverage={item.voteAverage}
                   voteCount={item.voteCount}
                   preload={index < 4}
-                  sizes={
-                    index === 0 ? "(min-width: 640px) 20rem, 14rem" : SMALL
-                  }
+                  sizes={SIZES}
                 />
               ) : (
                 <div>
@@ -64,9 +57,7 @@ export async function RecentlyAdded({ items }: { items: RecentItem[] }) {
                     src={item.posterUrl}
                     alt={item.title}
                     captioned
-                    sizes={
-                      index === 0 ? "(min-width: 640px) 20rem, 14rem" : SMALL
-                    }
+                    sizes={SIZES}
                     preload={index < 4}
                   />
                   <p className="mt-2 truncate text-sm font-medium">

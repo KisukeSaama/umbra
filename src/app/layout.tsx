@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, JetBrains_Mono, Manrope } from "next/font/google";
+import { Instrument_Serif, JetBrains_Mono, Manrope } from "next/font/google";
 import { headers } from "next/headers";
 
 import "./globals.css";
@@ -11,14 +11,14 @@ import { LocaleProvider } from "@/lib/i18n/client";
 import { getLocale, getTranslator } from "@/lib/i18n/server";
 
 /**
- * Type pairing: a grotesque with a hand in it for titles and figures, set a
- * little narrow, a plain warm one for everything that has to be read, and a
- * mono kept for codes and job names.
+ * Type pairing: a serif with a voice for titles and for the few figures that are
+ * the news, a warm grotesque for everything that has to be read, and a mono kept
+ * for codes and job names.
  */
-const display = Bricolage_Grotesque({
+const display = Instrument_Serif({
   variable: "--font-display",
-  // The width axis is what lets a title be large without being heavy.
-  axes: ["wdth"],
+  weight: "400",
+  style: "normal",
   subsets: ["latin"],
 });
 const body = Manrope({ variable: "--font-body", subsets: ["latin"] });

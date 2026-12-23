@@ -71,26 +71,13 @@ export function PageHeaderSkeleton() {
 }
 
 /** A section heading with its rail of title cards, gutter and fade included. */
-export function ShelfSkeleton({
-  count = 6,
-  size = "default",
-}: {
-  count?: number;
-  /** Large is the rail of arrivals on the home page, whose first one leads. */
-  size?: "default" | "large";
-}) {
+export function ShelfSkeleton({ count = 6 }: { count?: number }) {
   return (
     <div>
       <TextLine size="h2" className="mb-6 w-40" />
       <div className="umbra-rail -mx-4 flex gap-4 overflow-hidden px-4 pb-2 sm:mx-0 sm:px-0">
         {Array.from({ length: count }, (_, index) => (
-          <div
-            key={index}
-            className={cn(
-              "shrink-0 self-end",
-              size === "large" && index === 0 ? "w-56 sm:w-80" : "w-40 sm:w-52",
-            )}
-          >
+          <div key={index} className="w-36 shrink-0 sm:w-48">
             <Skeleton className="aspect-[2/3] w-full rounded-lg" />
             <TextLine size="sm" className="mt-2.5 w-3/4" />
             <TextLine size="xs" className="w-1/2" />
@@ -208,16 +195,10 @@ export function RankingSkeleton() {
         {[0, 1, 2, 3, 4, 5].map((index) => (
           <div
             key={index}
-            className={cn(
-              "shrink-0 self-end",
-              index === 0 ? "pl-18 sm:pr-4 sm:pl-30" : "pl-16 sm:pr-4 sm:pl-24",
-            )}
+            className={cn("shrink-0 self-end", "pl-10 sm:pr-4 sm:pl-15")}
           >
             <Skeleton
-              className={cn(
-                "aspect-[2/3] rounded-lg",
-                index === 0 ? "w-48 sm:w-72" : "w-32 sm:w-44",
-              )}
+              className={cn("aspect-[2/3] rounded-lg", "w-32 sm:w-44")}
             />
             <TextLine size="sm" className="mt-2.5 w-3/4" />
             <TextLine size="xs" className="w-1/2" />
@@ -251,27 +232,22 @@ export function TitleLinesSkeleton({ count = 6 }: { count?: number }) {
   );
 }
 
-/**
- * The member's own requests, as the home page opens on them: what landed on its
- * orange card, then what is on its way in the open.
- */
-export function RequestsRailSkeleton({ count = 4 }: { count?: number }) {
+/** The two sheets the home page opens on: the news, then one's requests. */
+export function OpeningSkeleton() {
   return (
-    <div>
-      <TextLine size="h2" className="mb-6 w-40" />
-      <div className="umbra-rail -mx-4 flex gap-4 overflow-hidden px-4 pb-2 sm:mx-0 sm:px-0">
-        <Skeleton className="h-47 w-80 shrink-0 rounded-3xl sm:w-96" />
-        {Array.from({ length: count }, (_, index) => (
-          <div
-            key={index}
-            className="flex w-72 shrink-0 items-center gap-4 px-2"
-          >
-            <Skeleton className="aspect-[2/3] w-24 shrink-0 rounded-lg" />
-            <div className="flex-1">
-              <TextLine size="base" className="w-3/4" />
-              <TextLine size="sm" className="mb-2.5 w-1/3" />
-              <Skeleton className="h-1.5 w-full rounded-full" />
-            </div>
+    <div className="grid gap-4 sm:gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+      <div className="dark umbra-night dark:bg-card! min-h-72 rounded-3xl p-5 sm:p-7">
+        <TextLine size="sm" className="w-40" />
+        <Skeleton className="mt-2 h-10 w-3/4" />
+        <TextLine size="base" className="mt-3 w-full" />
+        <Skeleton className="mt-5 h-12 w-52 rounded-xl" />
+      </div>
+      <div className="umbra-paper bg-card min-h-72 rounded-3xl p-5 sm:p-7">
+        <TextLine size="h2" className="mb-4 w-40" />
+        {[0, 1, 2].map((index) => (
+          <div key={index} className="flex items-center gap-4 py-2.5">
+            <Skeleton className="aspect-[2/3] w-11 shrink-0 rounded-md" />
+            <TextLine size="base" className="w-1/2" />
           </div>
         ))}
       </div>

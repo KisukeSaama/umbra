@@ -40,7 +40,7 @@ export function YourTurn({
   ) : null;
 
   return (
-    <section aria-label={t("news.turn")} className="space-y-14 sm:space-y-20">
+    <section aria-label={t("news.turn")} className="space-y-12 sm:space-y-14">
       {poll?.votedOptionId ? [giving, question] : [question, giving]}
     </section>
   );
@@ -65,7 +65,7 @@ function Fundraiser({ note, t }: { note: AnnouncementView; t: Translator }) {
           <p className="text-primary text-base font-medium">
             {t("news.category.funding")}
           </p>
-          <h2 className="font-heading mt-2 text-[2rem] leading-[1.05] text-balance sm:text-5xl">
+          <h2 className="umbra-title-2 mt-2 text-balance">
             {bindPunctuation(note.title)}
           </h2>
         </div>

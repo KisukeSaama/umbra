@@ -39,20 +39,13 @@ export function Ranking({
                   the foot of the poster, over their height. */}
               <span
                 className={cn(
-                  "umbra-figure mr-1 mb-[calc(3.35rem-0.13em)] text-right sm:mr-2",
-                  first
-                    ? "text-primary text-[13rem] sm:text-[21rem]"
-                    : "text-[8rem] tracking-[-0.06em] sm:text-[12rem]",
+                  "umbra-figure mr-2 mb-[calc(3.6rem-0.13em)] text-right text-[5rem] sm:mr-3 sm:text-[7rem]",
+                  first && "text-primary",
                 )}
               >
                 {index + 1}
               </span>
-              <div
-                className={cn(
-                  "relative",
-                  first ? "w-48 sm:w-72" : "w-32 sm:w-44",
-                )}
-              >
+              <div className={cn("relative", "w-32 sm:w-44")}>
                 <TitleCard
                   kind={item.kind}
                   providerId={item.providerId}
@@ -62,7 +55,7 @@ export function Ranking({
                   voteAverage={item.voteAverage}
                   voteCount={item.voteCount}
                   availability={item.availability}
-                  sizes={first ? "(min-width: 640px) 18rem, 12rem" : undefined}
+                  sizes="(min-width: 640px) 11rem, 8rem"
                 />
               </div>
             </div>

@@ -587,7 +587,10 @@ function layer(
   };
 }
 
-/** Both areas fill the same first screen, so neither moves what is under it. */
+/**
+ * A film takes the first screen. The questions do not: they are a strip across
+ * the top, so what there is to browse shows under them without a scroll.
+ */
 const ROOM =
   "flex min-h-[max(38rem,calc(100svh-5rem-var(--umbra-tabbar)))] flex-col pt-5 sm:pt-7 lg:min-h-[clamp(38rem,calc(100svh-6rem),60rem)]";
 
@@ -658,8 +661,7 @@ function Questions({
   return (
     <div
       className={cn(
-        ROOM,
-        "umbra-container pb-[calc(var(--umbra-slant)+1.5rem)] sm:pt-10",
+        "umbra-container flex flex-col pt-5 pb-[calc(var(--umbra-slant)+1rem)] sm:pt-7",
       )}
     >
       <div
@@ -676,7 +678,7 @@ function Questions({
         <h1
           ref={headingRef}
           tabIndex={-1}
-          className="mt-1.5 text-[2.75rem] leading-[0.98] text-balance outline-none sm:text-[4.5rem] xl:text-[6rem]"
+          className="umbra-title-1 mt-1.5 text-balance outline-none"
         >
           {t(
             step === "format"
@@ -696,7 +698,7 @@ function Questions({
 
         <div
           className={cn(
-            "mt-6 grid flex-1 auto-rows-fr gap-3 sm:mt-8 sm:gap-4",
+            "mt-5 grid auto-rows-fr gap-2.5 sm:mt-6 sm:gap-4",
             step === "mood"
               ? "grid-cols-2 lg:grid-cols-4"
               : cards.length === 2
@@ -726,7 +728,7 @@ function Questions({
         </div>
       </div>
 
-      <div className="mt-5 flex items-center gap-3 sm:mt-6">
+      <div className="mt-4 flex items-center gap-3">
         {step === "format" ? (
           <Button
             variant="ghost"
@@ -762,7 +764,7 @@ function Questions({
   );
 }
 
-const STEP_KEY = "h-13 rounded-xl px-5 text-base";
+const STEP_KEY = "h-12 rounded-xl px-5 text-base";
 
 /**
  * One answer, as a card of paper lying on the orange. The one that leaves it
@@ -791,10 +793,10 @@ function Answer({
       aria-pressed={on}
       onClick={onClick}
       className={cn(
-        "group/answer focus-visible:ring-foreground relative flex min-w-0 overflow-hidden rounded-2xl p-4 text-left transition-[translate,background-color,color] duration-200 outline-none focus-visible:ring-4 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.985] sm:p-6 pointer-fine:hover:-translate-y-1",
+        "group/answer focus-visible:ring-foreground relative flex min-w-0 overflow-hidden rounded-2xl px-4 py-3 text-left transition-[translate,background-color,color] duration-200 outline-none focus-visible:ring-4 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.985] sm:px-6 pointer-fine:hover:-translate-y-1",
         small
-          ? "min-h-19 items-center gap-3 sm:items-end lg:min-h-36"
-          : "min-h-26 items-end sm:min-h-64",
+          ? "min-h-16 items-center gap-3 sm:min-h-19"
+          : "min-h-19 items-center sm:min-h-34",
         on
           ? "bg-foreground text-background"
           : open
@@ -807,26 +809,23 @@ function Answer({
           className={cn(
             "transition-transform duration-300 ease-out-quint pointer-fine:group-hover/answer:scale-110",
             small
-              ? "size-7 sm:absolute sm:top-6 sm:right-6 sm:size-12"
-              : "absolute top-1/2 right-5 size-18 -translate-y-1/2 sm:top-6 sm:right-6 sm:size-28 sm:translate-y-0 lg:size-36",
+              ? "size-7 shrink-0 sm:size-8"
+              : "absolute top-1/2 right-5 size-12 -translate-y-1/2 sm:size-16 lg:right-7 lg:size-20",
           )}
           aria-hidden
         />
       ) : null}
       <span
         className={cn(
-          "font-heading min-w-0",
-          small
-            ? "text-[1.25rem] sm:text-[2rem]"
-            : "max-w-[8em] self-center text-[2rem] sm:self-auto sm:text-[2.75rem] lg:text-[3.5rem]",
-          "leading-none",
+          "min-w-0",
+          small ? "umbra-title-4" : "umbra-title-3 max-w-[8em]",
         )}
       >
         {label}
       </span>
       {on ? (
         <CheckIcon
-          className="absolute top-2.5 right-2.5 size-4 sm:static sm:mb-1 sm:ml-1 sm:size-5"
+          className="absolute top-2.5 right-2.5 size-4 sm:static sm:ml-auto sm:size-5"
           aria-hidden
         />
       ) : null}
@@ -979,12 +978,9 @@ function LeadTitle({
         >
           <h2
             className={cn(
-              "font-heading line-clamp-2 pb-[0.1em] text-balance",
+              "line-clamp-2 pb-[0.1em] text-balance",
               // The larger the words, the fewer of them fit on two lines.
-              item.title.length > 26
-                ? "text-[2.5rem] sm:text-[3.5rem] lg:text-[4.75rem]"
-                : "text-[3.5rem] sm:text-[5rem] lg:text-[7rem]",
-              "leading-[0.95]",
+              item.title.length > 26 ? "umbra-title-2" : "umbra-title-1",
             )}
           >
             <Link
@@ -1091,7 +1087,7 @@ function NoIdea({
   return (
     <div role="status" className="flex flex-1 flex-col">
       <div className={LEAD_ROOM}>
-        <p className="font-heading max-w-[34rem] text-[2.75rem] leading-none text-balance lg:text-[4.75rem]">
+        <p className="umbra-title-2 max-w-[34rem] text-balance">
           {t(failed ? "picker.failed" : "picker.none")}
         </p>
       </div>
@@ -1121,9 +1117,7 @@ function Picks({
   if (items.length === 0) return null;
   return (
     <section className="min-w-0">
-      <h2 className="font-heading mb-5 text-[1.5rem] leading-none sm:text-[2rem]">
-        {title}
-      </h2>
+      <h2 className="umbra-title-3 mb-5">{title}</h2>
       <Rail name={`picks-${name}`}>
         {items.map((item) => (
           <div

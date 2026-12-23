@@ -38,11 +38,11 @@ export async function ServerLife({
 
   return (
     <section className="dark umbra-night dark:bg-card! umbra-cut-head">
-      <div className="umbra-container pt-[calc(var(--umbra-slant)+3.5rem)] pb-16 sm:pt-[calc(var(--umbra-slant)+5rem)] sm:pb-24">
+      <div className="umbra-container pt-[calc(var(--umbra-slant)+2.5rem)] pb-12 sm:pt-[calc(var(--umbra-slant)+3rem)] sm:pb-16">
         <SectionHeading
           title={t("section.serverLife")}
           href="/news"
-          className="mb-8 sm:mb-10"
+          className="mb-7"
         />
         <div
           className={cn(
@@ -82,7 +82,7 @@ export async function ServerLife({
                   <dt className="text-muted-foreground text-xs leading-snug sm:text-sm">
                     {t(key, { count })}
                   </dt>
-                  <dd className="umbra-figure text-5xl">
+                  <dd className="umbra-figure umbra-figure-2">
                     {number.format(count)}
                   </dd>
                 </div>

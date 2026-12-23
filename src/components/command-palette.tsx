@@ -332,7 +332,7 @@ export function CommandPalette() {
           </LoadingRegion>
         ) : results.length === 0 ? (
           <div className="px-4 py-6 sm:px-6 sm:py-8">
-            <p className="font-heading text-[1.75rem] leading-tight break-words">
+            <p className="umbra-title-4 break-words">
               {t("search.noResults", { query: trimmed })}
             </p>
             <p className="text-muted-foreground mt-2 text-base">
@@ -380,7 +380,7 @@ export function CommandPalette() {
                     onClick={() => open(result)}
                     className="after:focus-visible:ring-ring/50 min-w-0 flex-1 text-left outline-none after:absolute after:inset-0 after:rounded-xl after:focus-visible:ring-3"
                   >
-                    <span className="font-heading line-clamp-2 text-[1.25rem] leading-tight sm:text-[1.5rem]">
+                    <span className="umbra-title-4 line-clamp-2">
                       {result.title}
                     </span>
                     <span className="text-muted-foreground mt-1 block text-sm sm:text-base">
@@ -504,11 +504,6 @@ function ShortcutHint() {
  */
 export function SearchField() {
   const t = useTranslator();
-  const apple = useSyncExternalStore(
-    () => () => {},
-    isApplePlatform,
-    () => false,
-  );
   // Drawn as the field it stands for, placeholder and all, rather than as a
   // button that says "Search": a front door is recognised by its shape. A
   // button underneath, since it opens a dialog rather than taking the text
@@ -523,13 +518,6 @@ export function SearchField() {
       <SearchIcon className="size-5 shrink-0" aria-hidden />
       <span className="min-w-0 flex-1 truncate">
         {t("home.searchPlaceholder")}
-      </span>
-      <span
-        className="hidden shrink-0 items-center gap-1 lg:pointer-fine:flex"
-        aria-hidden
-      >
-        <kbd>{apple ? "Cmd" : "Ctrl"}</kbd>
-        <kbd>K</kbd>
       </span>
       <span
         className="bg-foreground text-background flex h-full shrink-0 items-center rounded-xl px-4 text-base font-medium sm:px-6"

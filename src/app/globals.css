@@ -55,22 +55,60 @@
 }
 
 /*
- * Reading sizes. The people this fronts are of every age, and the stock 14px
- * default with a lot of 12px under it is read by the older half with their
- * glasses off the table.
+ * Reading sizes. The people this fronts are of every age, so what is read is
+ * large and what is announced is not huge: the steps between two sizes stay
+ * close enough for the eye to follow from a title to its sentence.
  *
- * Three steps, each with one job: 13px for what is glanced at (a date, a year,
- * a count), 15px for the interface (a title on a card, a button, a fact), 16px
- * and up for what is read as sentences. All are rem, so the larger setting in
- * the account menu scales them too.
+ * 14px for what is glanced at (a date, a count), 16px for the interface, 17px
+ * for sentences, 19px for the one that leads. Above that, only the titles, see
+ * `umbra-title-*`. All are rem, so the larger setting in the account menu scales
+ * them too.
  */
 @theme {
-  --text-xs: 0.8125rem;
-  --text-xs--line-height: calc(1.125 / 0.8125);
-  --text-sm: 0.9375rem;
-  --text-sm--line-height: calc(1.4375 / 0.9375);
-  --text-base: 1rem;
-  --text-base--line-height: calc(1.625 / 1);
+  --text-xs: 0.875rem;
+  --text-xs--line-height: calc(1.25 / 0.875);
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1.0625rem;
+  --text-base--line-height: calc(1.6875 / 1.0625);
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: calc(1.8125 / 1.1875);
+}
+
+/*
+ * The four titles, and nothing between them. Each knows its line height: the
+ * larger the words, the closer the lines. The serif is never set smaller than
+ * the fourth; under it a title is the grotesque, in bold.
+ *
+ * 1 what a page opens on, 2 the name of a page or of a film, 3 a section,
+ * 4 an item of a list worth a title.
+ */
+@utility umbra-title-* {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  letter-spacing: -0.012em;
+  font-size: --value(--title-size-*);
+  line-height: --value(--title-line-*);
+}
+@theme {
+  --title-size-1: clamp(2.75rem, 2.1rem + 2.8vw, 4.5rem);
+  --title-line-1: 1.04;
+  --title-size-2: clamp(2.25rem, 1.95rem + 1.3vw, 3.125rem);
+  --title-line-2: 1.08;
+  --title-size-3: clamp(1.875rem, 1.75rem + 0.55vw, 2.25rem);
+  --title-line-3: 1.15;
+  --title-size-4: 1.5625rem;
+  --title-line-4: 1.2;
+}
+
+/* A number that is the news, in three sizes. */
+@utility umbra-figure-* {
+  font-size: --value(--figure-size-*);
+}
+@theme {
+  --figure-size-1: clamp(3.25rem, 2.8rem + 1.9vw, 4.5rem);
+  --figure-size-2: 2.5rem;
+  --figure-size-3: 1.625rem;
 }
 
 :root,
@@ -231,13 +269,11 @@ body:has([data-umbra-top="sun"]) .umbra-header {
   kbd {
     @apply border-border bg-secondary text-foreground inline-flex h-5 min-w-5 items-center justify-center rounded-md border px-1.5 font-sans text-xs font-medium;
   }
-  /* Titles are large and narrow, never heavy: the size does the work. */
   h1,
   .font-heading {
     font-family: var(--font-heading);
-    font-weight: 500;
-    font-stretch: 86%;
-    letter-spacing: -0.02em;
+    font-weight: 400;
+    letter-spacing: -0.012em;
   }
 }
 @layer base {
@@ -344,14 +380,13 @@ body:has([data-umbra-top="sun"]) .umbra-header {
   }
 
   /*
-   * A number that is the news: tall, narrow, and never jumping as it changes.
+   * A number that is the news, set like a title and never jumping as it changes.
    */
   .umbra-figure {
     font-family: var(--font-heading);
-    font-weight: 500;
-    font-stretch: 80%;
+    font-weight: 400;
     line-height: 1;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
     font-variant-numeric: tabular-nums;
   }
 

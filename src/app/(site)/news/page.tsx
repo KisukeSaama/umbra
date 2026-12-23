@@ -72,15 +72,15 @@ export default async function NewsPage({ searchParams }: PageProps<"/news">) {
       <SunArea>
         <div className="umbra-container pb-[calc(var(--umbra-slant)+1.5rem)] sm:pb-[calc(var(--umbra-slant)+2.5rem)]">
           <div className="flex items-end justify-between gap-4">
-            <h1 className="py-8 text-[3.25rem] leading-[0.98] text-balance sm:py-12 sm:text-[5rem] lg:self-center xl:text-[6.25rem]">
+            <h1 className="umbra-title-1 self-center py-5 text-balance">
               {t("news.title")}
             </h1>
             {/* It sits on the sheet, so the sheet covers the very foot of it. */}
             <UmbraFigure
               alt=""
               preload
-              sizes="(min-width: 1024px) 18rem, 10rem"
-              className="mt-6 -mb-2 w-36 shrink-0 sm:w-52 lg:mr-12 lg:w-68"
+              sizes="(min-width: 1024px) 11rem, 7rem"
+              className="mt-4 -mb-2 w-28 shrink-0 sm:w-36 lg:mr-12 lg:w-44"
             />
           </div>
 
@@ -128,8 +128,8 @@ export default async function NewsPage({ searchParams }: PageProps<"/news">) {
         <MarkNewsSeen through={newest.publishedAt.toISOString()} />
       ) : null}
 
-      <div className="umbra-container pt-12 pb-8 sm:pt-16 sm:pb-12">
-        <div className="space-y-20 sm:space-y-28">
+      <div className="umbra-container pt-10 pb-8 sm:pt-12 sm:pb-10">
+        <div className="space-y-14 sm:space-y-18">
           {first ? (
             <Alongside
               accountId={account.id}
@@ -155,7 +155,7 @@ export default async function NewsPage({ searchParams }: PageProps<"/news">) {
           pathname="/news"
           params={params}
           label={t("pagination.news")}
-          className="mt-16"
+          className="mt-12"
         />
       </div>
     </>

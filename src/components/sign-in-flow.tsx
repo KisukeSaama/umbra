@@ -130,9 +130,7 @@ export function SignInFlow({ devLoginEnabled }: { devLoginEnabled: boolean }) {
   if (phase === "denied") {
     return (
       <div className="mt-8 max-w-md space-y-3">
-        <p className="font-heading text-3xl leading-tight text-balance">
-          {t("auth.notMember")}
-        </p>
+        <p className="umbra-title-4 text-balance">{t("auth.notMember")}</p>
         <p className="text-muted-foreground text-base text-pretty">
           {t("auth.notMemberHint")}
         </p>

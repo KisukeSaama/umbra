@@ -60,7 +60,7 @@ export default async function DiscoverPage({
       {typeof q === "string" && q ? <SearchOnArrival query={q} /> : null}
       <MoodPicker />
 
-      <div className="umbra-container space-y-16 pt-10 pb-14 sm:space-y-24 sm:pt-14 sm:pb-20">
+      <div className="umbra-container space-y-12 pt-8 pb-12 sm:space-y-16 sm:pt-10 sm:pb-16">
         <Suspense fallback={<RankingSkeleton />}>
           <Trending locale={locale} />
         </Suspense>
@@ -69,7 +69,7 @@ export default async function DiscoverPage({
           <ForYou accountId={account.id} locale={locale} />
         </Suspense>
 
-        <div className="grid gap-x-16 gap-y-16 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <Suspense fallback={<ShelfSkeleton count={4} />}>
             <Airing locale={locale} />
           </Suspense>

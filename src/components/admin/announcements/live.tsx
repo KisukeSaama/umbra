@@ -34,7 +34,7 @@ export async function Live({
   const { t, locale } = await getI18n();
   if (!featured && !poll)
     return (
-      <p className="font-heading max-w-[20ch] text-4xl leading-[1.05] text-balance sm:text-5xl">
+      <p className="umbra-title-2 max-w-[20ch] text-balance">
         {t("admin.announcements.nothingLive")}
       </p>
     );
@@ -172,10 +172,7 @@ async function OpenQuestion({ poll }: { poll: PollView }) {
             </span>
           ) : null}
         </p>
-        <h2
-          id="question-heading"
-          className="font-heading mt-1.5 text-[1.75rem] leading-[1.1] text-balance sm:text-4xl"
-        >
+        <h2 id="question-heading" className="umbra-title-3 mt-1.5 text-balance">
           {poll.question}
         </h2>
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">

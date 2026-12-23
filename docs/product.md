@@ -382,15 +382,19 @@ wrong.
 
 It answers the questions members have, in the order they have them.
 
-1. **What do I watch tonight?** The search, and "I don't know what to watch" for
-   an evening without an idea. Beside them, one word from the server and only
-   one: the featured note, else the open poll until the member has voted.
-2. **Where are my requests?** What arrived in the last seven days first, then
-   what is on its way. Somebody who asked for nothing does not see the row.
-3. **What is new?** The latest arrivals, then the week of the shows the member
-   is on.
-4. **How is the server doing?** The poll, the latest note and the room left, in
-   one band.
+1. **What do I watch?** The search, and "I don't know what to watch" for an
+   evening without an idea.
+2. **What does the server have to say?** One note with its act, the featured one
+   or else the latest, then a line for the open question until the member has
+   answered it, and a line for one other note.
+3. **Where are my requests?** Beside the news. What arrived in the last seven
+   days first, then what is on its way, three at most and a way to the rest.
+   Somebody who asked for nothing finds the way to ask.
+4. **What is new to watch?** The latest arrivals, then the week of the shows the
+   member is on.
+5. **How do I take part?** The poll and the room left, in one band.
+
+The first three are on the first screen of a desk.
 
 What others asked for and one shelf of trending titles close it, for whoever is
 still looking.
@@ -584,8 +588,8 @@ always comes with a description the staff write for whoever cannot see it.
 Notes went unnoticed, so two things now point at them. The "news" entry of the
 nav carries a dot while a note has gone out since the member last opened the
 feed, with words for screen readers; opening the feed takes it off. And the
-staff can feature one published note at the top of the home page, right under the
-search, with its visual, until a date or until they take
+staff can feature one published note at the top of the home page, under the search,
+with its visual, until a date or until they take
 it off. One note at a time: featuring another takes the pin off the first, and a
 pin past its date simply stops showing. See
 `docs/adr/0022-uploaded-visuals-and-the-featured-note.md`.

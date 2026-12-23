@@ -44,9 +44,7 @@ export function SunMessage({
       >
         <div className="relative z-10 max-w-2xl flex-1 pt-12 pb-6 sm:pt-20 lg:my-auto lg:py-12">
           {above}
-          <h1 className="text-[3.25rem] leading-[0.98] text-balance sm:text-7xl xl:text-[5.5rem]">
-            {title}
-          </h1>
+          <h1 className="umbra-title-1 text-balance">{title}</h1>
           {hint ? (
             <p className="mt-5 max-w-[40ch] text-lg text-pretty sm:text-xl">
               {hint}

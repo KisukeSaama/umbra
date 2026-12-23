@@ -17,16 +17,16 @@ export default async function NewsLoading() {
       <SunArea>
         <div className="umbra-container pb-[calc(var(--umbra-slant)+1.5rem)] sm:pb-[calc(var(--umbra-slant)+2.5rem)]">
           <div className="flex items-end justify-between gap-4">
-            <p className="font-heading py-8 text-[3.25rem] leading-[0.98] text-balance sm:py-12 sm:text-[5rem] lg:self-center xl:text-[6.25rem]">
+            <p className="umbra-title-1 self-center py-5 text-balance">
               {t("news.title")}
             </p>
             <UmbraFigure
               alt=""
-              sizes="(min-width: 1024px) 18rem, 10rem"
-              className="mt-6 -mb-2 w-36 shrink-0 sm:w-52 lg:mr-12 lg:w-68"
+              sizes="(min-width: 1024px) 11rem, 7rem"
+              className="mt-4 -mb-2 w-28 shrink-0 sm:w-36 lg:mr-12 lg:w-44"
             />
           </div>
-          <div className="dark umbra-night relative grid min-h-96 gap-x-24 rounded-3xl px-6 py-8 sm:min-h-80 sm:p-12 lg:grid-cols-2 lg:items-end">
+          <div className="dark umbra-night relative grid min-h-72 gap-x-24 rounded-3xl px-6 py-7 sm:min-h-56 sm:p-9 lg:grid-cols-2 lg:items-end">
             <div>
               <TextLine size="base" className="w-56" />
               <Skeleton className="mt-4 h-12 w-full max-w-lg sm:h-16" />
@@ -41,7 +41,7 @@ export default async function NewsLoading() {
         </div>
       </SunArea>
 
-      <div className="umbra-container grid gap-x-16 gap-y-7 pt-12 pb-8 sm:pt-16 sm:pb-12 lg:grid-cols-2 xl:gap-x-24">
+      <div className="umbra-container grid gap-x-16 gap-y-7 pt-10 pb-8 sm:pt-12 sm:pb-10 lg:grid-cols-2 xl:gap-x-24">
         <div>
           <TextLine size="sm" className="w-20" />
           <Skeleton className="mt-3 h-12 w-full max-w-md sm:h-14" />

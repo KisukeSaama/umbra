@@ -19,7 +19,7 @@ export async function SiteFooter() {
     <footer className="dark umbra-night dark:bg-card! umbra-cut-head relative mt-10 sm:mt-14 [main:has([data-umbra-flush])+&]:-mt-(--umbra-slant)">
       <div className="umbra-container grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-6 pt-[calc(var(--umbra-slant)+2.5rem)] sm:gap-x-12">
         <div className="pb-8 sm:pb-10">
-          <p className="font-heading text-[1.75rem] leading-[1.08] text-balance whitespace-pre-line sm:text-[2.5rem]">
+          <p className="umbra-title-3 text-balance whitespace-pre-line">
             {t("footer.plex")}
           </p>
         </div>

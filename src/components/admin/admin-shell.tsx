@@ -111,7 +111,7 @@ export function AdminShell({
                 current.href === "/admin"
                   ? "sr-only"
                   : cn(
-                      "relative z-10 w-fit text-6xl leading-none max-lg:sr-only lg:mb-10",
+                      "relative z-10 umbra-title-2 w-fit max-lg:sr-only lg:mb-10",
                       current.area === "sun" && "umbra-sun bg-transparent!",
                       current.area === "night" &&
                         "dark umbra-night bg-transparent!",
@@ -157,9 +157,7 @@ function SectionBar({
         className="focus-visible:ring-ring/50 flex h-14 w-full items-center gap-3 rounded-md text-left outline-none focus-visible:ring-3"
       >
         <MenuIcon className="size-5 shrink-0" />
-        <span className="font-heading truncate text-[1.75rem] leading-none">
-          {t(current.key)}
-        </span>
+        <span className="umbra-title-4 truncate">{t(current.key)}</span>
         <Count link={current} counts={counts} />
       </DialogTrigger>
     </div>

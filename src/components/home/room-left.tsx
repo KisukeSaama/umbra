@@ -30,7 +30,7 @@ export async function RoomLeft({ storage }: { storage: StorageOutlook }) {
     <div>
       <h3 className="text-base font-medium">{t("home.diskRoom")}</h3>
       <p className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="umbra-figure text-primary text-7xl sm:text-8xl">
+        <span className="umbra-figure umbra-figure-1 text-primary">
           {formatBytes(storage.availableBytes, locale)}
         </span>
         <span className="text-muted-foreground text-sm tabular-nums">

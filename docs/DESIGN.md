@@ -16,13 +16,12 @@ colors:
   coat-ink: "oklch(0.955 0.01 80)"
 typography:
   display:
-    fontFamily: "Bricolage Grotesque, system-ui, sans-serif"
-    fontWeight: 500
-    fontStretch: "86%"
-    letterSpacing: "-0.02em"
+    fontFamily: "Instrument Serif, serif"
+    fontWeight: 400
+    letterSpacing: "-0.012em"
   body:
     fontFamily: "Manrope, system-ui, sans-serif"
-    fontSize: "1rem"
+    fontSize: "1.0625rem"
     fontWeight: 400
   code:
     fontFamily: "JetBrains Mono, ui-monospace, monospace"
@@ -34,7 +33,7 @@ typography:
 
 North star: **the dog on the logo, as a whole site**. The orange of its collar,
 the black of its coat and warm paper, laid in large flat areas that meet on the
-slant of the collar. Large titles, narrow and light. Any streaming site can be a
+slant of the collar. Titles in a light serif with a voice. Any streaming site can be a
 wall of posters on black; nobody else has this one.
 
 - Orange opens a page or carries its one act. It is an area, not a set of small touches.
@@ -43,7 +42,8 @@ wall of posters on black; nobody else has this one.
 - The dog is a picture. It never speaks: no wording plays on it, no button is
   named after what a dog does. Things are called what they are, in words that
   leave no doubt at ten or at seventy-five.
-- Size does the work, never weight.
+- What a member came for is on the first screen. An opening is a band, never a
+  poster: a title, one act, and the content already standing across its edge.
 - Motion conveys state only, and disappears under `prefers-reduced-motion`. One
   curve, `--ease-out-quart`, is the default for every transition at 180ms;
   `--ease-out-quint` is for the few things that travel.
@@ -86,26 +86,31 @@ for data only and must not be borrowed for the interface.
 
 ## 3. Typography
 
-Bricolage Grotesque, narrowed on its width axis, for titles and figures; Manrope
-for everything read; JetBrains Mono for codes. `h1` and `.font-heading` carry the
-weight (500), the width and the tracking, so a title never adds its own.
+Instrument Serif for titles and figures; Manrope for everything read; JetBrains
+Mono for codes. A title is one of four utilities, `umbra-title-1` to `-4`, each
+with its own line height, and a figure one of three, `umbra-figure-1` to `-3`.
+No component sets a title size of its own.
 
-| Role    | Size                                       | Where                                  |
-| ------- | ------------------------------------------ | -------------------------------------- |
-| Opening | 3.25rem on a phone, up to 6.25rem          | the title of the area a page opens on  |
-| Section | 1.75rem, 2.5rem from the small breakpoint  | `SectionHeading`                       |
-| Figure  | 2rem to 6rem, tabular (`.umbra-figure`)    | a number that is the news              |
-| Body    | 1rem                                       | sentences, 62 to 75 characters a line  |
-| Control | 0.9375rem, 1rem on the buttons that matter | labels, facts, card names              |
-| Small   | 0.8125rem                                  | dates, years, counts. Never a sentence |
+| Role      | Size            | Where                                              |
+| --------- | --------------- | -------------------------------------------------- |
+| Title 1   | 44px to 72px    | what a page opens on                               |
+| Title 2   | 36px to 50px    | the name of a page, a long film title              |
+| Title 3   | 30px to 36px    | a section, the note that leads                     |
+| Title 4   | 25px            | the name of a sheet, an item worth a title         |
+| Lead      | 19px, `text-lg` | the one sentence that leads                        |
+| Body      | 17px            | sentences, 62 to 75 characters a line, `text-base` |
+| Interface | 16px, `text-sm` | labels, buttons, facts                             |
+| Small     | 14px, `text-xs` | dates, years, counts. Never a sentence             |
 
-**The Light Title Rule.** Titles are large and never heavy: 500 at most. A title
-that does not carry is made larger, not bolder.
+**The No Shouting Rule.** Oversized words lose the oldest readers: the eye no
+longer goes from the title to its sentence. Nothing written goes over 72px, the
+rank beside a poster aside, and the serif is never set in bold nor under 25px,
+where its thin strokes stop being easy to read.
 
 **The Every Age Rule.** Kisuflix is watched by teenagers and by their
-grandparents. Body copy is 16px, nothing user-visible goes under 13px, and every
-size is in rem, so the "Text size" setting in the account menu, one class on the
-root at 112.5 percent, scales the whole interface.
+grandparents. What is read is large, nothing user-visible on the member side goes
+under 14px, and every size is in rem, so the "Text size" setting in the account
+menu, one class on the root at 112.5 percent, scales the whole interface.
 
 **The Uppercase Budget Rule.** Uppercase with wide tracking is reserved for the
 wordmark.
@@ -224,15 +229,15 @@ free space told in films and episodes. Those are welcome because they are rare
 and quiet, in muted ink at the body size, and because the screen reads just as
 well without them.
 
-**The opening of the home page.** The greeting by the hour, one question, one
-field with its button, the way in without an idea, and the dog, large, sitting on
-the slant. No film in it: the latest arrivals are right under. The word of the
-day is a black sheet under the slant, still on the first screen: the featured
-note, else the open poll until it is answered. Never two, and never repeated
-lower down.
+**The opening of the home page.** The greeting by the hour as the title, one
+field with its button, the way in without an idea. Then two sheets standing across
+the slant, with the dog sitting on them: what is new, on black, and "My requests",
+on paper, three lines with their state. The news sheet tells one note with its
+act, the featured one or else the latest, and names the open question and one
+other note in a line each. The latest arrivals start on the same screen.
 
 **Server life.** One black area on the home page gathers what
-keeps the server going: the poll, the latest note, the room left. The room left
+keeps the server going: the poll and the room left. The room left
 is a figure, then a sentence that says it in films and episodes. The figures of
 the last 30 days stand with it, and a figure at zero is left out.
 
@@ -246,8 +251,8 @@ gesture each. Under it, a month at a time: its name in large, the posters of wha
 arrived, then what was said. A closed question is told as a decision, the choice
 in large, and the figures as one sentence.
 
-**Picker.** One question at a time on orange, its answers as cards large enough
-for any thumb, and "Choose for me" for whoever does not want to answer. Then black
+**Picker.** One question at a time on orange, its answers as low cards large
+enough for any thumb, so the shelves show under them, and "Choose for me" for whoever does not want to answer. Then black
 falls over the orange on the slant and the film has the screen: its picture, its
 title, one thing to do, "Another idea" beside it. The buttons do not move from one
 idea to the next.

@@ -19,7 +19,7 @@ export default async function DiscoverLoading() {
       <PickerOpening />
       <LoadingRegion
         label={t("common.loading")}
-        className="umbra-container space-y-16 pt-10 pb-14 sm:space-y-24 sm:pt-14 sm:pb-20"
+        className="umbra-container space-y-12 pt-8 pb-12 sm:space-y-16 sm:pt-10 sm:pb-16"
       >
         <RankingSkeleton />
         <ShelfSkeleton />

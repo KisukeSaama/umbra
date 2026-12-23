@@ -20,10 +20,10 @@ export function SectionHeading({
   className?: string;
 }) {
   const heading = (
-    <h2 className="font-heading text-[1.75rem] leading-[1.05] text-balance sm:text-[2.5rem]">
+    <h2 className="umbra-title-3 text-balance">
       {title}
       {href ? (
-        <span className="text-muted-foreground ml-1.5 text-base">&rsaquo;</span>
+        <span className="text-muted-foreground ml-2 font-sans">&rsaquo;</span>
       ) : null}
     </h2>
   );
@@ -31,7 +31,7 @@ export function SectionHeading({
   return (
     <div
       className={cn(
-        "mb-6 flex items-baseline justify-between gap-4",
+        "mb-4 flex items-baseline justify-between gap-4",
         className,
       )}
     >

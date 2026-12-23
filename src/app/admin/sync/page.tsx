@@ -187,7 +187,7 @@ function FailingStep({
   return (
     <li className="grid gap-x-8 gap-y-4 py-6 sm:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[15rem_minmax(0,1fr)_auto]">
       <div className="space-y-1">
-        <p className="font-heading text-2xl leading-tight" title={jobName}>
+        <p className="umbra-title-4" title={jobName}>
           {t(`admin.job.${jobName}`)}
         </p>
         {failingSince ? (

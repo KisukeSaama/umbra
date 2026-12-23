@@ -247,7 +247,7 @@ export function TitleRanking({
             aria-live="polite"
             className="mr-auto flex flex-wrap items-baseline gap-x-3 tabular-nums"
           >
-            <span className="umbra-figure text-3xl">
+            <span className="umbra-figure umbra-figure-3">
               {formatBytes(tickedBytes, locale)}
             </span>
             <span className="text-sm">
@@ -413,7 +413,7 @@ function TitleRow({
       </div>
 
       <div className="max-md:order-1 max-md:col-span-2 max-md:col-start-3 max-md:flex max-md:items-center max-md:gap-3 max-md:pr-2 xl:flex xl:items-center xl:gap-3">
-        <span className="umbra-figure block w-20 shrink-0 text-lg whitespace-nowrap md:text-right max-xl:md:w-auto">
+        <span className="umbra-figure umbra-figure-3 block w-20 shrink-0 whitespace-nowrap md:text-right max-xl:md:w-auto">
           {formatBytes(title.bytes, locale)}
         </span>
         <span className="bg-foreground/8 block h-1.5 flex-1 overflow-hidden rounded-full max-xl:md:mt-1.5">

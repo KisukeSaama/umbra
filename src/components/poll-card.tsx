@@ -186,10 +186,8 @@ export function PollCard({
         </p>
         <p
           className={cn(
-            "font-heading text-balance",
-            wide
-              ? "mt-3 text-[2.25rem] leading-[1.05] sm:text-5xl xl:text-6xl"
-              : "mt-3 text-3xl leading-[1.05]",
+            "mt-2 text-balance",
+            wide ? "umbra-title-2" : "umbra-title-4",
           )}
         >
           {poll.question}
@@ -237,8 +235,7 @@ export function PollCard({
               {showResults ? (
                 <span
                   className={cn(
-                    "umbra-figure relative",
-                    wide ? "text-3xl" : "text-2xl",
+                    "relative text-lg font-semibold tabular-nums",
                     !own && "text-muted-foreground",
                   )}
                 >

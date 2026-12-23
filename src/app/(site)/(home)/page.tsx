@@ -1,11 +1,13 @@
 import { Suspense } from "react";
 
-import { FeaturedNote } from "@/components/home/featured-note";
 import { Hero } from "@/components/home/hero";
 import { InProgressRequests } from "@/components/home/in-progress-requests";
-import { LatestNote } from "@/components/home/latest-note";
-import { MyRequests } from "@/components/home/my-requests";
+import { NewsCard, POLL_ANCHOR } from "@/components/home/news-card";
 import { RecentlyAdded } from "@/components/home/recently-added";
+import {
+  REQUESTS_AT_A_GLANCE,
+  RequestsCard,
+} from "@/components/home/requests-card";
 import { RoomLeft } from "@/components/home/room-left";
 import { ServerLife } from "@/components/home/server-life";
 import { Week } from "@/components/home/week";
@@ -27,6 +29,7 @@ import { inProgressRequests } from "@/lib/domain/requests";
 import { upcomingEpisodes, watchingThisWeek } from "@/lib/domain/series";
 import { storageOutlook } from "@/lib/domain/storage";
 import { getI18n } from "@/lib/i18n/server";
+import { cn } from "@/lib/utils";
 
 /**
  * Two weeks of broadcasts, the one behind and the one ahead. The list is read
@@ -37,15 +40,14 @@ const WEEK_EPISODES = 40;
 /**
  * The home page, in the order the questions come.
  *
- * What do I want to watch, with the one thing the server has to say beside it.
- * Where are the things I asked for, what just landed, what my shows are doing
- * this week. Then the life of the server in one band of its own, and past it
- * the wider picture: what others are waiting for, and what the rest of the
- * world is watching, for whoever is still looking.
+ * What does the server have to say, and where are the things I asked for: both
+ * on the first screen, side by side, under the search. Then what just landed and
+ * what my shows are doing this week. Then taking part, in one band of its own:
+ * the question and the room left. Past it the wider picture: what others are
+ * waiting for, and what the rest of the world is watching.
  *
- * The word in the opening is chosen, never stacked: the note the staff pinned,
- * else the open question until it is answered. The rest waits in the band made
- * for it, and nothing is ever said in both places.
+ * A note is told once. The question is the exception: the opening names it while
+ * it waits for an answer, and leads to where it is given.
  */
 export default async function HomePage() {
   const account = await requireMemberPage();
@@ -61,46 +63,55 @@ export default async function HomePage() {
       storageOutlook(),
       monthlyStats(),
     ]);
-  const pollFirst = !featured && poll !== null && poll.votedOptionId === null;
-  // The note already leading the page is left out, and so is the one that only
-  // carries the question shown beside it.
-  const announcement = await latestAnnouncement(
-    account.id,
-    featured?.id,
-    poll?.id,
-  );
-
-  const question = poll ? (
-    <PollCard poll={poll} daysLeft={daysUntil(poll.endsAt)} wide={pollFirst} />
-  ) : null;
+  const latest = await latestAnnouncement(account.id, featured?.id, poll?.id);
+  // The pinned note leads, else the latest one; the other is then a line.
+  const note = featured ?? latest;
+  const other = featured ? latest : null;
+  const unanswered = poll && poll.votedOptionId === null ? poll : null;
 
   return (
     <>
       <Hero>
-        {featured ? (
-          <FeaturedNote announcement={featured} />
-        ) : pollFirst ? (
-          question
-        ) : null}
+        <div
+          className={cn(
+            "grid gap-4 sm:gap-5",
+            (note || unanswered) &&
+              "lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]",
+          )}
+        >
+          {note ? (
+            <NewsCard note={note} other={other} question={unanswered} />
+          ) : unanswered ? (
+            <div className="dark umbra-night dark:bg-card! rounded-3xl p-5 sm:p-7">
+              <PollCard
+                poll={unanswered}
+                daysLeft={daysUntil(unanswered.endsAt)}
+              />
+            </div>
+          ) : null}
+          <RequestsCard entries={mine.slice(0, REQUESTS_AT_A_GLANCE)} />
+        </div>
       </Hero>
 
-      <div className="umbra-container space-y-16 pt-10 pb-16 sm:space-y-20 sm:pt-12 sm:pb-20">
-        <MyRequests entries={mine} />
+      <div className="umbra-container space-y-12 pt-9 pb-12 sm:space-y-14 sm:pb-16">
         <RecentlyAdded items={recent} />
         <Suspense fallback={<WeekSkeleton />}>
           <ThisWeek accountId={account.id} locale={locale} />
         </Suspense>
       </div>
 
-      {announcement || storage || (poll && !pollFirst) ? (
+      {storage || (poll && note) ? (
         <ServerLife stats={stats}>
-          {announcement ? <LatestNote announcement={announcement} /> : null}
-          {pollFirst ? null : question}
+          {poll && note ? (
+            <div id={POLL_ANCHOR} className="scroll-mt-24">
+              <PollCard poll={poll} daysLeft={daysUntil(poll.endsAt)} />
+            </div>
+          ) : null}
           {storage ? <RoomLeft storage={storage} /> : null}
         </ServerLife>
       ) : null}
 
-      <div className="umbra-container space-y-16 pt-16 pb-8 sm:space-y-20 sm:pt-20 sm:pb-12">
+      <div className="umbra-container space-y-12 pt-12 pb-8 sm:space-y-14 sm:pt-16 sm:pb-10">
         <InProgressRequests requests={inProgress} />
 
         {/* One shelf from the wider world on the home page, and only one: the

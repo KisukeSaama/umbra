@@ -217,7 +217,7 @@ export function ShowRow({
             >
               {upcoming.day}
             </time>
-            <span className="text-muted-foreground font-mono text-[0.8125rem]">
+            <span className="text-muted-foreground font-mono text-xs">
               {upcoming.code}
             </span>
           </>

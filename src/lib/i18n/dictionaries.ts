@@ -38,7 +38,6 @@ export const en = {
   "nav.language.auto": "Browser setting",
   "nav.language.en": "English",
   "nav.language.fr": "Français",
-  "home.title": "What are we watching tonight?",
   "home.searchPlaceholder": "Search for a movie, series or anime...",
 
   "section.recentlyAdded": "Recently added",
@@ -754,6 +753,8 @@ export const en = {
   "nav.primary": "Main navigation",
 
   "home.arrived": "Available",
+  "home.seeAll": "See all",
+  "news.also": "Also",
   "home.diskRoom": "Disk space",
   "home.diskUsed": "Disk space used",
   "home.greeting.morning": "Good morning.",
@@ -1067,7 +1068,6 @@ export const fr: Record<TranslationKey, string> = {
   "nav.language.auto": "Réglage du navigateur",
   "nav.language.en": "English",
   "nav.language.fr": "Français",
-  "home.title": "Qu'est-ce qu'on regarde ce soir ?",
   "home.searchPlaceholder": "Rechercher un film, une série, un anime...",
 
   "section.recentlyAdded": "Ajoutés récemment",
@@ -1783,6 +1783,8 @@ export const fr: Record<TranslationKey, string> = {
   "nav.primary": "Navigation principale",
 
   "home.arrived": "Disponible",
+  "home.seeAll": "Tout voir",
+  "news.also": "Aussi",
   "home.diskRoom": "Espace disque",
   "home.diskUsed": "Espace disque utilisé",
   "home.greeting.morning": "Bonjour.",

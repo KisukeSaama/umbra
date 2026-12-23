@@ -139,10 +139,8 @@ export default async function ActivityPage({
   return (
     <>
       <SunArea>
-        <div className="umbra-container grid grid-cols-1 gap-x-16 pt-8 pb-[calc(var(--umbra-slant)+2.5rem)] sm:pt-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[auto_1fr] lg:pt-14 lg:pb-[calc(var(--umbra-slant)+3rem)]">
-          <h1 className="text-5xl leading-none sm:text-6xl">
-            {t("activity.title")}
-          </h1>
+        <div className="umbra-container grid grid-cols-1 gap-x-16 pt-6 pb-[calc(var(--umbra-slant)+1.5rem)] lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[auto_1fr] lg:pt-8">
+          <h1 className="umbra-title-2">{t("activity.title")}</h1>
           {arrivals.length > 0 ? (
             <Arrivals entries={arrivals} locale={locale} />
           ) : next ? (
@@ -163,18 +161,15 @@ export default async function ActivityPage({
         </div>
       </SunArea>
 
-      <div className="umbra-container space-y-16 pt-10 pb-8 sm:space-y-24 sm:pt-14 sm:pb-12">
+      <div className="umbra-container space-y-12 pt-8 pb-8 sm:space-y-16 sm:pt-10 sm:pb-10">
         {moving.length > 0 || held.length > 0 || live.page.pageCount > 1 ? (
           <section
             id="requests"
             className="scroll-mt-[var(--umbra-sticky-top)]"
           >
-            <SectionHeading
-              title={t("activity.live")}
-              className="mb-8 sm:mb-10"
-            />
+            <SectionHeading title={t("activity.live")} className="mb-6" />
             {moving.length > 0 ? (
-              <ul className="grid gap-x-16 gap-y-10 sm:gap-y-12 lg:grid-cols-2">
+              <ul className="grid gap-x-16 gap-y-8 lg:grid-cols-2">
                 {moving.map((entry) => (
                   <LiveEntry
                     key={rowOf(entry).id}
@@ -198,10 +193,7 @@ export default async function ActivityPage({
 
         {reports.length > 0 ? (
           <section id="reports" className="scroll-mt-[var(--umbra-sticky-top)]">
-            <SectionHeading
-              title={t("section.myReports")}
-              className="mb-8 sm:mb-10"
-            />
+            <SectionHeading title={t("section.myReports")} className="mb-6" />
             <ul className="grid gap-x-12 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
               {reports.map((report) => (
                 <ReportEntry key={report.id} report={report} locale={locale} />
@@ -401,27 +393,27 @@ function Lead({
         href={titleHref(media)}
         tabIndex={-1}
         aria-hidden
-        className="group mt-8 mr-3 mb-8 ml-auto block w-48 rotate-3 sm:w-56 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:my-2 lg:mr-8 lg:w-[clamp(17rem,23vw,21rem)]"
+        className="group mt-4 mr-3 mb-2 ml-auto block w-32 rotate-3 max-lg:hidden sm:w-40 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:my-2 lg:mr-8 lg:w-60"
       >
         <Poster
           src={media.posterUrl}
           alt={media.title}
           captioned
           preload
-          sizes="(min-width: 1024px) 21rem, 14rem"
+          sizes="15rem"
           className="rounded-2xl border-0 shadow-2xl"
         />
       </Link>
       <div
         id={row.id}
-        className="min-w-0 scroll-mt-[calc(var(--umbra-sticky-top)+1rem)] lg:mt-10"
+        className="min-w-0 scroll-mt-[calc(var(--umbra-sticky-top)+1rem)] mt-5 lg:mt-7"
       >
         {above ? (
           <p className="mb-3 flex flex-wrap items-center gap-x-2 text-lg font-medium">
             {above}
           </p>
         ) : null}
-        <h2 className="font-heading text-[3.25rem] leading-[0.98] text-balance [overflow-wrap:anywhere] sm:text-7xl xl:text-[5.5rem]">
+        <h2 className="umbra-title-2 text-balance [overflow-wrap:anywhere]">
           <Link
             href={titleHref(media)}
             className="focus-visible:ring-ring/50 rounded-md decoration-2 underline-offset-8 outline-none hover:underline focus-visible:ring-3"
@@ -459,55 +451,62 @@ async function Arrivals({
         </>
       }
     >
-      <p className="mt-4 text-base">
-        {place ? `${place} · ` : ""}
-        {t("activity.requestedOn", { date: formatDate(row.createdAt, locale) })}
-      </p>
-      {plex ? (
-        <PlexLink
-          web={plex.web}
-          app={plex.app}
-          className={buttonVariants({
-            size: "lg",
-            className: "mt-8 h-14 w-full rounded-xl px-7 text-lg sm:w-auto",
-          })}
-        >
-          <PlayIcon />
-          {t("title.openPlex")}
-        </PlexLink>
-      ) : null}
-
-      {others.length > 0 ? (
-        <div className="mt-10">
-          <h3 className="mb-3 text-base font-medium">
-            {t("activity.arrivedToo")}
-          </h3>
-          <ul className="flex gap-3">
-            {others.map((entry) => {
-              const other = rowOf(entry);
-              return (
-                <li
-                  key={other.id}
-                  id={other.id}
-                  className="w-20 min-w-0 scroll-mt-[calc(var(--umbra-sticky-top)+1rem)] sm:w-24"
-                >
-                  <Link
-                    href={titleHref(other.media)}
-                    className="group focus-visible:ring-ring/50 block rounded-lg outline-none focus-visible:ring-3"
-                  >
-                    <Poster
-                      src={other.media.posterUrl}
-                      alt={other.media.title}
-                      sizes="6rem"
-                      className="border-0"
-                    />
-                  </Link>
-                </li>
-              );
+      <div className="lg:flex lg:items-start lg:gap-20">
+        <div>
+          {" "}
+          <p className="mt-4 text-base">
+            {place ? `${place} · ` : ""}
+            {t("activity.requestedOn", {
+              date: formatDate(row.createdAt, locale),
             })}
-          </ul>
-        </div>
-      ) : null}
+          </p>
+          {plex ? (
+            <PlexLink
+              web={plex.web}
+              app={plex.app}
+              className={buttonVariants({
+                size: "lg",
+                className:
+                  "mt-5 h-13 w-full rounded-xl px-7 text-base sm:w-auto",
+              })}
+            >
+              <PlayIcon />
+              {t("title.openPlex")}
+            </PlexLink>
+          ) : null}
+        </div>{" "}
+        {others.length > 0 ? (
+          <div className="mt-7 lg:mt-3">
+            <h3 className="mb-3 text-base font-medium">
+              {t("activity.arrivedToo")}
+            </h3>
+            <ul className="flex gap-3">
+              {others.map((entry) => {
+                const other = rowOf(entry);
+                return (
+                  <li
+                    key={other.id}
+                    id={other.id}
+                    className="w-20 min-w-0 scroll-mt-[calc(var(--umbra-sticky-top)+1rem)] sm:w-24"
+                  >
+                    <Link
+                      href={titleHref(other.media)}
+                      className="group focus-visible:ring-ring/50 block rounded-lg outline-none focus-visible:ring-3"
+                    >
+                      <Poster
+                        src={other.media.posterUrl}
+                        alt={other.media.title}
+                        sizes="6rem"
+                        className="border-0"
+                      />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ) : null}
+      </div>{" "}
     </Lead>
   );
 }
@@ -624,9 +623,7 @@ async function OnHold({ entries }: { entries: FollowUpEntry[] }) {
   return (
     <div className="bg-secondary mt-12 grid gap-x-16 gap-y-6 rounded-3xl p-6 first:mt-0 sm:p-8 lg:grid-cols-2 lg:items-center lg:px-10">
       <div>
-        <h3 className="font-heading text-2xl leading-tight sm:text-3xl">
-          {t("activity.onHold")}
-        </h3>
+        <h3 className="umbra-title-4">{t("activity.onHold")}</h3>
         <p className="mt-2 max-w-[38ch] text-base text-pretty">
           {t("activity.onHoldNote")}
         </p>
@@ -799,7 +796,7 @@ function TitleLink({
     <p
       className={cn(
         large
-          ? "font-heading text-2xl leading-tight text-balance sm:text-[2rem]"
+          ? "umbra-title-3 text-balance"
           : "leading-snug font-semibold text-pretty",
       )}
     >

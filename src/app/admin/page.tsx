@@ -593,7 +593,7 @@ async function Clear({
   return (
     <div className="flex min-h-0 flex-1 flex-col-reverse justify-between gap-6 @xl:flex-row @xl:items-end">
       <div className="space-y-4 @xl:self-center">
-        <p className="font-heading text-5xl leading-[0.98] text-balance @xl:text-[clamp(3.5rem,9cqw,5.5rem)]">
+        <p className="umbra-title-1 text-balance">
           {t(quiet ? "admin.desk.clear" : "admin.desk.decideNone")}
         </p>
         {last ? (

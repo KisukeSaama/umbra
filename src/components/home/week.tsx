@@ -88,7 +88,7 @@ export async function Week({
                   <span className="block text-sm first-letter:uppercase">
                     {now ? t("week.today") : parts.weekday}
                   </span>
-                  <span className="umbra-figure mt-1 block text-5xl lg:text-6xl">
+                  <span className="umbra-figure umbra-figure-1 mt-1 block">
                     {parts.day}
                   </span>
                   <span className="sr-only">{parts.month}</span>
@@ -114,7 +114,7 @@ export async function Week({
         <div className="umbra-hairline mt-2 space-y-6 border-t pt-6 lg:mt-6">
           {runs.map((run) => (
             <div key={run.title} className="lg:flex lg:items-center lg:gap-10">
-              <h3 className="font-heading mb-4 text-2xl leading-tight lg:mb-0 lg:w-40 lg:shrink-0">
+              <h3 className="umbra-title-4 mb-4 lg:mb-0 lg:w-40 lg:shrink-0">
                 {run.title}
               </h3>
               <ul className="grid flex-1 grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-3 lg:flex lg:flex-wrap lg:gap-x-10">

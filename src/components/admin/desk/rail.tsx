@@ -75,7 +75,7 @@ function Block({
 }) {
   return (
     <section>
-      <h2 className="font-heading text-2xl">
+      <h2 className="umbra-title-4">
         <Link
           href={href}
           className={cn(
@@ -120,7 +120,7 @@ function Room({
           <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
             <span
               className={cn(
-                "umbra-figure text-6xl",
+                "umbra-figure umbra-figure-1",
                 alarming && "text-destructive",
               )}
             >
@@ -254,7 +254,7 @@ function Community({
           <p className="text-sm text-pretty">{poll.question}</p>
           {leading && leading.votes > 0 ? (
             <p className="mt-2 flex items-baseline gap-2.5 text-sm">
-              <span className="umbra-figure text-2xl">
+              <span className="umbra-figure umbra-figure-3">
                 {formatPercent(leading.share, locale)}
               </span>
               <span className="min-w-0 flex-1 truncate font-medium">

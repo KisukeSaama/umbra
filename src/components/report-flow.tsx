@@ -222,9 +222,7 @@ function Question({
 }) {
   return (
     <div>
-      <p className="font-heading text-[1.75rem] leading-[1.05] text-balance sm:text-[2rem]">
-        {children}
-      </p>
+      <p className="umbra-title-3 text-balance">{children}</p>
       {about ? (
         <p className="text-muted-foreground mt-2 text-base">{about}</p>
       ) : null}

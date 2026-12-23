@@ -314,7 +314,7 @@ function Sheet({
       className="bg-card ring-foreground/10 rounded-2xl ring-1 max-sm:-mx-4 max-sm:rounded-none"
     >
       <div className="border-border/70 flex items-center gap-3 border-b py-3 pr-3 pl-4 sm:pl-6">
-        <h2 className="min-w-0 flex-1 font-heading truncate text-3xl leading-tight max-xl:hidden">
+        <h2 className="min-w-0 flex-1 umbra-title-4 truncate max-xl:hidden">
           {t(
             editing
               ? "admin.announcements.edit"

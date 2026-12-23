@@ -58,7 +58,7 @@ export default async function AdminStoragePage() {
   if (!detail)
     return (
       <AdminArea tone="sun">
-        <p className="font-heading mb-6 max-w-[20ch] text-4xl leading-[1.05] text-balance sm:text-5xl">
+        <p className="umbra-title-2 mb-6 max-w-[20ch] text-balance">
           {t("storage.unknown")}
         </p>
         <StorageScan initial={scan} />
@@ -135,7 +135,7 @@ async function RoomLeft({
     <div className="grid items-end gap-x-14 gap-y-8 md:grid-cols-[auto_minmax(0,1fr)]">
       <div>
         <p>
-          <span className="umbra-figure block text-[5.5rem] whitespace-nowrap xl:text-[8.5rem]">
+          <span className="umbra-figure umbra-figure-1 block whitespace-nowrap">
             {formatBytes(detail.availableBytes, locale)}
           </span>
           <span className="mt-1 block text-lg font-medium tabular-nums">
@@ -146,9 +146,7 @@ async function RoomLeft({
         </p>
         {outlook && change ? (
           <p className="mt-6">
-            <span className="font-heading block text-3xl leading-tight text-balance sm:text-4xl">
-              {outlook}
-            </span>
+            <span className="umbra-title-3 block text-balance">{outlook}</span>
             {change.bytes !== 0 ? (
               <span className="mt-1 block text-base tabular-nums">
                 {t(

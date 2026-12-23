@@ -54,7 +54,7 @@ export async function ReleaseList({
                   dateTime={item.releaseDate!}
                   className="w-14 shrink-0 sm:w-20"
                 >
-                  <span className="umbra-figure block text-[2.75rem] sm:text-[3.5rem]">
+                  <span className="umbra-figure umbra-figure-2 block">
                     {day}
                   </span>
                   <span className="text-muted-foreground block text-sm">
@@ -69,7 +69,7 @@ export async function ReleaseList({
                   className="w-14 shrink-0 rounded-md sm:w-18"
                 />
                 <span className="min-w-0">
-                  <span className="font-heading line-clamp-2 text-[1.25rem] leading-tight group-hover:underline sm:text-[1.375rem]">
+                  <span className="umbra-title-4 line-clamp-2 group-hover:underline">
                     {item.title}
                   </span>
                   {score ? (

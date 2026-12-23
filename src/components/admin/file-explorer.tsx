@@ -484,7 +484,7 @@ export function FileExplorer({
       {selectable && selected.size > 0 ? (
         <div className="bg-card/95 ring-foreground/10 pointer-coarse:[&_button]:h-11 sticky bottom-3 z-20 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl p-2 pl-4 text-sm shadow-lg ring-1 backdrop-blur">
           {selectedBytes > 0 ? (
-            <span className="umbra-figure text-2xl">
+            <span className="umbra-figure umbra-figure-3">
               {formatBytes(selectedBytes, locale)}
             </span>
           ) : null}

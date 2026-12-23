@@ -113,7 +113,7 @@ function Row({
       <time
         dateTime={date.toISOString()}
         title={formatDate(date, locale, "long")}
-        className="umbra-figure pt-0.5 text-xl"
+        className="umbra-figure umbra-figure-3 pt-0.5"
       >
         {dateParts(date, locale).day}
       </time>

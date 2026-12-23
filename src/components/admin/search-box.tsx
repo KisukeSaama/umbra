@@ -105,7 +105,7 @@ export function SearchBox({
   return (
     <form
       role="search"
-      className={cn("relative min-w-0 flex-1 sm:max-w-72", className)}
+      className={cn("relative min-w-56 flex-1 sm:max-w-72", className)}
       onSubmit={(event) => {
         event.preventDefault();
         go(value);

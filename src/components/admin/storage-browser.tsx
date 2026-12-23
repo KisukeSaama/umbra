@@ -199,7 +199,7 @@ export function StorageBrowser({
               );
             })}
           </nav>
-          <span className="umbra-figure shrink-0 text-xl whitespace-nowrap">
+          <span className="umbra-figure umbra-figure-3 shrink-0 whitespace-nowrap">
             {measured
               ? formatBytes(measured.bytes, locale)
               : current

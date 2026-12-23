@@ -70,11 +70,11 @@ export function FrontNote({
           "grid grid-cols-1",
           image && !tall && "lg:grid-cols-2",
           image && tall && "lg:grid-cols-[minmax(0,1fr)_auto]",
-          !beside && "lg:grid-cols-2 lg:items-end",
+          !beside && "lg:grid-cols-2",
           !image && question && "lg:grid-cols-2",
         )}
       >
-        <div className="px-6 pt-8 pb-8 sm:p-12">
+        <div className="px-6 pt-7 pb-6 sm:p-9">
           <p className="text-primary text-base font-medium">
             {t(`news.category.${announcement.category}` as TranslationKey)}
             {announcement.publishedAt ? (
@@ -86,10 +86,10 @@ export function FrontNote({
               </time>
             ) : null}
           </p>
-          <h2 className="font-heading mt-4 text-[2.75rem] leading-none text-balance sm:text-6xl xl:text-7xl">
+          <h2 className="umbra-title-2 mt-2 text-balance">
             {bindPunctuation(announcement.title)}
           </h2>
-          {beside ? <div className="mt-6">{words}</div> : null}
+          {beside ? <div className="mt-4">{words}</div> : null}
         </div>
 
         {image ? (
@@ -112,18 +112,18 @@ export function FrontNote({
             />
           </div>
         ) : question ? (
-          <div className="px-6 pb-8 sm:px-12 sm:pb-12 lg:self-center lg:pt-12 lg:pl-0">
+          <div className="px-6 pb-7 sm:px-9 sm:pb-9 lg:self-center lg:pt-9 lg:pl-0">
             {question}
           </div>
         ) : (
-          <div className="px-6 pb-8 sm:px-12 sm:pb-12 lg:pt-12 lg:pl-0">
+          <div className="px-6 pb-7 sm:px-9 sm:pb-9 lg:pt-9 lg:pl-0">
             {words}
           </div>
         )}
       </div>
 
       {below || announcement.embed || outcome || (image && question) ? (
-        <div className="space-y-10 border-t px-6 py-8 sm:mx-12 sm:px-0 sm:py-10">
+        <div className="space-y-10 border-t px-6 py-8 sm:mx-9 sm:px-0 sm:py-10">
           {image && question ? question : null}
           {below ? (
             <Markdown

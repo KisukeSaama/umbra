@@ -23,10 +23,7 @@ export function AdminHeading({
         className,
       )}
     >
-      <h2
-        id={id}
-        className="font-heading text-[1.75rem] leading-[1.1] text-balance sm:text-4xl"
-      >
+      <h2 id={id} className="umbra-title-3 text-balance">
         {title}
         {count ? (
           <span className="text-muted-foreground ml-2.5 tabular-nums">
