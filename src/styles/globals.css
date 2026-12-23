@@ -353,7 +353,7 @@ html.dark .umbra-sun .umbra-paper {
    */
   @media (width < 64rem) {
     body:has(.umbra-tabbar) {
-      --umbra-tabbar: calc(3.5rem + env(safe-area-inset-bottom));
+      --umbra-tabbar: calc(4rem + max(0.75rem, env(safe-area-inset-bottom)));
     }
   }
   /* Tailwind v4 gives buttons the arrow cursor; everything a member can press
@@ -548,6 +548,14 @@ html.dark .umbra-sun .umbra-paper {
   }
   .umbra-cut-head {
     clip-path: polygon(0 var(--umbra-slant), 100% 0, 100% 100%, 0 100%);
+  }
+  .umbra-cut-both {
+    clip-path: polygon(
+      0 var(--umbra-slant),
+      100% 0,
+      100% calc(100% - var(--umbra-slant)),
+      0 100%
+    );
   }
   /*
    * The page ends on the footer, and its height is rarely a whole number of
@@ -751,13 +759,48 @@ html.dark .umbra-sun .umbra-paper {
       linear-gradient(oklch(0.72 0.09 265 / 6%), transparent min(14rem, 100%));
   }
   /*
-   * A band across the page starts on the slant and has no second edge: it goes
-   * back to the night under its last line. The footer has nothing after it.
+   * The slant is where black meets paper. After sunset there is no paper, and
+   * between two dark blues it is only a break: there the areas melt into the
+   * page instead, inside the room they keep for the slant, so no word fades. The
+   * shape stays a polygon, since the mood picker opens by moving it.
    */
-  html.dark .umbra-cut-head.dark\:bg-card\!:not(footer) {
-    background-image:
-      linear-gradient(transparent 30%, oklch(0.18 0.012 268)),
-      linear-gradient(oklch(0.72 0.09 265 / 6%), transparent min(14rem, 100%));
+  html.dark
+    :is(.umbra-cut-foot:not(.umbra-collar), .umbra-cut-head, .umbra-cut-both) {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    mask-image: linear-gradient(
+      transparent,
+      #000 var(--melt-head),
+      #000 calc(100% - var(--melt-foot)),
+      transparent
+    );
+  }
+  html.dark .umbra-cut-foot:not(.umbra-collar) {
+    --melt-foot: calc(var(--umbra-slant) + 1.5rem);
+    mask-image: linear-gradient(
+      #000 calc(100% - var(--melt-foot)),
+      transparent
+    );
+  }
+  html.dark .umbra-cut-head {
+    --melt-head: calc(var(--umbra-slant) + 2.5rem);
+    --melt-foot: 3rem;
+  }
+  html.dark .umbra-cut-both {
+    --melt-head: calc(var(--umbra-slant) + 4rem);
+    --melt-foot: calc(var(--umbra-slant) + 4rem);
+  }
+  /* The colour takes longer to come than the edge does to go. */
+  html.dark .umbra-cut-head.dark\:bg-card\! {
+    background-image: linear-gradient(
+      oklch(0.18 0.012 268),
+      transparent 50%,
+      oklch(0.18 0.012 268)
+    );
+  }
+  /* Nothing comes after the footer: it stays in the light down to its last line. */
+  html.dark footer.umbra-cut-head.dark\:bg-card\! {
+    background-image: linear-gradient(oklch(0.18 0.012 268), transparent 70%);
+    mask-image: linear-gradient(transparent, #000 var(--melt-head));
   }
   /*
    * The landscape ends in its own mist. The colour of the area and its picture

@@ -24,6 +24,7 @@ export const en = {
   /* Beside the same triangle on a phone, where the header row is short. */
   "nav.openPlexShort": "Plex",
   "nav.news": "What's new",
+  "nav.newsShort": "News",
   "nav.newsUnread": "Something new since your last visit",
   "nav.admin": "Admin",
   "nav.signOut": "Sign out",
@@ -1087,6 +1088,7 @@ export const fr: Record<TranslationKey, string> = {
   "nav.openPlex": "Ouvrir Plex",
   "nav.openPlexShort": "Plex",
   "nav.news": "Quoi de neuf",
+  "nav.newsShort": "Actus",
   "nav.newsUnread": "Du nouveau depuis votre dernière visite",
   "nav.admin": "Admin",
   "nav.signOut": "Se déconnecter",

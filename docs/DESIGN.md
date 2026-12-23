@@ -86,8 +86,8 @@ of the sky, and grey ones, tried twice, read as slabs laid over it. The page sit
 at a lightness of 0.18 and nothing on it goes over 0.35. Darker, it is austere;
 lighter, it stops being night. Never violet.
 
-A band across the page starts on the slant and goes back to the night under its
-last line, so one section gives way to the next without a second edge.
+No section is cut from the next at night. An area rises out of the page and goes
+back into it, the footer included: see the slant, below.
 
 **The Light Falls From The Sky.** One flat tone reads as a switched-off screen
 by night and as a poster by day, so both have a light and it has a place. It comes from the top right, where
@@ -201,7 +201,9 @@ it, both by `--umbra-slant`, which the area adds to its padding. Twice on a scre
 at most. Never under a landscape, which has a horizon of its own: it melts into the
 page (`umbra-melt`), its colour and its picture, never the words on it. Nor around
 a misty area of the workspace, which ends straight on a hairline. Everywhere, it
-was an effect; kept for these, it is a signature.
+was an effect; kept for these, it is a signature. By day only: at night both sides
+are a dark blue, and the slant between them read as a break. The same classes melt
+there, within the padding the slant already asks for.
 
 **The top of the page.** The first area says its colour with
 `data-umbra-top="sun"` or `"night"`, on the page and on its skeleton, and the
@@ -273,12 +275,13 @@ is ink at four fifths, and the admin entry shows only for the
 administrator and the assistants. Below the large breakpoint it
 does not collapse into a burger and it does not take a second row under the
 header either, which cost a quarter of a phone screen to a sticky band: it
-becomes a tab bar at the foot of the screen, 56px plus the home-indicator
-inset, the same four destinations sharing the width with a glyph over a 13px
-word, the admin entry making five for the staff; a tablet held upright gets it
+becomes a tab bar floating at the foot of the screen, a 64px sheet with 24px
+corners held off the edges, the page fading into its own colour behind it. The same
+four destinations share the width evenly with a glyph over a short word, 10 to 12px
+with the width of the phone and never cut, the admin entry making five for the staff; a tablet held upright gets it
 too, since the nav, the lockup and the four header actions do not share 768px
-without something being clipped. Active is the filled glyph,
-ink text and an ink pill behind the glyph; the bar blurs, since the page scrolls under it. It publishes its height
+without something being clipped. Active is the filled glyph
+and its word together on one ink pill, the lit surface and orange at night; the bar blurs, since the page scrolls under it. It publishes its height
 as `--umbra-tabbar`, zero wherever it is absent, and everything that sits at
 the foot of the screen (the title dock, the back-to-top button, the toasts)
 adds that rather than asking whether the bar is there. Search is drawn as a field at every

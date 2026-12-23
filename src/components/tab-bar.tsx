@@ -22,20 +22,23 @@ import { cn } from "@/lib/utils";
  * is one row and every destination is under the thumb, which is
  * where every app the members already use keeps them.
  *
- * Four tabs share the width evenly. The fifth, for the staff, leaves too little
- * for the longest word at that rate, so there each takes what its word needs.
+ * It floats, a sheet of its own as the title dock is, and the page sinks into
+ * its own colour behind it rather than showing in slivers under its edge.
+ * The tabs share the width evenly, four or five of them, which is why the
+ * longest names have a short form here.
  *
  * The same four destinations as the desktop nav, in the same order, with the
- * admin entry for the staff. The one you are on stands on ink, as in the header,
- * which is seen at arm's length where a line two pixels high was not. The bar is licensed to blur, since the page scrolls under it, and it
- * sets `--umbra-tabbar` on the body through the stylesheet, so the title dock
+ * admin entry for the staff. The one you are on stands on ink, icon and word
+ * together, which is seen at arm's length where a line two pixels high was not.
+ * The bar is licensed to blur, since the page scrolls under it, and it sets
+ * `--umbra-tabbar` on the body through the stylesheet, so the title dock
  * and the toasts step over it without being told.
  */
 const TABS = [
   { href: "/", key: "nav.home", icon: HouseIcon },
   { href: "/discover", key: "nav.discover", icon: CompassIcon },
   { href: "/activity", key: "nav.activityShort", icon: FollowUpIcon },
-  { href: "/news", key: "nav.news", icon: AnnounceIcon },
+  { href: "/news", key: "nav.newsShort", icon: AnnounceIcon },
 ] as const;
 
 export function TabBar({
@@ -60,42 +63,33 @@ export function TabBar({
   return (
     <nav
       aria-label={t("nav.primary")}
-      className="umbra-tabbar border-border/60 bg-background/94 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+      className="umbra-tabbar from-background via-background/80 pointer-events-none fixed inset-x-0 bottom-0 z-40 bg-linear-to-t via-60% to-transparent px-3 pt-6 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden"
     >
-      <ul className="flex h-14 items-stretch">
+      <ul className="bg-popover/90 ring-foreground/10 pointer-events-auto mx-auto flex h-16 max-w-md items-stretch gap-0.5 rounded-3xl p-1.5 shadow-lg ring-1 backdrop-blur-lg">
         {tabs.map((tab) => {
           const active =
             tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href);
           const Icon = tab.icon;
           return (
-            <li
-              key={tab.href}
-              className={cn("min-w-0", isStaff ? "flex-auto" : "flex-1")}
-            >
+            <li key={tab.href} className="min-w-0 flex-1">
               <Link
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "focus-visible:ring-ring relative flex h-full flex-col items-center justify-center gap-0.5 px-1 text-xs transition-colors outline-none focus-visible:ring-3 focus-visible:ring-inset",
+                  "focus-visible:ring-ring relative flex h-full flex-col items-center justify-center gap-1 rounded-[1.125rem] text-[clamp(0.625rem,3vw,0.75rem)] transition-colors outline-none focus-visible:ring-3 focus-visible:ring-inset",
                   active
-                    ? "text-foreground font-medium"
+                    ? "bg-foreground text-background night:bg-lit night:text-lit-foreground font-medium"
                     : "text-muted-foreground active:text-foreground",
                 )}
               >
-                <span
-                  className={cn(
-                    "relative flex h-7 w-13 items-center justify-center rounded-full transition-colors",
-                    active &&
-                      "bg-foreground text-background night:bg-lit night:text-lit-foreground",
-                  )}
-                >
+                <span className="relative">
                   <Icon
                     className="size-6"
                     weight={active ? "fill" : "light"}
                     aria-hidden
                   />
                   {tab.href === "/news" && unread ? (
-                    <NewsDot className="absolute top-0.5 right-3 ml-0 size-2" />
+                    <NewsDot className="absolute -top-0.5 -right-1 ml-0 size-2" />
                   ) : null}
                 </span>
                 <span className="max-w-full truncate leading-none">
