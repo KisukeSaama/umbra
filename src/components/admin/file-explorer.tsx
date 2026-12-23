@@ -287,7 +287,7 @@ export function FileExplorer({
   return (
     <div className="space-y-3" onMouseLeave={() => onHover(null)}>
       <table className="border-border/70 w-full border-b text-sm">
-        <thead className="text-muted-foreground border-border/70 border-b text-xs">
+        <thead className="text-muted-foreground border-border/70 lg:bg-background border-b text-xs lg:sticky lg:top-29 lg:z-10 lg:shadow-[0_1px_0_var(--border)]">
           <tr className="[&>th]:py-2 [&>th]:font-medium [&>th]:whitespace-nowrap">
             {selectable ? (
               <th className="w-px px-2">

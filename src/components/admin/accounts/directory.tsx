@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { PinnedBar } from "@/components/admin/pinned-bar";
 import { RowActions } from "@/components/admin/row-actions";
 import { StaffNote } from "@/components/admin/staff-note";
 import { Badge } from "@/components/ui/badge";
@@ -17,13 +18,12 @@ import { cn } from "@/lib/utils";
 const COLUMNS =
   "xl:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_9.5rem_6.5rem_8rem_2.75rem]";
 
-/** The names of the columns, where there are any. */
+/** The names of the columns, where there are any, kept over their group. */
 export function DirectoryHead({ t }: { t: Translator }) {
   return (
-    <div
-      aria-hidden
+    <PinnedBar
       className={cn(
-        "text-muted-foreground border-border/70 hidden gap-x-5 border-b py-2.5 text-sm xl:grid",
+        "text-muted-foreground border-border/70 shadow-none! hidden gap-x-5 border-b py-2.5 text-sm xl:grid",
         COLUMNS,
       )}
     >
@@ -32,7 +32,7 @@ export function DirectoryHead({ t }: { t: Translator }) {
       <span>{t("admin.accounts.lastSeen")}</span>
       <span>{t("admin.accounts.requests")}</span>
       <span>{t("admin.accounts.memberSince")}</span>
-    </div>
+    </PinnedBar>
   );
 }
 

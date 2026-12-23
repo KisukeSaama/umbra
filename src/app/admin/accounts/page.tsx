@@ -143,8 +143,7 @@ export default async function AdminAccountsPage({
                 : null
             }
           />
-          {/* Named once, over whichever group comes first. */}
-          {team.length === 0 ? <DirectoryHead t={t} /> : null}
+          <DirectoryHead t={t} />
           {around.length > 0 ? (
             <ul className="divide-border/70 border-border/70 divide-y border-y">
               {lines(around)}

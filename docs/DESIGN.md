@@ -384,8 +384,16 @@ desk is the mist again, and the dog, resting.
 here, missing, to come. Missing is the only one in orange. Every cell carries its
 date and its state in words.
 
-**Queues.** One toolbar: the stages with their counts, the search, the order, and
-"Select", which brings the checkboxes out only when they are wanted. On
+**Pinned bars.** What a list is worked with stays while the list goes by: from the
+large breakpoint `PinnedBar` holds the filters, the order and the pager under the
+header, on one line, and the names of the columns pin under it. No ground at rest,
+the page's own and a hairline once rows pass beneath. On a phone nothing more is
+pinned: the header and the name of the section are enough. The search stands on the
+line of the section's name, and "/" reaches it from any row.
+
+**Queues.** One toolbar: the stages with their counts, the order, and
+"Select", which brings the checkboxes out only when they are wanted, the one for
+the whole page in the head of the columns. On
 a wide screen the rows align in named columns. The note composer has the note as
 members will see it beside the writing, and everything optional is a button that
 adds its block.
@@ -405,7 +413,8 @@ the files of the folder being looked at from the listing beside it.
 **Posters.** A 2:3 frame with a hairline border and a Quiet Sand ground, filled
 before the image arrives so nothing shifts. Inside a link, hover and keyboard focus
 scale it to 1.03 over 500ms inside the clip; a poster with no page to open stays
-still. With no artwork, the frame holds the title in centred muted 13px text
+still, and so does any frame narrower than 7rem, where three percent is a pixel or
+two and reads as a twitch. With no artwork, the frame holds the title in centred muted 13px text
 instead of a broken-image glyph.
 
 **Title cards.** Under the poster, the name on one line or two, since the films of a

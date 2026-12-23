@@ -162,8 +162,11 @@ export function StorageBrowser({
 
   return (
     <div ref={container} className="scroll-mt-32 lg:scroll-mt-20">
-      <div className="bg-background sticky top-30 z-20 pt-1 pb-3 lg:static">
-        <div className="mb-2 flex min-h-9 items-center gap-3">
+      {/* On a phone the map stays with the list. Where the map is too tall for
+          that, only the trail does, 3.25rem of it, over the names of the
+          columns: see `FileExplorer`. */}
+      <div className="bg-background sticky top-30 z-20 pt-1 pb-3 lg:contents">
+        <div className="lg:bg-background mb-2 flex min-h-9 items-center gap-3 lg:sticky lg:top-16 lg:z-20 lg:mb-0 lg:h-13">
           <nav
             aria-label={t("admin.storage.trail")}
             className="flex min-w-0 flex-1 items-center gap-x-0.5 text-sm"
@@ -208,21 +211,23 @@ export function StorageBrowser({
           </span>
         </div>
 
-        <StorageTreemap
-          roots={roots}
-          volume={volume}
-          path={path}
-          files={files}
-          onOpen={(name) =>
-            go(
-              volume === null
-                ? { volume: name, path: [] }
-                : { volume, path: [...path, name] },
-            )
-          }
-          hovered={hovered}
-          onHover={setHovered}
-        />
+        <div className="lg:mb-3">
+          <StorageTreemap
+            roots={roots}
+            volume={volume}
+            path={path}
+            files={files}
+            onOpen={(name) =>
+              go(
+                volume === null
+                  ? { volume: name, path: [] }
+                  : { volume, path: [...path, name] },
+              )
+            }
+            hovered={hovered}
+            onHover={setHovered}
+          />
+        </div>
       </div>
 
       {volume !== null && path.length > 0 ? (

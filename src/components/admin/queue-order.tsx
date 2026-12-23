@@ -31,7 +31,8 @@ const ORDERS = {
  * The order a queue is read in, as one button saying which it is.
  *
  * Chosen once in a while and read at a glance, so it does not take the width
- * of three options. On a phone the glyph stands for the words. Each choice is a
+ * of three options. On a phone, and on a small
+ * desk where the pinned bar has one line, the glyph stands for the words. Each choice is a
  * plain link, so a sorted queue is an address like a filtered one.
  */
 export function QueueOrderMenu({
@@ -53,11 +54,14 @@ export function QueueOrderMenu({
             variant="ghost"
             className={TOOL}
             aria-label={`${t("admin.queue.order")}: ${t(ORDERS[order].key)}`}
+            title={t(ORDERS[order].key)}
           />
         }
       >
         <Icon />
-        <span className="hidden sm:inline">{t(ORDERS[order].key)}</span>
+        <span className="hidden sm:max-lg:inline min-[85rem]:inline">
+          {t(ORDERS[order].key)}
+        </span>
         <ChevronDownIcon className="size-3" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">
