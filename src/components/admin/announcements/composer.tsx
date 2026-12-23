@@ -51,7 +51,7 @@ import {
 import { ANNOUNCEMENT_CATEGORIES, MAX_UPLOAD_BYTES } from "@/lib/announcements";
 import type { StaffAnnouncement } from "@/lib/domain/announcements";
 import { translateError, type TranslationKey } from "@/lib/i18n";
-import { useLocale, useTranslator } from "@/lib/i18n/client";
+import { useTranslator } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 const DAY_MS = 86_400_000;
@@ -105,7 +105,6 @@ function Sheet({
   inBrowser: boolean;
 }) {
   const t = useTranslator();
-  const locale = useLocale();
   const router = useRouter();
   const form = useRef<HTMLFormElement>(null);
   const place = editing?.id ?? NEW_NOTE;
@@ -165,7 +164,7 @@ function Sheet({
    */
   async function upload(file: File) {
     if (file.size > MAX_UPLOAD_BYTES) {
-      toast.error(translateError(locale, "error.imageTooLarge"));
+      toast.error(translateError(t, "error.imageTooLarge"));
       return;
     }
     setPart("image", true);
@@ -190,7 +189,7 @@ function Sheet({
         },
       });
     } catch (error) {
-      toast.error(requestError(locale, error));
+      toast.error(requestError(t, error));
     } finally {
       setUploading(false);
     }
@@ -267,7 +266,7 @@ function Sheet({
       router.push(closeHref);
       router.refresh();
     } catch (error) {
-      toast.error(requestError(locale, error));
+      toast.error(requestError(t, error));
       setSending(null);
     }
   }
@@ -314,7 +313,7 @@ function Sheet({
       className="bg-card ring-foreground/10 rounded-2xl ring-1 max-sm:-mx-4 max-sm:rounded-none"
     >
       <div className="border-border/70 flex items-center gap-3 border-b py-3 pr-3 pl-4 sm:pl-6">
-        <h2 className="min-w-0 flex-1 umbra-title-4 truncate max-xl:hidden">
+        <h2 className="min-w-0 flex-1 umbra-heading-3 truncate max-xl:hidden">
           {t(
             editing
               ? "admin.announcements.edit"

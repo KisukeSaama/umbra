@@ -202,7 +202,6 @@ export function PickerOpening() {
 
 function Picker({ last }: { last: Last | null }) {
   const t = useTranslator();
-  const locale = useLocale();
 
   const [answers, setAnswers] = useState<Answers>(
     last ? { ...OPEN, ...last.answers } : OPEN,
@@ -264,8 +263,7 @@ function Picker({ last }: { last: Last | null }) {
         for (const key of skipped.current) params.append("exclude", key);
         const response = await fetch(`/api/discover/picks?${params}`);
         const body = await response.json();
-        if (!response.ok)
-          throw new Error(translateError(locale, body.messageKey));
+        if (!response.ok) throw new Error(translateError(t, body.messageKey));
         if (turn !== asked.current) return;
         setSelection(body as Selection);
         remember(LAST_STORAGE_KEY, {
@@ -276,15 +274,13 @@ function Picker({ last }: { last: Last | null }) {
       } catch (error) {
         if (turn !== asked.current) return;
         toast.error(
-          error instanceof Error
-            ? error.message
-            : translateError(locale, undefined),
+          error instanceof Error ? error.message : translateError(t, undefined),
         );
       } finally {
         if (turn === asked.current) setLoading(false);
       }
     },
-    [locale],
+    [t],
   );
 
   function turnTo(next: "questions" | "film") {
@@ -1085,7 +1081,7 @@ function Picks({
   if (items.length === 0) return null;
   return (
     <section className="min-w-0">
-      <h2 className="umbra-title-3 mb-5">{title}</h2>
+      <h2 className="umbra-heading-2 mb-5">{title}</h2>
       <Rail name={`picks-${name}`}>
         {items.map((item) => (
           <div

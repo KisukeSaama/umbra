@@ -19,7 +19,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import type { RequestStatus } from "@/lib/db/schema";
 import { isOnServer, type Availability } from "@/lib/domain/availability";
 import type { AlternateCut } from "@/lib/domain/cuts";
-import { useLocale, useTranslator } from "@/lib/i18n/client";
+import { useTranslator } from "@/lib/i18n/client";
 import type { MediaKind } from "@/lib/providers/metadata";
 import { REQUEST_STEPS } from "@/lib/requests";
 import { cn } from "@/lib/utils";
@@ -80,7 +80,6 @@ export function TitleActions({
   plex?: { web: string; app: string } | null;
 }) {
   const t = useTranslator();
-  const locale = useLocale();
   const router = useRouter();
 
   const [state, setState] = useState<Availability>(availability);
@@ -111,7 +110,7 @@ export function TitleActions({
       );
       router.refresh();
     } catch (error) {
-      toast.error(requestError(locale, error));
+      toast.error(requestError(t, error));
     } finally {
       setSending(false);
     }
@@ -131,7 +130,7 @@ export function TitleActions({
       toast.success(t("status.requestCancelled"));
       router.refresh();
     } catch (error) {
-      toast.error(requestError(locale, error));
+      toast.error(requestError(t, error));
     } finally {
       setCancelling(false);
     }

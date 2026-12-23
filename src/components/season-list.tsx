@@ -182,7 +182,7 @@ export function SeasonList({
                 )}
 
                 <span className="min-w-0 flex-1">
-                  <span className="umbra-title-4 block">
+                  <span className="umbra-heading-3 block">
                     {t("season.number", { number: season.seasonNumber })}
                   </span>
                   {season.episodeCount > 0 ? (

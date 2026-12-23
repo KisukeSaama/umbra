@@ -205,7 +205,7 @@ async function MoreFrom({
             />
           </span>
         ) : null}
-        <h2 className="umbra-title-3 text-balance underline-offset-4 group-hover:underline">
+        <h2 className="umbra-heading-2 text-balance underline-offset-4 group-hover:underline">
           {heading}
         </h2>
       </Link>

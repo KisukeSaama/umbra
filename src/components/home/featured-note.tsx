@@ -78,7 +78,7 @@ export async function FeaturedNote({
           </p>
           <h3
             id="featured-note-title"
-            className="umbra-title-3 mt-1 text-balance group-hover:underline"
+            className="umbra-heading-2 mt-1 text-balance group-hover:underline"
           >
             {bindPunctuation(announcement.title)}
           </h3>

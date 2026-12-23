@@ -28,7 +28,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { CatalogResult } from "@/lib/domain/catalog";
-import { useLocale, useTranslator } from "@/lib/i18n/client";
+import { useTranslator } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 /**
@@ -111,7 +111,6 @@ const optionId = (index: number) => `umbra-search-option-${index}`;
  */
 export function CommandPalette() {
   const t = useTranslator();
-  const locale = useLocale();
   const router = useRouter();
   const palette = usePalette();
 
@@ -156,14 +155,14 @@ export function CommandPalette() {
       } catch (error) {
         if (current !== requestId.current) return;
         setResults([]);
-        toast.error(requestError(locale, error));
+        toast.error(requestError(t, error));
       } finally {
         if (current === requestId.current) setLoading(false);
       }
     }, 350);
 
     return () => clearTimeout(timer);
-  }, [trimmed, tooShort, locale]);
+  }, [trimmed, tooShort, t]);
 
   const visible = results ? results.slice(0, MAX_RESULTS) : [];
   const active =
@@ -210,7 +209,7 @@ export function CommandPalette() {
       );
       router.refresh();
     } catch (error) {
-      toast.error(requestError(locale, error));
+      toast.error(requestError(t, error));
     } finally {
       setPending(null);
     }
@@ -332,7 +331,7 @@ export function CommandPalette() {
           </LoadingRegion>
         ) : results.length === 0 ? (
           <div className="px-4 py-6 sm:px-6 sm:py-8">
-            <p className="umbra-title-4 break-words">
+            <p className="umbra-heading-3 break-words">
               {t("search.noResults", { query: trimmed })}
             </p>
             <p className="text-muted-foreground mt-2 text-base">
@@ -380,7 +379,7 @@ export function CommandPalette() {
                     onClick={() => open(result)}
                     className="after:focus-visible:ring-ring/50 min-w-0 flex-1 text-left outline-none after:absolute after:inset-0 after:rounded-xl after:focus-visible:ring-3"
                   >
-                    <span className="umbra-title-4 line-clamp-2">
+                    <span className="umbra-heading-3 line-clamp-2">
                       {result.title}
                     </span>
                     <span className="text-muted-foreground mt-1 block text-sm sm:text-base">

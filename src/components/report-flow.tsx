@@ -26,7 +26,7 @@ import type { ReportReason } from "@/lib/db/schema";
 import type { AlternateCut } from "@/lib/domain/cuts";
 import type { LibraryMatch } from "@/lib/domain/library";
 import type { TranslationKey } from "@/lib/i18n";
-import { useLocale, useTranslator } from "@/lib/i18n/client";
+import { useTranslator } from "@/lib/i18n/client";
 import { reasonsFor, reasonsForCut, targetOf } from "@/lib/reports/reasons";
 
 /**
@@ -99,7 +99,6 @@ function ReportSteps({
   onDone: () => void;
 }) {
   const t = useTranslator();
-  const locale = useLocale();
 
   const [target, setTarget] = useState<Target | null>(preset ?? null);
   const [seasonNumber, setSeasonNumber] = useState<number | null>(null);
@@ -141,7 +140,7 @@ function ReportSteps({
       });
       onDone();
     } catch (error) {
-      toast.error(requestError(locale, error));
+      toast.error(requestError(t, error));
     } finally {
       setSending(null);
     }
@@ -153,7 +152,7 @@ function ReportSteps({
       await request(`/api/reports/${reportId}`, { method: "DELETE" });
       toast.success(t("status.reportWithdrawn"));
     } catch (error) {
-      toast.error(requestError(locale, error));
+      toast.error(requestError(t, error));
     }
   }
 
@@ -222,7 +221,7 @@ function Question({
 }) {
   return (
     <div>
-      <p className="umbra-title-3 text-balance">{children}</p>
+      <p className="umbra-heading-2 text-balance">{children}</p>
       {about ? (
         <p className="text-muted-foreground mt-2 text-base">{about}</p>
       ) : null}
@@ -267,7 +266,6 @@ function Choice({
 /** Step one: which title, searched in the local index and nowhere else. */
 function TitleStep({ onPick }: { onPick: (match: Target) => void }) {
   const t = useTranslator();
-  const locale = useLocale();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<LibraryMatch[] | null>(null);
   const [loading, setLoading] = useState(false);
@@ -291,7 +289,7 @@ function TitleStep({ onPick }: { onPick: (match: Target) => void }) {
         // this was an unhandled rejection and a step that never came back.
         if (current) {
           setResults([]);
-          toast.error(requestError(locale, error));
+          toast.error(requestError(t, error));
         }
       } finally {
         if (current) setLoading(false);
@@ -302,7 +300,7 @@ function TitleStep({ onPick }: { onPick: (match: Target) => void }) {
       current = false;
       clearTimeout(timer);
     };
-  }, [trimmed, tooShort, locale]);
+  }, [trimmed, tooShort, t]);
 
   return (
     <div className="space-y-3">
@@ -378,7 +376,6 @@ function PlaceStep({
   onPick: (season: number | null, episode: number | null) => void;
 }) {
   const t = useTranslator();
-  const locale = useLocale();
   const [seasons, setSeasons] = useState<number[] | null>(null);
   const [season, setSeason] = useState<number | null>(null);
   const [episodes, setEpisodes] = useState<
@@ -397,14 +394,14 @@ function PlaceStep({
       } catch (error) {
         if (current) {
           setFailed(true);
-          toast.error(requestError(locale, error));
+          toast.error(requestError(t, error));
         }
       }
     })();
     return () => {
       current = false;
     };
-  }, [providerId, locale]);
+  }, [providerId, t]);
 
   /** A move between the two lists starts the next one from nothing. */
   function chooseSeason(next: number | null) {
@@ -427,14 +424,14 @@ function PlaceStep({
       } catch (error) {
         if (current) {
           setFailed(true);
-          toast.error(requestError(locale, error));
+          toast.error(requestError(t, error));
         }
       }
     })();
     return () => {
       current = false;
     };
-  }, [providerId, season, locale]);
+  }, [providerId, season, t]);
 
   if (season === null)
     return (

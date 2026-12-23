@@ -108,7 +108,7 @@ export function Preview({
         {t(`news.category.${note.category}` as TranslationKey)}
       </p>
       {note.title ? (
-        <h3 className="mt-2 umbra-title-3 text-balance break-words">
+        <h3 className="mt-2 umbra-heading-2 text-balance break-words">
           {bindPunctuation(note.title)}
         </h3>
       ) : (

@@ -122,6 +122,7 @@ variables:
           "JANUS_ANIME_SLUG=${UMBRA_JANUS_ANIME_SLUG:-myanimelist-v2}" \
           "JANUS_PLEX_TV_SLUG=${UMBRA_JANUS_PLEX_TV_SLUG:-plex-tv}" \
           "JANUS_PLEX_OWNER_SLUG=${UMBRA_JANUS_PLEX_OWNER_SLUG:-plex-tv-owner}" \
+          "SERVER_NAME=${UMBRA_SERVER_NAME:-Kisuflix}" \
           "ADMIN_PLEX_ACCOUNT_ID=${UMBRA_ADMIN_PLEX_ACCOUNT_ID:-}" \
           "STORAGE_PATHS=${UMBRA_STORAGE_PATHS:-Media:${MEDIA_ROOT}}" \
           "CRON_SECRET=${UMBRA_CRON_SECRET}" \

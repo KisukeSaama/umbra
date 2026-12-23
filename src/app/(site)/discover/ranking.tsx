@@ -39,7 +39,7 @@ export function Ranking({
                   the foot of the poster, over their height. */}
               <span
                 className={cn(
-                  "umbra-figure mr-2 mb-[calc(3.6rem-0.13em)] text-right text-[5rem] sm:mr-3 sm:text-[7rem]",
+                  "font-heading leading-none tabular-nums mr-2 mb-[calc(3.6rem-0.13em)] text-right text-[5rem] sm:mr-3 sm:text-[7rem]",
                   first && "text-primary",
                 )}
               >

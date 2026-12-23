@@ -157,7 +157,7 @@ function SectionBar({
         className="focus-visible:ring-ring/50 flex h-14 w-full items-center gap-3 rounded-md text-left outline-none focus-visible:ring-3"
       >
         <MenuIcon className="size-5 shrink-0" />
-        <span className="umbra-title-4 truncate">{t(current.key)}</span>
+        <span className="umbra-heading-3 truncate">{t(current.key)}</span>
         <Count link={current} counts={counts} />
       </DialogTrigger>
     </div>

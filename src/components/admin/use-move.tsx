@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useLocale, useTranslator } from "@/lib/i18n/client";
+import { useTranslator } from "@/lib/i18n/client";
 
 /** An optional line of text a move carries, sent under `name`. */
 export type NoteField = {
@@ -93,7 +93,6 @@ export function useMove(ahead?: {
   back: (move: Move) => void;
 }) {
   const router = useRouter();
-  const locale = useLocale();
   const t = useTranslator();
   const anchor = useRef<HTMLDivElement>(null);
   const next = useRef<HTMLElement | null>(null);
@@ -157,7 +156,7 @@ export function useMove(ahead?: {
           following(here)) as HTMLElement | null;
         startRefresh(() => router.refresh());
       } catch (error) {
-        toast.error(requestError(locale, error));
+        toast.error(requestError(t, error));
         back?.(move);
         // Refused most often because somebody else answered it first.
         if (back) startRefresh(() => router.refresh());
@@ -167,7 +166,7 @@ export function useMove(ahead?: {
         if (!leave) setOpen(false);
       }
     },
-    [locale, router],
+    [router, t],
   );
 
   /** Runs the move, or opens the dialog it asks through. */

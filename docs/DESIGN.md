@@ -20,7 +20,7 @@ typography:
     fontWeight: 400
     letterSpacing: "-0.012em"
   body:
-    fontFamily: "Manrope, system-ui, sans-serif"
+    fontFamily: "Instrument Sans, system-ui, sans-serif"
     fontSize: "1.0625rem"
     fontWeight: 400
   code:
@@ -33,7 +33,7 @@ typography:
 
 North star: **the dog on the logo, as a whole site**. The orange of its collar,
 the black of its coat and warm paper, laid in large flat areas that meet on the
-slant of the collar. Titles in a light serif with a voice. Any streaming site can be a
+slant of the collar. The name of a page in a light serif with a voice. Any streaming site can be a
 wall of posters on black; nobody else has this one.
 
 - Orange opens a page or carries its one act. It is an area, not a set of small touches.
@@ -86,25 +86,35 @@ for data only and must not be borrowed for the interface.
 
 ## 3. Typography
 
-Instrument Serif for titles and figures; Manrope for everything read; JetBrains
-Mono for codes. A title is one of four utilities, `umbra-title-1` to `-4`, each
-with its own line height, and a figure one of three, `umbra-figure-1` to `-3`.
-No component sets a title size of its own.
+Instrument Serif for the name a page opens on; Instrument Sans, drawn to
+go with it, for every other heading, the figures and everything read, the first two
+set at 90 percent of its width to answer the narrow serif; JetBrains Mono for codes. A title is one of three
+utilities, `umbra-title-1` to `-3`, a heading one of three, `umbra-heading-1` to
+`-3`, each with its own line height, and a figure one of three, `umbra-figure-1`
+to `-3`. No component sets a title size of its own.
 
 | Role      | Size            | Where                                              |
 | --------- | --------------- | -------------------------------------------------- |
-| Title 1   | 44px to 72px    | what a page opens on                               |
-| Title 2   | 36px to 50px    | the name of a page, a long film title              |
-| Title 3   | 30px to 36px    | a section, the note that leads                     |
-| Title 4   | 25px            | the name of a sheet, an item worth a title         |
+| Title 1   | 44px to 72px    | serif: what a page opens on                        |
+| Title 2   | 36px to 50px    | serif: the name of a page, a long film title       |
+| Title 3   | 30px to 36px    | serif: the columns of the desk, the foot of a page |
+| Heading 1 | 24px to 29px    | the one thing that leads under the title           |
+| Heading 2 | 21px to 23px    | a section, the title of a note                     |
+| Heading 3 | 19px            | the name of a sheet, an item worth a heading       |
 | Lead      | 19px, `text-lg` | the one sentence that leads                        |
 | Body      | 17px            | sentences, 62 to 75 characters a line, `text-base` |
 | Interface | 16px, `text-sm` | labels, buttons, facts                             |
 | Small     | 14px, `text-xs` | dates, years, counts. Never a sentence             |
 
+**The One Serif Rank Rule.** The serif never stands on two ranks of headings.
+Once it has named the page, everything under it is a heading in Instrument Sans: a
+section, a film, a figure. One under the other, two serifs read as one title said
+twice. The wordmark, the rank beside a poster and the closing line of the footer
+are not headings and keep it.
+
 **The No Shouting Rule.** Oversized words lose the oldest readers: the eye no
 longer goes from the title to its sentence. Nothing written goes over 72px, the
-rank beside a poster aside, and the serif is never set in bold nor under 25px,
+rank beside a poster aside, and the serif is never set in bold nor under 30px,
 where its thin strokes stop being easy to read.
 
 **The Ordinary Button Rule.** A button is 40 to 52px high, whatever the page. A

@@ -39,7 +39,7 @@ export function PollOutcome({
   return (
     <div id={poll.id} className={cn("bg-secondary rounded-2xl p-6", className)}>
       <p className="text-muted-foreground text-sm">{t("poll.outcome")}</p>
-      <p className="umbra-title-4 mt-1 text-balance">
+      <p className="umbra-heading-3 mt-1 text-balance">
         {list(winners.map((option) => option.label))}
       </p>
       <p className="text-muted-foreground mt-2 text-sm text-pretty">

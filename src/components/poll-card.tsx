@@ -107,7 +107,7 @@ export function PollCard({
       setPoll(body.poll);
     } catch (error) {
       setPoll(previous);
-      toast.error(requestError(locale, error));
+      toast.error(requestError(t, error));
     } finally {
       setSubmitting(false);
     }
@@ -187,7 +187,7 @@ export function PollCard({
         <p
           className={cn(
             "mt-2 text-balance",
-            wide ? "umbra-title-2" : "umbra-title-4",
+            wide ? "umbra-heading-1" : "umbra-heading-3",
           )}
         >
           {poll.question}

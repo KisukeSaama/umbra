@@ -8,12 +8,15 @@ export function AdminHeading({
   title,
   count,
   aside,
+  leads = false,
   className,
 }: {
   id?: string;
   title: ReactNode;
   count?: number;
   aside?: ReactNode;
+  /** On the desk, which has no title of its own above its columns. */
+  leads?: boolean;
   className?: string;
 }) {
   return (
@@ -23,7 +26,13 @@ export function AdminHeading({
         className,
       )}
     >
-      <h2 id={id} className="umbra-title-3 text-balance">
+      <h2
+        id={id}
+        className={cn(
+          leads ? "umbra-title-3" : "umbra-heading-2",
+          "text-balance",
+        )}
+      >
         {title}
         {count ? (
           <span className="text-muted-foreground ml-2.5 tabular-nums">

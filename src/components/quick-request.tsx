@@ -7,7 +7,7 @@ import { request, requestError } from "@/components/client-api";
 import { ClockIcon, PlusIcon, SpinnerIcon } from "@/components/icons";
 import { StateMark, StatePill } from "@/components/state-pill";
 import { Button } from "@/components/ui/button";
-import { useLocale, useTranslator } from "@/lib/i18n/client";
+import { useTranslator } from "@/lib/i18n/client";
 import type { MediaKind } from "@/lib/providers/metadata";
 import { cn } from "@/lib/utils";
 
@@ -46,7 +46,6 @@ export function QuickRequest({
   className?: string;
 }) {
   const t = useTranslator();
-  const locale = useLocale();
   const [state, setState] = useState<"absent" | "sending" | "requested">(
     asked ? "requested" : "absent",
   );
@@ -75,7 +74,7 @@ export function QuickRequest({
       announce(false);
       toast.success(t("status.requestCancelled"));
     } catch (error) {
-      toast.error(requestError(locale, error));
+      toast.error(requestError(t, error));
     }
   }
 
@@ -99,7 +98,7 @@ export function QuickRequest({
       );
     } catch (error) {
       setState("absent");
-      toast.error(requestError(locale, error));
+      toast.error(requestError(t, error));
     }
   }
 

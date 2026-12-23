@@ -35,7 +35,7 @@ export async function NewsCard({
       announcement={note}
       header={
         <div className="mb-3 flex items-baseline justify-between gap-4">
-          <h2 className="umbra-title-4">{t("nav.news")}</h2>
+          <h2 className="umbra-heading-3">{t("nav.news")}</h2>
           <Link
             href="/news"
             className="focus-visible:ring-ring/50 rounded-md text-sm underline underline-offset-4 outline-none focus-visible:ring-3 pointer-coarse:py-2"

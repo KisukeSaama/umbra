@@ -1,5 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Serif, JetBrains_Mono, Manrope } from "next/font/google";
+import {
+  Instrument_Sans,
+  Instrument_Serif,
+  JetBrains_Mono,
+} from "next/font/google";
 import { headers } from "next/headers";
 
 import "./globals.css";
@@ -8,12 +12,12 @@ import { TextSizeScript } from "@/components/text-size";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { LocaleProvider } from "@/lib/i18n/client";
-import { getLocale, getTranslator } from "@/lib/i18n/server";
+import { getLocale, getTranslator, serverName } from "@/lib/i18n/server";
 
 /**
- * Type pairing: a serif with a voice for titles and for the few figures that are
- * the news, a warm grotesque for everything that has to be read, and a mono kept
- * for codes and job names.
+ * Type pairing: a serif with a voice for the name a page opens on and nothing
+ * under it, the grotesque drawn to go with it for every other heading and everything that has to be
+ * read, and a mono kept for codes and job names.
  */
 const display = Instrument_Serif({
   variable: "--font-display",
@@ -21,7 +25,12 @@ const display = Instrument_Serif({
   style: "normal",
   subsets: ["latin"],
 });
-const body = Manrope({ variable: "--font-body", subsets: ["latin"] });
+const body = Instrument_Sans({
+  variable: "--font-body",
+  subsets: ["latin"],
+  // Headings are set a little narrower, to answer the serif.
+  axes: ["wdth"],
+});
 // Codes and job names are rare and mostly in the workspace, so the mono is
 // fetched when a page uses it rather than preloaded with every document.
 const code = JetBrains_Mono({
@@ -91,7 +100,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <TextSizeScript nonce={nonce} />
         <ThemeProvider nonce={nonce}>
-          <LocaleProvider locale={locale}>
+          <LocaleProvider locale={locale} serverName={serverName()}>
             {children}
             <Toaster position="bottom-right" />
           </LocaleProvider>

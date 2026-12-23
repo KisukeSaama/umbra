@@ -26,7 +26,7 @@ export async function RequestsCard({ entries }: { entries: FollowUpEntry[] }) {
   return (
     <section className="umbra-paper bg-card text-foreground ring-foreground/10 flex min-w-0 flex-col rounded-3xl px-5 pt-5 pb-3 ring-1 sm:px-7 sm:pt-6 dark:bg-card">
       <div className="mb-2 flex items-baseline justify-between gap-4">
-        <h2 className="umbra-title-4">{t("section.myRequests")}</h2>
+        <h2 className="umbra-heading-3">{t("section.myRequests")}</h2>
         {entries.length > 0 ? (
           <Link
             href="/activity"

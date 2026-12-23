@@ -302,7 +302,7 @@ const ROOM =
 
 /** A long title is read, not cut. */
 function titleSize(title: string): string {
-  return title.length <= 30 ? "umbra-title-2" : "umbra-title-3";
+  return title.length <= 40 ? "umbra-heading-1" : "umbra-heading-2";
 }
 
 type Detail = TriageItem["detail"];

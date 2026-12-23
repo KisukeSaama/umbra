@@ -16,7 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useLocale, useTranslator } from "@/lib/i18n/client";
+import { useTranslator } from "@/lib/i18n/client";
 import { detectSearchSite, searchUrlParts } from "@/lib/search-site-detect";
 import {
   buildSearchUrl,
@@ -53,7 +53,6 @@ export function SiteForm({
   cancellable: boolean;
 }) {
   const t = useTranslator();
-  const locale = useLocale();
   const router = useRouter();
   const rows = useRef(0);
   const toPart = (part: { key: string; value: string }): Part => ({
@@ -130,7 +129,7 @@ export function SiteForm({
       onDone();
       router.refresh();
     } catch (error) {
-      toast.error(requestError(locale, error));
+      toast.error(requestError(t, error));
     } finally {
       setBusy(false);
     }

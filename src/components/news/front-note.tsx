@@ -86,7 +86,7 @@ export function FrontNote({
               </time>
             ) : null}
           </p>
-          <h2 className="umbra-title-2 mt-2 text-balance">
+          <h2 className="umbra-heading-1 mt-2 text-balance">
             {bindPunctuation(announcement.title)}
           </h2>
           {beside ? <div className="mt-4">{words}</div> : null}

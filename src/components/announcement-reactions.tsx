@@ -7,7 +7,7 @@ import { request, requestError } from "@/components/client-api";
 import { ThumbsDownIcon, ThumbsUpIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import type { ReactionValue } from "@/lib/db/schema";
-import { useLocale, useTranslator } from "@/lib/i18n/client";
+import { useTranslator } from "@/lib/i18n/client";
 import {
   applyReaction,
   nextReaction,
@@ -33,7 +33,6 @@ export function AnnouncementReactions({
   reactions: ReactionTally;
 }) {
   const t = useTranslator();
-  const locale = useLocale();
 
   const [tally, setTally] = useState(serverTally);
   const [pending, setPending] = useState(false);
@@ -59,7 +58,7 @@ export function AnnouncementReactions({
       setTally(body.reactions);
     } catch (error) {
       setTally(previous);
-      toast.error(requestError(locale, error));
+      toast.error(requestError(t, error));
     } finally {
       setPending(false);
     }

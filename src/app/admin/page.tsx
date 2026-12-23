@@ -245,6 +245,7 @@ export default async function AdminDashboardPage() {
         {errands > 0 ? (
           <section aria-labelledby="add">
             <AdminHeading
+              leads
               id="add"
               title={t("admin.desk.add")}
               count={errands}
@@ -369,6 +370,7 @@ export default async function AdminDashboardPage() {
         {faults.length > 0 ? (
           <section aria-labelledby="fix">
             <AdminHeading
+              leads
               id="fix"
               title={t("admin.desk.fix")}
               count={faults.length}
@@ -571,7 +573,7 @@ async function Clear({
   return (
     <div className="flex min-h-0 flex-1 flex-col-reverse justify-between gap-6 @xl:flex-row @xl:items-end">
       <div className="space-y-4 @xl:self-center">
-        <p className="umbra-title-1 text-balance">
+        <p className="umbra-heading-1 text-balance">
           {t(quiet ? "admin.desk.clear" : "admin.desk.decideNone")}
         </p>
         {last ? (

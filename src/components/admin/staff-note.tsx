@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { request, requestError } from "@/components/client-api";
-import { useLocale, useTranslator } from "@/lib/i18n/client";
+import { useTranslator } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 /** How close to the limit the box starts counting, rather than counting always. */
@@ -33,7 +33,6 @@ export function StaffNote({
   maxLength: number;
 }) {
   const router = useRouter();
-  const locale = useLocale();
   const t = useTranslator();
 
   // What the row shows. Set on a successful write, so the new note is there
@@ -85,7 +84,7 @@ export function StaffNote({
       setDraft(null);
       router.refresh();
     } catch (error) {
-      toast.error(requestError(locale, error));
+      toast.error(requestError(t, error));
     } finally {
       setBusy(false);
     }

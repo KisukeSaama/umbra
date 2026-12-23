@@ -8,7 +8,7 @@ import { CheckIcon, SpinnerIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import type { ReportReason } from "@/lib/db/schema";
 import type { TranslationKey } from "@/lib/i18n";
-import { useLocale, useTranslator } from "@/lib/i18n/client";
+import { useTranslator } from "@/lib/i18n/client";
 import type { MediaKind } from "@/lib/providers/metadata";
 
 /**
@@ -47,7 +47,6 @@ export function UpdateAsk({
   variant?: "outline" | "secondary" | "ghost";
 }) {
   const t = useTranslator();
-  const locale = useLocale();
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(asked);
 
@@ -78,7 +77,7 @@ export function UpdateAsk({
         },
       });
     } catch (error) {
-      toast.error(requestError(locale, error));
+      toast.error(requestError(t, error));
     } finally {
       setSending(false);
     }
@@ -90,7 +89,7 @@ export function UpdateAsk({
       setSent(false);
       toast.success(t("status.reportWithdrawn"));
     } catch (error) {
-      toast.error(requestError(locale, error));
+      toast.error(requestError(t, error));
     }
   }
 

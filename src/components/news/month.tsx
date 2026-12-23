@@ -50,7 +50,7 @@ export function Month({
       className="lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-x-12"
     >
       <div className="mb-5 flex items-baseline justify-between gap-4 lg:mb-0 lg:block">
-        <h2 id={heading} className="umbra-title-2">
+        <h2 id={heading} className="umbra-heading-1">
           {name}
           {year ? (
             <span className="text-muted-foreground text-2xl lg:mt-2 lg:block">
@@ -169,7 +169,7 @@ function Entry({
             under the note on a phone. */}
         <div className="grid min-w-0 gap-x-6 sm:grid-cols-[minmax(0,1fr)_auto]">
           <div className="min-w-0">
-            <h3 className="umbra-title-3 text-balance">
+            <h3 className="umbra-heading-2 text-balance">
               {bindPunctuation(note.title)}
             </h3>
             <div className="mt-3">

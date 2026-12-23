@@ -8,13 +8,13 @@
  */
 
 export const en = {
-  "brand.for": "for Kisuflix",
-  "brand.tagline": "Ask for a film or a show for Kisuflix.",
+  "brand.for": "for {server}",
+  "brand.tagline": "Ask for a film or a show for {server}.",
   "brand.alt": "The Umbra dog, sitting with a letter in its mouth.",
 
   /* Page titles and the one description, resolved per request like everything
      else the reader sees: a browser tab is interface too. */
-  "meta.description": "The private hub of the Kisuflix community.",
+  "meta.description": "The private hub of the {server} community.",
   /* Every administration page is named after its own section and says which
      desk it belongs to: six tabs all reading "Umbra" name nothing at all. */
   "meta.admin": "{section} - administration",
@@ -42,9 +42,9 @@ export const en = {
 
   "section.recentlyAdded": "Recently added",
   "section.poll": "Community poll",
-  "section.serverLife": "Life on Kisuflix",
+  "section.serverLife": "Life on {server}",
   "activity.onHold": "On hold",
-  "activity.onHoldNote": "To be added as soon as there is room on Kisuflix.",
+  "activity.onHoldNote": "To be added as soon as there is room on {server}.",
   "activity.settled": "Finished",
   "activity.noneLive": "No request in progress.",
   "activity.find": "Search for a title",
@@ -151,8 +151,8 @@ export const en = {
   "news.room.tight":
     "Room is getting scarce: ask first for what you really mean to watch.",
   "news.share": "Thanks to you, {list}.",
-  "news.share.titles": "{count} titles have landed on Kisuflix",
-  "news.share.titles.one": "{count} title has landed on Kisuflix",
+  "news.share.titles": "{count} titles have landed on {server}",
+  "news.share.titles.one": "{count} title has landed on {server}",
   "news.share.votes": "your voice counted in {count} votes",
   "news.share.votes.one": "your voice counted in {count} vote",
   "news.category.information": "Information",
@@ -169,7 +169,7 @@ export const en = {
   "news.dislike": "I do not like it",
   "news.funding.cta": "Take part in the fundraiser",
   "news.funding.voluntary":
-    "Taking part is entirely voluntary and changes nothing about your access to Kisuflix.",
+    "Taking part is entirely voluntary and changes nothing about your access to {server}.",
 
   "storage.used": "{percent} used",
   "storage.unknown": "Not measured yet.",
@@ -199,9 +199,9 @@ export const en = {
   "auth.openPlex": "Open the Plex page",
   "auth.code": "Your code",
   "auth.waiting": "Waiting for confirmation on plex.tv...",
-  "auth.notMember": "This Plex account has no access to Kisuflix.",
+  "auth.notMember": "This Plex account has no access to {server}.",
   "auth.notMemberHint":
-    "Umbra is reserved for the people Kisuflix is shared with. Ask the administrator for access, then sign in again.",
+    "Umbra is reserved for the people {server} is shared with. Ask the administrator for access, then sign in again.",
   "auth.restart": "Start over",
   "auth.devLogin": "Development sign-in",
 
@@ -223,7 +223,7 @@ export const en = {
   "error.hint": "Try again in a moment.",
   "notFound.title": "This page does not exist.",
   "notFound.hint": "The link may be out of date.",
-  "error.alreadyAvailable": "This title is already on Kisuflix.",
+  "error.alreadyAvailable": "This title is already on {server}.",
   "error.alreadyRequested": "This title has already been requested.",
   "error.pollClosed": "This poll is closed.",
   "error.pollNotFound": "Poll not found.",
@@ -243,7 +243,7 @@ export const en = {
     "This request has already been taken up and can no longer be cancelled.",
   "error.seriesNotFound": "Series not found.",
   "error.seriesIsCut":
-    "Kisuflix holds this series as a re-cut, which no calendar follows. It is looked after through reports.",
+    "{server} holds this series as a re-cut, which no calendar follows. It is looked after through reports.",
   "error.taskNotFound": "Task not found.",
   "error.announcementNotFound": "Announcement not found.",
   "error.invalidLink":
@@ -817,15 +817,15 @@ export const en = {
   "title.openPlex": "Watch on Plex",
   "title.actions": "Title actions",
   "title.report": "Report a problem",
-  "title.onServer": "Available on Kisuflix",
-  "title.onServerPartly": "Incomplete on Kisuflix",
+  "title.onServer": "Available on {server}",
+  "title.onServerPartly": "Incomplete on {server}",
   "title.waiting": "{count} people are already waiting for it.",
-  "title.postponedForYou": "On hold until there is more room on Kisuflix.",
-  "title.postponed": "On hold until there is more room on Kisuflix.",
+  "title.postponedForYou": "On hold until there is more room on {server}.",
+  "title.postponed": "On hold until there is more room on {server}.",
   "title.waiting.one": "Someone is already waiting for it.",
   "title.crowded":
-    "Kisuflix is nearly full, so new requests may take a little longer.",
-  "title.removedBefore": "On Kisuflix until {date}.",
+    "{server} is nearly full, so new requests may take a little longer.",
+  "title.removedBefore": "On {server} until {date}.",
   "title.cancelRequest": "Cancel this request",
   "title.similar": "Similar titles",
   "title.score": "Rated {score} out of 10 on TMDB",
@@ -842,7 +842,7 @@ export const en = {
   "person.role.creator": "Created",
   "person.role.writer": "Writing",
   "person.empty": "Nothing to show for this person yet.",
-  "title.cut": "On Kisuflix in the {cut} cut",
+  "title.cut": "On {server} in the {cut} cut",
   "title.cut.note":
     "This cut is the same story with the filler taken out and what is left renumbered, so it is here whole and there is no episode list to line up against the broadcast order.",
   "cut.kai": "Kai",
@@ -856,8 +856,8 @@ export const en = {
   "season.complete": "Complete",
   "season.partial": "{count} of {total} episodes",
   "season.partial.one": "{count} of {total} episodes",
-  "season.onServer": "On Kisuflix",
-  "season.notOnServer": "Not on Kisuflix",
+  "season.onServer": "On {server}",
+  "season.notOnServer": "Not on {server}",
   "season.upcoming": "Upcoming",
   "season.airsOn": "Airs on",
   "season.noEpisodes": "No episode listed for this season.",
@@ -874,9 +874,9 @@ export const en = {
   "report.step.what": "Which title?",
   "report.step.where": "Where exactly?",
   "report.step.why": "What is wrong?",
-  "report.searchPlaceholder": "A title already on Kisuflix",
-  "report.searchHint": "Only what is on Kisuflix can be reported.",
-  "report.noMatch": "Nothing on Kisuflix matches that.",
+  "report.searchPlaceholder": "A title already on {server}",
+  "report.searchHint": "Only what is on {server} can be reported.",
+  "report.noMatch": "Nothing on {server} matches that.",
   "report.placeFailed": "The seasons could not be loaded.",
   "report.wholeSeries": "The whole series",
   "report.season": "Season {number}",
@@ -916,7 +916,7 @@ export const en = {
   "activity.timeline.accepted": "Being added",
   "activity.timeline.available": "Available",
   "activity.timeline.rejected": "Declined",
-  "activity.timeline.removed": "No longer on Kisuflix",
+  "activity.timeline.removed": "No longer on {server}",
   /**
    * An ask for a missing season is a report row, and the follow-up page lists
    * it among the requests, so it says the steps of a request rather than the
@@ -940,11 +940,11 @@ export const en = {
   "notifications.openUnread.one": "Notifications, {count} unread",
   "notifications.failed": "Notifications could not be loaded.",
   "notifications.request.accepted": "{title} is being fetched.",
-  "notifications.request.available": "{title} is on Kisuflix.",
+  "notifications.request.available": "{title} is on {server}.",
   "notifications.request.rejected": "{title} was declined.",
   "notifications.request.requested": "{title} is being considered again.",
   "notifications.request.postponed":
-    "{title} will be added once there is more room on Kisuflix.",
+    "{title} will be added once there is more room on {server}.",
   "notifications.report.open": "Your report on {title} was reopened.",
   "notifications.ask.open": "Your request on {title} was reopened.",
   "admin.reports.reopen": "Reopen",
@@ -958,7 +958,7 @@ export const en = {
   "notifications.report.duplicate": "Your report on {title} was already known.",
   "notifications.ask.acknowledged":
     "What you asked for on {title} is being fetched.",
-  "notifications.ask.resolved": "What you asked for on {title} is on Kisuflix.",
+  "notifications.ask.resolved": "What you asked for on {title} is on {server}.",
   "notifications.ask.rejected": "What you asked for on {title} was declined.",
   "notifications.ask.duplicate":
     "What you asked for on {title} was already asked for.",
@@ -980,7 +980,7 @@ export const en = {
   "admin.reports.addNote": "Leave a word",
   "admin.reports.editNote": "Edit the word",
 
-  "error.notOnServer": "This title is not on Kisuflix.",
+  "error.notOnServer": "This title is not on {server}.",
   "error.alreadyReported": "This has already been reported.",
   /**
    * The gap was answered and the index has not caught up: the ask would be for
@@ -1034,11 +1034,11 @@ export const en = {
 export type TranslationKey = keyof typeof en;
 
 export const fr: Record<TranslationKey, string> = {
-  "brand.for": "pour Kisuflix",
-  "brand.tagline": "Demandez un film ou une série pour Kisuflix.",
+  "brand.for": "pour {server}",
+  "brand.tagline": "Demandez un film ou une série pour {server}.",
   "brand.alt": "Le chien d'Umbra, assis, une lettre dans la gueule.",
 
-  "meta.description": "Le portail privé de la communauté Kisuflix.",
+  "meta.description": "Le portail privé de la communauté {server}.",
   "meta.admin": "{section} - administration",
 
   "nav.home": "Accueil",
@@ -1063,10 +1063,10 @@ export const fr: Record<TranslationKey, string> = {
 
   "section.recentlyAdded": "Ajoutés récemment",
   "section.poll": "Sondage",
-  "section.serverLife": "La vie de Kisuflix",
+  "section.serverLife": "La vie sur {server}",
   "activity.onHold": "En attente de place",
   "activity.onHoldNote":
-    "Ajout prévu dès qu'il y aura de la place sur Kisuflix.",
+    "Ajout prévu dès qu'il y aura de la place sur {server}.",
   "activity.settled": "Terminées",
   "activity.noneLive": "Aucune demande en cours.",
   "activity.find": "Rechercher un titre",
@@ -1167,8 +1167,8 @@ export const fr: Record<TranslationKey, string> = {
   "news.room.tight":
     "La place se fait rare : demandez d'abord ce que vous regarderez vraiment.",
   "news.share": "Grâce à vous, {list}.",
-  "news.share.titles": "{count} titres sont arrivés sur Kisuflix",
-  "news.share.titles.one": "{count} titre est arrivé sur Kisuflix",
+  "news.share.titles": "{count} titres sont arrivés sur {server}",
+  "news.share.titles.one": "{count} titre est arrivé sur {server}",
   "news.share.votes": "votre voix a compté dans {count} votes",
   "news.share.votes.one": "votre voix a compté dans {count} vote",
   "news.category.information": "Information",
@@ -1185,7 +1185,7 @@ export const fr: Record<TranslationKey, string> = {
   "news.dislike": "Je n'aime pas",
   "news.funding.cta": "Participer à la cagnotte",
   "news.funding.voluntary":
-    "Participer est entièrement libre et ne change rien à votre accès à Kisuflix.",
+    "Participer est entièrement libre et ne change rien à votre accès à {server}.",
 
   "storage.used": "{percent} utilisés",
   "storage.unknown": "Pas encore mesuré.",
@@ -1216,9 +1216,9 @@ export const fr: Record<TranslationKey, string> = {
   "auth.openPlex": "Ouvrir la page Plex",
   "auth.code": "Votre code",
   "auth.waiting": "En attente de la validation sur plex.tv...",
-  "auth.notMember": "Ce compte Plex n'a pas accès à Kisuflix.",
+  "auth.notMember": "Ce compte Plex n'a pas accès à {server}.",
   "auth.notMemberHint":
-    "Umbra est réservé aux personnes avec qui Kisuflix est partagé. Demandez l'accès à l'administrateur, puis reconnectez-vous.",
+    "Umbra est réservé aux personnes avec qui {server} est partagé. Demandez l'accès à l'administrateur, puis reconnectez-vous.",
   "auth.restart": "Recommencer",
   "auth.devLogin": "Connexion de développement",
 
@@ -1240,7 +1240,7 @@ export const fr: Record<TranslationKey, string> = {
   "error.hint": "Réessayez dans un instant.",
   "notFound.title": "Cette page n'existe pas.",
   "notFound.hint": "Le lien est peut-être périmé.",
-  "error.alreadyAvailable": "Ce titre est déjà sur Kisuflix.",
+  "error.alreadyAvailable": "Ce titre est déjà sur {server}.",
   "error.alreadyRequested": "Ce titre a déjà été demandé.",
   "error.pollClosed": "Ce sondage est clos.",
   "error.pollNotFound": "Sondage introuvable.",
@@ -1260,7 +1260,7 @@ export const fr: Record<TranslationKey, string> = {
     "Cette demande est déjà prise en charge et ne peut plus être annulée.",
   "error.seriesNotFound": "Série introuvable.",
   "error.seriesIsCut":
-    "Kisuflix a cette série en version remontée, qu'aucun calendrier ne suit. Elle se gère par les signalements.",
+    "{server} a cette série en version remontée, qu'aucun calendrier ne suit. Elle se gère par les signalements.",
   "error.taskNotFound": "Tâche introuvable.",
   "error.announcementNotFound": "Annonce introuvable.",
   "error.invalidLink":
@@ -1838,15 +1838,15 @@ export const fr: Record<TranslationKey, string> = {
   "title.openPlex": "Regarder sur Plex",
   "title.actions": "Actions du titre",
   "title.report": "Signaler un problème",
-  "title.onServer": "Disponible sur Kisuflix",
-  "title.onServerPartly": "Incomplet sur Kisuflix",
+  "title.onServer": "Disponible sur {server}",
+  "title.onServerPartly": "Incomplet sur {server}",
   "title.waiting": "{count} personnes l'attendent déjà.",
-  "title.postponedForYou": "En attente de place sur Kisuflix.",
-  "title.postponed": "En attente de place sur Kisuflix.",
+  "title.postponedForYou": "En attente de place sur {server}.",
+  "title.postponed": "En attente de place sur {server}.",
   "title.waiting.one": "Quelqu'un l'attend déjà.",
   "title.crowded":
-    "Kisuflix est presque plein : les nouvelles demandes peuvent prendre un peu plus de temps.",
-  "title.removedBefore": "Présent sur Kisuflix jusqu'au {date}.",
+    "{server} est presque plein : les nouvelles demandes peuvent prendre un peu plus de temps.",
+  "title.removedBefore": "Présent sur {server} jusqu'au {date}.",
   "title.cancelRequest": "Annuler la demande",
   "title.similar": "Titres similaires",
   "title.score": "Noté {score} sur 10 sur TMDB",
@@ -1863,7 +1863,7 @@ export const fr: Record<TranslationKey, string> = {
   "person.role.creator": "Création",
   "person.role.writer": "Scénario",
   "person.empty": "Rien à montrer pour cette personne pour l'instant.",
-  "title.cut": "Sur Kisuflix en version {cut}",
+  "title.cut": "Sur {server} en version {cut}",
   "title.cut.note":
     "Cette version reprend la même histoire sans les épisodes de remplissage et renumérote ce qui reste : elle est donc ici en entier, et il n'y a pas de liste d'épisodes à aligner sur l'ordre de diffusion.",
   "cut.kai": "Kai",
@@ -1877,8 +1877,8 @@ export const fr: Record<TranslationKey, string> = {
   "season.complete": "Complète",
   "season.partial": "{count} épisodes sur {total}",
   "season.partial.one": "{count} épisode sur {total}",
-  "season.onServer": "Sur Kisuflix",
-  "season.notOnServer": "Pas sur Kisuflix",
+  "season.onServer": "Sur {server}",
+  "season.notOnServer": "Pas sur {server}",
   "season.upcoming": "À venir",
   "season.airsOn": "Diffusion prévue le",
   "season.noEpisodes": "Aucun épisode listé pour cette saison.",
@@ -1895,9 +1895,9 @@ export const fr: Record<TranslationKey, string> = {
   "report.step.what": "Quel titre ?",
   "report.step.where": "Où exactement ?",
   "report.step.why": "Qu'est-ce qui ne va pas ?",
-  "report.searchPlaceholder": "Un titre déjà sur Kisuflix",
-  "report.searchHint": "Seul ce qui est sur Kisuflix peut être signalé.",
-  "report.noMatch": "Rien sur Kisuflix ne correspond.",
+  "report.searchPlaceholder": "Un titre déjà sur {server}",
+  "report.searchHint": "Seul ce qui est sur {server} peut être signalé.",
+  "report.noMatch": "Rien sur {server} ne correspond.",
   "report.placeFailed": "Les saisons n'ont pas pu être chargées.",
   "report.wholeSeries": "Toute la série",
   "report.season": "Saison {number}",
@@ -1937,7 +1937,7 @@ export const fr: Record<TranslationKey, string> = {
   "activity.timeline.accepted": "En cours d'ajout",
   "activity.timeline.available": "Disponible",
   "activity.timeline.rejected": "Refusé",
-  "activity.timeline.removed": "Plus sur Kisuflix",
+  "activity.timeline.removed": "Plus sur {server}",
   "ask.timeline.open": "Demandé",
   "ask.timeline.acknowledged": "En cours d'ajout",
   "ask.timeline.resolved": "Disponible",
@@ -1954,11 +1954,11 @@ export const fr: Record<TranslationKey, string> = {
   "notifications.openUnread.one": "Notifications, {count} non lue",
   "notifications.failed": "Les notifications n'ont pas pu être chargées.",
   "notifications.request.accepted": "{title} est en cours de récupération.",
-  "notifications.request.available": "{title} est sur Kisuflix.",
+  "notifications.request.available": "{title} est sur {server}.",
   "notifications.request.rejected": "{title} a été refusé.",
   "notifications.request.requested": "{title} est de nouveau à l'étude.",
   "notifications.request.postponed":
-    "{title} sera ajouté quand il y aura davantage de place sur Kisuflix.",
+    "{title} sera ajouté quand il y aura davantage de place sur {server}.",
   "notifications.report.open": "Votre signalement sur {title} a été rouvert.",
   "notifications.ask.open": "Votre demande sur {title} a été rouverte.",
   "admin.reports.reopen": "Réouvrir",
@@ -1975,7 +1975,7 @@ export const fr: Record<TranslationKey, string> = {
     "Votre signalement sur {title} était déjà connu.",
   "notifications.ask.acknowledged":
     "Votre demande sur {title} est en cours de récupération.",
-  "notifications.ask.resolved": "Votre demande sur {title} est sur Kisuflix.",
+  "notifications.ask.resolved": "Votre demande sur {title} est sur {server}.",
   "notifications.ask.rejected": "Votre demande sur {title} a été refusée.",
   "notifications.ask.duplicate": "Votre demande sur {title} était déjà faite.",
   "notifications.announcement": "Quoi de neuf : {title}",
@@ -1996,7 +1996,7 @@ export const fr: Record<TranslationKey, string> = {
   "admin.reports.addNote": "Laisser un mot",
   "admin.reports.editNote": "Modifier le mot",
 
-  "error.notOnServer": "Ce titre n'est pas sur Kisuflix.",
+  "error.notOnServer": "Ce titre n'est pas sur {server}.",
   "error.alreadyReported": "Cela a déjà été signalé.",
   "error.askSettled":
     "Cela vient d'être traité. Ce sera visible à la prochaine mise à jour.",

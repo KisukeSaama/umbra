@@ -18,7 +18,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { useLocale, useTranslator } from "@/lib/i18n/client";
+import { useTranslator } from "@/lib/i18n/client";
 import { searchUrlParts } from "@/lib/search-site-detect";
 import type { SearchSiteView, SearchTarget } from "@/lib/search-sites";
 import { cn } from "@/lib/utils";
@@ -40,7 +40,6 @@ export function SearchSitePanel({
   example: SearchTarget;
 }) {
   const t = useTranslator();
-  const locale = useLocale();
   const router = useRouter();
   const [editing, setEditing] = useState<string | null>(null);
   // The form waits to be asked for, except when there is nothing else here.
@@ -63,7 +62,7 @@ export function SearchSitePanel({
         await request(url, init);
         startWrite(() => router.refresh());
       } catch (error) {
-        toast.error(requestError(locale, error));
+        toast.error(requestError(t, error));
       }
     });
   }

@@ -137,7 +137,7 @@ function Sentence({
     <div aria-live="polite" className="space-y-4">
       <p
         className={cn(
-          "umbra-title-2 max-w-[20ch] text-balance",
+          "umbra-heading-1 max-w-[20ch] text-balance",
           alarming && "text-destructive",
         )}
       >

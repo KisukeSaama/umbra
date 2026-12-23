@@ -113,14 +113,14 @@ export function TitleRanking({
       },
       (error: unknown) => {
         if (cancelled) return;
-        toast.error(requestError(locale, error));
+        toast.error(requestError(t, error));
         setView(FIRST_VIEW);
       },
     );
     return () => {
       cancelled = true;
     };
-  }, [view, initial, locale]);
+  }, [view, initial, t]);
 
   const page = first ? initial : (fetched?.page ?? initial);
   const loading =

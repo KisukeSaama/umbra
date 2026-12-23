@@ -75,7 +75,7 @@ function Block({
 }) {
   return (
     <section>
-      <h2 className="umbra-title-4">
+      <h2 className="umbra-heading-3">
         <Link
           href={href}
           className={cn(

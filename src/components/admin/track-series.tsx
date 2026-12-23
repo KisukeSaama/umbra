@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import type { CatalogResult } from "@/lib/domain/catalog";
-import { useLocale, useTranslator } from "@/lib/i18n/client";
+import { useTranslator } from "@/lib/i18n/client";
 
 /** Enough to find the right show without turning the dialog into a catalogue. */
 const MAX_RESULTS = 6;
@@ -39,7 +39,6 @@ const MAX_RESULTS = 6;
  */
 export function TrackSeries() {
   const t = useTranslator();
-  const locale = useLocale();
   const router = useRouter();
 
   const [open, setOpen] = useState(false);
@@ -69,14 +68,14 @@ export function TrackSeries() {
       } catch (error) {
         if (current !== requestId.current) return;
         setResults([]);
-        toast.error(requestError(locale, error));
+        toast.error(requestError(t, error));
       } finally {
         if (current === requestId.current) setLoading(false);
       }
     }, 350);
 
     return () => clearTimeout(timer);
-  }, [trimmed, tooShort, locale]);
+  }, [trimmed, tooShort, t]);
 
   async function track(result: CatalogResult) {
     setPending(result.providerId);
@@ -91,7 +90,7 @@ export function TrackSeries() {
       setResults(null);
       router.refresh();
     } catch (error) {
-      toast.error(requestError(locale, error));
+      toast.error(requestError(t, error));
     } finally {
       setPending(null);
     }

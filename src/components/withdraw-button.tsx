@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { request, requestError } from "@/components/client-api";
 import { SpinnerIcon } from "@/components/icons";
 import type { TranslationKey } from "@/lib/i18n";
-import { useLocale, useTranslator } from "@/lib/i18n/client";
+import { useTranslator } from "@/lib/i18n/client";
 
 /**
  * Taking back one's own gesture, on the follow-up page.
@@ -35,7 +35,6 @@ export function WithdrawButton({
   title: string;
 }) {
   const t = useTranslator();
-  const locale = useLocale();
   const router = useRouter();
   const [sending, setSending] = useState(false);
 
@@ -46,7 +45,7 @@ export function WithdrawButton({
       toast.success(t(done));
       router.refresh();
     } catch (error) {
-      toast.error(requestError(locale, error));
+      toast.error(requestError(t, error));
     } finally {
       setSending(false);
     }

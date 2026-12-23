@@ -69,7 +69,7 @@ export async function ReleaseList({
                   className="w-14 shrink-0 rounded-md sm:w-18"
                 />
                 <span className="min-w-0">
-                  <span className="umbra-title-4 line-clamp-2 group-hover:underline">
+                  <span className="umbra-heading-3 line-clamp-2 group-hover:underline">
                     {item.title}
                   </span>
                   {score ? (

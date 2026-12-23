@@ -28,7 +28,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { QueueMoveOutcome } from "@/lib/domain/queue-moves";
 import { translateError, type TranslationKey } from "@/lib/i18n";
-import { useLocale, useTranslator } from "@/lib/i18n/client";
+import { useTranslator } from "@/lib/i18n/client";
 import { bulkMovesFor, type BulkMove, type QueueItemKind } from "@/lib/queue";
 import { cn } from "@/lib/utils";
 
@@ -339,7 +339,6 @@ export function QueueSelectBox({
  */
 function BulkBar() {
   const t = useTranslator();
-  const locale = useLocale();
   const router = useRouter();
   const { active, rows, selected, clear, tick } = useSelection();
   const [pending, setPending] = useState<BulkMove | null>(null);
@@ -368,8 +367,7 @@ function BulkBar() {
         }),
       });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok)
-        throw new Error(translateError(locale, result.messageKey));
+      if (!response.ok) throw new Error(translateError(t, result.messageKey));
 
       const { moved, failed } = result as QueueMoveOutcome;
       if (moved > 0)
@@ -378,7 +376,7 @@ function BulkBar() {
         toast.error(
           t("admin.queue.bulk.failed", {
             count: failed.length,
-            reason: translateError(locale, failed[0]?.messageKey),
+            reason: translateError(t, failed[0]?.messageKey),
           }),
         );
       setPending(null);
@@ -388,9 +386,7 @@ function BulkBar() {
       router.refresh();
     } catch (error) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : translateError(locale, undefined),
+        error instanceof Error ? error.message : translateError(t, undefined),
       );
       // Some rows may have moved before the answer went wrong: the page is
       // read again, so it shows them where they now are.

@@ -25,7 +25,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { LOCALES, type Locale } from "@/lib/i18n";
-import { useLocale, useTranslator } from "@/lib/i18n/client";
+import { useTranslator } from "@/lib/i18n/client";
 
 /**
  * One height and one edge for every line of the menu. The choices carry their
@@ -50,7 +50,6 @@ export function AccountMenu({
   localeOverride: Locale | null;
 }) {
   const t = useTranslator();
-  const locale = useLocale();
   const router = useRouter();
   const { theme, setTheme } = useTheme();
   const textSize = useTextSize();
@@ -96,7 +95,7 @@ export function AccountMenu({
         router.refresh();
       } catch (error) {
         setLanguage(previous);
-        toast.error(requestError(locale, error));
+        toast.error(requestError(t, error));
       }
     });
   }
@@ -117,7 +116,7 @@ export function AccountMenu({
       router.refresh();
     } catch (error) {
       setSigningOut(false);
-      toast.error(requestError(locale, error));
+      toast.error(requestError(t, error));
     }
   }
 

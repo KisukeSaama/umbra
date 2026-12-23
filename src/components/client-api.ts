@@ -1,6 +1,6 @@
 "use client";
 
-import { translateError, type Locale } from "@/lib/i18n";
+import { translateError, type Translator } from "@/lib/i18n";
 
 /**
  * The one way a client component talks to the API.
@@ -58,9 +58,9 @@ export async function request<T>(
  * browser, in the browser's own language and in its own words, so they are
  * shown as the generic refusal instead.
  */
-export function requestError(locale: Locale, error: unknown): string {
+export function requestError(t: Translator, error: unknown): string {
   return translateError(
-    locale,
+    t,
     error instanceof ApiError ? error.messageKey : undefined,
   );
 }

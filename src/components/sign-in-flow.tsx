@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { translateError } from "@/lib/i18n";
-import { useLocale, useTranslator } from "@/lib/i18n/client";
+import { useTranslator } from "@/lib/i18n/client";
 
 /**
  * Plex PIN sign-in.
@@ -23,7 +23,6 @@ const POLL_INTERVAL_MS = 2500;
 
 export function SignInFlow({ devLoginEnabled }: { devLoginEnabled: boolean }) {
   const t = useTranslator();
-  const locale = useLocale();
   const router = useRouter();
 
   const [phase, setPhase] = useState<Phase>("idle");
@@ -47,8 +46,7 @@ export function SignInFlow({ devLoginEnabled }: { devLoginEnabled: boolean }) {
     try {
       const response = await fetch("/api/auth/plex/pin", { method: "POST" });
       const body = await response.json();
-      if (!response.ok)
-        throw new Error(translateError(locale, body.messageKey));
+      if (!response.ok) throw new Error(translateError(t, body.messageKey));
 
       setPin(body);
       setPhase("waiting");
@@ -56,9 +54,7 @@ export function SignInFlow({ devLoginEnabled }: { devLoginEnabled: boolean }) {
       schedulePoll(body.pinId);
     } catch (error) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : translateError(locale, undefined),
+        error instanceof Error ? error.message : translateError(t, undefined),
       );
     } finally {
       setBusy(false);
@@ -77,8 +73,7 @@ export function SignInFlow({ devLoginEnabled }: { devLoginEnabled: boolean }) {
         body: JSON.stringify({ pinId }),
       });
       const body = await response.json();
-      if (!response.ok)
-        throw new Error(translateError(locale, body.messageKey));
+      if (!response.ok) throw new Error(translateError(t, body.messageKey));
 
       if (body.status === "waiting") {
         schedulePoll(pinId);
@@ -95,9 +90,7 @@ export function SignInFlow({ devLoginEnabled }: { devLoginEnabled: boolean }) {
       setPhase("idle");
       setPin(null);
       toast.error(
-        error instanceof Error
-          ? error.message
-          : translateError(locale, undefined),
+        error instanceof Error ? error.message : translateError(t, undefined),
       );
     }
   }
@@ -111,16 +104,13 @@ export function SignInFlow({ devLoginEnabled }: { devLoginEnabled: boolean }) {
         body: JSON.stringify({ username: devUsername, admin: true }),
       });
       const body = await response.json();
-      if (!response.ok)
-        throw new Error(translateError(locale, body.messageKey));
+      if (!response.ok) throw new Error(translateError(t, body.messageKey));
 
       router.replace("/");
       router.refresh();
     } catch (error) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : translateError(locale, undefined),
+        error instanceof Error ? error.message : translateError(t, undefined),
       );
     } finally {
       setBusy(false);
@@ -130,7 +120,7 @@ export function SignInFlow({ devLoginEnabled }: { devLoginEnabled: boolean }) {
   if (phase === "denied") {
     return (
       <div className="mt-8 max-w-md space-y-3">
-        <p className="umbra-title-4 text-balance">{t("auth.notMember")}</p>
+        <p className="umbra-heading-3 text-balance">{t("auth.notMember")}</p>
         <p className="text-muted-foreground text-base text-pretty">
           {t("auth.notMemberHint")}
         </p>

@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { NotificationKind, NotificationPayload } from "@/lib/db/schema";
 import { notificationLine } from "@/lib/i18n/notifications";
-import { useLocale, useTranslator } from "@/lib/i18n/client";
+import { useTranslator } from "@/lib/i18n/client";
 import { notificationHref } from "@/lib/notifications";
 import { cn } from "@/lib/utils";
 
@@ -55,7 +55,6 @@ const REFRESH_AFTER_MS = 500;
  */
 export function NotificationBell({ unread }: { unread: number }) {
   const t = useTranslator();
-  const locale = useLocale();
   const refresh = useDebouncedRefresh();
   const [items, setItems] = useState<Item[] | null>(null);
   const [count, setCount] = useState(unread);
@@ -127,7 +126,7 @@ export function NotificationBell({ unread }: { unread: number }) {
       // Without this the panel said "no notification", which is a claim about
       // the server rather than about the answer that never came.
       setFailed(true);
-      toast.error(requestError(locale, error));
+      toast.error(requestError(t, error));
     } finally {
       setLoading(false);
     }
@@ -156,7 +155,7 @@ export function NotificationBell({ unread }: { unread: number }) {
       .catch((error) => {
         setCount(previousCount);
         setItems((current) => withRead(current, item.id, false));
-        toast.error(requestError(locale, error));
+        toast.error(requestError(t, error));
       });
   }
 
@@ -173,7 +172,7 @@ export function NotificationBell({ unread }: { unread: number }) {
     } catch (error) {
       setCount(previousCount);
       setItems(previousItems);
-      toast.error(requestError(locale, error));
+      toast.error(requestError(t, error));
     }
   }
 
@@ -213,7 +212,7 @@ export function NotificationBell({ unread }: { unread: number }) {
               is something to clear: under the list it was a last line one had to
               scroll to. */}
           <div className="flex min-h-13 items-center justify-between gap-3 py-1.5 pr-1.5 pl-4">
-            <DropdownMenuLabel className="umbra-title-4 text-foreground p-0">
+            <DropdownMenuLabel className="umbra-heading-3 text-foreground p-0">
               {t("notifications.title")}
             </DropdownMenuLabel>
             {count > 0 ? (

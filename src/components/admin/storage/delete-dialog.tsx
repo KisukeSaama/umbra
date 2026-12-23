@@ -96,14 +96,14 @@ export function DeleteDialog({
         setWeight(total);
       } catch (error) {
         if (cancelled) return;
-        toast.error(requestError(locale, error));
+        toast.error(requestError(t, error));
         onClose();
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [groups, locale, onClose]);
+  }, [groups, t, onClose]);
 
   async function remove() {
     setBusy(true);
@@ -121,7 +121,7 @@ export function DeleteDialog({
       } catch (error) {
         // One folder refusing says nothing about the next.
         failed += folder.names.length;
-        toast.error(requestError(locale, error));
+        toast.error(requestError(t, error));
       }
     }
     setBusy(false);

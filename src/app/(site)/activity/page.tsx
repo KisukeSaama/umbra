@@ -187,7 +187,9 @@ export default async function ActivityPage({
                   "scroll-mt-[var(--umbra-sticky-top)] pt-5 pb-2",
                 )}
               >
-                <h2 className="umbra-title-4 mb-1">{t("section.myReports")}</h2>
+                <h2 className="umbra-heading-3 mb-1">
+                  {t("section.myReports")}
+                </h2>
                 <ul className="divide-foreground/10 divide-y">
                   {reports.map((report) => (
                     <ReportEntry
@@ -216,7 +218,9 @@ export default async function ActivityPage({
                   "scroll-mt-[var(--umbra-sticky-top)] pt-5 pb-2",
                 )}
               >
-                <h2 className="umbra-title-4 mb-1">{t("activity.settled")}</h2>
+                <h2 className="umbra-heading-3 mb-1">
+                  {t("activity.settled")}
+                </h2>
                 <ul className="divide-foreground/10 divide-y">
                   {past.map((entry) => (
                     <SettledEntry
@@ -275,7 +279,7 @@ async function NothingAsked() {
       <Band />
       <div className="umbra-container relative z-10 -mt-[calc(var(--umbra-slant)+9rem)] pb-10">
         <div className={cn(SHEET, "py-10 sm:py-14")}>
-          <p className="umbra-title-3 text-balance">
+          <p className="umbra-heading-2 text-balance">
             {t("activity.noRequests")}
           </p>
           <Link

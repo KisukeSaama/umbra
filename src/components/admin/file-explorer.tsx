@@ -164,16 +164,13 @@ export function FileExplorer({
         const response = await fetch(`/api/admin/storage/files?${query}`);
         const body = await response.json();
         if (cancelled) return;
-        if (!response.ok)
-          throw new Error(translateError(locale, body.messageKey));
+        if (!response.ok) throw new Error(translateError(t, body.messageKey));
         setListing(body as StorageListing);
         onListing?.(body as StorageListing);
       } catch (error) {
         if (cancelled) return;
         toast.error(
-          error instanceof Error
-            ? error.message
-            : translateError(locale, undefined),
+          error instanceof Error ? error.message : translateError(t, undefined),
         );
         // A folder that cannot be listed is left, not stared at.
         if (path.length > 0) onNavigate({ volume, path: path.slice(0, -1) });
@@ -182,7 +179,7 @@ export function FileExplorer({
     return () => {
       cancelled = true;
     };
-  }, [volume, path, locale, onNavigate, onListing, version, outside]);
+  }, [volume, path, t, onNavigate, onListing, version, outside]);
 
   // The listing says where it was read; while that is not where the page is,
   // the page is on its way there. No flag to keep in step with the fetch.

@@ -69,7 +69,7 @@ export function FilterLink({
       {children}
       <span
         className={cn(
-          "max-sm:umbra-title-4 tabular-nums sm:font-normal",
+          "max-sm:umbra-heading-3 tabular-nums sm:font-normal",
           active ? "sm:opacity-75" : "sm:text-muted-foreground",
         )}
       >

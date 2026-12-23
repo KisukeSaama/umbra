@@ -107,8 +107,7 @@ export function StorageScan({
         method: "POST",
       });
       const body = await response.json();
-      if (!response.ok)
-        throw new Error(translateError(locale, body.messageKey));
+      if (!response.ok) throw new Error(translateError(t, body.messageKey));
 
       setState({
         running: true,
@@ -118,9 +117,7 @@ export function StorageScan({
       toast.success(t("admin.storage.scanStarted"));
     } catch (error) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : translateError(locale, undefined),
+        error instanceof Error ? error.message : translateError(t, undefined),
       );
     } finally {
       setStarting(false);
