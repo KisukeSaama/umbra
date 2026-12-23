@@ -117,9 +117,14 @@ sticker.
 The pictures are in `src/assets`. `sky-day.webp` is not a photograph of a real
 place: it was generated for Umbra with FLUX.2 klein 4B (Apache 2.0), then its blues and
 greens were let down to a neutral grey and its warm light brought up a little.
-`sky.webp` and `sky-foot.webp` are rendered from NASA's
+`sky.avif` and `sky-foot.avif` are rendered from NASA's
 [Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851) (NASA/Goddard Space Flight
-Center Scientific Visualization Studio), every star where it stands.
+Center Scientific Visualization Studio), every star where it stands. They are
+3840 pixels wide and AVIF at full colour: WebP covers a sky this dark in blocks,
+which the page then lights up. The haze between the stars is smoothed before it
+is drawn, since the grain of the map reads as the same fault.
+The stars are close to white: in the colours the map gives them, blue and orange,
+the whole sky turns blue.
 
 **The No Brown Rule.** At night the orange is bright or it is absent. Dimmed,
 laid at a few percent over black, or faded on hover, it is brown. Something lit
