@@ -60,10 +60,16 @@
  * that every hover and focus transition inherits without naming it.
  */
 @theme {
-  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
-  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
-  --default-transition-duration: 180ms;
-  --default-transition-timing-function: var(--ease-out-quart);
+  /* One curve for everything that moves: away at once, a long soft landing, and
+     never past the mark. */
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  /* What has loaded, what was closed, what changed state, what went somewhere. */
+  --motion-load: 180ms;
+  --motion-leave: 140ms;
+  --motion-turn: 220ms;
+  --motion-move: 300ms;
+  --default-transition-duration: var(--motion-turn);
+  --default-transition-timing-function: var(--ease-soft);
 }
 
 /*
@@ -241,16 +247,16 @@ html.dark,
 html.dark .dark,
 html.dark .umbra-paper,
 html.dark body:has([data-umbra-top="night"]) .umbra-header {
-  --background: oklch(0.18 0.012 268);
-  --card: oklch(0.234 0.027 267);
-  --popover: oklch(0.262 0.029 267);
-  --secondary: oklch(0.3 0.031 267);
-  --muted: oklch(0.3 0.031 267);
-  --muted-foreground: oklch(0.745 0.012 268);
-  --accent: oklch(0.328 0.033 267);
-  --border: oklch(0.9 0.035 268 / 13%);
-  --input: oklch(0.9 0.035 268 / 16%);
-  --field: oklch(0.59 0.018 268);
+  --background: oklch(0.18 0.005 268);
+  --card: oklch(0.234 0.012 267);
+  --popover: oklch(0.262 0.013 267);
+  --secondary: oklch(0.3 0.014 267);
+  --muted: oklch(0.3 0.014 267);
+  --muted-foreground: oklch(0.745 0.005 268);
+  --accent: oklch(0.328 0.015 267);
+  --border: oklch(0.9 0.016 268 / 13%);
+  --input: oklch(0.9 0.016 268 / 16%);
+  --field: oklch(0.59 0.008 268);
 }
 
 /*
@@ -295,33 +301,33 @@ html:not(.dark) .umbra-sun:not(.umbra-sky) {
  */
 html.dark .umbra-sun,
 html.dark body:has([data-umbra-top="sun"]) .umbra-header {
-  --background: oklch(0.205 0.018 268);
+  --background: oklch(0.205 0.008 268);
   --foreground: oklch(0.935 0.008 80);
-  --card: oklch(0.25 0.028 267);
+  --card: oklch(0.25 0.013 267);
   --card-foreground: oklch(0.935 0.008 80);
-  --popover: oklch(0.25 0.028 267);
+  --popover: oklch(0.25 0.013 267);
   --popover-foreground: oklch(0.935 0.008 80);
   --primary: oklch(0.735 0.155 57);
   --primary-foreground: oklch(0.19 0.006 45);
   --primary-ink: oklch(0.775 0.143 60);
-  --secondary: oklch(0.31 0.032 267);
+  --secondary: oklch(0.31 0.014 267);
   --secondary-foreground: oklch(0.935 0.008 80);
-  --muted: oklch(0.31 0.032 267);
-  --muted-foreground: oklch(0.765 0.013 268);
-  --accent: oklch(0.337 0.034 267);
+  --muted: oklch(0.31 0.014 267);
+  --muted-foreground: oklch(0.765 0.006 268);
+  --accent: oklch(0.337 0.015 267);
   --accent-foreground: oklch(0.935 0.008 80);
-  --border: oklch(0.9 0.035 268 / 14%);
-  --input: oklch(0.9 0.035 268 / 17%);
-  --field: oklch(0.605 0.02 268);
+  --border: oklch(0.9 0.016 268 / 14%);
+  --input: oklch(0.9 0.016 268 / 17%);
+  --field: oklch(0.605 0.009 268);
   --ring: oklch(0.775 0.143 60);
 }
 /* A black sheet lying in it would be a hole: at night it is the higher one. */
 html.dark .umbra-sun .umbra-night,
 html.dark .umbra-sun .umbra-paper {
-  --background: oklch(0.25 0.028 267);
-  --card: oklch(0.25 0.028 267);
-  --secondary: oklch(0.31 0.032 267);
-  --muted: oklch(0.31 0.032 267);
+  --background: oklch(0.25 0.013 267);
+  --card: oklch(0.25 0.013 267);
+  --secondary: oklch(0.31 0.014 267);
+  --muted: oklch(0.31 0.014 267);
 }
 
 @layer base {
@@ -389,7 +395,7 @@ html.dark .umbra-sun .umbra-paper {
     background-color: oklch(0.97 0.006 65);
   }
   html.dark:has([data-umbra-alone]) {
-    background-color: oklch(0.205 0.018 268);
+    background-color: oklch(0.205 0.008 268);
   }
   html {
     @apply font-sans;
@@ -593,9 +599,9 @@ html.dark .umbra-sun .umbra-paper {
     content: none;
   }
   /*
-   * Where Umbra is met. By day a lake in the morning mist, the sun coming over
-   * the ridge behind the dog; by night the sky alone. Only where a page opens, and at night where
-   * it ends, never behind a list or a shelf: there the posters are what shines.
+   * Where Umbra is met: a lake under a ridge, in the morning mist by day, under
+   * the moon by night. Nothing in it gives a scale, or the dog reads as a giant. One place
+   * and one geometry for both. Only where a page opens, never behind a list or a shelf: there the posters are what shines.
    * Still, since nothing here moves without a reason.
    *
    * By day it hangs by its horizon, `--horizon` down from the top, where the
@@ -603,7 +609,7 @@ html.dark .umbra-sun .umbra-paper {
    * water starts. The mist takes it before the words.
    */
   .umbra-sun.umbra-sky::before,
-  html.dark .umbra-sky::before {
+  html.dark .umbra-sun.umbra-sky::before {
     --foot: 96%;
     content: "";
     position: absolute;
@@ -611,11 +617,12 @@ html.dark .umbra-sun .umbra-paper {
     z-index: -10;
     pointer-events: none;
   }
-  html:not(.dark) .umbra-sun.umbra-sky::before {
+  html .umbra-sun.umbra-sky::before {
     --horizon: 12.5rem;
     --wide: 42rem;
-    background: url("../assets/sky-day.webp") 100%
-      calc(var(--horizon) - 0.368 * var(--wide)) / var(--wide) auto no-repeat;
+    --place: url("../assets/sky-day.webp");
+    background: var(--place) 100% calc(var(--horizon) - 0.368 * var(--wide)) /
+      var(--wide) auto no-repeat;
     mask-image:
       linear-gradient(
         to left,
@@ -635,50 +642,76 @@ html.dark .umbra-sun .umbra-paper {
     mask-composite: intersect;
   }
   @media (width >= 64rem) {
-    html:not(.dark) .umbra-sun.umbra-sky::before {
+    html .umbra-sun.umbra-sky::before {
       --horizon: 16.5rem;
       --wide: max(62rem, 56vw);
     }
   }
-  html:not(.dark) .umbra-sun.umbra-sky:has([data-umbra-alone])::before {
+  html .umbra-sun.umbra-sky:has([data-umbra-alone])::before {
     --horizon: 82svh;
     --wide: max(100vw, 230svh);
     mask-image: none;
   }
   /* On a phone the words run right across the ridge. */
   @media (width < 64rem) {
-    html:not(.dark) .umbra-sun.umbra-sky:has([data-umbra-alone])::before {
+    html .umbra-sun.umbra-sky:has([data-umbra-alone])::before {
       opacity: 0.6;
     }
   }
-  /* A photograph on black, screened so only its light is added. */
-  html.dark .umbra-sky::before {
-    --words-end: 40%;
-    background: url("../assets/sky.avif") 71% 0 / max(100%, 80rem, 178svh) auto
-      no-repeat;
-    mix-blend-mode: screen;
-    /* On a phone the words run right across it. */
-    opacity: 0.6;
-    mask-image:
-      linear-gradient(
-        to right,
-        transparent var(--words-end),
-        #000 calc(var(--words-end) + 45%)
-      ),
-      var(--fade, linear-gradient(#000 30%, transparent var(--foot)));
-    mask-composite: intersect;
-  }
-  /* The end of the page looks the other way: the winter sky, its stars alone. */
-  html.dark footer.umbra-sky::before {
-    --foot: 72%;
-    background-image: url("../assets/sky-foot.avif");
-    background-size: max(100%, 80rem) auto;
+  /* The same place by night, the moon behind the ridge where the sun was.
+     It hangs a little higher, so the lights of the shore clear the sheets. */
+  html.dark .umbra-sun.umbra-sky::before {
+    --place: url("../assets/sky-night.avif");
+    --horizon: 10.75rem;
+    /* On a phone the words run across the moonlight. */
+    filter: brightness(0.8);
   }
   @media (width >= 64rem) {
-    html.dark .umbra-sky::before {
-      --words-end: 30%;
-      opacity: 1;
-      filter: brightness(1.2);
+    html.dark .umbra-sun.umbra-sky::before {
+      --horizon: 13.75rem;
+      filter: brightness(1.25);
+    }
+  }
+  html.dark .umbra-sun.umbra-sky:has([data-umbra-alone])::before {
+    --horizon: 82svh;
+    filter: brightness(0.56) contrast(1.08);
+  }
+  /*
+   * The one pane of glass: what stays put while the page goes by under it, the
+   * header, the dock of a title, the tab bar. Dense enough for a word to be read over
+   * a white poster, with its edge catching the light. The blur is on a layer of
+   * its own, since on the bar itself it would hold every dialog opened from it.
+   */
+  .umbra-glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: --alpha(var(--background) / 82%);
+    backdrop-filter: blur(20px) saturate(1.6);
+    box-shadow: inset 0 1px 0 --alpha(var(--foreground) / 7%);
+    pointer-events: none;
+  }
+  /* The bar of a phone floats over anything, a black page by day too, and white
+     let through by a fifth was a dirty grey there. */
+  html:not(.dark) .umbra-tabbar .umbra-glass::before {
+    background: --alpha(var(--background) / 95%);
+  }
+  /* By day the paper starts under the header and showed through the glass: a
+     page that opens on black has it from the very top, and it scrolls away. */
+  html:not(.dark) body:has([data-umbra-top="night"])::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: calc(4rem + 1px + env(safe-area-inset-top));
+    background: oklch(0.157 0.003 40);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .umbra-glass::before {
+      background: var(--background);
+      backdrop-filter: none;
     }
   }
   /*
@@ -728,21 +761,33 @@ html.dark .umbra-sun .umbra-paper {
   html.dark .umbra-sun.umbra-sky {
     background-image: radial-gradient(
       64rem 36rem at 78% 0,
-      oklch(0.55 0.13 264 / 24%),
+      oklch(0.5 0.034 264 / 24%),
       transparent 72%
     );
   }
+  /* Under that light the page grows a little lighter, slowly and at
+     any length, and the footer stands at the end of it: it has no ground of
+     its own, so there is no edge where it starts. */
   html.dark body {
+    --deep: oklch(0.208 0.012 267);
     background-image:
       radial-gradient(
         70rem 44rem at 82% 26rem,
-        oklch(0.55 0.13 264 / 13%),
+        oklch(0.5 0.034 264 / 13%),
         transparent 70%
       ),
       radial-gradient(
         56rem 40rem at 0 58rem,
-        oklch(0.55 0.11 285 / 8%),
+        oklch(0.5 0.027 272 / 8%),
         transparent 70%
+      ),
+      linear-gradient(
+        transparent min(24rem, 22%),
+        --alpha(var(--deep) / 14%) 32%,
+        --alpha(var(--deep) / 38%) 46%,
+        --alpha(var(--deep) / 66%) 62%,
+        --alpha(var(--deep) / 90%) 80%,
+        var(--deep)
       );
     background-repeat: no-repeat;
   }
@@ -755,7 +800,7 @@ html.dark .umbra-sun .umbra-paper {
       .umbra-sun .umbra-night
     ) {
     background-image:
-      linear-gradient(oklch(0.92 0.04 268 / 13%), transparent 1px),
+      linear-gradient(oklch(0.92 0.018 268 / 13%), transparent 1px),
       linear-gradient(oklch(0.72 0.09 265 / 6%), transparent min(14rem, 100%));
   }
   /*
@@ -764,8 +809,7 @@ html.dark .umbra-sun .umbra-paper {
    * page instead, inside the room they keep for the slant, so no word fades. The
    * shape stays a polygon, since the mood picker opens by moving it.
    */
-  html.dark
-    :is(.umbra-cut-foot:not(.umbra-collar), .umbra-cut-head, .umbra-cut-both) {
+  html.dark :is(.umbra-cut-foot:not(.umbra-collar), .umbra-cut-both) {
     clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
     mask-image: linear-gradient(
       transparent,
@@ -781,27 +825,122 @@ html.dark .umbra-sun .umbra-paper {
       transparent
     );
   }
-  html.dark .umbra-cut-head {
-    --melt-head: calc(var(--umbra-slant) + 2.5rem);
-    --melt-foot: 3rem;
-  }
   html.dark .umbra-cut-both {
     --melt-head: calc(var(--umbra-slant) + 4rem);
     --melt-foot: calc(var(--umbra-slant) + 4rem);
   }
-  /* The colour takes longer to come than the edge does to go. */
-  html.dark .umbra-cut-head.dark\:bg-card\! {
-    background-image: linear-gradient(
-      oklch(0.18 0.012 268),
-      transparent 50%,
-      oklch(0.18 0.012 268)
-    );
+  /*
+   * Under a black area the day has paper on both sides. The night has none, so
+   * the area has no ground of its own: its words stand on the page, whose light
+   * runs on behind them, and only room tells one part from the next. No band
+   * of colour comes or goes.
+   */
+  html.dark .umbra-cut-head {
+    background: none;
+    box-shadow: none;
+    clip-path: none;
   }
-  /* Nothing comes after the footer: it stays in the light down to its last line. */
-  html.dark footer.umbra-cut-head.dark\:bg-card\! {
-    background-image: linear-gradient(oklch(0.18 0.012 268), transparent 70%);
-    mask-image: linear-gradient(transparent, #000 var(--melt-head));
+  /*
+   * The workspace: by day the black of the sections stands against the paper of
+   * the work. By night the work is the lit side, one step up from the column,
+   * under the same sky as the rest of the site.
+   */
+  html.dark [data-umbra-top="night"] main {
+    --background: oklch(0.212 0.009 267);
+    isolation: isolate;
+    background:
+      radial-gradient(
+        72rem 40rem at 88% 0,
+        oklch(0.5 0.034 264 / 26%),
+        transparent 72%
+      ),
+      radial-gradient(
+        52rem 44rem at 0 100%,
+        oklch(0.5 0.027 272 / 11%),
+        transparent 70%
+      ),
+      var(--background);
   }
+  html.dark [data-umbra-top="night"] main::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: min(21rem, 100%);
+    /* Faded over its own width: the desk is wider than it on a large screen. */
+    --wide: 74rem;
+    background: url("../assets/sky-night.avif") 100% 30% / var(--wide) auto
+      no-repeat;
+    opacity: 0.4;
+    mask-image:
+      linear-gradient(
+        to left,
+        #000 calc(0.15 * var(--wide)),
+        transparent calc(0.85 * var(--wide))
+      ),
+      linear-gradient(#000 25%, transparent);
+    mask-composite: intersect;
+    pointer-events: none;
+  }
+  @media (width >= 64rem) {
+    html.dark [data-umbra-top="night"] main::before {
+      opacity: 0.7;
+    }
+  }
+  /*
+   * What pins under the header keeps the ridge it was read against. The bar and
+   * the names of the columns are two pieces, each with a ground of its own, so the
+   * picture hangs from the window: they show two slices of one landscape, where it
+   * stood before anything was scrolled. Its fade is drawn over it, as one mask
+   * would take the ground with it and let the rows through.
+   */
+  html.dark
+    [data-umbra-top="night"]
+    [data-bar-stuck]
+    .umbra-pinned-head::before,
+  html.dark [data-umbra-top="night"] [data-bar-stuck] [data-pinned-bar] {
+    --wide: 74rem;
+    --veil: 48%;
+    background-image:
+      linear-gradient(
+        to left,
+        color-mix(in oklab, var(--background) var(--veil), transparent)
+          calc(0.15 * var(--wide)),
+        var(--background) calc(0.85 * var(--wide))
+      ),
+      url("../assets/sky-night.avif");
+    background-position:
+      0 0,
+      100% -2.2rem;
+    background-size:
+      auto,
+      var(--wide) auto;
+    background-repeat: no-repeat;
+    background-attachment: scroll, fixed;
+  }
+  /* It is further down the picture, which is on its way out there. */
+  html.dark
+    [data-umbra-top="night"]
+    [data-bar-stuck]
+    .umbra-pinned-head::before {
+    --veil: 62%;
+  }
+  /* One ground for every section at night: an area with a tint of its own made
+     the workspace change brightness from one page to the next. */
+  html.dark [data-umbra-top="night"] main [data-area] {
+    background: none;
+    border-color: transparent;
+  }
+
+  /* The workspace has its landscape already: a second one would be a window
+     cut in it. */
+  [data-umbra-top="night"] main .umbra-sun.umbra-sky {
+    background: none;
+  }
+  [data-umbra-top="night"] main .umbra-sun.umbra-sky::before {
+    display: none;
+  }
+
   /*
    * The landscape ends in its own mist. The colour of the area and its picture
    * fade out, never what is written on them, so nothing is cut and no line is
@@ -810,11 +949,12 @@ html.dark .umbra-sun .umbra-paper {
   html .umbra-sun.umbra-sky.umbra-melt {
     background: linear-gradient(var(--background) 45%, transparent 98%);
   }
+  html.dark .umbra-sun.umbra-sky:has([data-umbra-flush]),
   html.dark .umbra-sun.umbra-sky.umbra-melt {
     background:
       radial-gradient(
         64rem 16rem at 78% 0,
-        oklch(0.55 0.13 264 / 24%),
+        oklch(0.5 0.034 264 / 24%),
         transparent
       ),
       linear-gradient(var(--background) 45%, transparent 98%);
@@ -823,7 +963,7 @@ html.dark .umbra-sun .umbra-paper {
     --fade: linear-gradient(#000 52%, rgb(0 0 0 / 50%) 76%, transparent 98%);
   }
   /* By day never lower than the water goes, where the area is a tall one. */
-  html:not(.dark) .umbra-melt::before {
+  html .umbra-sun.umbra-melt::before {
     --fade: linear-gradient(
       #000 min(52%, var(--horizon)),
       transparent min(98%, var(--horizon) + 0.18 * var(--wide))
@@ -856,16 +996,6 @@ html.dark .umbra-sun .umbra-paper {
 
   .umbra-hairline {
     border-color: color-mix(in oklab, var(--foreground) 10%, transparent);
-  }
-
-  /*
-   * A fine grain over the hero, so a wall of digital posters reads as printed
-   * matter rather than as a shop window. Generated, not a file: it costs one
-   * data URL and no request.
-   */
-  .umbra-grain {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.32'/%3E%3C/svg%3E");
-    mix-blend-mode: soft-light;
   }
 
   /*
@@ -910,30 +1040,36 @@ html.dark .umbra-sun .umbra-paper {
     }
   }
 
-  /*
-   * Shelves arrive one after another rather than all at once. Opacity only:
-   * the content lands exactly where its skeleton stood, so any movement would
-   * read as the layout jumping rather than as the content appearing.
-   */
+  /* This has loaded: what was waited for takes the place of its frame. */
   .umbra-fade {
-    animation: umbra-fade 420ms var(--ease-out-quint) both;
+    animation: umbra-fade var(--motion-load) var(--ease-soft) both;
   }
 
-  /*
-   * The look back at a month, and nothing else, is allowed to make an entrance:
-   * it is opened once a month, to be looked at (ADR 0023). What it says comes up
-   * as it is scrolled to, tied to the scroll itself, so nothing is ever waited
-   * for. Where the browser cannot do that, or the reader asked for less motion,
-   * everything is simply there.
-   */
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      .umbra-rise {
-        animation: umbra-rise linear both;
-        animation-timeline: view();
-        animation-range: entry 0% entry 70%;
-      }
-    }
+  /* It went through: the answer takes the place of what was pressed. */
+  .umbra-turn {
+    animation: umbra-fade var(--motion-move) var(--ease-soft) both;
+  }
+
+  /* Where you are now: the mark on its way to the entry pressed. See `Glide`. */
+  .umbra-glide {
+    transition: transform var(--motion-move) var(--ease-soft);
+  }
+
+  /* Your press was taken: down at once, before the network has answered. */
+  .umbra-press {
+    transition:
+      color var(--motion-turn) var(--ease-soft),
+      background-color var(--motion-turn) var(--ease-soft),
+      box-shadow var(--motion-turn) var(--ease-soft),
+      scale var(--motion-move) var(--ease-soft);
+  }
+  .umbra-give {
+    transition: scale var(--motion-move) var(--ease-soft);
+  }
+  .umbra-press:active:not([aria-haspopup]),
+  .group:active .umbra-give {
+    scale: 0.98;
+    transition-duration: 0ms;
   }
 
   /*
@@ -943,7 +1079,7 @@ html.dark .umbra-sun .umbra-paper {
    */
   .umbra-fill {
     transform-origin: left;
-    animation: umbra-fill 500ms var(--ease-out-quint) both;
+    animation: umbra-fill var(--motion-move) var(--ease-soft) both;
   }
 
   /*
@@ -997,7 +1133,7 @@ html.dark {
   color-scheme: dark;
   /* What is lit without being the thing to press: where you are, what can be
      asked for on each poster of a rail. Orange words on grey. */
-  --umbra-lit: oklch(0.302 0.034 267);
+  --umbra-lit: oklch(0.302 0.015 267);
   --umbra-lit-ink: oklch(0.775 0.143 60);
 }
 .dark {
@@ -1018,13 +1154,6 @@ html.dark {
 @keyframes umbra-fill {
   from {
     transform: scaleX(0);
-  }
-}
-
-@keyframes umbra-rise {
-  from {
-    opacity: 0;
-    transform: translateY(2.5rem);
   }
 }
 

@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
 
-import { UmbraFigure, type UmbraPose } from "@/components/brand";
+import { UmbraFigure } from "@/components/brand";
 import { SunArea } from "@/components/sun-area";
 import { cn } from "@/lib/utils";
 
 /**
- * A screen with one thing to say: the lake or the stars from edge to edge, the title, the way
- * on, and the dog.
+ * A screen with one thing to say: the lake from edge to edge, the title, the way on,
+ * and the dog.
  *
- * It fills the glass and has no slant of its own. Inside the site the footer
+ * Alone it fills the glass. It has no slant of its own: inside the site the footer
  * comes up over its foot on the slant instead (`data-umbra-flush`), so the
  * area meets the black with no paper between them.
  *
@@ -20,7 +20,6 @@ export function SunMessage({
   above,
   alone = false,
   figureAlt = "",
-  pose,
   children,
 }: {
   title: string;
@@ -30,19 +29,18 @@ export function SunMessage({
   /** The whole window, with no header over it and no footer under it. */
   alone?: boolean;
   figureAlt?: string;
-  pose?: UmbraPose;
   children: ReactNode;
 }) {
   return (
-    <SunArea edge="full">
+    <SunArea edge="full" className="flex grow flex-col">
       <div
         data-umbra-flush={alone ? undefined : ""}
         data-umbra-alone={alone ? "" : undefined}
         className={cn(
-          "umbra-container flex flex-col lg:flex-row lg:gap-10",
+          "umbra-container flex w-full grow flex-col lg:flex-row lg:gap-10",
           alone
             ? "min-h-dvh"
-            : "min-h-[calc(100svh-4rem-var(--umbra-tabbar))] pb-[calc(var(--umbra-slant)*0.6)]",
+            : "pb-[calc(var(--umbra-slant)*0.6)] lg:min-h-[26rem]",
         )}
       >
         <div className="relative z-10 max-w-2xl flex-1 pt-12 pb-6 sm:pt-20 lg:my-auto lg:py-12">
@@ -56,11 +54,16 @@ export function SunMessage({
           {children}
         </div>
         <UmbraFigure
-          pose={pose}
           alt={figureAlt}
           preload
           sizes="(min-width: 1024px) 38rem, 16rem"
-          className="mt-auto -mb-2 ml-auto w-52 sm:w-80 lg:mt-0 lg:-mb-6 lg:w-[clamp(24rem,38vw,37rem)] lg:self-end xl:mr-8"
+          className={cn(
+            "mt-auto -mb-2 ml-auto lg:mt-0 lg:-mb-6 lg:self-end xl:mr-8",
+            alone
+              ? "w-52 sm:w-80 lg:w-[clamp(24rem,38vw,37rem)]"
+              : // Held by the height left over the footer, so nothing scrolls.
+                "w-40 sm:w-72 lg:w-[clamp(18rem,min(38vw,calc((100svh-22rem)*0.82)),37rem)]",
+          )}
         />
       </div>
     </SunArea>

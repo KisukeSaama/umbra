@@ -32,7 +32,7 @@ export function Hero({
     <div className="relative">
       <SunArea edge="covered">
         <div className="umbra-container grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 pt-3 pb-[calc(var(--umbra-slant)+9rem)] sm:pt-5">
-          <h1 className="umbra-title-1 self-end pb-4">
+          <h1 className="umbra-title-1 self-start pt-7 pb-4 sm:pt-9">
             {t(`home.greeting.${partOfDay()}` as TranslationKey)}
           </h1>
           <UmbraFigure

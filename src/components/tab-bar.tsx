@@ -1,3 +1,4 @@
+import { Glide } from "@/components/glide";
 import Link from "@/components/link";
 import { usePathname } from "@/client/navigation";
 
@@ -63,43 +64,51 @@ export function TabBar({
   return (
     <nav
       aria-label={t("nav.primary")}
-      className="umbra-tabbar from-background via-background/80 pointer-events-none fixed inset-x-0 bottom-0 z-40 bg-linear-to-t via-60% to-transparent px-3 pt-6 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden"
+      className="umbra-tabbar pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pt-6 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden"
     >
-      <ul className="bg-popover/90 ring-foreground/10 pointer-events-auto mx-auto flex h-16 max-w-md items-stretch gap-0.5 rounded-3xl p-1.5 shadow-lg ring-1 backdrop-blur-lg">
-        {tabs.map((tab) => {
-          const active =
-            tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href);
-          const Icon = tab.icon;
-          return (
-            <li key={tab.href} className="min-w-0 flex-1">
-              <Link
-                href={tab.href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "focus-visible:ring-ring relative flex h-full flex-col items-center justify-center gap-1 rounded-[1.125rem] text-[clamp(0.625rem,3vw,0.75rem)] transition-colors outline-none focus-visible:ring-3 focus-visible:ring-inset",
-                  active
-                    ? "bg-foreground text-background night:bg-lit night:text-lit-foreground font-medium"
-                    : "text-muted-foreground active:text-foreground",
-                )}
-              >
-                <span className="relative">
-                  <Icon
-                    className="size-6"
-                    weight={active ? "fill" : "light"}
-                    aria-hidden
-                  />
-                  {tab.href === "/news" && unread ? (
-                    <NewsDot className="absolute -top-0.5 -right-1 ml-0 size-2" />
-                  ) : null}
-                </span>
-                <span className="max-w-full truncate leading-none">
-                  {t(tab.key)}
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      <div className="umbra-glass ring-foreground/10 pointer-events-auto mx-auto flex h-16 max-w-md rounded-3xl p-1.5 shadow-lg ring-1 relative isolate">
+        {/* A layer of its own, or the mark would lie under the glass. */}
+        <div className="relative isolate flex flex-1">
+          <Glide at={pathname} className="rounded-[1.125rem]" />
+          <ul className="flex flex-1 items-stretch gap-0.5">
+            {tabs.map((tab) => {
+              const active =
+                tab.href === "/"
+                  ? pathname === "/"
+                  : pathname.startsWith(tab.href);
+              const Icon = tab.icon;
+              return (
+                <li key={tab.href} className="min-w-0 flex-1">
+                  <Link
+                    href={tab.href}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "focus-visible:ring-ring relative flex h-full flex-col items-center justify-center gap-1 rounded-[1.125rem] text-[clamp(0.625rem,3vw,0.75rem)] transition-colors outline-none focus-visible:ring-3 focus-visible:ring-inset",
+                      active
+                        ? "text-background night:text-lit-foreground font-medium"
+                        : "text-muted-foreground active:text-foreground",
+                    )}
+                  >
+                    <span className="relative">
+                      <Icon
+                        className="size-6"
+                        weight={active ? "fill" : "light"}
+                        aria-hidden
+                      />
+                      {tab.href === "/news" && unread ? (
+                        <NewsDot className="absolute -top-0.5 -right-1 ml-0 size-2" />
+                      ) : null}
+                    </span>
+                    <span className="max-w-full truncate leading-none">
+                      {t(tab.key)}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </div>
     </nav>
   );
 }

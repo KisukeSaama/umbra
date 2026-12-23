@@ -1,3 +1,4 @@
+import { Glide } from "@/components/glide";
 import Link from "@/components/link";
 import { usePathname } from "@/client/navigation";
 
@@ -45,8 +46,9 @@ export function MainNav({
   return (
     <nav
       aria-label={t("nav.primary")}
-      className="flex h-16 items-center gap-0.5"
+      className="relative isolate flex h-16 items-center gap-0.5"
     >
+      <Glide at={pathname} className="rounded-full" />
       {links.map((link) => {
         const active =
           link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
@@ -58,7 +60,7 @@ export function MainNav({
             className={cn(
               "focus-visible:ring-ring flex h-9 items-center rounded-full px-3 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-3 xl:px-3.5",
               active
-                ? "bg-foreground text-background night:bg-lit night:text-lit-foreground"
+                ? "text-background night:text-lit-foreground"
                 : "text-foreground/80 hover:bg-foreground/8 hover:text-foreground",
             )}
           >

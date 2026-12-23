@@ -82,7 +82,7 @@ export function daylight(now: number, place: Place, days = 14): Daylight {
 
 /** Paper and Coat, the two `--background` of globals.css, for a browser bar. */
 export function barColor(night: boolean): string {
-  return night ? "#0f1117" : "#fbf9f7";
+  return night ? "#111214" : "#fbf9f7";
 }
 
 /** Whether it is night at `now`, read from what was computed earlier. */

@@ -82,7 +82,6 @@ export default function PersonPage({ data: person }: PageProps<"person">) {
                 key={group.role}
                 title={t(`person.role.${group.role}`)}
                 items={group.titles}
-                delayMs={index * 80}
               />
             ),
           )

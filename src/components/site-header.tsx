@@ -19,8 +19,9 @@ import { cn } from "@/lib/utils";
  * a phone it was a quarter of the glass. The row clears the notch on a phone
  * that has one, which is what `--umbra-sticky-top` accounts for.
  *
- * The bar is opaque and takes the colour of what the page opens on, mist, dark
- * or paper, so the first area of a page runs to the top of the glass. See
+ * The bar takes the colour of what the page opens on, mist, dark or paper, so the
+ * first area of a page runs to the top of the glass, and it is the same pane as
+ * the dock of a title and the tab bar: what scrolls under it shows through. See
  * `data-umbra-top` in the stylesheet.
  *
  * What stands in it is ranked rather than boxed. Search is what members do most,
@@ -41,7 +42,7 @@ export function SiteHeader({ full = false }: { full?: boolean } = {}) {
   const isStaff = account !== null && account.role !== "member";
 
   return (
-    <header className="umbra-header text-foreground border-border/60 bg-background sticky top-0 z-40 border-b pt-[env(safe-area-inset-top)] transition-colors">
+    <header className="umbra-header umbra-glass text-foreground border-border/60 sticky top-0 z-40 border-b pt-[env(safe-area-inset-top)] transition-colors">
       <div
         className={cn(
           "flex h-16 items-center justify-between gap-2 sm:gap-4",

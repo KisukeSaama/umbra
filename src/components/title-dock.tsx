@@ -78,9 +78,9 @@ export function TitleDock({
       aria-hidden={!docked}
       inert={!docked}
       className={cn(
-        "bg-background/80 ring-foreground/10 fixed inset-x-0 z-30 mx-auto flex w-fit max-w-[calc(100%-2rem)] items-center gap-1 rounded-full p-1.5 shadow-lg ring-1 backdrop-blur",
+        "umbra-glass ring-foreground/10 fixed inset-x-0 z-30 mx-auto flex w-fit max-w-[calc(100%-2rem)] items-center gap-1 rounded-full p-1.5 shadow-lg ring-1",
         "bottom-[max(1rem,env(safe-area-inset-bottom),calc(var(--umbra-tabbar)+0.75rem))] lg:bottom-6",
-        "transition-[opacity,translate] duration-250 ease-(--ease-out-quint) motion-reduce:transition-opacity",
+        "transition-[opacity,translate] duration-(--motion-move) ease-soft motion-reduce:transition-opacity",
         docked
           ? "translate-y-0 opacity-100"
           : "pointer-events-none translate-y-4 opacity-0 motion-reduce:translate-y-0",

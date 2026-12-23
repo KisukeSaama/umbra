@@ -64,10 +64,9 @@ The same one stands on the page of every title that has a trailer. The player is
 loaded by the press, from `youtube-nocookie.com`, in a sandboxed frame like the pages of
 ADR 0018. Nothing plays on its own.
 
-**This page may move.** Everywhere else motion only conveys state. Here each
-scene comes up with the scroll; the opening is there at once. It is tied
-to the scroll and never delays reading, and it is off for whoever asked for less
-motion.
+**This page does not move.** Its scenes came up with the scroll at first. An
+animation has to serve whoever is reading, and that one told them nothing, so they
+are simply there: see **Motion** in `docs/DESIGN.md`.
 
 ## Consequences
 

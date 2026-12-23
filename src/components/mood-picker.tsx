@@ -100,8 +100,6 @@ const LAST_STORAGE_KEY = "umbra-picker-last";
 const LAST_TTL_MS = 30 * 60 * 1000;
 /** Long enough to press two filters, short enough to feel like an answer. */
 const SETTLE_MS = 350;
-/** The time the dark takes to come down over the morning, and back. */
-const FALL_MS = 750;
 
 type Step = "format" | "length" | "mood";
 type Last = { at: number; answers: Answers; selection: Selection };
@@ -137,7 +135,7 @@ const MOOD_ICONS = {
  * except for the genres, where several can be meant. Whoever does not even want
  * to choose has one key for that from the start.
  *
- * Then the lights go down. The dark falls over it on the slant and one
+ * Then the lights go down. The area is black at once and one
  * title stands in it, with its picture and its story, because a wall of posters
  * hands the question back. The two keys keep their place whatever the length of
  * a title or of its story, so asking for another idea is one finger that never
@@ -207,10 +205,6 @@ function Picker({ last }: { last: Last | null }) {
   const [view, setView] = useState<"questions" | "film">(
     last ? "film" : "questions",
   );
-  /** One area coming down over the other. */
-  const [falling, setFalling] = useState(false);
-  /** Only a question that was moved to slides in; the first is just there. */
-  const [started, setStarted] = useState(false);
   const [refining, setRefining] = useState(false);
   const [selection, setSelection] = useState<Selection | null>(
     last?.selection ?? null,
@@ -218,7 +212,6 @@ function Picker({ last }: { last: Last | null }) {
   const [loading, setLoading] = useState(false);
   const skipped = useRef(new Set<string>());
   const settle = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const landing = useRef<ReturnType<typeof setTimeout>>(undefined);
   // Only the last question asked may answer, however slow the ones before it.
   const asked = useRef(0);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -238,7 +231,6 @@ function Picker({ last }: { last: Last | null }) {
       );
     return () => {
       clearTimeout(settle.current);
-      clearTimeout(landing.current);
     };
   }, []);
 
@@ -282,12 +274,8 @@ function Picker({ last }: { last: Last | null }) {
 
   function turnTo(next: "questions" | "film") {
     moved.current = true;
-    setStarted(true);
     setView(next);
     setRefining(false);
-    setFalling(true);
-    clearTimeout(landing.current);
-    landing.current = setTimeout(() => setFalling(false), FALL_MS + 50);
   }
 
   /** The questions are answered: the lights go down on what they lead to. */
@@ -315,14 +303,12 @@ function Picker({ last }: { last: Last | null }) {
     // Several genres can be meant, so the last question has a key of its own.
     if (step === "mood") return;
     moved.current = true;
-    setStarted(true);
     // How long is only a question once it is known of what.
     setStep(step === "format" && next.format !== "either" ? "length" : "mood");
   }
 
   function back() {
     moved.current = true;
-    setStarted(true);
     setStep(
       step === "mood" && answers.format !== "either" ? "length" : "format",
     );
@@ -372,18 +358,11 @@ function Picker({ last }: { last: Last | null }) {
   const questions = (
     <div
       key="questions"
-      {...layer(
-        view === "questions",
-        falling,
-        "sun",
-        "umbra-sun umbra-sky isolate",
-        // Solid while it comes down over the film, which would show through.
-        "umbra-melt",
-      )}
+      data-umbra-top="sun"
+      className="umbra-sun umbra-sky umbra-melt relative isolate"
     >
       <Questions
         step={step}
-        entering={started}
         answers={answers}
         headingRef={view === "questions" ? heading : undefined}
         onAnswer={answer}
@@ -396,12 +375,8 @@ function Picker({ last }: { last: Last | null }) {
   const film = (
     <div
       key="film"
-      {...layer(
-        view === "film",
-        falling,
-        "night",
-        "dark umbra-night dark:[--background:var(--card)]!",
-      )}
+      data-umbra-top="night"
+      className="dark umbra-night umbra-cut-foot relative dark:[--background:var(--card)]!"
     >
       <div className="relative">
         <Backdrops
@@ -533,7 +508,7 @@ function Picker({ last }: { last: Last | null }) {
           <div
             aria-busy={loading}
             className={cn(
-              "umbra-container relative mt-6 grid gap-x-12 gap-y-12 transition-opacity duration-300 sm:mt-10",
+              "umbra-container relative mt-6 grid gap-x-12 gap-y-12 transition-opacity sm:mt-10",
               tonight.length > 0 && ideas.length > 0 && "lg:grid-cols-2",
               loading && "opacity-40",
             )}
@@ -554,42 +529,10 @@ function Picker({ last }: { last: Last | null }) {
       aria-label={t("picker.title")}
       className="relative overflow-hidden"
     >
-      {view === "film" || falling ? film : null}
-      {view === "questions" || falling ? questions : null}
+      {view === "film" ? film : null}
+      {view === "questions" ? questions : null}
     </section>
   );
-}
-
-/**
- * One of the two areas: the one being looked at, or the one it is coming down
- * over, which stays under it for the time of the fall and is out of reach.
- *
- * The edge of the fall is the lean of the collar, which is the foot the film
- * ends on. The questions melt into the page once they have landed. Only the one on top speaks for the header.
- */
-function layer(
-  current: boolean,
-  falling: boolean,
-  top: "sun" | "night",
-  colour: string,
-  /** What its foot is at rest. */
-  rest: string = "umbra-cut-foot",
-) {
-  if (!current)
-    return {
-      inert: true,
-      className: cn(colour, rest, "absolute inset-x-0 top-0"),
-    };
-  return {
-    "data-umbra-top": top,
-    className: cn(
-      colour,
-      "relative z-10",
-      falling
-        ? "umbra-cut-foot transition-[clip-path] duration-750 ease-in-out starting:[clip-path:polygon(0_0,100%_0,100%_calc(0%_-_var(--umbra-slant)),0_0)]"
-        : rest,
-    ),
-  };
 }
 
 /**
@@ -602,7 +545,6 @@ const ROOM =
 /** One question, its answers as cards, and the way back or on under them. */
 function Questions({
   step,
-  entering = false,
   answers,
   headingRef,
   onAnswer,
@@ -610,8 +552,6 @@ function Questions({
   onGo,
 }: {
   step: Step;
-  /** Slides in, having been moved to. */
-  entering?: boolean;
   answers: Answers;
   headingRef?: React.Ref<HTMLHeadingElement>;
   onAnswer: (patch: Partial<Answers>) => void;
@@ -669,13 +609,7 @@ function Questions({
         "umbra-container flex flex-col pt-5 pb-14 sm:pt-7 sm:pb-20",
       )}
     >
-      <div
-        key={step}
-        className={cn(
-          "flex flex-1 flex-col",
-          entering && "animate-in fade-in slide-in-from-right-6 duration-400",
-        )}
-      >
+      <div key={step} className="flex flex-1 flex-col">
         <p className="truncate text-base font-medium sm:text-lg">
           {(step === "format" ? "" : spoken(answers, t, step)) ||
             t("picker.title")}
@@ -683,7 +617,7 @@ function Questions({
         <h1
           ref={headingRef}
           tabIndex={-1}
-          className="umbra-title-2 mt-0.5 text-balance outline-none"
+          className="umbra-title-1 mt-0.5 text-balance outline-none"
         >
           {t(
             step === "format"
@@ -794,7 +728,7 @@ function Answer({
       aria-pressed={on}
       onClick={onClick}
       className={cn(
-        "focus-visible:ring-foreground focus-visible:ring-offset-background flex h-12 items-center gap-2.5 rounded-xl px-4 text-base font-medium transition-colors duration-200 outline-none focus-visible:ring-3 focus-visible:ring-offset-2 active:scale-[0.985] sm:px-5",
+        "focus-visible:ring-foreground focus-visible:ring-offset-background flex h-12 items-center gap-2.5 rounded-xl px-4 text-base umbra-press font-medium outline-none focus-visible:ring-3 focus-visible:ring-offset-2 sm:px-5",
         on
           ? "bg-foreground text-background"
           : open
@@ -865,7 +799,7 @@ function Backdrops({
   return (
     <NightPicture
       className={cn(
-        "transition-opacity duration-500",
+        "transition-opacity",
         dimmed && name !== "" && "opacity-45",
       )}
     >
@@ -898,7 +832,7 @@ function Layer({
       onAnimationEnd={onShown}
       className={cn(
         "bg-background absolute inset-0",
-        ready ? "umbra-fade [animation-duration:900ms]" : "opacity-0",
+        ready ? "umbra-turn" : "opacity-0",
       )}
     >
       <Still
@@ -933,7 +867,6 @@ function LeadTitle({
 }) {
   const t = useTranslator();
   const locale = useLocale();
-  const [turns, setTurns] = useState(0);
   const score = formatPosterScore(item.voteAverage, item.voteCount, locale);
   const facts = [
     item.kind === "movie" ? t("common.movie") : t("common.series"),
@@ -951,7 +884,7 @@ function LeadTitle({
         <div
           key={page}
           className={cn(
-            "animate-in fade-in slide-in-from-bottom-2 max-w-[48rem] transition-opacity duration-500",
+            "max-w-[48rem] transition-opacity",
             loading && "opacity-45",
           )}
         >
@@ -1019,18 +952,11 @@ function LeadTitle({
           aria-disabled={loading}
           onClick={() => {
             if (loading) return;
-            setTurns((count) => count + 1);
             onAnother();
           }}
           className={cn(LEAD_KEY, "sm:w-auto sm:px-6")}
         >
-          <span
-            aria-hidden
-            className="transition-[rotate] duration-700 ease-out-quint"
-            style={{ rotate: `${turns * 180}deg` }}
-          >
-            <DiceIcon className="size-5" />
-          </span>
+          <DiceIcon className="size-5" aria-hidden />
           {t("picker.again")}
         </Button>
         {watch || askable ? (
@@ -1107,7 +1033,7 @@ function Picks({
               href={`/title/${item.kind}/${item.providerId}`}
               className="group focus-visible:ring-ring block rounded-lg outline-none focus-visible:ring-3"
             >
-              <div className="relative transition-transform duration-200 group-active:scale-[0.97]">
+              <div className="umbra-give relative">
                 <Poster
                   src={item.posterUrl}
                   alt={item.title}

@@ -148,6 +148,11 @@ export function FileExplorer({
 
   // Bumped after a deletion, so the same place is read again.
   const [version, setVersion] = useState(0);
+  // The place that could not be read, so nothing waits there for ever.
+  const [refused, setRefused] = useState<{
+    at: typeof address;
+    why: string;
+  } | null>(null);
 
   useEffect(() => {
     if (volume === null) {
@@ -167,17 +172,20 @@ export function FileExplorer({
         onListing?.(body as StorageListing);
       } catch (error) {
         if (cancelled) return;
-        toast.error(
-          error instanceof Error ? error.message : translateError(t, undefined),
-        );
-        // A folder that cannot be listed is left, not stared at.
-        if (path.length > 0) onNavigate({ volume, path: path.slice(0, -1) });
+        const why =
+          error instanceof Error ? error.message : translateError(t, undefined);
+        // A folder that cannot be listed is left, not stared at. The root has
+        // nowhere to go back to, and says so in the place of its files.
+        if (path.length > 0) {
+          toast.error(why);
+          onNavigate({ volume, path: path.slice(0, -1) });
+        } else setRefused({ at: address, why });
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [volume, path, t, onNavigate, onListing, version, outside]);
+  }, [address, volume, path, t, onNavigate, onListing, version, outside]);
 
   // The listing says where it was read; while that is not where the page is,
   // the page is on its way there. No flag to keep in step with the fetch.
@@ -186,7 +194,7 @@ export function FileExplorer({
     listing.volume !== volume ||
     listing.path.length !== path.length ||
     listing.path.some((name, index) => name !== path[index]);
-  const loading = volume !== null && stale;
+  const loading = volume !== null && stale && refused?.at !== address;
 
   const rows: Row[] = useMemo(() => {
     if (volume === null)
@@ -285,7 +293,7 @@ export function FileExplorer({
   return (
     <div className="space-y-3" onMouseLeave={() => onHover(null)}>
       <table className="border-border/70 w-full border-b text-sm">
-        <thead className="text-muted-foreground border-border/70 lg:bg-background border-b text-xs lg:sticky lg:top-29 lg:z-10 lg:shadow-[0_1px_0_var(--border)]">
+        <thead className="text-muted-foreground border-border/70 lg:bg-background/85 lg:backdrop-blur-xl border-b text-xs lg:sticky lg:top-29 lg:z-10 lg:shadow-[0_1px_0_var(--border)]">
           <tr className="[&>th]:py-2 [&>th]:font-medium [&>th]:whitespace-nowrap">
             {selectable ? (
               <th className="w-px px-2">
@@ -349,6 +357,8 @@ export function FileExplorer({
               >
                 {loading ? (
                   <SpinnerIcon className="inline" />
+                ) : stale && refused?.at === address ? (
+                  refused.why
                 ) : (
                   t("admin.storage.emptyDir")
                 )}

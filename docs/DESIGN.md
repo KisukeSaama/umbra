@@ -11,7 +11,7 @@ colors:
   collar-orange: "oklch(0.715 0.158 56)"
   collar-orange-ink: "oklch(0.54 0.132 50)"
   alert-red: "oklch(0.55 0.2 25)"
-  coat: "oklch(0.18 0.012 268)"
+  coat: "oklch(0.18 0.005 268)"
   coat-sheet: "oklch(0.234 0.027 267)"
   coat-ink: "oklch(0.935 0.008 80)"
 typography:
@@ -33,25 +33,53 @@ typography:
 
 North star: **the dog on the logo, as a whole site**. The orange of its collar,
 the black of its coat and warm paper, and the place it is met: a lake in
-the morning mist by day, a clear sky at night. Black and paper meet on the slant of the collar. The name of a page in a light serif with a voice. Any streaming site can be a
+the morning mist by day, the same place under the moon. Black and paper meet on the slant of the collar. The name of a page in a light serif with a voice. Any streaming site can be a
 wall of posters on black; nobody else has this one.
 
 - Orange is the accent, day and night: the button, the collar on the slant, a state. It is what makes the site Umbra because it is rare, and it is never the ground of anything large.
 - Black is for the films, and for what the staff has to say.
 - Paper is for everything that is read and worked on.
-- One dog, a posture for each place: seated with its letter where it greets (home,
-  sign-in), walking with it over "My requests", calling at the sky over the news,
-  lying down on a desk with nothing to decide, on a trail where a page is missing,
-  puzzled where one failed, asleep at the foot. All cut out with the white border and in
-  the four colours of the logo; a new one is drawn from the logo, never from another.
+- One dog, one drawing: the logo, seated with its letter. At most one on a page, and
+  only where it has something to do: it greets (home, sign-in) and it stands in for
+  what is not there (an empty desk, a missing page, a failed one). Never as the
+  ornament of a title, nor at the foot of every page. Other postures were generated
+  twice and dropped: close to the dog is not the dog.
 - The dog is a picture. It never speaks: no wording plays on it, no button is
   named after what a dog does. Things are called what they are, in words that
   leave no doubt at ten or at seventy-five.
 - What a member came for is on the first screen. An opening is a band, never a
   poster: a title, one act, and the content already standing across its edge.
-- Motion conveys state only, and disappears under `prefers-reduced-motion`. One
-  curve, `--ease-out-quart`, is the default for every transition at 180ms;
-  `--ease-out-quint` is for the few things that travel.
+- Motion serves whoever is using the page, or it is not there: see **Motion**, below.
+
+**Motion.** An animation must serve the user. Each one says in a line what it tells
+them, and one that cannot is deleted. If the movement is noticed before the result,
+it is too much.
+
+| Motion                                                         | What it tells                              |
+| -------------------------------------------------------------- | ------------------------------------------ |
+| A key or a poster gives by two percent, at once, 300ms back    | my press was taken                         |
+| The edge or the colour of what is under the pointer, 220ms     | this can be pressed                        |
+| The mark of a nav goes to the entry pressed (`Glide`), 300ms   | where I am now                             |
+| A menu, a list, a dialog: fade from 0.98, 220ms in, 140ms out  | where this came from, and that it is shut  |
+| The key fades into its answer in place (`umbra-turn`), 300ms   | my request went through                    |
+| What was waited for fades over its frame (`umbra-fade`), 180ms | this has loaded                            |
+| A row, a picture or a panel dims or gives way, 220 to 300ms    | this is being worked on, or was replaced   |
+| The bar of a poll reaches its share, 300ms                     | my vote is counted, and this is the result |
+| The dock of a title comes up once its keys are gone, 300ms     | the ways out are here now                  |
+| The light over a skeleton, the turning of a spinner            | it is still coming                         |
+| The page darkens or clears at sunset and sunrise, 1.6s         | the hour changed the page, nothing broke   |
+
+One curve, `--ease-soft`: away at once, a long soft landing, never past the mark. The
+times are the `--motion-*` tokens, and none is over 300ms but the last two, which
+nobody waits for. Only transform, opacity and colour change. Nothing holds a press up,
+everything can be interrupted, and it all goes under `prefers-reduced-motion`.
+
+A page opens at once: nothing slides, nothing comes in one after the other, no picture
+moves under the pointer, nothing on the page moves with the scroll and the dog is still.
+A title stands at the same height on every page of the nav, a waiting screen holds the
+room of what comes, every picture its own, and the footer stays
+out of the first screen while a page is being read. A short page then ends on it, with
+nothing to scroll: what jumps cannot be graceful.
 
 ## 2. Colors
 
@@ -59,11 +87,11 @@ wall of posters on black; nobody else has this one.
 | --------------- | ----------------------- | ------------------------ | ---------------------------------------------------------- |
 | Collar Orange   | `oklch(0.715 0.158 56)` | `oklch(0.735 0.155 57)`  | main buttons, the collar, what is lit                      |
 | Orange as words | `oklch(0.54 0.132 50)`  | `oklch(0.775 0.143 60)`  | `text-primary`: the same hue, at a depth that can be read  |
-| Paper / Coat    | `oklch(0.984 0.005 75)` | `oklch(0.18 0.012 268)`  | the page                                                   |
-| Sheet           | `oklch(0.997 0.003 80)` | `oklch(0.234 0.027 267)` | card; what is summoned is a step lighter at night, `0.262` |
+| Paper / Coat    | `oklch(0.984 0.005 75)` | `oklch(0.18 0.005 268)`  | the page                                                   |
+| Sheet           | `oklch(0.997 0.003 80)` | `oklch(0.234 0.012 267)` | card; what is summoned is a step lighter at night, `0.262` |
 | Ink             | `oklch(0.215 0.005 40)` | `oklch(0.935 0.008 80)`  | text. A warm black by day, never pure white at night       |
-| Muted Ink       | `oklch(0.49 0.012 50)`  | `oklch(0.745 0.012 268)` | dates, facts, placeholders                                 |
-| Quiet Sand      | `oklch(0.942 0.013 75)` | `oklch(0.3 0.031 267)`   | second neutral layer                                       |
+| Muted Ink       | `oklch(0.49 0.012 50)`  | `oklch(0.745 0.005 268)` | dates, facts, placeholders                                 |
+| Quiet Sand      | `oklch(0.942 0.013 75)` | `oklch(0.3 0.014 267)`   | second neutral layer                                       |
 | Alert Red       | `oklch(0.55 0.2 25)`    | `oklch(0.7 0.155 25)`    | failure and deletion, as text on its own 10 percent wash   |
 
 **Areas are scopes.** A class on the wrapper hands every token inside the value
@@ -83,16 +111,26 @@ no picture could be looked at against it.
 **The Orange Under Ink Rule.** Text on orange is ink, never white. Orange text on
 paper is `text-primary`, never the bright orange.
 
-**The Night Is Not The Day In Black.** The night is a clear sky, never black: a black page read as a screen switched off, and
+**The Night Is Not The Day In Black.** The night is moonlit, never black: a black page read as a screen switched off, and
 this is a place to spend an evening. The ink stays cream,
-and the greys lean to the blue that answers the collar's orange. The sheets hold
-a little more of it than the page, up to a chroma of 0.035: they lie in the light
-of the sky, and grey ones, tried twice, read as slabs laid over it. The page sits
+and the greys only lean to the blue that answers the collar's orange: 0.005 of chroma
+on the page, 0.015 at most on a sheet. Blue spread over every ground was tried, and it
+read as a stock dark theme. The colour of the night is in its landscape, the posters
+and the orange. The page sits
 at a lightness of 0.18 and nothing on it goes over 0.35. Darker, it is austere;
 lighter, it stops being night. Never violet.
 
-No section is cut from the next at night. An area rises out of the page and goes
-back into it, the footer included: see the slant, below.
+No section is cut from the next at night, by an edge or by a band of colour. What
+is black on paper by day (`umbra-cut-head`: "Life on the server", the footer) has
+no ground of its own after dark: it stands on the page, and room alone tells it
+apart. The page itself goes from 0.18 to 0.208 (`--deep`, on `html.dark body`) over its
+whole length however long it is, so the footer is never a black one. A picture laid
+there must end in transparency, not in a colour.
+
+In the workspace the work is the lit side at night, as paper is by day: `main` is
+at 0.212, one step up from the column of sections, and the same in every one of them:
+an area (`AdminArea`) has a ground of its own by day only. What sticks there wears no
+opaque ground at rest, or it is a rectangle of another tone.
 
 **The Light Falls From The Sky.** One flat tone reads as a switched-off screen
 by night and as a poster by day, so both have a light and it has a place. It comes from the top right, where
@@ -116,24 +154,26 @@ starts, and the mist takes it before the words. A blue noon with its trees and
 its clouds was tried, and the slant and the dog were lost in it. A drawn one, in the flat
 facets of the logo, was tried too: the place stays realistic, and the dog is the
 only thing in it that is drawn. By
-night it is the sky alone, the heart of the Milky Way, rose at its core and blue
-around it, fading out before the words and dimmed on a phone; the footer, plain
-black by day, takes the winter sky and the Pleiades. Never behind a list or a
-shelf, nor in the workspace, whose areas keep the plain colour; nothing drifts
-or twinkles. No moon: beside the dog it was a second subject, and read as a
-sticker.
+night it is the same lake: the same ridges in blue mist, the moonlight coming
+from behind them where the sun was, and two or three amber glows on the far
+shore with their reflections. The two share one geometry, the night hanging a
+little higher so its lights clear the sheets. Nothing in either picture tells a
+size: a jungle with its trees, its ferns and a lantern was tried, was the
+prettier picture, and made a giant of the dog sitting in front of it. A starry
+sky of its own was tried too, and the night read as another site. The footer
+has none: too low a band for a landscape, it only showed pieces of one. Never behind a list or a
+shelf; the workspace has the ridge alone, faint, in its top corner. Nothing
+drifts or twinkles. No moon disc: beside the dog it was a second subject, and
+read as a sticker.
 
 The pictures are in `src/assets`. `sky-day.webp` is not a photograph of a real
 place: it was generated for Umbra with FLUX.2 klein 4B (Apache 2.0), then its blues and
 greens were let down to a neutral grey and its warm light brought up a little.
-`sky.avif` and `sky-foot.avif` are rendered from NASA's
-[Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851) (NASA/Goddard Space Flight
-Center Scientific Visualization Studio), every star where it stands. They are
-3840 pixels wide and AVIF at full colour: WebP covers a sky this dark in blocks,
-which the page then lights up. The haze between the stars is smoothed before it
-is drawn, since the grain of the map reads as the same fault.
-Their colours are those of the first rendering, which were chosen by eye: as the
-map gives them, the stars turn the whole sky blue.
+`sky-night.avif` was generated by the same model with the day picture as its
+reference, which is what keeps the ridge and the water in place. Its blacks are
+lifted to the blue of the page, so nothing is a hole in it, and its teal is
+turned to the same blue. It is AVIF at full colour: WebP covers a picture this
+dark in blocks, which the page then lights up.
 
 **The No Brown Rule.** At night the orange is bright or it is absent. Dimmed,
 laid at a few percent over black, or faded on hover, it is brown. Something lit
@@ -178,7 +218,7 @@ to `-3`. No component sets a title size of its own.
 **The One Serif Rank Rule.** The serif never stands on two ranks of headings.
 Once it has named the page, everything under it is a heading in Instrument Sans: a
 section, a film, a figure. One under the other, two serifs read as one title said
-twice. The wordmark, the rank beside a poster and the closing line of the footer
+twice. The wordmark and the rank beside a poster
 are not headings and keep it.
 
 **The No Shouting Rule.** Oversized words lose the oldest readers: the eye no
@@ -207,13 +247,14 @@ at most. Never under a landscape, which has a horizon of its own: it melts into 
 page (`umbra-melt`), its colour and its picture, never the words on it. Nor around
 a misty area of the workspace, which ends straight on a hairline. Everywhere, it
 was an effect; kept for these, it is a signature. By day only: at night both sides
-are a dark blue, and the slant between them read as a break. The same classes melt
-there, within the padding the slant already asks for.
+are a dark blue, and the slant between them read as a break. `umbra-cut-foot`
+and `umbra-cut-both` melt there, within the padding the slant already asks for, and
+`umbra-cut-head` lets the page through.
 
 **The top of the page.** The first area says its colour with
 `data-umbra-top="sun"` or `"night"`, on the page and on its skeleton, and the
 header takes it, so the colour runs to the top of the glass. `SunArea` is the
-opening: its colour, its lake or its stars, and by `edge` how it ends.
+opening: its colour and its lake, and by `edge` how it ends.
 
 **Where films are looked at** (a title, a person, a suggestion in the picker) the
 area is black and the picture is the colour, sharp and as large as the area.
@@ -224,8 +265,9 @@ from the edge of the glass, and holds for the 50rem a synopsis is long
 
 **Depth** comes from areas, not from shadows. A card at rest is a one-pixel ring
 at 10 percent of the ink; only what the user summoned (dialogs, menus, toasts)
-floats. `backdrop-blur` is licensed only where content scrolls underneath: the
-tab bar and the title dock.
+floats. What stays put while the page goes by under it is one pane of glass
+(`umbra-glass`): the header, the title dock, the tab bar. Glass is licensed there and
+nowhere else, dense enough for every word on it to hold 4.5 to 1 over a white poster.
 
 ## 5. Components
 
@@ -302,7 +344,7 @@ current section: nine entries scrolling sideways is a menu you have to hunt
 through, and a phone has no room for a permanent column. The sidebar and the header are black, and the active item is
 the light one, as in the header, with the accounts entry left out for
 an assistant rather than shown disabled: a door that is not theirs is not drawn.
-Header: sticky, 64px, opaque, in the colour of the area it stands on.
+Header: sticky, 64px, the pane of glass, in the colour of the area it stands on.
 
 **Icons.** Phosphor, exposed through `src/components/icons.tsx` at `light` weight,
 `regular` only where a glyph must survive at 16px. Never imported from the library
@@ -337,7 +379,7 @@ the last 30 days stand with it, and a figure at zero is left out.
 phone the days that hold something are listed instead, since seven columns of
 nothing are not a week. An episode that aired and is not here says so in words.
 
-**Journal.** The news page is not a feed. It opens on the lake with the dog and one
+**Journal.** The news page is not a feed. It opens on the lake and one
 note on a black sheet, then what one can do (the question, the fundraiser), one
 gesture each. Under it, a month at a time: its name in large, the posters of what
 arrived, then what was said. A closed question is told as a decision, the choice
@@ -352,9 +394,8 @@ same strip, three stills edge to edge filling the place of a visual. Every slice
 as wide as the next: an uneven one reads as a mistake. Never posters there, whose
 names would be cut mid-word, and nothing overlapped, turned or piled. Where the place is
 too narrow for three, as on the home page, one still stands for the month: the
-title everybody watched. The strip never moves; it is the one page whose scenes
-come up as they are scrolled to (`umbra-rise`), off under
-`prefers-reduced-motion`.
+title everybody watched. Neither the strip nor the
+page moves.
 
 **Trailer.** One component, `Trailer`, wherever a title has one. It opens over
 the page with the lights down, as wide as the screen allows, with its title and
@@ -365,8 +406,8 @@ do, never in its place.
 one line, no larger than their word needs, and "Choose for me" beside them for
 whoever does not want to answer. An answer is paper; what is not one, that key and
 the way back, is an outline. Whatever lies on the lake is solid, or the waterline
-runs through its word. The shelves show right under. Then black falls
-over it on the slant and the film has the screen: its picture, its title,
+runs through its word. The shelves show right under. Then the area
+turns black, at once, and the film has the screen: its picture, its title,
 one thing to do, "Another idea" beside it.
 
 **Requests.** One list on one sheet, read like an order being followed. Every line
@@ -395,7 +436,7 @@ posters. Under it, what is to add and to fix, as rows of two lines, and in the
 column beside them the room left, the week, the community: one grid from top to
 bottom. A count in
 the sidebar means a decision is waiting, never that something exists. An empty
-desk is the mist again, and the dog, resting.
+desk is the mist again, and the dog.
 
 **Tracked series.** One row per show with its season drawn, a cell per episode:
 here, missing, to come. Missing is the only one in orange. Every cell carries its
@@ -404,7 +445,8 @@ date and its state in words.
 **Pinned bars.** What a list is worked with stays while the list goes by: from the
 large breakpoint `PinnedBar` holds the filters, the order and the pager under the
 header, on one line, and the names of the columns pin under it. No ground at rest,
-the page's own and a hairline once rows pass beneath. On a phone nothing more is
+the page's own and a hairline once rows pass beneath; at night the ridge of the
+page's landscape stays in them, hung from the window. On a phone nothing more is
 pinned: the header and the name of the section are enough. The search stands in the
 bar too, and a filter, a sort or another page changes the list without moving the
 bar. A column whose name can be pressed sorts the whole list by it, then backwards,
@@ -430,10 +472,8 @@ at any depth, its directories from the measurement, which keeps them all, and
 the files of the folder being looked at from the listing beside it.
 
 **Posters.** A 2:3 frame with a hairline border and a Quiet Sand ground, filled
-before the image arrives so nothing shifts. Inside a link, hover and keyboard focus
-scale it to 1.03 over 500ms inside the clip; a poster with no page to open stays
-still, and so does any frame narrower than 7rem, where three percent is a pixel or
-two and reads as a twitch. With no artwork, the frame holds the title in centred muted 13px text
+before the image arrives so nothing shifts. Inside a link, its edge takes the ink on hover
+and keyboard focus and nothing moves; a poster with no page to open does not answer. With no artwork, the frame holds the title in centred muted 13px text
 instead of a broken-image glyph.
 
 **Title cards.** Under the poster, the name on one line or two, since the films of a
@@ -444,10 +484,9 @@ kept, `CARD_LINES`, by the card and by its skeleton, so a rail keeps one height.
 real buttons from the medium breakpoint up. The buttons are not decoration: the
 rail hides its scrollbar, and a hidden scrollbar with no other affordance leaves
 a keyboard or a trackpad-less mouse nowhere to go. They disappear at the ends
-rather than sitting there disabled, and the rail fades at both edges so it reads
-as continuing rather than as cut off. A shelf with nothing in it removes itself,
-the way every section does. Shelves arrive one after another, opacity and
-transform only, 420ms, and never all at once.
+rather than sitting there disabled, and the cards are cut clean by the edge. A shelf with nothing in it removes itself,
+the way every section does. Shelves are there when the page is: they do
+not make an entrance.
 
 **State on the card.** Every poster answers the question a member arrives with,
 in one place, its top corner, clear of the title most posters print at their
@@ -477,7 +516,7 @@ on the picture.
 - Apply `background-clip: text` with a gradient. Emphasis comes from weight and size.
 - Build the big-number-plus-gradient hero metric block, or fill a screen with identically sized icon-heading-text cards. The home page is deliberately uneven.
 - Reach for a modal before exhausting the inline alternative. The dialogs are the report flow (a decision in three steps), the search palette, the list of who is waiting on a row of the administration queues, and confirmations, which are real dialogs rather than the browser prompt so they can be translated and themed. A title is not one of them: it is a page, with a back link at the top left and, once that row has scrolled away, a dock centred at the bottom (a blurred pill, as licensed for anything content scrolls under) carrying the way back, the way to Plex and the return to the top.
-- Animate anything that does not convey state (the look back at a month is the one exception), or animate a layout property. Transitions run 150 to 250ms; the poster scale at 500ms is the outer limit. Sunset and sunrise, a 1.6 second fade of the whole page, are the exception, twice a day.
+- Animate anything that does not tell the user something, or animate a layout property. Transitions run 140 to 300ms: see **Motion**. Sunset and sunrise, a 1.6 second fade of the whole page, are the exception, twice a day.
 - Use an em dash or an emoji anywhere: code, comments, documentation, interface copy.
 
 The named rules above hold everywhere. The product

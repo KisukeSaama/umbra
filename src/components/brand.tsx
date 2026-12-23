@@ -3,18 +3,6 @@ import Image from "@/components/image";
 import logoMark from "@/assets/logo-mark.png";
 import seated from "@/assets/umbra/seated.webp";
 import seatedSmall from "@/assets/umbra/seated-small.webp";
-import walk from "@/assets/umbra/walk.webp";
-import walkSmall from "@/assets/umbra/walk-small.webp";
-import howl from "@/assets/umbra/howl.webp";
-import howlSmall from "@/assets/umbra/howl-small.webp";
-import rest from "@/assets/umbra/rest.webp";
-import restSmall from "@/assets/umbra/rest-small.webp";
-import sniff from "@/assets/umbra/sniff.webp";
-import sniffSmall from "@/assets/umbra/sniff-small.webp";
-import sleep from "@/assets/umbra/sleep.webp";
-import sleepSmall from "@/assets/umbra/sleep-small.webp";
-import puzzled from "@/assets/umbra/puzzled.webp";
-import puzzledSmall from "@/assets/umbra/puzzled-small.webp";
 import { cn } from "@/lib/utils";
 
 /**
@@ -35,46 +23,32 @@ export function UmbraMark({ className }: { className?: string }) {
   );
 }
 
-/** Each at two widths: the first number is how wide the large one is. */
-const POSES = {
-  seated: [910, seated, seatedSmall],
-  walk: [984, walk, walkSmall],
-  howl: [716, howl, howlSmall],
-  rest: [1184, rest, restSmall],
-  sniff: [914, sniff, sniffSmall],
-  sleep: [1184, sleep, sleepSmall],
-  puzzled: [737, puzzled, puzzledSmall],
-} as const;
-
-export type UmbraPose = keyof typeof POSES;
-
 /**
- * The dog, whole: by the lake that opens a page, and at the foot of every one.
- * One dog, and a posture for each place, so two on a page are never the same
- * picture twice. Seated with the letter is the logo, and is where it greets.
+ * The dog, whole and seated with its letter: the drawing of the logo, and the
+ * only one there is. At most one on a page, and none where it has nothing to do.
  *
  * `sizes` is how wide it is drawn. A browser that shrinks a picture four times
- * over skips pixels, and the edge of the coat comes out in steps. `alt` describes it where it is the subject, on the front door
- * and on sign-in, and stays empty where it only keeps company.
+ * over skips pixels, and the edge of the coat comes out in steps. `alt` describes it
+ * where it is the subject, on the front door and on sign-in, and stays empty
+ * where it only keeps company.
  */
 export function UmbraFigure({
-  pose = "seated",
   alt,
   className,
   sizes = "(min-width: 640px) 18rem, 12rem",
   preload = false,
 }: {
-  pose?: UmbraPose;
   alt: string;
   className?: string;
   sizes?: string;
   preload?: boolean;
 }) {
-  const [width, large, small] = POSES[pose];
   return (
     <Image
-      src={large}
-      srcSet={`${small} 480w, ${large} ${width}w`}
+      src={seated}
+      srcSet={`${seatedSmall} 480w, ${seated} 910w`}
+      width={910}
+      height={1100}
       alt={alt}
       sizes={sizes}
       preload={preload}

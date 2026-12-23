@@ -32,7 +32,7 @@ export function QuietScene({ highlight, t, locale }: SceneProps) {
   return (
     <section
       aria-labelledby={`recap-${highlight.kind}`}
-      className="umbra-rise grid items-center gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]"
+      className="grid items-center gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]"
     >
       <Words highlight={highlight} t={t} locale={locale} />
       <Posters titles={highlight.titles} />
@@ -65,7 +65,7 @@ export function LoudScene({ highlight, t, locale }: SceneProps) {
             : "lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]",
         )}
       >
-        <div className="umbra-rise">
+        <div>
           <Words highlight={highlight} t={t} locale={locale} />
           {picture ? (
             <Link
