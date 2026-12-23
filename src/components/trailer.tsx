@@ -1,6 +1,7 @@
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 
 import { CloseIcon, MovieIcon } from "@/components/icons";
+import { TrailerPlayer } from "@/components/trailer-player";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -64,15 +65,7 @@ export function Trailer({
               {t("common.close")}
             </DialogPrimitive.Close>
           </div>
-          <iframe
-            src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}
-            title={t("trailer.of", { title })}
-            className="aspect-video w-full border-0 bg-black sm:rounded-xl"
-            referrerPolicy="strict-origin"
-            sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation"
-            allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
-            allowFullScreen
-          />
+          <TrailerPlayer id={id} title={t("trailer.of", { title })} />
         </DialogPrimitive.Popup>
       </DialogPortal>
     </Dialog>

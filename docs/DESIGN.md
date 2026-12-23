@@ -401,7 +401,9 @@ page moves.
 **Trailer.** One component, `Trailer`, wherever a title has one. It opens over
 the page with the lights down, as wide as the screen allows, with its title and
 a way out above it. On a title's page it is a quiet button beside the thing to
-do, never in its place.
+do, never in its place. The first one plays at half volume, the next ones as
+the member left the last. The picture quality is YouTube's to decide: its player
+ignores a page that asks for one, and keeps a choice made in its own menu.
 
 **Picker.** One question at a time over the lake, its answers as ordinary buttons on
 one line, no larger than their word needs, and "Choose for me" beside them for
