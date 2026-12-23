@@ -16,7 +16,7 @@ export default async function AnnouncementsLoading() {
           <Skeleton className="h-32" />
         </div>
       </AdminArea>
-      <div className="max-w-[75rem]">
+      <div className="max-w-[140rem]">
         <TextLine size="h2" className="mb-4 w-48" />
         <div className="divide-border/70 border-border/70 divide-y border-t">
           {[0, 1, 2, 3, 4].map((index) => (

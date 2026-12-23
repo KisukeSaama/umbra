@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { FilterLink, Filters } from "@/components/admin/filters";
+import { BAR_SEARCH, FilterLink, Filters } from "@/components/admin/filters";
 import { PageAction } from "@/components/admin/page-action";
 import { PinnedBar } from "@/components/admin/pinned-bar";
 import { SearchBox } from "@/components/admin/search-box";
@@ -89,19 +89,14 @@ export default async function AdminSeriesPage({
   return (
     <>
       <PageAction>
-        <SearchBox
-          pathname={PATHNAME}
-          query={params.toString()}
-          search={name}
-          placeholder={t("admin.series.name")}
-          label={t("admin.series.find")}
-          className="w-full sm:w-64"
-        />
         <TrackSeries />
       </PageAction>
 
-      <PinnedBar className="flex flex-wrap items-center gap-x-4 gap-y-3 lg:py-2">
-        <Filters label={t("admin.series.filter")} className="mr-auto">
+      <PinnedBar
+        showing={params.toString()}
+        className="flex flex-wrap items-center gap-x-4 gap-y-3 lg:py-2"
+      >
+        <Filters label={t("admin.series.filter")}>
           {TRACKER_FILTERS.map((one) => (
             <FilterLink
               key={one}
@@ -113,12 +108,21 @@ export default async function AdminSeriesPage({
             </FilterLink>
           ))}
         </Filters>
+        <SearchBox
+          pathname={PATHNAME}
+          query={params.toString()}
+          search={name}
+          placeholder={t("admin.series.name")}
+          label={t("admin.series.find")}
+          className={BAR_SEARCH}
+        />
         <Pagination
           page={page}
           pathname={PATHNAME}
           params={params}
           label={t("pagination.series")}
           compact
+          still
         />
       </PinnedBar>
 
@@ -135,7 +139,7 @@ export default async function AdminSeriesPage({
         {quiet.length > 0 ? (
           <ul
             id="series"
-            className="grid scroll-mt-36 lg:scroll-mt-[calc(5rem+var(--umbra-bar,3.75rem))] xl:grid-cols-2 xl:gap-x-12"
+            className="grid scroll-mt-36 lg:scroll-mt-[calc(5rem+var(--umbra-bar,3.75rem))] xl:grid-cols-2 xl:gap-x-12 min-[110rem]:grid-cols-3"
           >
             {rows(quiet)}
           </ul>
@@ -159,8 +163,8 @@ export default async function AdminSeriesPage({
         page={page}
         pathname={PATHNAME}
         params={params}
-        hash="tasks"
         label={t("pagination.series")}
+        still
       />
     </>
   );

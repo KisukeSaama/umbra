@@ -1,17 +1,24 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { PINNED_HEAD } from "@/components/admin/filters";
 import {
   RowActions,
   type RowActionsProps,
 } from "@/components/admin/row-actions";
 import { since } from "@/components/admin/since";
+import { SortLink, type SortDirection } from "@/components/admin/sort-link";
 import { WaitingList } from "@/components/admin/waiting-list";
 import { NoteIcon } from "@/components/icons";
 import { Poster } from "@/components/poster";
 import { formatDate } from "@/lib/format";
 import { getI18n } from "@/lib/i18n/server";
 import type { MediaKind } from "@/lib/providers/metadata";
+import {
+  defaultQueueOrder,
+  type QueueOrder,
+  type QueueStage,
+} from "@/lib/queue";
 import { cn } from "@/lib/utils";
 
 /** The poster and the buttons at either end, what the queue is about between. */
@@ -23,6 +30,79 @@ const COLUMNS = {
   reports:
     "xl:grid-cols-[max-content_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,0.8fr)_max-content_max-content]",
 };
+
+/** The name of a column, and how pressing it sorts, when it does. */
+type Head =
+  string | { name: string; href: string; direction: SortDirection | null };
+
+/**
+ * The columns of a queue that sort it: the title from either end, the most
+ * wanted under who is waiting, the date under since when. A last press gives
+ * back the order the stage opens on.
+ */
+export function queueHeads(
+  names: { title: string; waiting: string; since: string },
+  order: QueueOrder,
+  stage: QueueStage,
+  href: (order: QueueOrder) => string,
+): { title: Head; waiting: Head; since: Head } {
+  const usual = defaultQueueOrder(stage);
+  return {
+    title: {
+      name: names.title,
+      href: href(
+        order === "title"
+          ? "title-desc"
+          : order === "title-desc"
+            ? usual
+            : "title",
+      ),
+      direction:
+        order === "title"
+          ? "ascending"
+          : order === "title-desc"
+            ? "descending"
+            : null,
+    },
+    waiting: {
+      name: names.waiting,
+      href: href(order === "wanted" ? usual : "wanted"),
+      direction: order === "wanted" ? "descending" : null,
+    },
+    since: {
+      name: names.since,
+      href: href(
+        order === "oldest" ? "recent" : order === "recent" ? "oldest" : usual,
+      ),
+      direction:
+        order === "oldest"
+          ? "ascending"
+          : order === "recent"
+            ? "descending"
+            : null,
+    },
+  };
+}
+
+function ColumnHead({ head, className }: { head: Head; className?: string }) {
+  if (typeof head === "string")
+    return (
+      <span role="columnheader" className={className}>
+        {head}
+      </span>
+    );
+  return (
+    <span
+      role="columnheader"
+      aria-sort={head.direction ?? undefined}
+      className={className}
+    >
+      <SortLink href={head.href} direction={head.direction}>
+        {head.name}
+      </SortLink>
+    </span>
+  );
+}
 
 /**
  * A queue read in columns.
@@ -45,7 +125,7 @@ export function QueueTable({
 }: {
   columns: keyof typeof COLUMNS;
   /** The names of the columns between the poster and the buttons. */
-  heads: [main: string, ...facts: string[]];
+  heads: [main: Head, ...facts: Head[]];
   /** The box that ticks the page, over the boxes of the rows. */
   selectPage?: ReactNode;
   children: ReactNode;
@@ -61,20 +141,23 @@ export function QueueTable({
     >
       <div
         role="row"
-        className="text-muted-foreground in-data-bar-stuck:bg-background border-border/70 sticky top-[calc(4rem+var(--umbra-bar,0px))] z-10 col-span-full hidden grid-cols-subgrid items-center border-b py-2.5 text-sm xl:grid"
+        className={cn(
+          "text-muted-foreground border-border/70 col-span-full hidden grid-cols-subgrid items-center border-b py-2.5 text-sm xl:grid",
+          PINNED_HEAD,
+        )}
       >
         <span className="flex min-h-5 items-center">{selectPage}</span>
-        <span role="columnheader">{main}</span>
-        {facts.map((name) => (
-          <span
-            key={name}
-            role="columnheader"
+        <ColumnHead head={main} />
+        {facts.map((head, index) => (
+          <ColumnHead
+            key={index}
+            head={head}
             className={cn(
-              columns === "weighed" && name === facts.at(-1) && "text-right",
+              columns === "weighed" &&
+                index === facts.length - 1 &&
+                "text-right",
             )}
-          >
-            {name}
-          </span>
+          />
         ))}
         <span aria-hidden />
       </div>

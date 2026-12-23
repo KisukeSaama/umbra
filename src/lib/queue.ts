@@ -1,4 +1,5 @@
 import type { ReportStatus, RequestStatus } from "@/lib/db/schema";
+import { sortKey } from "@/lib/sort-key";
 
 /**
  * How the administration queues are cut and read.
@@ -18,11 +19,16 @@ import type { ReportStatus, RequestStatus } from "@/lib/db/schema";
 /**
  * Oldest first, as a desk is worked through, newest first to see what has just
  * come in, or the titles the most members are waiting on first, oldest first
- * among equals.
+ * among equals. Or by title, from either end of the alphabet, to find one.
  */
-export type QueueOrder = "oldest" | "recent" | "wanted";
-
-const QUEUE_ORDERS: readonly QueueOrder[] = ["oldest", "recent", "wanted"];
+export const QUEUE_ORDERS = [
+  "oldest",
+  "recent",
+  "wanted",
+  "title",
+  "title-desc",
+] as const;
+export type QueueOrder = (typeof QUEUE_ORDERS)[number];
 
 export const QUEUE_STAGES = ["todo", "doing", "later", "done", "all"] as const;
 
@@ -64,6 +70,33 @@ function first(value: string | string[] | null | undefined) {
  */
 export function defaultQueueOrder(stage: QueueStage): QueueOrder {
   return stage === "done" || stage === "all" ? "recent" : "oldest";
+}
+
+/**
+ * The address of a queue read another way, back on its first page.
+ *
+ * Which order is the default depends on the stage, so a change of stage lets
+ * the new one read by date its own way, and keeps any other order.
+ */
+export function queueHref(
+  pathname: string,
+  params: URLSearchParams,
+  current: { stage: QueueStage; order: QueueOrder },
+  change: { stage?: QueueStage; order?: QueueOrder },
+): string {
+  const next = new URLSearchParams(params);
+  next.delete("page");
+  const stage = change.stage ?? current.stage;
+  const byDate = current.order === "oldest" || current.order === "recent";
+  const order =
+    change.order ??
+    (change.stage && byDate ? defaultQueueOrder(stage) : current.order);
+  if (stage === "todo") next.delete("stage");
+  else next.set("stage", stage);
+  if (order === defaultQueueOrder(stage)) next.delete("order");
+  else next.set("order", order);
+  const query = next.toString();
+  return `${pathname}${query ? `?${query}` : ""}`;
 }
 
 /** Reads the order off the query string; anything unknown is the default. */
@@ -167,15 +200,21 @@ export async function countByStage<S extends QueueStage>(
 /** The comparison `QueueOrder` stands for, for rows merged from two tables. */
 export function compareQueueRows(
   order: QueueOrder,
-): (
-  left: { waiting: number; createdAt: Date },
-  right: { waiting: number; createdAt: Date },
-) => number {
+): (left: QueueRow, right: QueueRow) => number {
   const newestFirst = order === "recent" ? -1 : 1;
+  const byTitle = order === "title" ? 1 : order === "title-desc" ? -1 : 0;
   return (left, right) =>
     (order === "wanted" ? right.waiting - left.waiting : 0) ||
+    (byTitle &&
+      byTitle *
+        compareKeys(sortKey(left.media.title), sortKey(right.media.title))) ||
     newestFirst * (left.createdAt.getTime() - right.createdAt.getTime());
 }
+
+type QueueRow = { waiting: number; createdAt: Date; media: { title: string } };
+
+const compareKeys = (left: string, right: string) =>
+  left < right ? -1 : left > right ? 1 : 0;
 
 /**
  * What a row of the request queue is, for a move made on several at once.

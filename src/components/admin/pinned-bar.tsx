@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -16,15 +16,39 @@ import { cn } from "@/lib/utils";
  * the element that holds the bar as `--umbra-bar`. `data-bar-stuck` is set
  * there too while rows pass underneath: that is when a ground is needed, and
  * at rest one would be a pale band across the sky of the page.
+ *
+ * What is pressed on the bar changes the list, not the place: the links above a
+ * list leave the scroll alone, and when another list is `showing` the bar stays
+ * exactly where it was with the first row under it. The shell keeps the page
+ * tall enough for that when the new list is a short one.
  */
 export function PinnedBar({
+  showing,
   className,
   children,
 }: {
+  /** Says which list is below: its filters, its order, its page. */
+  showing?: string;
   className?: string;
   children: ReactNode;
 }) {
   const bar = useRef<HTMLDivElement>(null);
+
+  const shown = useRef(showing);
+  useLayoutEffect(() => {
+    const element = bar.current;
+    if (!element || shown.current === showing) return;
+    shown.current = showing;
+    const style = getComputedStyle(element);
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    // Where the bar pins, or under the two bands a narrow screen keeps.
+    const line =
+      style.position === "sticky" ? parseFloat(style.top) : 8.25 * rem;
+    element.style.position = "static";
+    const above = line - element.getBoundingClientRect().top;
+    element.style.position = "";
+    if (above > 0) window.scrollBy({ top: -above, behavior: "instant" });
+  }, [showing]);
 
   useEffect(() => {
     const element = bar.current;
@@ -66,8 +90,10 @@ export function PinnedBar({
   return (
     <div
       ref={bar}
+      data-pinned-bar
       className={cn(
-        "z-20 lg:sticky lg:top-16 in-data-bar-stuck:bg-background in-data-bar-stuck:shadow-[0_1px_0_var(--border)]",
+        // As wide as the page, so its ground has no edge of its own.
+        "z-20 lg:sticky lg:top-16 lg:-mx-10 lg:px-10 in-data-bar-stuck:bg-background in-data-bar-stuck:shadow-[0_1px_0_var(--border)]",
         className,
       )}
     >

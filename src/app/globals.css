@@ -802,6 +802,34 @@ html.dark .umbra-sun .umbra-paper {
   }
 
   /*
+   * The ground under the names of the columns once rows pass beneath them, as
+   * wide as the bar they pin under. A browser that can say when an element is
+   * stuck is asked; the others go by the bar, which sticks a little before.
+   */
+  .umbra-pinned-head::before {
+    content: "";
+    position: absolute;
+    inset: 0 -2.5rem;
+    z-index: -1;
+  }
+  [data-bar-stuck] .umbra-pinned-head::before {
+    background-color: var(--background);
+  }
+  @supports (container-type: scroll-state) {
+    .umbra-pinned-head {
+      container-type: scroll-state;
+    }
+    [data-bar-stuck] .umbra-pinned-head::before {
+      background-color: transparent;
+    }
+    @container scroll-state(stuck: top) {
+      [data-bar-stuck] .umbra-pinned-head::before {
+        background-color: var(--background);
+      }
+    }
+  }
+
+  /*
    * Shelves arrive one after another rather than all at once. Opacity only:
    * the content lands exactly where its skeleton stood, so any movement would
    * read as the layout jumping rather than as the content appearing.

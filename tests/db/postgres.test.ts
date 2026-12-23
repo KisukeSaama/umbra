@@ -2788,3 +2788,101 @@ describe.skipIf(!hasDatabase)("the look back at a month", () => {
     }
   });
 });
+
+/**
+ * A column sorts the whole list, not the page on screen. The request queue is
+ * merged from two tables afterwards, so the database has to order titles to the
+ * letter as `compareQueueRows` does.
+ */
+describe.skipIf(!hasDatabase)("sorting an administration list", () => {
+  beforeEach(emptyDatabase);
+
+  it("reads both sides of the queue by title as the merge does", async () => {
+    const { compareQueueRows } = await import("@/lib/queue");
+    const titles = ["zorro", "Élite", "Dune", "Ça", "étoile", "3 %", "L'Été"];
+    for (const [index, title] of titles.entries()) {
+      const [media] = await db()
+        .insert(schema.media)
+        .values({ providerId: String(index), mediaType: "tv", title })
+        .returning();
+      await db().insert(schema.mediaRequests).values({ mediaId: media.id });
+      await db()
+        .insert(schema.reports)
+        .values({ mediaId: media.id, reason: "missing_season" });
+    }
+
+    for (const order of ["title", "title-desc"] as const) {
+      const lists = [
+        await requests.listRequests(undefined, undefined, order),
+        await reportDomain.listReports(undefined, undefined, "ask", order),
+      ];
+      for (const rows of lists) {
+        const read = rows.map(({ media }) => media.title);
+        expect(read).toHaveLength(titles.length);
+        expect(read).toEqual(
+          [...rows]
+            .sort(compareQueueRows(order))
+            .map(({ media }) => media.title),
+        );
+      }
+    }
+  });
+
+  it("reads the directory by any of its columns, across pages", async () => {
+    const { listAccounts } = await import("@/lib/domain/accounts");
+    const people = [
+      { username: "Zoé", staffNote: "Cousin", day: 1 },
+      { username: "élodie", staffNote: null, day: 3 },
+      { username: "Bob", staffNote: "Ami", day: 2 },
+    ];
+    const ids: string[] = [];
+    for (const { day, ...person } of people) {
+      const at = new Date(Date.UTC(2026, 0, day));
+      const [row] = await db()
+        .insert(schema.accounts)
+        .values({
+          ...person,
+          plexAccountId: `test:${person.username}`,
+          createdAt: at,
+          lastSeenAt: new Date(Date.UTC(2026, 1, 10 - day)),
+        })
+        .returning();
+      ids.push(row.id);
+    }
+    const [media] = await db()
+      .insert(schema.media)
+      .values({ providerId: "1", mediaType: "movie", title: "Dune" })
+      .returning();
+    const [request] = await db()
+      .insert(schema.mediaRequests)
+      .values({ mediaId: media.id })
+      .returning();
+    await db()
+      .insert(schema.requestFollowers)
+      .values({ requestId: request.id, accountId: ids[1] });
+
+    const read = async (
+      column: "name" | "who" | "seen" | "requests" | "since",
+      descending: boolean,
+    ) => {
+      const names: string[] = [];
+      for (let offset = 0; offset < people.length; offset++)
+        for (const { username } of await listAccounts(
+          "members",
+          "",
+          { limit: 1, offset },
+          { column, descending },
+        ))
+          names.push(username);
+      return names;
+    };
+    expect(await read("name", false)).toEqual(["Bob", "élodie", "Zoé"]);
+    expect(await read("name", true)).toEqual(["Zoé", "élodie", "Bob"]);
+    // Whoever has no note is last from either end.
+    expect(await read("who", false)).toEqual(["Bob", "Zoé", "élodie"]);
+    expect(await read("who", true)).toEqual(["Zoé", "Bob", "élodie"]);
+    expect(await read("seen", true)).toEqual(["Zoé", "Bob", "élodie"]);
+    expect(await read("since", false)).toEqual(["Zoé", "Bob", "élodie"]);
+    expect((await read("requests", true))[0]).toBe("élodie");
+  });
+});

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { QueueTable } from "@/components/admin/queue-table";
+import { queueHeads, QueueTable } from "@/components/admin/queue-table";
 import { QueueToolbar } from "@/components/admin/queue-toolbar";
 import { ReportItem } from "@/components/admin/report-item";
 import { EmptyNote } from "@/components/empty-note";
@@ -22,6 +22,7 @@ import {
   parseQueueOrder,
   parseQueueSearch,
   parseQueueStage,
+  queueHref,
 } from "@/lib/queue";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -88,6 +89,18 @@ export default async function AdminReportsPage({
     listEnabledSearchSites(),
   ]);
 
+  const heads = queueHeads(
+    {
+      title: t("admin.table.title"),
+      waiting: t("admin.table.reportedBy"),
+      since: t("admin.table.since"),
+    },
+    order,
+    stage,
+    (next) =>
+      queueHref("/admin/reports", params, { stage, order }, { order: next }),
+  );
+
   // An empty queue says so; an empty search keeps its box, to be changed.
   if (counts.all === 0 && !search)
     return <EmptyNote icon={FlagIcon}>{t("admin.reports.none")}</EmptyNote>;
@@ -109,6 +122,7 @@ export default async function AdminReportsPage({
             params={params}
             label={t("pagination.reports")}
             compact
+            still
           />
         }
       />
@@ -122,9 +136,9 @@ export default async function AdminReportsPage({
           columns="reports"
           heads={[
             t("admin.table.fault"),
-            t("admin.table.title"),
-            t("admin.table.reportedBy"),
-            t("admin.table.since"),
+            heads.title,
+            heads.waiting,
+            heads.since,
           ]}
         >
           {reports.map((report) => (
@@ -144,6 +158,7 @@ export default async function AdminReportsPage({
         pathname="/admin/reports"
         params={params}
         label={t("pagination.reports")}
+        still
       />
     </>
   );

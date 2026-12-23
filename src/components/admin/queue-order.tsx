@@ -25,6 +25,8 @@ const ORDERS = {
   oldest: { key: "admin.queue.oldestFirst", icon: ArrowUpIcon },
   recent: { key: "admin.queue.newestFirst", icon: ArrowDownIcon },
   wanted: { key: "admin.queue.wanted", icon: AccountsIcon },
+  title: { key: "admin.queue.titleAz", icon: ArrowUpIcon },
+  "title-desc": { key: "admin.queue.titleZa", icon: ArrowDownIcon },
 } as const;
 
 /**
@@ -32,7 +34,8 @@ const ORDERS = {
  *
  * Chosen once in a while and read at a glance, so it does not take the width
  * of three options. On a phone, and on a small
- * desk where the pinned bar has one line, the glyph stands for the words. Each choice is a
+ * desk where the pinned bar has one line, the glyph stands for the words. Where
+ * the queue has columns their names do the sorting, and this steps aside. Each choice is a
  * plain link, so a sorted queue is an address like a filtered one.
  */
 export function QueueOrderMenu({
@@ -52,16 +55,14 @@ export function QueueOrderMenu({
           <Button
             size="lg"
             variant="ghost"
-            className={TOOL}
+            className={cn(TOOL, "xl:hidden")}
             aria-label={`${t("admin.queue.order")}: ${t(ORDERS[order].key)}`}
             title={t(ORDERS[order].key)}
           />
         }
       >
         <Icon />
-        <span className="hidden sm:max-lg:inline min-[85rem]:inline">
-          {t(ORDERS[order].key)}
-        </span>
+        <span className="hidden sm:max-lg:inline">{t(ORDERS[order].key)}</span>
         <ChevronDownIcon className="size-3" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">
@@ -74,6 +75,7 @@ export function QueueOrderMenu({
               render={
                 <Link
                   href={hrefs[one]}
+                  scroll={false}
                   aria-current={one === order ? "true" : undefined}
                 />
               }

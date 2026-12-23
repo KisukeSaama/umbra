@@ -63,6 +63,7 @@ export function FilterLink({
   return (
     <Link
       href={href}
+      scroll={false}
       aria-current={active ? "page" : undefined}
       className={cn(
         optionClass(active),
@@ -102,6 +103,13 @@ export function FilterButton({
     </button>
   );
 }
+
+/** The names of the columns, pinned under a `PinnedBar` and as wide as it. */
+export const PINNED_HEAD =
+  "umbra-pinned-head sticky top-[calc(4rem+var(--umbra-bar,0px))] z-10";
+
+/** The search of a pinned bar: whatever room the rest leaves, up to a line. */
+export const BAR_SEARCH = "ml-auto min-w-40 sm:max-w-80";
 
 /** The height of whatever stands beside the filters. */
 export const TOOL = "h-11 rounded-xl px-3.5";
