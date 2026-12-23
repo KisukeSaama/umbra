@@ -5,8 +5,17 @@
  * the same one every date on the page is printed with.
  */
 
-/** Rows of `library_arrival` older than this are swept by housekeeping. */
+/**
+ * How long a row of `library_arrival` is kept. The sync writes nothing older and
+ * housekeeping sweeps what has become so: one figure, or each cycle would write
+ * the whole library for the next step to delete.
+ */
 const ARRIVAL_RETENTION_DAYS = 45;
+
+/** The oldest arrival worth a row. */
+export function oldestArrivalKept(now = new Date()): Date {
+  return new Date(now.getTime() - ARRIVAL_RETENTION_DAYS * 86_400_000);
+}
 
 export function monthKey(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
@@ -32,7 +41,7 @@ export function monthsBack(now: Date, count: number): string[] {
 
 /** Whether every arrival of the month is still there to be counted. */
 export function isWithinRetention(key: string, now: Date): boolean {
-  const oldestKept = now.getTime() - ARRIVAL_RETENTION_DAYS * 86_400_000;
+  const oldestKept = oldestArrivalKept(now).getTime();
   return monthStart(key).getTime() >= oldestKept;
 }
 
