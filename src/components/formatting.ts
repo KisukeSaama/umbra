@@ -11,7 +11,7 @@ import type { Locale } from "@/lib/i18n";
  * space before the sign and English puts none, so `${percent}%` is wrong in
  * one of the two languages wherever it appears.
  *
- * A number of days left is wall-clock arithmetic, and a client component doing
+ * A number of days left is wall-clock arithmetic, and a component doing
  * it computes one answer while the server is rendering and another a
  * millisecond later while hydrating. It is decided once, on the server, and
  * travels as a number.

@@ -1,7 +1,4 @@
-"use client";
-
 import { ExternalLinkIcon, SpinnerIcon } from "@/components/icons";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -23,7 +20,6 @@ const POLL_INTERVAL_MS = 2500;
 
 export function SignInFlow({ devLoginEnabled }: { devLoginEnabled: boolean }) {
   const t = useTranslator();
-  const router = useRouter();
 
   const [phase, setPhase] = useState<Phase>("idle");
   const [pin, setPin] = useState<{
@@ -84,8 +80,7 @@ export function SignInFlow({ devLoginEnabled }: { devLoginEnabled: boolean }) {
         return;
       }
 
-      router.replace("/");
-      router.refresh();
+      window.location.assign("/");
     } catch (error) {
       setPhase("idle");
       setPin(null);
@@ -106,8 +101,7 @@ export function SignInFlow({ devLoginEnabled }: { devLoginEnabled: boolean }) {
       const body = await response.json();
       if (!response.ok) throw new Error(translateError(t, body.messageKey));
 
-      router.replace("/");
-      router.refresh();
+      window.location.assign("/");
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : translateError(t, undefined),

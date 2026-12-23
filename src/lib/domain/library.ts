@@ -31,7 +31,8 @@ import {
 import { isServiceWideFailure } from "@/lib/errors";
 import type { LibraryItem } from "@/lib/providers/library";
 import { plexLibrary } from "@/lib/providers/plex";
-import { posterUrl, RATING_FLOOR, tmdbProvider } from "@/lib/providers/tmdb";
+import { RATING_FLOOR, tmdbProvider } from "@/lib/providers/tmdb";
+import { posterUrl } from "@/lib/tmdb-images";
 
 /**
  * Local view of the server library.

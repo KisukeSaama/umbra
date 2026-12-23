@@ -8,12 +8,15 @@ import { parse, serialize, type CookieOptions } from "hono/utils/cookie";
  * The request being answered, for the few modules that need its cookies or its
  * headers without having it passed down: the session and the language.
  *
- * The API opens a context around every call (`src/server/app.ts`). A page is
- * still drawn by Next, which keeps its own, so a read made outside the API
- * falls back on it. That fallback is the only thing here that knows Next, and
- * it goes away with the last server-rendered page.
+ * Opened around every call by `src/server/app.ts` and around every document by
+ * `src/server/document.ts`.
  */
-type RequestContext = { headers: Headers; setCookies: string[] };
+type RequestContext = {
+  headers: Headers;
+  setCookies: string[];
+  /** What `cache` has kept, once `rememberReads` asked for it. */
+  memo: Map<unknown, Memo> | null;
+};
 
 const storage = new AsyncLocalStorage<RequestContext>();
 
@@ -26,32 +29,62 @@ export async function withRequest(
   headers: Headers,
   answer: () => Promise<void>,
 ): Promise<string[]> {
-  const context: RequestContext = { headers, setCookies: [] };
+  const context: RequestContext = { headers, setCookies: [], memo: null };
   await storage.run(context, answer);
   return context.setCookies;
 }
 
-export async function readHeader(name: string): Promise<string | null> {
-  const context = storage.getStore();
-  if (context) return context.headers.get(name);
-  const { headers } = await import("next/headers");
-  return (await headers()).get(name);
+export function readHeader(name: string): string | null {
+  return storage.getStore()?.headers.get(name) ?? null;
 }
 
-export async function readCookie(name: string): Promise<string | undefined> {
-  const context = storage.getStore();
-  if (context) return parse(context.headers.get("cookie") ?? "", name)[name];
-  const { cookies } = await import("next/headers");
-  return (await cookies()).get(name)?.value;
+export function readCookie(name: string): string | undefined {
+  return parse(readHeader("cookie") ?? "", name)[name];
 }
 
-/** Only an API call can write one: a page has already begun its response. */
 export function writeCookie(
   name: string,
   value: string,
   options: CookieOptions,
 ) {
   const context = storage.getStore();
-  if (!context) throw new Error("A cookie can only be set by an API route.");
+  if (!context) throw new Error("A cookie can only be set by a request.");
   context.setCookies.push(serialize(name, value, options));
+}
+
+/**
+ * Makes `cache` keep its answers until the end of this request.
+ *
+ * Asked for by the page reads and by nothing else. A write must read what it
+ * has just changed, and the scheduled sync is one request that lasts minutes:
+ * remembering there would have it work on what it read at the start.
+ */
+export function rememberReads() {
+  const context = storage.getStore();
+  if (context) context.memo ??= new Map();
+}
+
+type Memo = { value?: unknown; next: Map<unknown, Memo> };
+
+/**
+ * One answer per request for the same arguments, compared by identity, so the
+ * parts of a page can each ask for what they need without asking twice.
+ */
+export function cache<Args extends unknown[], Result>(
+  read: (...args: Args) => Result,
+): (...args: Args) => Result {
+  return (...args) => {
+    const memo = storage.getStore()?.memo;
+    if (!memo) return read(...args);
+    let node = memo.get(read);
+    if (!node) memo.set(read, (node = { next: new Map() }));
+    // The length is part of the key: a default is not an argument given.
+    for (const key of [args.length, ...args]) {
+      let next = node.next.get(key);
+      if (!next) node.next.set(key, (next = { next: new Map() }));
+      node = next;
+    }
+    if (!("value" in node)) node.value = read(...args);
+    return node.value as Result;
+  };
 }

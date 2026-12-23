@@ -1,6 +1,4 @@
-"use client";
-
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/client/navigation";
 import {
   useCallback,
   useEffect,
@@ -37,7 +35,7 @@ export type NoteField = {
   maxLength?: number;
 };
 
-/** One write the administration can make, as data a server component hands over. */
+/** One write the administration can make, as data. */
 export type Move = {
   label: ReactNode;
   url: string;
@@ -70,8 +68,7 @@ function following(row: HTMLElement | null) {
 /**
  * Every admin write, behind whatever button starts it.
  *
- * The admin screens are server components that read straight from the database;
- * a refresh after the call is what keeps the page truthful. The move stays busy
+ * Reading the page again after the call is what keeps the page truthful. The move stays busy
  * until that refresh is on screen, so a button never comes back to life for the
  * instant before its row leaves.
  *

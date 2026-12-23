@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import type { ReactNode } from "react";
 
 import {
@@ -12,7 +12,7 @@ import { ExternalLinkIcon } from "@/components/icons";
 import { buttonVariants } from "@/components/ui/button";
 import type { AnnouncementView } from "@/lib/domain/announcements";
 import type { TranslationKey } from "@/lib/i18n";
-import { getI18n } from "@/lib/i18n/server";
+import { useI18n } from "@/lib/i18n/client";
 import { plainText } from "@/lib/markdown";
 import { bindPunctuation } from "@/lib/typography";
 import { cn } from "@/lib/utils";
@@ -29,7 +29,7 @@ import { cn } from "@/lib/utils";
  * a button to the page where it happens, and the fixed line saying that taking
  * part is voluntary. Nothing else about money appears, here or anywhere.
  */
-export async function FeaturedNote({
+export function FeaturedNote({
   announcement,
   header,
   footer,
@@ -40,7 +40,7 @@ export async function FeaturedNote({
   /** What else is going on, under it. */
   footer?: ReactNode;
 }) {
-  const { t, locale } = await getI18n();
+  const { t, locale } = useI18n();
   const image = announcement.image;
   // Alone on the sheet, the words take the room a picture or a second line would.
   const alone = !image && !announcement.recap && !footer;

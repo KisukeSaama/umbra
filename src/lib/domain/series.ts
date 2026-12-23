@@ -35,7 +35,8 @@ import {
 } from "@/lib/errors";
 import { dayKey } from "@/lib/format";
 import { isRunning } from "@/lib/providers/metadata";
-import { posterUrl, tmdbProvider } from "@/lib/providers/tmdb";
+import { tmdbProvider } from "@/lib/providers/tmdb";
+import { posterUrl } from "@/lib/tmdb-images";
 import {
   ENDED_STATUSES,
   markOf,

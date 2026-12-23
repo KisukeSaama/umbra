@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 
 import type { StorageNode } from "@/lib/db/schema";

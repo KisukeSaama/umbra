@@ -1,6 +1,4 @@
-"use client";
-
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/client/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 

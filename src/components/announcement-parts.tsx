@@ -1,5 +1,5 @@
-import Image from "next/image";
-import Link from "next/link";
+import Image from "@/components/image";
+import Link from "@/components/link";
 
 import { ExternalLinkIcon, HandHeartIcon } from "@/components/icons";
 import { PictureStrip } from "@/components/recap/picture-strip";
@@ -42,7 +42,6 @@ export function NoteImage({
       alt={image.alt}
       width={image.width}
       height={image.height}
-      unoptimized
       loading={eager ? "eager" : "lazy"}
       className={cn("bg-muted h-auto w-full", className)}
     />

@@ -9,6 +9,9 @@ cp .env.example .env.local
 docker compose up            # app and database, http://localhost:3000
 ```
 
+`npm run dev` runs Vite with the server inside it: both halves are reloaded as they
+are edited, on one port. `npm run build && npm start` runs what is deployed.
+
 `docker compose up postgres` alone, plus `npm install && npm run db:migrate &&
 npm run dev`, is the faster loop when you are editing constantly. Migrations are
 applied at server start either way.
@@ -30,8 +33,8 @@ upstream error, which is the gateway telling you the subscription is missing.
 
 ## Working on the code
 
-- Business rules go in `src/lib/domain`. Pages and routes stay thin: a page
-  reads, a route validates and delegates.
+- Business rules go in `src/lib/domain`. Views and routes stay thin: a view
+  draws what it is given, a route validates and delegates.
 - Uniqueness belongs to the database. Add a partial unique index rather than
   a read-then-write; two concurrent requests must not both succeed.
 - Jobs must be replayable. Upsert on a natural key, `ON CONFLICT DO NOTHING`
@@ -51,7 +54,7 @@ npm run db:migrate       # applies it locally
 ```
 
 Migrations are committed. They are applied at container start by
-`src/instrumentation.ts`, so a deployment never needs a separate step.
+`src/lib/db/boot.ts`, so a deployment never needs a separate step.
 
 ## Tests
 
@@ -99,8 +102,7 @@ Two dependencies are deliberately not on their newest release:
 
 - TypeScript 6, because typescript-eslint refuses to load against the
   TypeScript 7 API.
-- ESLint 9, because `eslint-config-next` still carries a React plugin that
-  crashes on ESLint 10.
+- ESLint 9, because `eslint-plugin-jsx-a11y` does not accept ESLint 10 yet.
 
 Both move up as soon as the plugins do. Everything else tracks the latest.
 

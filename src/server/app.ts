@@ -6,6 +6,7 @@ import { errorResponse } from "@/lib/api";
 import { isCrossSiteMutation } from "@/lib/csrf";
 import { ForbiddenError, NotFoundError } from "@/lib/errors";
 import { withRequest } from "@/lib/request-context";
+import { answerRead, readNames } from "@/server/pages";
 import * as account from "@/server/routes/admin/accounts/by-id";
 import * as accountNote from "@/server/routes/admin/accounts/by-id-note";
 import * as adminAnnouncements from "@/server/routes/admin/announcements";
@@ -60,8 +61,8 @@ import * as upload from "@/server/routes/uploads/by-name";
 export const app = new Hono().basePath("/api");
 
 /**
- * An answer here is data, never a document to run anything in. Pages carry the
- * full policy, with its nonce, from `src/proxy.ts`.
+ * An answer here is data, never a document to run anything in. The document
+ * carries the full policy, with its nonce: see `src/server/document.ts`.
  */
 const API_POLICY =
   "default-src 'self'; script-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
@@ -81,6 +82,10 @@ app.use(async (c, next) => {
 
 app.notFound(() => errorResponse(new NotFoundError()));
 app.onError((error) => errorResponse(error));
+
+/** What the pages are drawn from. */
+for (const name of readNames)
+  app.get(`/pages/${name}`, (c) => answerRead(name, c.req.raw));
 
 app.get("/health", () => health.GET());
 app.post("/cron/sync", (c) => cronSync.POST(c.req.raw));

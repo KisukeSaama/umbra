@@ -1,7 +1,7 @@
 # API
 
-The REST surface covers writes, search, sign-in and scheduled work. Page reads do
-not go through it: server components call the domain layer directly.
+The REST surface covers the reads of the pages, writes, search, sign-in and
+scheduled work. It serves the interface and nothing else.
 
 ## Conventions
 
@@ -36,6 +36,20 @@ not go through it: server components call the domain layer directly.
   account, ten for tracking a series, five for the disk walk and for starting a
   cycle. Reading the explorer and polling a walk are a bucket of their own, a
   hundred and twenty a minute, since a page that refreshes itself is not a loop.
+
+## Page reads
+
+`GET /api/pages/<name>` answers what a page, or one part of it, is drawn from.
+The names are the keys of `reads` in `src/server/pages/index.ts`, which is also
+where the interface takes their types. They follow the interface and carry no
+promise beyond it.
+
+- The query is the one of the page (`page`, `stage`, `q`...), or names its
+  subject (`kind` and `id` for a title).
+- Names under `admin/` need a member of the staff, the others a member. `shell`
+  alone answers without a session, and then says there is none.
+- The body is written with `devalue` rather than as plain JSON, so dates, maps
+  and absent values survive. Errors are the plain JSON described above.
 
 ## Sign-in
 

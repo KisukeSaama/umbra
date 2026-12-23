@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import type { ReactNode } from "react";
 
 import { ChevronRightIcon } from "@/components/icons";
@@ -6,7 +6,7 @@ import { FeaturedNote } from "@/components/home/featured-note";
 import { SeeAll } from "@/components/home/see-all";
 import type { AnnouncementView } from "@/lib/domain/announcements";
 import type { PollView } from "@/lib/domain/polls";
-import { getTranslator } from "@/lib/i18n/server";
+import { useTranslator } from "@/lib/i18n/client";
 import { bindPunctuation } from "@/lib/typography";
 
 /** Where the question can be answered, further down the same page. */
@@ -19,7 +19,7 @@ export const POLL_ANCHOR = "poll";
  * each under it: the question still waiting for this member's answer, then the
  * latest of the other notes. Three things at most, so all of it is read.
  */
-export async function NewsCard({
+export function NewsCard({
   note,
   other,
   question,
@@ -29,7 +29,7 @@ export async function NewsCard({
   /** The open question, while this member has not answered it. */
   question: PollView | null;
 }) {
-  const t = await getTranslator();
+  const t = useTranslator();
 
   return (
     <FeaturedNote

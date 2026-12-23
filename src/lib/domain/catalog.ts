@@ -1,7 +1,6 @@
 import "server-only";
 
 import { and, eq, inArray, notInArray } from "drizzle-orm";
-import { cache } from "react";
 
 import { db } from "@/lib/db";
 import {
@@ -33,12 +32,9 @@ import type {
   MediaSummary,
 } from "@/lib/providers/metadata";
 import { plexAppUrl, plexDetailsUrl, plexLibrary } from "@/lib/providers/plex";
-import {
-  backdropUrl,
-  posterUrl,
-  tmdbLanguage,
-  tmdbProvider,
-} from "@/lib/providers/tmdb";
+import { tmdbLanguage, tmdbProvider } from "@/lib/providers/tmdb";
+import { backdropUrl, posterUrl } from "@/lib/tmdb-images";
+import { cache } from "@/lib/request-context";
 
 /** Search: the heart of Umbra. The states themselves live one file away. */
 export type { Availability };

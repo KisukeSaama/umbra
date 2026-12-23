@@ -1,6 +1,7 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import type { ReactNode } from "react";
 
+import { useRead } from "@/client/query";
 import { ago } from "@/components/admin/since";
 import { fullOn } from "@/components/admin/storage/full-on";
 import { formatPercent } from "@/components/formatting";
@@ -9,20 +10,18 @@ import {
   ErrorCircleIcon,
   SyncIcon,
 } from "@/components/icons";
-import { adminCounts, lastSyncAt } from "@/lib/domain/admin";
-import { activePoll } from "@/lib/domain/polls";
-import { countRequests } from "@/lib/domain/requests";
-import { upcomingEpisodes } from "@/lib/domain/series";
+import type { PollView } from "@/lib/domain/polls";
+import type { upcomingEpisodes } from "@/lib/domain/series";
 import type { StorageOutlook } from "@/lib/domain/storage";
 import {
   airDayParts,
   dayKey,
   formatBytes,
   formatEpisodeCode,
+  toDate,
 } from "@/lib/format";
 import type { Locale, Translator } from "@/lib/i18n";
-import { getI18n } from "@/lib/i18n/server";
-import { REQUEST_STAGE_STATUSES } from "@/lib/queue";
+import { useI18n } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 /**
@@ -34,29 +33,19 @@ import { cn } from "@/lib/utils";
  * with nothing to say is not there. Whether the server is up is not among them:
  * if Umbra answered, it is.
  */
-export async function Rail({ storage }: { storage: StorageOutlook | null }) {
-  const { t, locale } = await getI18n();
-  const [counts, postponed, upcoming, poll, synced] = await Promise.all([
-    adminCounts(),
-    countRequests(REQUEST_STAGE_STATUSES.later),
-    upcomingEpisodes(UPCOMING_READ),
-    activePoll(),
-    lastSyncAt(),
-  ]);
+export function Rail() {
+  const { t, locale } = useI18n();
+  const { storage, drafts, failing, postponed, upcoming, poll, synced, today } =
+    useRead("admin/desk/rail");
 
   return (
     <div className="grid content-start gap-x-12 gap-y-10 @xl:grid-cols-2 @5xl:grid-cols-3">
       {storage || postponed > 0 ? (
         <Room storage={storage} postponed={postponed} t={t} locale={locale} />
       ) : null}
-      <Week episodes={upcoming} t={t} locale={locale} />
-      <Community poll={poll} drafts={counts.drafts} t={t} locale={locale} />
-      <LastSync
-        at={synced}
-        failing={counts.failingJobs}
-        t={t}
-        locale={locale}
-      />
+      <Week episodes={upcoming} today={today} t={t} locale={locale} />
+      <Community poll={poll} drafts={drafts} t={t} locale={locale} />
+      <LastSync at={synced} failing={failing} t={t} locale={locale} />
     </div>
   );
 }
@@ -170,24 +159,28 @@ function Room({
   );
 }
 
-/** Read from a week back, so enough of them to reach the week ahead. */
-const UPCOMING_READ = 60;
 const UPCOMING_SHOWN = 5;
 const WEEK_DAYS = 7;
 
 function Week({
   episodes,
+  today,
   t,
   locale,
 }: {
   episodes: Awaited<ReturnType<typeof upcomingEpisodes>>;
+  /** The day where the server stands, which the calendar is kept in. */
+  today: string;
   t: Translator;
   locale: Locale;
 }) {
-  const now = new Date();
-  const today = dayKey(now);
+  const start = toDate(today);
   const end = dayKey(
-    new Date(now.getFullYear(), now.getMonth(), now.getDate() + WEEK_DAYS),
+    new Date(
+      start.getFullYear(),
+      start.getMonth(),
+      start.getDate() + WEEK_DAYS,
+    ),
   );
   const coming = episodes
     .flatMap(({ airDate, ...episode }) =>
@@ -238,7 +231,7 @@ function Community({
   t,
   locale,
 }: {
-  poll: Awaited<ReturnType<typeof activePoll>>;
+  poll: PollView | null;
   drafts: number;
   t: Translator;
   locale: Locale;

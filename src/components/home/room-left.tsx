@@ -3,7 +3,7 @@ import type { StorageOutlook } from "@/lib/domain/storage";
 import { roughly } from "@/lib/domain/storage-room";
 import { formatBytes } from "@/lib/format";
 import type { Translator } from "@/lib/i18n";
-import { getI18n } from "@/lib/i18n/server";
+import { useI18n } from "@/lib/i18n/client";
 
 /**
  * Public storage view: what is free, and what it comes to.
@@ -18,8 +18,8 @@ import { getI18n } from "@/lib/i18n/server";
  * disk is tight, the pace says so in words. No device names, no mount points,
  * no volume layout: those are in the admin area.
  */
-export async function RoomLeft({ storage }: { storage: StorageOutlook }) {
-  const { t, locale } = await getI18n();
+export function RoomLeft({ storage }: { storage: StorageOutlook }) {
+  const { t, locale } = useI18n();
   const room = roomLine(storage, t, locale);
   const pace =
     storage.state !== "roomy" && storage.daysLeft !== null

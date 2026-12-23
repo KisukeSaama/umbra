@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { bulkNote } from "@/lib/domain/queue-moves";
-import { canMoveRequest } from "@/lib/domain/requests";
+import { canMoveRequest } from "@/lib/requests";
 import {
   BULK_MOVES,
   bulkAskTarget,

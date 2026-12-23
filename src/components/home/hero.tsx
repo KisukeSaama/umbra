@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import type { ReactNode } from "react";
 
 import { UmbraFigure } from "@/components/brand";
@@ -7,7 +7,7 @@ import { SparkleIcon } from "@/components/icons";
 import { SunArea } from "@/components/sun-area";
 import { Button } from "@/components/ui/button";
 import type { TranslationKey } from "@/lib/i18n";
-import { getTranslator } from "@/lib/i18n/server";
+import { useTranslator } from "@/lib/i18n/client";
 
 /**
  * The front door: a greeting, the search, then the news and one's own requests.
@@ -20,13 +20,13 @@ import { getTranslator } from "@/lib/i18n/server";
  * the media server, sitting in the same house as the people reading this, so it
  * is the right clock to use.
  */
-export async function Hero({
+export function Hero({
   children,
 }: {
   /** What stands across the edge. */
   children: ReactNode;
 }) {
-  const t = await getTranslator();
+  const t = useTranslator();
 
   return (
     <div className="relative">

@@ -319,9 +319,6 @@ export async function updateAccountRole(
   return row;
 }
 
-/** Long enough to say who someone is, short enough to stay on one row. */
-export const STAFF_NOTE_MAX = 200;
-
 /**
  * Writes the staff's reminder of who an account is, or erases it.
  *

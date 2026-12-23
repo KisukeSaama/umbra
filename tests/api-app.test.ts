@@ -9,7 +9,12 @@ const ID = "2f1c1b9e-6c53-4c37-9d0e-0c8f6f3f9a11";
 const PRIVATE = app.routes.filter(
   ({ method, path }) =>
     method !== "ALL" &&
-    !["/api/health", "/api/cron/sync", "/api/locale"].includes(path) &&
+    ![
+      "/api/health",
+      "/api/cron/sync",
+      "/api/locale",
+      "/api/pages/shell",
+    ].includes(path) &&
     !path.startsWith("/api/auth/"),
 );
 

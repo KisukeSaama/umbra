@@ -39,15 +39,16 @@ Plex library. See [docs/product.md](docs/product.md).
 
 ## Stack
 
-Next.js 16 (App Router), React 19, TypeScript. Tailwind CSS 4, shadcn/ui (Base
+React 19 built by Vite, with React Router and TanStack Query, served by Hono on
+Node. TypeScript. Tailwind CSS 4, shadcn/ui (Base
 UI), Phosphor icons. PostgreSQL 18 with Drizzle ORM and committed SQL migrations.
 TMDB and the Plex server, both through the Janus gateway. Docker image behind
 Traefik, deployed by GitLab CI to a dev and a prod environment. One application,
 one image; the worker runs the same image with another command.
 
-Server components read straight from `src/lib/domain`; mutations go through REST
-routes under `src/server` (Hono), which is where validation, rate limiting and
-authorisation live. Integrations sit behind two contracts,
+The browser draws the pages, so a visit costs the server a few queries and no
+rendering. Reads and writes both go through `src/server`, which is where
+validation, rate limiting and authorisation live, on top of `src/lib/domain`. Integrations sit behind two contracts,
 `MediaMetadataProvider` and `MediaLibraryProvider`, and every call to them leaves
 through Janus, which holds the credentials. A local index of the library
 (`library_item`) is what lets a search answer "already available" without asking
@@ -111,8 +112,9 @@ migrations from the schema, `npm run db:migrate` to apply them and
 
 ## Repository
 
-`src/app` holds the community pages, the administration and the REST routes;
-`src/components` the interface, the icon module and the shadcn primitives;
+`src/pages` holds the community pages and the administration, `src/client` the
+router and the data they read, `src/server` the process that answers them;
+`src/components` what they are made of, the icon module and the shadcn primitives;
 `src/lib` the domain rules, the provider contracts, the jobs, the Drizzle schema
 and the dictionaries. Around them: `drizzle/` (generated SQL migrations),
 `deploy/` (server compose and environment), `docs/`, `scripts/` (sync worker) and

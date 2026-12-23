@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 
 import { formatPosterScore } from "@/components/formatting";
 import { Poster } from "@/components/poster";
@@ -7,7 +7,7 @@ import { Score } from "@/components/score";
 import { CARD_LINES } from "@/components/skeletons";
 import { StatePill } from "@/components/state-pill";
 import type { Availability } from "@/lib/domain/catalog";
-import { getI18n } from "@/lib/i18n/server";
+import { useI18n } from "@/lib/i18n/client";
 import type { MediaKind } from "@/lib/providers/metadata";
 
 /**
@@ -24,7 +24,7 @@ import type { MediaKind } from "@/lib/providers/metadata";
  * something: it can be shared, opened in a tab and come back through history
  * like anything else on the web.
  */
-export async function TitleCard({
+export function TitleCard({
   kind,
   providerId,
   title,
@@ -48,7 +48,7 @@ export async function TitleCard({
   /** How wide the rail draws it, when that is not the usual width. */
   sizes?: string;
 }) {
-  const { t, locale } = await getI18n();
+  const { t, locale } = useI18n();
   const ratingLabel = formatPosterScore(voteAverage, voteCount, locale);
 
   const card = (

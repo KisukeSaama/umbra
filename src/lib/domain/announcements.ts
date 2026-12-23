@@ -1,7 +1,6 @@
 import "server-only";
 
 import { and, desc, eq, inArray, ne, sql, type SQL } from "drizzle-orm";
-import { cache } from "react";
 
 import { uploadUrl } from "@/lib/announcements";
 import { db, type Queryable } from "@/lib/db";
@@ -29,8 +28,9 @@ import {
 import { reactionTallies } from "@/lib/domain/reactions";
 import { describeUpload } from "@/lib/domain/uploads";
 import { BadRequestError, ConflictError, NotFoundError } from "@/lib/errors";
-import { backdropUrl } from "@/lib/providers/tmdb";
+import { backdropUrl } from "@/lib/tmdb-images";
 import { EMPTY_TALLY, type ReactionTally } from "@/lib/reactions";
+import { cache } from "@/lib/request-context";
 
 /**
  * Announcements.

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 
 import { SearchButton } from "@/components/command-palette";
 import { SeeAll } from "@/components/home/see-all";
@@ -7,7 +7,8 @@ import { Poster } from "@/components/poster";
 import { StepBar } from "@/components/step-bar";
 import type { FollowUpEntry } from "@/lib/domain/follow-up";
 import type { TranslationKey } from "@/lib/i18n";
-import { getTranslator } from "@/lib/i18n/server";
+import type { Translator } from "@/lib/i18n";
+import { useTranslator } from "@/lib/i18n/client";
 import { ASK_STEPS, REQUEST_STEPS } from "@/lib/requests";
 
 /** As many as are read at a glance; the rest is one press away. */
@@ -21,8 +22,8 @@ export const REQUESTS_AT_A_GLANCE = 3;
  * comes first and says so in orange. Somebody who asked for nothing finds the
  * way to ask instead.
  */
-export async function RequestsCard({ entries }: { entries: FollowUpEntry[] }) {
-  const t = await getTranslator();
+export function RequestsCard({ entries }: { entries: FollowUpEntry[] }) {
+  const t = useTranslator();
 
   return (
     <section className="umbra-paper bg-card text-foreground ring-foreground/10 flex min-w-0 flex-col rounded-3xl px-5 pt-5 pb-3 ring-1 night:ring-0 sm:px-7 sm:pt-6 dark:bg-card">
@@ -53,13 +54,7 @@ function rowOf(entry: FollowUpEntry) {
   return entry.kind === "request" ? entry.request : entry.ask;
 }
 
-function Line({
-  entry,
-  t,
-}: {
-  entry: FollowUpEntry;
-  t: Awaited<ReturnType<typeof getTranslator>>;
-}) {
+function Line({ entry, t }: { entry: FollowUpEntry; t: Translator }) {
   const row = rowOf(entry);
   const steps: readonly string[] =
     entry.kind === "request" ? REQUEST_STEPS : ASK_STEPS;

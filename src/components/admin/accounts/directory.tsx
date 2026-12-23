@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 
 import { PINNED_HEAD } from "@/components/admin/filters";
 import { RowActions } from "@/components/admin/row-actions";
@@ -10,11 +10,8 @@ import {
   type DirectoryColumn,
   type DirectorySort,
 } from "@/lib/directory-sort";
-import {
-  STAFF_NOTE_MAX,
-  type AccountRow,
-  type InFlight,
-} from "@/lib/domain/accounts";
+import type { AccountRow, InFlight } from "@/lib/domain/accounts";
+import { STAFF_NOTE_MAX } from "@/lib/staff-note";
 import { formatDate, formatDateTime } from "@/lib/format";
 import type { Locale, TranslationKey, Translator } from "@/lib/i18n";
 import { lastVisit } from "@/lib/last-visit";

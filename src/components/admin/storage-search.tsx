@@ -1,5 +1,3 @@
-"use client";
-
 import { useId, useState } from "react";
 import { SearchSiteButtons } from "@/components/admin/search-site-buttons";
 import { Input } from "@/components/ui/input";

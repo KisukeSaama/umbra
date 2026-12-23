@@ -1,6 +1,4 @@
-"use client";
-
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/client/navigation";
 import { useOptimistic, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -60,7 +58,7 @@ export function SearchSitePanel({
       setSites(next);
       try {
         await request(url, init);
-        startWrite(() => router.refresh());
+        await router.refresh();
       } catch (error) {
         toast.error(requestError(t, error));
       }

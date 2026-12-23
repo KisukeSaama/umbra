@@ -2,7 +2,8 @@ import { z } from "zod";
 
 import { idParam, jsonBody, route } from "@/lib/api";
 import { requireStaff } from "@/lib/auth/session";
-import { setStaffNote, STAFF_NOTE_MAX } from "@/lib/domain/accounts";
+import { setStaffNote } from "@/lib/domain/accounts";
+import { STAFF_NOTE_MAX } from "@/lib/staff-note";
 import { checkRate, perMinute } from "@/lib/rate-limit";
 
 const schema = z.object({

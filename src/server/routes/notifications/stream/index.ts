@@ -13,9 +13,7 @@ import { checkRate, perMinute } from "@/lib/rate-limit";
  *
  * Server-sent events rather than a socket: everything here travels one way, from
  * the server to a member who is only reading, and the browser owns the
- * reconnection. It is also the only shape that survives the deployment as it
- * stands, where Next serves itself behind Traefik with no custom server to hang
- * an upgrade handler on.
+ * reconnection.
  *
  * The stream carries the unread count and the entries that landed, never a
  * sentence: the client resolves the wording in its own language, exactly like

@@ -1,5 +1,3 @@
-"use client";
-
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -61,7 +59,7 @@ export function PollCard({
    * The poll the page came with wins over the one this card is holding.
    *
    * Anything that calls `router.refresh()`, a vote elsewhere or a notification
-   * arriving, re-renders the server component above with a newer poll. Seeding
+   * arriving, hands this card a newer poll. Seeding
    * state from props only once meant a question closed in the administration
    * stayed open here until the tab was reloaded, and the fill animation replayed
    * on every refresh because the props no longer matched what was on screen.

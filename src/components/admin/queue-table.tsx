@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import type { ReactNode } from "react";
 
 import { PINNED_HEAD } from "@/components/admin/filters";
@@ -12,7 +12,7 @@ import { WaitingList } from "@/components/admin/waiting-list";
 import { NoteIcon } from "@/components/icons";
 import { Poster } from "@/components/poster";
 import { formatDate } from "@/lib/format";
-import { getI18n } from "@/lib/i18n/server";
+import { useI18n } from "@/lib/i18n/client";
 import type { MediaKind } from "@/lib/providers/metadata";
 import {
   defaultQueueOrder,
@@ -172,7 +172,7 @@ export function QueueTable({
 }
 
 /** One row of a queue, its facts in the order of the columns above them. */
-export async function QueueTableRow({
+export function QueueTableRow({
   select,
   media,
   main,
@@ -203,7 +203,7 @@ export async function QueueTableRow({
   note?: string | null;
   actions: Omit<RowActionsProps, "title" | "dense">;
 }) {
-  const { locale } = await getI18n();
+  const { locale } = useI18n();
   // Closed, a row has its menu and nothing else: on a phone it takes the corner
   // rather than a line of its own under the text.
   const bare = !actions.decide && !actions.close && !actions.links?.length;

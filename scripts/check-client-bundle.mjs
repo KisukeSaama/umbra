@@ -5,16 +5,16 @@
  * The ESLint guard (`eslint.config.mjs`) stops the imports it can see; this
  * stops the ones it cannot, such as a client module reaching the schema
  * through a module of its own. Drizzle tags each of its classes with a string
- * that minification keeps, so finding one in `.next/static` means the query
+ * that minification keeps, so finding one in `dist/client` means the query
  * builder, and with the schema every table, was shipped to every visitor.
  *
- * Run after `next build`: `node scripts/check-client-bundle.mjs [dir]`.
+ * Run after `npm run build`: `node scripts/check-client-bundle.mjs [dir]`.
  */
 
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
-const root = path.resolve(process.argv[2] ?? ".next/static");
+const root = path.resolve(process.argv[2] ?? "dist/client");
 const MARKERS = ["PgTable", "drizzle:Name"];
 
 async function* scripts(dir) {
@@ -38,12 +38,15 @@ try {
       );
   }
 } catch (error) {
-  console.error(`[bundle] cannot read ${root}: run next build first.`, error);
+  console.error(
+    `[bundle] cannot read ${root}: run npm run build first.`,
+    error,
+  );
   process.exit(1);
 }
 
 if (checked === 0) {
-  console.error(`[bundle] no script under ${root}: run next build first.`);
+  console.error(`[bundle] no script under ${root}: run npm run build first.`);
   process.exit(1);
 }
 

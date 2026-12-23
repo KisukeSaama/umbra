@@ -1,11 +1,8 @@
 import type { RowActionsProps, RowMove } from "@/components/admin/row-actions";
 import type { ReportStatus, RequestStatus } from "@/lib/db/schema";
 import type { ReportRow } from "@/lib/domain/reports";
-import {
-  canCarryNote,
-  canMoveRequest,
-  type RequestRow,
-} from "@/lib/domain/requests";
+import type { RequestRow } from "@/lib/domain/requests";
+import { canCarryNote, canMoveRequest } from "@/lib/requests";
 import type { TranslationKey, Translator } from "@/lib/i18n";
 import { isAsk, isLive, nextStatuses } from "@/lib/reports/reasons";
 import { searchLinksFor, type SearchSiteView } from "@/lib/search-sites";

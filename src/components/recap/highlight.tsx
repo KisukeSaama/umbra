@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 
 import { formatScore } from "@/components/formatting";
 import { NightPicture, Still } from "@/components/night-picture";
@@ -6,7 +6,7 @@ import { Poster } from "@/components/poster";
 import { buttonVariants } from "@/components/ui/button";
 import { formatRuntime } from "@/lib/format";
 import type { Locale, Translator } from "@/lib/i18n";
-import { backdropUrl } from "@/lib/providers/tmdb";
+import { backdropUrl } from "@/lib/tmdb-images";
 import { type Highlight, type RecapTitle, titleKey } from "@/lib/recap";
 import { bindPunctuation } from "@/lib/typography";
 import { cn } from "@/lib/utils";

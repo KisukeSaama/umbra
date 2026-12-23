@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 
 import { episodeMoves } from "@/components/admin/season-item";
 import {

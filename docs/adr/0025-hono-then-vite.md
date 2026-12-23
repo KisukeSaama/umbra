@@ -1,6 +1,6 @@
 # 0025 - Hono for the API, then Vite for the interface
 
-Status: accepted, in progress. Replaces the framework choice of
+Status: accepted. Replaces the framework choice of
 `0001-single-nextjs-application.md`; its reasons for one application stand.
 
 ## Context
@@ -15,27 +15,43 @@ giving up the types shared with the interface.
 
 ## Decision
 
-The target is a React application built by Vite, served by one Hono process
-that also holds the REST surface. Postgres, Drizzle, Janus and `src/lib/domain`
-do not change.
+A React application built by Vite, served by one Hono process that also holds
+the REST surface. Postgres, Drizzle, Janus and `src/lib/domain` do not change.
 
-It is reached in steps, each of which leaves Umbra deployable:
+**The server hands out one document.** `src/server/document.ts` decides who gets
+it, writes the policy with its nonce, and puts in it what must be right before
+the first paint (language, daylight, size of the text) and what the frame around
+the pages needs. It draws nothing.
 
-1. **The REST surface runs on Hono**, mounted inside Next by
-   `src/app/api/[...path]/route.ts`. Done.
-2. **Every page gets a read route.** What a server component reads from the
-   domain, a `GET` answers, behind the same guards.
-3. **The interface moves to Vite**, section by section, on those routes.
-4. **Next is removed**: Hono serves the build, the policy headers and the
-   migrations at start, and the image follows.
+**Every page has a read.** `src/server/pages` gathers what a page needs in one
+answer, behind the guard it is declared with. The browser makes one call per
+page, not one per component; only what waits on a provider is a read of its own.
+Answers are written with `devalue`, so dates and maps arrive as they left.
+
+**TanStack Query keeps the answers.** A page one goes back to is there at once
+and is read again behind. A write reads again whatever is on screen. None of
+this replaces the cache of Janus: it lives in one tab and ends with it.
+
+**React Router moves between pages.** The code of a page is loaded with its
+answer, the first time one goes there.
+
+**Pictures come straight from the provider.** Next fetched each poster, resized
+it and kept the copies on the disk of the media server. The CDN of TMDB already
+serves every width in the format the browser asks for, so `image.tsx` picks one.
 
 ## Consequences
 
+- A visit costs a few queries and a few kilobytes of JSON. Nothing is rendered,
+  and no picture is resized, on the machine that streams the films.
+- A page opens on its frame and fills in, where it used to arrive complete. The
+  frames are part of the first download so they show without waiting.
+- Dates are written in the timezone of the reader. What a day is, for the
+  calendar, stays the business of the server, which sends it.
+- The address of a reader reaches the CDN of TMDB, which it did not when Next
+  fetched the posters. The page they were on is not sent.
+- What the interface may import is checked by the build: a module that says
+  `import "server-only"` cannot be reached from it.
 - Handlers take a standard `Request` and answer a `Response`, so a test can make
-  a whole call with `app.request()`.
-- The cross-site check has one place, `src/server/app.ts`, with no exception.
-- The session and the language read the request through
-  `src/lib/request-context.ts`, which falls back on Next for the pages it still
-  draws. That fallback goes with step 4.
-- Until step 4 both frameworks are installed.
-- A page will show a loading state where it used to arrive complete.
+  a whole call with `app.request()`, and every read is tested for its door.
+- The server is one file. The runtime image carries it, the build and the one
+  native library, sharp, instead of a traced `node_modules`.

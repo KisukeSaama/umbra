@@ -10,7 +10,7 @@ import { env } from "@/lib/env";
 /**
  * Shared Postgres connection.
  *
- * Next reloads modules on every edit in development, so the pool is kept on
+ * Vite reloads modules on every edit in development, so the pool is kept on
  * `globalThis` to avoid opening one connection per reload.
  */
 const globalForDb = globalThis as unknown as {

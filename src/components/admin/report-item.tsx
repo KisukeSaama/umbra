@@ -6,7 +6,7 @@ import type { ReportStatus } from "@/lib/db/schema";
 import type { ReportRow } from "@/lib/domain/reports";
 import type { SeasonGap } from "@/lib/domain/season-gap";
 import type { TranslationKey, Translator } from "@/lib/i18n";
-import { getI18n } from "@/lib/i18n/server";
+import { useI18n } from "@/lib/i18n/client";
 import { BULK_MOVES, bulkAskTarget } from "@/lib/queue";
 import { nextStatuses, reasonKey } from "@/lib/reports/reasons";
 import type { SearchSiteView } from "@/lib/search-sites";
@@ -18,7 +18,7 @@ import type { SearchSiteView } from "@/lib/search-sites";
  * for it, so it reads as the requests around it do: the title first, then what
  * is wanted of it.
  */
-export async function AskItem({
+export function AskItem({
   ask,
   gap,
   waiting,
@@ -40,7 +40,7 @@ export async function AskItem({
   /** Read once by the page: a row never queries for its own buttons. */
   searchSites: SearchSiteView[];
 }) {
-  const { t } = await getI18n();
+  const { t } = useI18n();
   const { media, status } = ask;
   const where = place(ask, t);
   const moves = nextStatuses(status, ask.reason, ask);
@@ -112,7 +112,7 @@ export function wanted(
  * What is worked is the fault, so that is what the row says first and largest;
  * which title it is on comes second, in its own column.
  */
-export async function ReportItem({
+export function ReportItem({
   report,
   waiting,
   showStatus,
@@ -126,7 +126,7 @@ export async function ReportItem({
   /** Read once by the page: a row never queries for its own buttons. */
   searchSites: SearchSiteView[];
 }) {
-  const { t } = await getI18n();
+  const { t } = useI18n();
   const { media, status } = report;
   const { decide, close, links, menu } = reportMoves(report, searchSites, t);
 
@@ -175,8 +175,8 @@ function StatusBadge({
  * Quiet, whatever it says: an open report has its buttons, and a refusal is not
  * an error.
  */
-async function StatusLabel({ status }: { status: ReportStatus }) {
-  const { t } = await getI18n();
+function StatusLabel({ status }: { status: ReportStatus }) {
+  const { t } = useI18n();
   return (
     <Badge
       variant={

@@ -1,5 +1,3 @@
-"use client";
-
 import type { ComponentProps, ReactNode } from "react";
 
 import { useMove, type Move } from "@/components/admin/use-move";

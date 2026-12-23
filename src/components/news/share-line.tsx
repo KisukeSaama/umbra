@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/image";
 
 import type { MemberShare } from "@/lib/domain/journal";
 import type { Locale, Translator } from "@/lib/i18n";

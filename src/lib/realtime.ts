@@ -38,7 +38,7 @@ const IDS_PER_MESSAGE = 100;
 type Listener = (event: "nudge" | "evicted") => void;
 
 /**
- * Kept on `globalThis` for the same reason as the connection pool: Next
+ * Kept on `globalThis` for the same reason as the connection pool: Vite
  * reloads modules on every edit in development, and a second listener map would
  * leave the first one subscribed and deaf.
  */

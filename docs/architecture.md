@@ -2,15 +2,15 @@
 
 ## Shape
 
-One Next.js application, one Postgres database, one worker calling a sync endpoint
+One application, one Postgres database, one worker calling a sync endpoint
 on a loop. No separate API service: keeping the number of moving parts down is the
 main constraint of a personal project.
 
 ```
-browser -> Traefik -> Next.js -> PostgreSQL
-                      (server components and /api routes both call the domain)
-                              -> Janus gateway -> kisuflix (Plex), tmdb-v3,
-                                                  myanimelist-v2
+browser (React) -> Traefik -> Hono -> PostgreSQL
+                              (one document, and /api, which calls the domain)
+                                   -> Janus gateway -> kisuflix (Plex), tmdb-v3,
+                                      myanimelist-v2
 worker (same image) -> POST /api/cron/sync
 ```
 
@@ -18,16 +18,25 @@ worker (same image) -> POST /api/cron/sync
 
 | Directory                              | Holds                                     | Never holds             |
 | -------------------------------------- | ----------------------------------------- | ----------------------- |
-| `src/app/(site)`, `src/app/admin`      | pages, layout, gating                     | business rules          |
+| `src/pages`, `src/components`          | the interface                             | business rules          |
+| `src/client`                           | the router, the reads and their cache     | markup                  |
+| `src/server/pages`                     | what each page is given, and to whom      | SQL                     |
 | `src/server`                           | validation, rate limiting, authorisation  | SQL                     |
 | `src/lib/domain`                       | business rules and queries                | HTTP details            |
 | `src/lib/discovery`, `src/lib/reports` | pure rules, unit tested                   | database or network     |
 | `src/lib/providers`                    | integration contracts and implementations | domain rules            |
 | `src/lib/jobs`                         | scheduled work                            | anything not idempotent |
 
-Reads happen in server components calling the domain layer directly. Writes go
-through `src/server`, so there is exactly one place where a request is checked
-before it touches the domain.
+The browser draws. The server hands out one document, whatever the address
+(`src/server/document.ts`), then answers what each page asks. Reads and writes
+both go through `src/server`, so there is exactly one place where a request is
+checked before it touches the domain.
+
+A page is one read: `src/server/pages` gathers everything it needs, and the parts
+that wait on a provider are reads of their own. The interface takes the types of
+those answers from there, and nothing else. TanStack Query keeps them while the
+tab is open (`src/client/query.ts`), and a write asks again for whatever is on
+screen. The reasons are in `docs/adr/0025-hono-then-vite.md`.
 
 ## Integrations
 
@@ -232,14 +241,12 @@ A notification is data, never a sentence: a kind, the subject it is about and a
 small payload the client turns into words in its own language. That is what lets
 the bell, the follow-up page and a toast read the same entry the same way.
 
-The count is rendered on the server with the page, so the header is truthful on
-arrival. It is kept truthful afterwards by a stream rather than by a poll:
+The count comes with the document, so the header is truthful on arrival. It is kept truthful afterwards by a stream rather than by a poll:
 `/api/notifications/stream` is a server-sent event stream, opened by the bell for
 the signed-in member and held for as long as the tab is. It carries the unread
 count and the entries that landed, and sends a heartbeat every twenty-five
 seconds so no proxy calls it idle. Server-sent events rather than a socket
-because everything here travels one way, and because the deployment serves Next
-itself with no custom server to hang an HTTP upgrade on. The browser owns the
+because everything here travels one way. The browser owns the
 reconnection, and a stream refused outright, a session that expired while the tab
 stayed open, is not retried at all.
 
@@ -291,14 +298,11 @@ work.
   (`CF-Connecting-IP`, then `X-Real-IP`), never by `X-Forwarded-For` alone, and
   paired with a global cap.
 - Cross-site request forgery: the session cookie is `SameSite=Lax`, and
-  `src/proxy.ts` refuses any mutation under `/api` whose `Origin` or
-  `Sec-Fetch-Site` names another site. The one route it does not run on, the
-  upload of a note's visual, makes the same check itself first (see "Uploaded
-  visuals" below).
-- Access is checked in every page, not only in the layout above it: a layout does
-  not stop the page under it from rendering and is not re-run on a client-side
-  navigation. `requireMemberPage` and `requireAdminPage` redirect, `requireMember`
-  and `requireAdmin` throw. Changing a role ends no session and needs to end
+  `src/server/app.ts` refuses any mutation under `/api` whose `Origin` or
+  `Sec-Fetch-Site` names another site, before any handler.
+- Access is checked by every read and every write: a page read cannot be declared
+  without its guard (`src/server/pages/read.ts`). The document checks too, and
+  sends whoever has no session to the sign-in screen. Changing a role ends no session and needs to end
   none: the role is read from the account on every request, so a demotion holds
   from the next one.
 - Shared secrets (`CRON_SECRET`, the administrator Plex id) are compared in
@@ -313,15 +317,12 @@ work.
   Nothing on the machine is ever executed. Deletion is the administrator's
   alone, bounded per batch and rate limited.
 - The container runs unprivileged, read-only, with capabilities dropped.
-- `noindex` in the metadata, in `robots.txt`, in a Next response header and in a
+- `noindex` in the metadata, in `robots.txt`, in a response header and in a
   Traefik header: a private hub does not belong in an index.
 
 ## Interface
 
-Server components by default; client components only where there is interaction
-(search, vote, sign-in, reporting, admin writes).
-
-A title has its own route, `/title/[kind]/[id]`, and it is a page, never a panel
+A title has its own route, `/title/:kind/:id`, and it is a page, never a panel
 over the shelf it was clicked from. It carries the banner, the summary, every
 season and the decision to ask for it, which is more than a dialog holds on a
 phone. The page opens with a back link, which returns through history when there
@@ -329,9 +330,10 @@ is one so the shelf comes back where it was left, and falls back to a plain link
 home when the address was reached cold. A button in the bottom corner appears
 after a screen of scrolling and goes back to the top.
 
-Discovery shelves each stream inside their own `Suspense` boundary, because the
+Discovery shelves are each a read of their own, inside a `Part`, because the
 gateway can refuse one listing, and this way it costs a rail rather than the
-page. Nothing here caches a provider response, because Janus owns that; `React.cache()` only deduplicates the same call inside one render.
+page. Nothing here caches a provider response, because Janus owns that; `cache` in `src/lib/request-context.ts` only
+keeps one page read from asking the same thing twice.
 
 Appearance follows the sun over the server, light by day and dark after sunset,
 with no override: `src/lib/sun.ts` computes the turns, `daylight.tsx` applies
@@ -359,8 +361,7 @@ its final name and renamed into place. `src/lib/domain/uploads.ts` is the only
 code that touches the directory, and it only ever turns a key matching
 `^[0-9a-f]{64}$` into a file name, so no request names a path.
 
-`src/proxy.ts` does not run on `/api` at all, since Next buffers in memory every
-body it sees. The cross-site check is made by Hono, before any handler
+The cross-site check is made before any handler and reads no body
 (`src/server/app.ts`), and each route counts its own bytes as they arrive.
 
 Files are served by `GET /api/uploads/<key>.webp`, to members, and to a member
@@ -368,8 +369,7 @@ only when a published note names the key: the staff see every file, since the
 composer previews one before any note carries it. The address never changes
 what it serves, so the answer is `private, max-age=31536000, immutable`, and
 `private` keeps Cloudflare from caching a members-only picture for whoever asks
-next. The pages draw them with `next/image` and `unoptimized`, since the
-optimiser fetches without the reader's session.
+next.
 
 Nothing tracks which files are in use. The housekeeping step lists the
 directory and removes what no note names after a day of grace, which covers a

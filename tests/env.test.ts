@@ -12,7 +12,7 @@ describe("storage path configuration", () => {
   });
 
   it("does not mistake a Windows drive letter for a label", () => {
-    expect(parseStoragePaths("C:\media")[0].path).toBe("C:\media");
+    expect(parseStoragePaths("C:\\media")[0].path).toBe("C:\\media");
   });
 
   it("returns nothing when nothing is configured", () => {

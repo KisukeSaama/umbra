@@ -1,11 +1,11 @@
-import Image from "next/image";
-import Link from "next/link";
+import Image from "@/components/image";
+import Link from "@/components/link";
 
 import { PersonIcon } from "@/components/icons";
 import { Rail } from "@/components/rail";
 import { SectionHeading } from "@/components/section";
 import type { CastCard } from "@/lib/domain/people";
-import { getTranslator } from "@/lib/i18n/server";
+import { useTranslator } from "@/lib/i18n/client";
 
 /**
  * The people in a title, each one a way into everything else they did.
@@ -15,9 +15,9 @@ import { getTranslator } from "@/lib/i18n/server";
  * of keeps a glyph in the same frame. It removes itself when the provider names
  * nobody.
  */
-export async function CastRail({ cast }: { cast: CastCard[] }) {
+export function CastRail({ cast }: { cast: CastCard[] }) {
+  const t = useTranslator();
   if (cast.length === 0) return null;
-  const t = await getTranslator();
 
   return (
     <section className="umbra-fade">

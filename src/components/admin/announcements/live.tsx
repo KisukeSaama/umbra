@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 
 import { ActionButton } from "@/components/admin/action-button";
 import { AdminHeading } from "@/components/admin/heading";
@@ -12,7 +12,7 @@ import type { StaffAnnouncement } from "@/lib/domain/announcements";
 import type { PollView } from "@/lib/domain/polls";
 import { formatDate } from "@/lib/format";
 import type { TranslationKey } from "@/lib/i18n";
-import { getI18n } from "@/lib/i18n/server";
+import { useI18n } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 /**
@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
  * is what they see. The question shows its results, which members only see once
  * they have answered.
  */
-export async function Live({
+export function Live({
   featured,
   poll,
   editHref,
@@ -31,7 +31,7 @@ export async function Live({
   poll: PollView | null;
   editHref: (id: string) => string;
 }) {
-  const { t, locale } = await getI18n();
+  const { t, locale } = useI18n();
   if (!featured && !poll)
     return (
       <p className="umbra-heading-1 max-w-[20ch] text-balance">
@@ -81,14 +81,14 @@ export async function Live({
 }
 
 /** Written and not sent yet: one press from going out. */
-export async function Drafts({
+export function Drafts({
   drafts,
   editHref,
 }: {
   drafts: StaffAnnouncement[];
   editHref: (id: string) => string;
 }) {
-  const { t, locale } = await getI18n();
+  const { t, locale } = useI18n();
   return (
     <section aria-labelledby="drafts-heading">
       <AdminHeading
@@ -148,8 +148,8 @@ export async function Drafts({
 }
 
 /** The question members are being asked, with the answers so far. */
-async function OpenQuestion({ poll }: { poll: PollView }) {
-  const { t, locale } = await getI18n();
+function OpenQuestion({ poll }: { poll: PollView }) {
+  const { t, locale } = useI18n();
   const days = daysUntil(poll.endsAt);
   const most = Math.max(...poll.options.map((option) => option.votes));
 

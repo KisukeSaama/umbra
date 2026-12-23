@@ -1,26 +1,20 @@
-import Link from "next/link";
-import { Fragment, Suspense } from "react";
+import Link from "@/components/link";
+import { Fragment } from "react";
 
+import type { PageProps } from "@/client/page";
+import { useRead } from "@/client/query";
 import { formatScore } from "@/components/formatting";
 import { CutIcon, StarIcon } from "@/components/icons";
 import { NightPicture, Still } from "@/components/night-picture";
+import { Part } from "@/components/part";
 import { Poster } from "@/components/poster";
 import { SeasonList } from "@/components/season-list";
 import { TitleActions } from "@/components/title-actions";
 import { Trailer } from "@/components/trailer";
-import { isOnServer } from "@/lib/domain/availability";
-import { titleScore, type TitleDetail } from "@/lib/domain/catalog";
+import type { TitleDetail } from "@/lib/domain/catalog";
 import type { PersonCard } from "@/lib/domain/people";
-import { openAsksFor } from "@/lib/domain/reports";
-import {
-  followedRequestFor,
-  lastRemovedAt,
-  liveRequestFor,
-} from "@/lib/domain/requests";
-import { settledAsksFor } from "@/lib/domain/settled";
-import { storageOutlook } from "@/lib/domain/storage";
 import { formatDate, formatRuntime } from "@/lib/format";
-import { getI18n } from "@/lib/i18n/server";
+import { useI18n } from "@/lib/i18n/client";
 import { Badge } from "@/components/ui/badge";
 import { bindPunctuation } from "@/lib/typography";
 import { cn } from "@/lib/utils";
@@ -30,6 +24,8 @@ import { cn } from "@/lib/utils";
  * printing it would read as a verdict it cannot carry.
  */
 const SCORE_MIN_VOTES = 20;
+
+type TitleData = PageProps<"title">["data"];
 
 /**
  * One title, given the room to be looked at.
@@ -41,10 +37,13 @@ const SCORE_MIN_VOTES = 20;
  * the provider does not have: beside one, it said the same film twice and took
  * the room of the name.
  */
-export async function TitleView({
+export function TitleView({
   detail,
   leads,
-  accountId,
+  followed,
+  live,
+  crowded,
+  removedAt,
   plex,
   trailer,
   back,
@@ -52,36 +51,14 @@ export async function TitleView({
   detail: TitleDetail;
   /** Who signs it: the directors of a film, the creators of a show. */
   leads: PersonCard[];
-  /** Who is looking, to tell "you asked for this" from "somebody did". */
-  accountId: string;
   /** Where to watch it, when it is here. */
   plex: { web: string; app: string } | null;
   /** The YouTube key of its trailer, when it has one. */
   trailer: string | null;
   /** The way out, drawn over the picture. */
   back: React.ReactNode;
-}) {
-  const { t, locale } = await getI18n();
-  const [followed, live] =
-    detail.availability === "requested"
-      ? await Promise.all([
-          followedRequestFor(detail.kind, detail.providerId, accountId),
-          liveRequestFor(detail.kind, detail.providerId),
-        ])
-      : [null, null];
-  /*
-   * Two things a member about to ask should know, read only when there is an
-   * ask to make: that the server is short of room, said where it changes
-   * something rather than on every page, and that the title was here before.
-   */
-  const [storage, removedAt] = isOnServer(detail.availability)
-    ? [null, null]
-    : await Promise.all([
-        storageOutlook(),
-        detail.availability === "absent"
-          ? lastRemovedAt(detail.kind, detail.providerId)
-          : null,
-      ]);
+} & Pick<TitleData, "followed" | "live" | "crowded" | "removedAt">) {
+  const { t, locale } = useI18n();
   const facts = [
     detail.kind === "movie" ? t("common.movie") : t("common.series"),
     detail.year,
@@ -144,7 +121,7 @@ export async function TitleView({
                 is, read before the synopsis. The star is ink, not orange: it is
                 a fact about the title, not something to act on. */}
             <p className="text-foreground/80 mt-3 text-base tabular-nums sm:text-lg">
-              <Suspense
+              <Part
                 fallback={
                   // A span and not `Skeleton`: a paragraph cannot hold a div.
                   <span
@@ -154,7 +131,7 @@ export async function TitleView({
                 }
               >
                 <Score kind={detail.kind} providerId={detail.providerId} />
-              </Suspense>
+              </Part>
               <span>{facts.join(" · ")}</span>
               {/* The cut sits with the year and the kind, because it is what
                   the title is here rather than something that is late. */}
@@ -176,7 +153,7 @@ export async function TitleView({
                 waiting={live?.waiting ?? 0}
                 postponed={live?.status === "postponed"}
                 alternateCut={detail.alternateCut}
-                crowded={storage?.state === "full"}
+                crowded={crowded}
                 removedOn={removedAt ? formatDate(removedAt, locale) : null}
                 plex={plex}
                 trailer={
@@ -223,16 +200,13 @@ export async function TitleView({
 }
 
 /**
- * What the title is worth, streamed in after it: the score of an anime comes
+ * What the title is worth, read on its own: the score of an anime comes
  * from a provider of its own, which may take its time. The wait holds the width
  * of the figure, so the line it opens does not move when it lands.
  */
-async function Score({
-  kind,
-  providerId,
-}: Pick<TitleDetail, "kind" | "providerId">) {
-  const { t, locale } = await getI18n();
-  const rated = await titleScore(kind, providerId, locale);
+function Score({ kind, providerId }: Pick<TitleDetail, "kind" | "providerId">) {
+  const { t, locale } = useI18n();
+  const rated = useRead("title/score", { kind, id: providerId });
   if (!rated || rated.voteAverage === null || rated.voteCount < SCORE_MIN_VOTES)
     return null;
 
@@ -260,23 +234,12 @@ async function Score({
  * A series is never one thing you either have or do not: the answer is per
  * season, and then per episode. A re-cut is the whole story under another
  * numbering, so it has no ladder and nothing to ask for.
- *
- * What has already been asked is read here, so a season never offers an ask a
- * second time, and so is what the administration has just answered, which the
- * index will only show at the next scan. Not in `titleDetail`, because they say
- * what the buttons may do and not what the title is.
  */
-export async function TitleSeasons({ detail }: { detail: TitleDetail }) {
-  if (
-    detail.kind !== "tv" ||
-    detail.alternateCut ||
-    detail.seasons.length === 0
-  )
-    return null;
-  const [openAsks, settled] = await Promise.all([
-    openAsksFor(detail.kind, detail.providerId),
-    settledAsksFor(detail.kind, detail.providerId),
-  ]);
+export function TitleSeasons({
+  detail,
+  openAsks,
+  settled,
+}: { detail: TitleDetail } & NonNullable<TitleData["seasons"]>) {
   return (
     <SeasonList
       providerId={detail.providerId}

@@ -58,9 +58,6 @@ export async function janus<T = unknown>({
         "X-Janus-Api-Key": config.JANUS_API_KEY,
       },
       signal: AbortSignal.timeout(CLIENT_TIMEOUT_MS),
-      // Janus holds the cache; Next's would duplicate it and hide the gateway
-      // headers we log.
-      cache: "no-store",
     });
   } catch (cause) {
     console.error(`[janus] network failure slug=${slug} path=${path}`, cause);

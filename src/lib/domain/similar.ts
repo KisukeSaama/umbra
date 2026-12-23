@@ -1,7 +1,5 @@
 import "server-only";
 
-import { cache } from "react";
-
 import {
   isAnime,
   matchAnime,
@@ -14,6 +12,7 @@ import {
 import type { MediaKind, MediaSummary } from "@/lib/providers/metadata";
 import { type AnimeRef, myAnimeList } from "@/lib/providers/myanimelist";
 import { tmdbProvider } from "@/lib/providers/tmdb";
+import { cache } from "@/lib/request-context";
 
 /**
  * What goes with one title: the answer behind "more like this", the shelf

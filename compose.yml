@@ -12,7 +12,7 @@ services:
       target: dev
     environment:
       DATABASE_URL: postgres://umbra:umbra@postgres:5432/umbra
-      # Everything else comes from .env.local, which Next reads itself.
+      # Everything else comes from .env.local, which Vite reads itself.
       NODE_ENV: development
       TZ: Europe/Paris
       # Outside the bind-mounted checkout, so uploaded visuals neither land in
@@ -25,10 +25,8 @@ services:
       - "3000:3000"
     volumes:
       - .:/app
-      # Container-owned: node_modules holds platform binaries, and .next must not
-      # be shared with a build made on the host.
+      # Container-owned: node_modules holds platform binaries.
       - /app/node_modules
-      - /app/.next
       - umbra-uploads:/data/uploads
       # No media is mounted by default: the path differs on every machine and a
       # missing one would stop the stack from starting. To exercise the storage
@@ -62,7 +60,6 @@ services:
     volumes:
       - .:/app
       - /app/node_modules
-      - /app/.next
     depends_on:
       - app
 

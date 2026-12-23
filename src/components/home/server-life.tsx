@@ -2,7 +2,7 @@ import { Children, type ReactNode } from "react";
 
 import { SectionHeading } from "@/components/section";
 import type { MonthlyStats } from "@/lib/domain/analytics";
-import { getI18n } from "@/lib/i18n/server";
+import { useI18n } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 /**
@@ -17,14 +17,14 @@ import { cn } from "@/lib/utils";
  * nobody acts on them. They are aggregates by construction: the counters have
  * no account column.
  */
-export async function ServerLife({
+export function ServerLife({
   stats,
   children,
 }: {
   stats: MonthlyStats;
   children: ReactNode;
 }) {
-  const { t, locale } = await getI18n();
+  const { t, locale } = useI18n();
   const number = new Intl.NumberFormat(locale);
   const figures = (
     [

@@ -1,129 +1,72 @@
+import js from "@eslint/js";
+import jsxA11y from "eslint-plugin-jsx-a11y";
+import reactHooks from "eslint-plugin-react-hooks";
 import { defineConfig, globalIgnores } from "eslint/config";
-import nextVitals from "eslint-config-next/core-web-vitals";
-import nextTs from "eslint-config-next/typescript";
+import tseslint from "typescript-eslint";
 
-/*
- * What a client module may not import as a value: the schema, the connection,
- * and Drizzle itself. Each one ships the query builder, and with the schema
- * every table and index, to the browser.
- */
-const SERVER_ONLY_SOURCES = [
-  {
-    test: (source) => source === "@/lib/db/schema",
-    message:
-      "A client module must not import a value from the schema: it ships Drizzle to the browser. Put the value in a module of its own, as `@/lib/announcements` does.",
-  },
-  {
-    test: (source) => source === "@/lib/db",
-    message: "A client module must not import the database connection.",
-  },
-  {
-    test: (source) =>
-      source === "drizzle-orm" || source.startsWith("drizzle-orm/"),
-    message:
-      "A client module must not import Drizzle: queries belong to the domain layer, on the server.",
-  },
-];
+const SERVER =
+  "The interface must not import a value from the server side: import its types only, or put the value in a module of its own, as `@/lib/announcements` does.";
 
-/**
- * The same guard for any module that declares `"use client"`, wherever it
- * lives: a path pattern only covers the folders someone thought of, and the
- * error pages and the i18n provider are client modules outside
- * `src/components`.
- */
-const clientBoundary = {
-  rules: {
-    "no-server-imports": {
-      meta: { type: "problem", schema: [] },
-      create(context) {
-        let isClient = false;
-        return {
-          Program(node) {
-            isClient = node.body.some(
-              (statement) =>
-                statement.type === "ExpressionStatement" &&
-                statement.directive === "use client",
-            );
-          },
-          ImportDeclaration(node) {
-            if (!isClient || node.importKind === "type") return;
-            const valueSpecifiers = node.specifiers.filter(
-              (specifier) => specifier.importKind !== "type",
-            );
-            if (node.specifiers.length > 0 && valueSpecifiers.length === 0)
-              return;
-            const source = String(node.source.value);
-            const hit = SERVER_ONLY_SOURCES.find((entry) => entry.test(source));
-            if (hit) context.report({ node, message: hit.message });
-          },
-        };
-      },
+export default defineConfig([
+  globalIgnores(["dist/**", "coverage/**"]),
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
+  reactHooks.configs.flat.recommended,
+  {
+    plugins: { "jsx-a11y": jsxA11y },
+    rules: {
+      "jsx-a11y/alt-text": "error",
+      "jsx-a11y/aria-props": "error",
+      "jsx-a11y/aria-proptypes": "error",
+      "jsx-a11y/aria-unsupported-elements": "error",
+      "jsx-a11y/role-has-required-aria-props": "error",
+      "jsx-a11y/role-supports-aria-props": "error",
+      // TypeScript knows which names exist.
+      "no-undef": "off",
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { argsIgnorePattern: "^_", ignoreRestSiblings: true },
+      ],
     },
   },
-};
-
-const eslintConfig = defineConfig([
-  ...nextVitals,
-  ...nextTs,
   /*
    * The schema never reaches the browser.
    *
    * `src/lib/db/schema.ts` imports Drizzle and names every table and index, and
-   * a client component importing one value from it puts the whole of that in
-   * the bundle: it happened once through the announcement composer, for two
-   * lists of words. The lists now live in `@/lib/announcements`, and this is
-   * what keeps the next one from going the same way. A type is fine, since it
-   * is erased at compile time.
+   * a component importing one value from it puts the whole of that in the
+   * bundle: it happened once through the announcement composer, for two lists
+   * of words. A type is fine, since it is erased.
    *
-   * `import "server-only"` in the schema itself would say it closer to the
-   * source, but `drizzle-kit` loads that file outside any React graph to
-   * generate the migrations, and the package throws there.
+   * A module that says `import "server-only"` already fails the build when the
+   * interface reaches it (`vite.config.ts`). This says it in the editor, and
+   * covers the schema, which cannot say it: `drizzle-kit` loads that file by
+   * itself to generate the migrations.
    */
   {
-    files: ["src/components/**/*.{ts,tsx}"],
+    files: ["src/{client,components,pages}/**/*.{ts,tsx}"],
     rules: {
       "@typescript-eslint/no-restricted-imports": [
         "error",
         {
-          paths: [
-            {
-              name: "@/lib/db/schema",
-              allowTypeImports: true,
-              message:
-                "A client component must not import a value from the schema: it ships Drizzle to the browser. Put the value in a module of its own, as `@/lib/announcements` does.",
-            },
-            {
-              name: "drizzle-orm",
-              allowTypeImports: true,
-              message:
-                "A component must not import Drizzle: queries belong to the domain layer, on the server.",
-            },
-          ],
           patterns: [
             {
-              group: ["drizzle-orm/*"],
+              group: [
+                "drizzle-orm",
+                "drizzle-orm/*",
+                "@/lib/db",
+                "@/lib/db/*",
+                "@/lib/auth/*",
+                "@/lib/env",
+                "@/lib/i18n/server",
+                "@/lib/request-context",
+                "@/server/*",
+              ],
               allowTypeImports: true,
-              message:
-                "A component must not import Drizzle: queries belong to the domain layer, on the server.",
+              message: SERVER,
             },
           ],
         },
       ],
     },
   },
-  {
-    files: ["src/**/*.{ts,tsx}"],
-    plugins: { umbra: clientBoundary },
-    rules: { "umbra/no-server-imports": "error" },
-  },
-  // Override default ignores of eslint-config-next.
-  globalIgnores([
-    // Default ignores of eslint-config-next:
-    ".next/**",
-    "out/**",
-    "build/**",
-    "next-env.d.ts",
-  ]),
 ]);
-
-export default eslintConfig;

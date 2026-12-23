@@ -1,7 +1,5 @@
 import "server-only";
 
-import { cache } from "react";
-
 import { and, desc, eq, gt, inArray, isNotNull, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
@@ -19,6 +17,7 @@ import type { SeasonLength } from "@/lib/desk";
 import { countReports } from "@/lib/domain/reports";
 import { countRequests } from "@/lib/domain/requests";
 import { REPORT_STAGE_STATUSES, REQUEST_STAGE_STATUSES } from "@/lib/queue";
+import { cache } from "@/lib/request-context";
 
 /**
  * What the workspace shows on its own navigation.

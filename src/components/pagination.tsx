@@ -1,10 +1,10 @@
-import Link from "next/link";
+import Link from "@/components/link";
 
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "cn";
 import { pageHref, type Page } from "@/lib/pagination";
-import { getI18n } from "@/lib/i18n/server";
+import { useI18n } from "@/lib/i18n/client";
 
 /**
  * The bar at the foot of a long list.
@@ -32,7 +32,7 @@ import { getI18n } from "@/lib/i18n/server";
  * screen reader. A queue worked through page after page needs the next step
  * where the reader already is, not at the foot of twenty rows of buttons.
  */
-export async function Pagination({
+export function Pagination({
   page,
   pathname,
   params,
@@ -56,7 +56,7 @@ export async function Pagination({
   still?: boolean;
   className?: string;
 }) {
-  const { t } = await getI18n();
+  const { t } = useI18n();
   if (page.pageCount <= 1) return null;
 
   const step = cn(

@@ -1,7 +1,6 @@
 import "server-only";
 
 import { and, desc, eq, inArray, isNotNull, or } from "drizzle-orm";
-import { cache } from "react";
 
 import { db } from "@/lib/db";
 import {
@@ -50,7 +49,9 @@ import type {
   MediaSummary,
 } from "@/lib/providers/metadata";
 import { plexLibrary } from "@/lib/providers/plex";
-import { backdropUrl, RATING_FLOOR, tmdbProvider } from "@/lib/providers/tmdb";
+import { RATING_FLOOR, tmdbProvider } from "@/lib/providers/tmdb";
+import { backdropUrl } from "@/lib/tmdb-images";
+import { cache } from "@/lib/request-context";
 
 /**
  * The shelves.
@@ -197,7 +198,7 @@ export const forYouShelf = cache(async function forYouShelf(
 
 /**
  * The provider's answers for one member's recent titles, or nothing when the
- * history yields no seed. Memoised per render: the shelf and the picker both
+ * history yields no seed. Memoised per page read: the shelf and the picker both
  * ask, and this is request-scoped deduplication rather than a cache tier.
  */
 const personalAnswers = cache(async function personalAnswers(

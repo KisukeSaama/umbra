@@ -2,6 +2,8 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { eq } from "drizzle-orm";
 
+import { HISTORY_RUNS } from "@/lib/jobs/history";
+
 import { emptyDatabase, hasDatabase, prepareDatabase } from "./harness";
 
 /**
@@ -2322,7 +2324,7 @@ describe.skipIf(!hasDatabase)("running one step alone", () => {
       ]);
     const { steps } = await jobs.syncStatus();
     const step = steps.find(({ jobName }) => jobName === "housekeeping");
-    expect(step?.runs).toHaveLength(jobs.HISTORY_RUNS);
+    expect(step?.runs).toHaveLength(HISTORY_RUNS);
     expect(step?.failingSince?.getTime()).toBeCloseTo(at(20).getTime(), -4);
   });
 });

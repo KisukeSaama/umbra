@@ -1,13 +1,3 @@
-<!-- BEGIN:nextjs-agent-rules -->
-
-## This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
-
 # Working on Umbra
 
 Umbra is the front door of a private Plex server (Kisuflix): search a title, ask
@@ -41,17 +31,17 @@ before changing behaviour and `docs/architecture.md` before changing structure.
 6. **Code and documentation in English.** The interface is bilingual and detected
    from `Accept-Language`; every user-visible string lives in
    `src/lib/i18n/dictionaries.ts`.
-7. **No em dashes, no emoji**, anywhere: code, comments, documentation, UI copy,
-   the one exception being the generated block at the top of this file, which
-   `next dev` writes back with its two em dashes every time they are taken out.
+7. **No em dashes, no emoji**, anywhere: code, comments, documentation, UI copy.
 
 ## Shape of the code
 
 ```
-src/app/(site)      community pages, gated on a member of the server
-src/app/admin       administration, gated on the admin or assistant role
-src/server          the REST surface, on Hono: mutations, search, sign-in, sync
-src/app/api         the one route handing `/api` to it
+src/pages           the views, one folder per address; src/pages/admin the workspace
+src/client          the router, the reads (TanStack Query) and moving around
+src/components      what the views are made of
+src/server          the process, on Hono: the document, and the REST surface
+src/server/pages    what each view is given, read from the domain
+src/server/routes   mutations, search, sign-in, sync
 src/lib/domain      the business rules; pages and routes stay thin
 src/lib/discovery   pure mapping from a closed set of answers to a query
 src/lib/reports     the report rules: which reasons apply, which moves are legal
@@ -60,11 +50,21 @@ src/lib/jobs        scheduled work, idempotent and observable
 src/lib/db          Drizzle schema and connection
 ```
 
-Reads happen in server components straight from the domain layer. Writes go
-through `src/server`, so there is one place where validation, rate limiting and
-authorisation are applied. A new route is a handler in `src/server/routes` and a
-line in `src/server/app.ts`. Umbra is moving from Next to Hono and Vite in steps:
-see `docs/adr/0025-hono-then-vite.md`.
+The browser draws, the server answers: see `docs/adr/0025-hono-then-vite.md`.
+Everything goes through `src/server`, so there is one place where validation,
+rate limiting and authorisation are applied.
+
+- A new write is a handler in `src/server/routes` and a line in
+  `src/server/app.ts`.
+- A new page is a read in `src/server/pages`, declared with `forMembers` or
+  `forStaff` and named in `src/server/pages/index.ts`; a view in `src/pages`,
+  which is given the answer as `data`; a route in `src/client/router.tsx`; and
+  its address in `KNOWN`, in `src/server/document.ts`.
+- A part of a page that depends on a slow provider is a read of its own, taken
+  with `useRead` inside a `Part`, so it never holds the page.
+- After a write, `useRouter().refresh()` reads again whatever is on screen.
+- `src/client`, `src/components` and `src/pages` import types from the server
+  side, never values: the build fails on it.
 
 ## Conventions
 
