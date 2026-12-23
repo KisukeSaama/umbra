@@ -38,6 +38,14 @@ if (!secret) {
   process.exit(1);
 }
 
+/*
+ * The first process of a container gets no default for a signal: unheard, Docker
+ * waits ten seconds before killing it, and a deployment has the site down
+ * meanwhile. Nothing is lost here, the next worker catches up.
+ */
+for (const signal of ["SIGTERM", "SIGINT"])
+  process.once(signal, () => process.exit(0));
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function runOnce() {

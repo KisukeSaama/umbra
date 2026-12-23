@@ -79,6 +79,9 @@ services:
       timeout: 5s
       retries: 10
       start_period: 40s
+      # Traefik sends nobody here before the first check that passes, so while
+      # it starts the wait between two of them is time the site is down.
+      start_interval: 2s
     restart: unless-stopped
     read_only: true
     tmpfs:
