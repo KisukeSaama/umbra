@@ -952,13 +952,21 @@ describe.skipIf(!hasDatabase)("counting the last 30 days", () => {
       sectionKey: "1",
     };
     const other = { ...film, ratingKey: "11", title: "Aliens", tmdbId: "2" };
+    // Here for longer than anything is counted: indexed, and not an arrival.
+    const old = {
+      ...film,
+      ratingKey: "12",
+      title: "Metropolis",
+      tmdbId: "3",
+      addedAt: new Date(now.getTime() - 46 * 86_400_000),
+    };
 
     vi.spyOn(plexLibrary, "sections").mockResolvedValue([
       { key: "1", title: "Films", kind: "movie" },
     ]);
     const items = vi
       .spyOn(plexLibrary, "sectionItems")
-      .mockResolvedValue([film, other]);
+      .mockResolvedValue([film, other, old]);
 
     const [account] = await db()
       .insert(schema.accounts)
@@ -978,6 +986,13 @@ describe.skipIf(!hasDatabase)("counting the last 30 days", () => {
       newContent: 2,
       requestsHandled: 1,
     });
+
+    const arrived = await db().select().from(schema.libraryArrivals);
+    expect(arrived.map(({ ratingKey }) => ratingKey).sort()).toEqual([
+      "10",
+      "11",
+    ]);
+    expect(await db().select().from(schema.libraryItems)).toHaveLength(3);
 
     // The requested film is deleted from the server, then everything resyncs.
     items.mockResolvedValue([other]);

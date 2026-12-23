@@ -29,6 +29,7 @@ import {
   type AlternateCut,
 } from "@/lib/domain/cuts";
 import { isServiceWideFailure } from "@/lib/errors";
+import { oldestArrivalKept } from "@/lib/months";
 import type { LibraryItem } from "@/lib/providers/library";
 import { plexLibrary } from "@/lib/providers/plex";
 import { RATING_FLOOR, tmdbProvider } from "@/lib/providers/tmdb";
@@ -201,10 +202,12 @@ async function upsertItems(entries: LibraryItem[]): Promise<number> {
  *
  * The first date the server gave wins, so a pass that sweeps a title and one
  * that finds it again count it once, and the figures never shrink on a resync.
+ * What is too old to be counted is not written: see `oldestArrivalKept`.
  */
 async function recordArrivals(entries: LibraryItem[]) {
+  const oldest = oldestArrivalKept();
   const arrivals = entries.flatMap((entry) =>
-    entry.addedAt && entry.kind !== "season"
+    entry.addedAt && entry.addedAt >= oldest && entry.kind !== "season"
       ? [
           {
             ratingKey: entry.ratingKey,
