@@ -37,7 +37,7 @@ export function AdminSkeleton() {
 
   return (
     <div className="-mx-4 -mt-6 sm:-mx-6 lg:-mx-10 lg:-mt-12">
-      <div className="dark umbra-night umbra-cut-foot dark:[--background:var(--card)]!">
+      <div className="dark umbra-night umbra-cut-foot">
         <div className="@container max-w-[145rem] px-4 pt-6 pb-[calc(var(--umbra-slant)+1.5rem)] sm:px-6 lg:px-10 lg:pt-10">
           <Skeleton className="h-9 w-40" />
           <div className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-5 @xl:mt-6 @xl:grid-rows-[1fr_auto] @xl:gap-x-8">

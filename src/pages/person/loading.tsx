@@ -12,10 +12,7 @@ export default function PersonLoading() {
 
   return (
     <>
-      <div
-        data-umbra-top="night"
-        className="dark umbra-night umbra-cut-foot dark:[--background:var(--card)]!"
-      >
+      <div data-umbra-top="night" className="dark umbra-night umbra-cut-foot">
         <div className="umbra-container pt-5 pb-[calc(var(--umbra-slant)+2rem)] sm:pt-7">
           <BackLink
             fallback="/discover"

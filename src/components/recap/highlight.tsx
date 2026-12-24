@@ -47,7 +47,7 @@ export function LoudScene({ highlight, t, locale }: SceneProps) {
   return (
     <section
       aria-labelledby={`recap-${highlight.kind}`}
-      className="dark umbra-night relative isolate overflow-hidden umbra-cut-both dark:[--background:var(--card)]!"
+      className="dark umbra-night relative isolate overflow-hidden umbra-cut-both"
     >
       {picture ? (
         <>

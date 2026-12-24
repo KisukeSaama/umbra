@@ -15,10 +15,7 @@ export default function TitleLoading() {
 
   return (
     <>
-      <div
-        data-umbra-top="night"
-        className="dark umbra-night umbra-cut-foot dark:[--background:var(--card)]!"
-      >
+      <div data-umbra-top="night" className="dark umbra-night umbra-cut-foot">
         <div className="umbra-container flex min-h-[34rem] flex-col justify-between gap-10 pt-5 pb-[calc(var(--umbra-slant)+2rem)] sm:pt-7 lg:min-h-[clamp(38rem,calc(100svh-6rem),60rem)]">
           <div>
             <BackLink

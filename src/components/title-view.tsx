@@ -71,7 +71,7 @@ export function TitleView({
   return (
     <article
       data-umbra-top="night"
-      className="dark umbra-night umbra-cut-foot relative dark:[--background:var(--card)]!"
+      className="dark umbra-night umbra-cut-foot relative"
     >
       <NightPicture>
         <Still

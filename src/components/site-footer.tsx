@@ -7,8 +7,7 @@ import { useTranslator } from "@/lib/i18n/client";
  * The black the page ends on: what each of the two places is for, and whose data
  * this stands on.
  *
- * It cuts in on the slant over paper; at night it has no ground of its own and
- * stands on the page. A page that is one area down to its foot
+ * It cuts in on the slant, black over paper by day and over slate at night. A page that is one area down to its foot
  * says `data-umbra-flush`, and the slant then comes up over the area itself.
  *
  * On a phone the tab bar floats over the foot of the page, so the black runs on
