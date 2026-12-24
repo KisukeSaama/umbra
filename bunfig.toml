@@ -1,0 +1,4 @@
+# Scripts whose bin starts with `#!/usr/bin/env node` (vite, vitest, eslint, tsc,
+# drizzle-kit) run on Bun too, even on a machine where Node is installed.
+[run]
+bun = true

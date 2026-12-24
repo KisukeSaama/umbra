@@ -10,7 +10,9 @@ docker compose up            # app and database, http://localhost:3000
 ```
 
 `bun run dev` runs Vite with the server inside it: both halves are reloaded as they
-are edited, on one port. `bun run build && bun run start` runs what is deployed.
+are edited, on one port. `bun run build && bun run start` runs what is deployed: one
+bundled file served by `Bun.serve`. `bunfig.toml` has every script run on Bun, Vite,
+Vitest and ESLint included, even where Node is installed.
 
 `docker compose up postgres` alone, plus `bun install && bun run db:migrate &&
 bun run dev`, is the faster loop when you are editing constantly. Migrations are
