@@ -23,8 +23,7 @@ const PIN_TTL_MS = 15 * 60 * 1000;
 export type OpenedPin = {
   /** Umbra's own id for the pin, which is what the browser comes back with. */
   pinId: string;
-  /** The code the visitor types on plex.tv. */
-  code: string;
+  /** The page to confirm on, which carries the code of the pin. */
   authorizeUrl: string;
 };
 
@@ -41,7 +40,6 @@ export async function openPin(): Promise<OpenedPin> {
 
   return {
     pinId: row.id,
-    code: pin.code,
     authorizeUrl: authorizeUrl(pin.code),
   };
 }

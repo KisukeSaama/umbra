@@ -166,10 +166,7 @@ export function PickerOpening() {
   const hydrated = useHydrated();
   if (hydrated && recallLast())
     return (
-      <div
-        data-umbra-top="night"
-        className="dark umbra-night umbra-cut-foot dark:[--background:var(--card)]!"
-      >
+      <div data-umbra-top="night" className="dark umbra-night umbra-cut-foot">
         <div className={cn(ROOM, "umbra-container")}>
           <div className="h-11" />
           <StageLeadSkeleton label={t("common.loading")} />
@@ -376,7 +373,7 @@ function Picker({ last }: { last: Last | null }) {
     <div
       key="film"
       data-umbra-top="night"
-      className="dark umbra-night umbra-cut-foot relative dark:[--background:var(--card)]!"
+      className="dark umbra-night umbra-cut-foot relative"
     >
       <div className="relative">
         <Backdrops

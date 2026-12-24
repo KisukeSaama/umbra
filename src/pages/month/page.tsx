@@ -170,7 +170,7 @@ function Together({
   return (
     <section
       aria-labelledby="recap-together"
-      className="dark umbra-night umbra-cut-foot relative isolate -mt-(--umbra-slant) overflow-hidden pt-(--umbra-slant) dark:[--background:var(--card)]!"
+      className="dark umbra-night umbra-cut-foot relative isolate -mt-(--umbra-slant) overflow-hidden pt-(--umbra-slant)"
     >
       <NightPicture>
         <Still

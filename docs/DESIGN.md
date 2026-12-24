@@ -12,7 +12,7 @@ colors:
   collar-orange-ink: "oklch(0.54 0.132 50)"
   alert-red: "oklch(0.55 0.2 25)"
   coat: "oklch(0.18 0.005 268)"
-  coat-sheet: "oklch(0.234 0.027 267)"
+  coat-sheet: "oklch(0.256 0.013 267)"
   coat-ink: "oklch(0.935 0.008 80)"
 typography:
   display:
@@ -83,16 +83,16 @@ nothing to scroll: what jumps cannot be graceful.
 
 ## 2. Colors
 
-| Token           | Day                     | Night                    | Use                                                        |
-| --------------- | ----------------------- | ------------------------ | ---------------------------------------------------------- |
-| Collar Orange   | `oklch(0.715 0.158 56)` | `oklch(0.735 0.155 57)`  | main buttons, the collar, what is lit                      |
-| Orange as words | `oklch(0.54 0.132 50)`  | `oklch(0.775 0.143 60)`  | `text-primary`: the same hue, at a depth that can be read  |
-| Paper / Coat    | `oklch(0.984 0.005 75)` | `oklch(0.18 0.005 268)`  | the page                                                   |
-| Sheet           | `oklch(0.997 0.003 80)` | `oklch(0.234 0.012 267)` | card; what is summoned is a step lighter at night, `0.262` |
-| Ink             | `oklch(0.215 0.005 40)` | `oklch(0.935 0.008 80)`  | text. A warm black by day, never pure white at night       |
-| Muted Ink       | `oklch(0.49 0.012 50)`  | `oklch(0.745 0.005 268)` | dates, facts, placeholders                                 |
-| Quiet Sand      | `oklch(0.942 0.013 75)` | `oklch(0.3 0.014 267)`   | second neutral layer                                       |
-| Alert Red       | `oklch(0.55 0.2 25)`    | `oklch(0.7 0.155 25)`    | failure and deletion, as text on its own 10 percent wash   |
+| Token           | Day                     | Night                    | Use                                                       |
+| --------------- | ----------------------- | ------------------------ | --------------------------------------------------------- |
+| Collar Orange   | `oklch(0.715 0.158 56)` | `oklch(0.735 0.155 57)`  | main buttons, the collar, what is lit                     |
+| Orange as words | `oklch(0.54 0.132 50)`  | `oklch(0.775 0.143 60)`  | `text-primary`: the same hue, at a depth that can be read |
+| Paper / Coat    | `oklch(0.984 0.005 75)` | `oklch(0.18 0.005 268)`  | the page                                                  |
+| Sheet           | `oklch(0.997 0.003 80)` | `oklch(0.256 0.013 267)` | card; what is summoned is a step lighter at night, `0.28` |
+| Ink             | `oklch(0.215 0.005 40)` | `oklch(0.935 0.008 80)`  | text. A warm black by day, never pure white at night      |
+| Muted Ink       | `oklch(0.49 0.012 50)`  | `oklch(0.745 0.005 268)` | dates, facts, placeholders                                |
+| Quiet Sand      | `oklch(0.942 0.013 75)` | `oklch(0.3 0.014 267)`   | second neutral layer                                      |
+| Alert Red       | `oklch(0.55 0.2 25)`    | `oklch(0.7 0.155 25)`    | failure and deletion, as text on its own 10 percent wash  |
 
 **Areas are scopes.** A class on the wrapper hands every token inside the value
 it has there, so what stands in an area needs no colour of its own.
@@ -112,24 +112,26 @@ no picture could be looked at against it.
 **The Orange Under Ink Rule.** Text on orange is ink, never white. Orange text on
 paper is `text-primary`, never the bright orange.
 
-**The Night Is Not The Day In Black.** The night is moonlit, never black: a black page read as a screen switched off, and
+**The Night Is Not The Day In Black.** The night is moonlit, and its page never black: a black page read as a screen switched off, and
 this is a place to spend an evening. The ink stays cream,
 and the greys only lean to the blue that answers the collar's orange: 0.005 of chroma
 on the page, 0.015 at most on a sheet. Blue spread over every ground was tried, and it
 read as a stock dark theme. The colour of the night is in its landscape, the posters
 and the orange. The page sits
-at a lightness of 0.18 and nothing on it goes over 0.35. Darker, it is austere;
+at a lightness of 0.18, nothing on it goes over 0.35, and only the black areas go under. Darker, it is austere;
 lighter, it stops being night. Never violet.
 
-No section is cut from the next at night, by an edge or by a band of colour. What
-is black on paper by day (`umbra-cut-head`: "Life on the server", the footer) has
-no ground of its own after dark: it stands on the page, and room alone tells it
-apart. The page itself goes from 0.18 to 0.208 (`--deep`, on `html.dark body`) over its
-whole length however long it is, so the footer is never a black one. A picture laid
-there must end in transparency, not in a colour.
+What is black by day is black at night too: a film, a person, the scene of a look
+back, "Life on the server", the footer. They are the only thing under the page
+(0.125), where everything else is a step over it, and the slate of the page is what
+the paper is by day. It never covers a page: the page stays the evening, from 0.18 to
+0.232 (`--deep`, on `html.dark body`), reached by its middle, and from the top on a
+page that opens on a film, so it is at its lightest wherever black cuts in. No line is
+drawn on the cut: one was tried, and it read as a border and competed with the collar.
+Sheets stay a step over it, at 0.256.
 
 In the workspace the work is the lit side at night, as paper is by day: `main` is
-at 0.212, one step up from the column of sections, and the same in every one of them:
+at 0.228, one step up from the column of sections, and the same in every one of them:
 an area (`AdminArea`) has a ground of its own by day only. What sticks there wears no
 opaque ground at rest, or it is a rectangle of another tone.
 
@@ -247,10 +249,9 @@ it, both by `--umbra-slant`, which the area adds to its padding. Twice on a scre
 at most. Never under a landscape, which has a horizon of its own: it melts into the
 page (`umbra-melt`), its colour and its picture, never the words on it. Nor around
 a misty area of the workspace, which ends straight on a hairline. Everywhere, it
-was an effect; kept for these, it is a signature. By day only: at night both sides
-are a dark blue, and the slant between them read as a break. `umbra-cut-foot`
-and `umbra-cut-both` melt there, within the padding the slant already asks for, and
-`umbra-cut-head` lets the page through.
+was an effect; kept for these, it is a signature. Day and night: between
+two dark blues it read as a break, so at night the area goes down to black and
+the page comes up to slate, with no line between them.
 
 **The top of the page.** The first area says its colour with
 `data-umbra-top="sun"` or `"night"`, on the page and on its skeleton, and the

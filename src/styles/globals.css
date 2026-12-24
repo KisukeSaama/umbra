@@ -248,10 +248,10 @@ html.dark .dark,
 html.dark .umbra-paper,
 html.dark body:has([data-umbra-top="night"]) .umbra-header {
   --background: oklch(0.18 0.005 268);
-  --card: oklch(0.234 0.012 267);
-  --popover: oklch(0.262 0.013 267);
-  --secondary: oklch(0.3 0.014 267);
-  --muted: oklch(0.3 0.014 267);
+  --card: oklch(0.256 0.013 267);
+  --popover: oklch(0.28 0.014 267);
+  --secondary: oklch(0.31 0.014 267);
+  --muted: oklch(0.31 0.014 267);
   --muted-foreground: oklch(0.745 0.005 268);
   --accent: oklch(0.328 0.015 267);
   --border: oklch(0.9 0.016 268 / 13%);
@@ -320,6 +320,17 @@ html.dark body:has([data-umbra-top="sun"]) .umbra-header {
   --input: oklch(0.9 0.016 268 / 17%);
   --field: oklch(0.605 0.009 268);
   --ring: oklch(0.775 0.143 60);
+}
+/*
+ * The areas that are black by day go back to it at night, a step under the page
+ * where everything else is a step over it: see the slant, further down. The glass of
+ * the header follows the film it lies on.
+ */
+html.dark .umbra-cut-head,
+html.dark .umbra-cut-both,
+html.dark .umbra-cut-foot:not(.umbra-collar, [data-area]),
+html.dark body:has(.umbra-cut-foot[data-umbra-top="night"]) .umbra-header {
+  --background: oklch(0.125 0.006 268);
 }
 /* A black sheet lying in it would be a hole: at night it is the higher one. */
 html.dark .umbra-sun .umbra-night,
@@ -560,6 +571,9 @@ html.dark .umbra-night.umbra-notice {
    * degrees or so at any width, and the area pads itself by `--umbra-slant` so
    * nothing is ever cut.
    */
+  :is(.umbra-cut-foot, .umbra-cut-head, .umbra-cut-both) {
+    position: relative;
+  }
   .umbra-cut-foot {
     clip-path: polygon(
       0 0,
@@ -785,7 +799,8 @@ html.dark .umbra-night.umbra-notice {
      any length, and the footer stands at the end of it: it has no ground of
      its own, so there is no edge where it starts. */
   html.dark body {
-    --deep: oklch(0.208 0.012 267);
+    --deep: oklch(0.232 0.012 267);
+    --dawn: 0%;
     background-image:
       radial-gradient(
         70rem 44rem at 82% 26rem,
@@ -798,12 +813,11 @@ html.dark .umbra-night.umbra-notice {
         transparent 70%
       ),
       linear-gradient(
-        transparent min(24rem, 22%),
-        --alpha(var(--deep) / 14%) 32%,
-        --alpha(var(--deep) / 38%) 46%,
-        --alpha(var(--deep) / 66%) 62%,
-        --alpha(var(--deep) / 90%) 80%,
-        var(--deep)
+        --alpha(var(--deep) / var(--dawn)) min(24rem, 22%),
+        --alpha(var(--deep) / max(24%, var(--dawn))) 30%,
+        --alpha(var(--deep) / max(64%, var(--dawn))) 40%,
+        --alpha(var(--deep) / max(90%, var(--dawn))) 52%,
+        var(--deep) 70%
       );
     background-repeat: no-repeat;
   }
@@ -820,41 +834,13 @@ html.dark .umbra-night.umbra-notice {
       linear-gradient(oklch(0.72 0.09 265 / 6%), transparent min(14rem, 100%));
   }
   /*
-   * The slant is where black meets paper. After sunset there is no paper, and
-   * between two dark blues it is only a break: there the areas melt into the
-   * page instead, inside the room they keep for the slant, so no word fades. The
-   * shape stays a polygon, since the mood picker opens by moving it.
+   * The slant by night: the black of a film or of the foot of the site against
+   * the slate of the page, which is the paper of that hour. No line is drawn on
+   * it, the two materials are enough: a page that is cut near its top is at its
+   * lightest from there on, and not only at its foot.
    */
-  html.dark :is(.umbra-cut-foot:not(.umbra-collar), .umbra-cut-both) {
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-    mask-image: linear-gradient(
-      transparent,
-      #000 var(--melt-head),
-      #000 calc(100% - var(--melt-foot)),
-      transparent
-    );
-  }
-  html.dark .umbra-cut-foot:not(.umbra-collar) {
-    --melt-foot: calc(var(--umbra-slant) + 1.5rem);
-    mask-image: linear-gradient(
-      #000 calc(100% - var(--melt-foot)),
-      transparent
-    );
-  }
-  html.dark .umbra-cut-both {
-    --melt-head: calc(var(--umbra-slant) + 4rem);
-    --melt-foot: calc(var(--umbra-slant) + 4rem);
-  }
-  /*
-   * Under a black area the day has paper on both sides. The night has none, so
-   * the area has no ground of its own: its words stand on the page, whose light
-   * runs on behind them, and only room tells one part from the next. No band
-   * of colour comes or goes.
-   */
-  html.dark .umbra-cut-head {
-    background: none;
-    box-shadow: none;
-    clip-path: none;
+  html.dark body:has(.umbra-cut-foot:not(.umbra-collar)) {
+    --dawn: 100%;
   }
   /*
    * The workspace: by day the black of the sections stands against the paper of
@@ -862,7 +848,7 @@ html.dark .umbra-night.umbra-notice {
    * under the same sky as the rest of the site.
    */
   html.dark [data-umbra-top="night"] main {
-    --background: oklch(0.212 0.009 267);
+    --background: oklch(0.228 0.01 267);
     isolation: isolate;
     background:
       radial-gradient(

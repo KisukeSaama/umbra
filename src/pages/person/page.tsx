@@ -26,7 +26,7 @@ export default function PersonPage({ data: person }: PageProps<"person">) {
       <PageTitle>{person.name}</PageTitle>
       <header
         data-umbra-top="night"
-        className="dark umbra-night umbra-cut-foot relative overflow-hidden dark:[--background:var(--card)]!"
+        className="dark umbra-night umbra-cut-foot relative overflow-hidden"
       >
         <NightPicture>
           <Still backdropUrl={null} posterUrl={person.photoUrl} preload />

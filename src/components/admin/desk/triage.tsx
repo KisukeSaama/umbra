@@ -202,7 +202,7 @@ export function Triage({
   return (
     <section
       aria-labelledby={id}
-      className="dark umbra-night umbra-cut-foot relative isolate overflow-hidden dark:[--background:var(--card)]!"
+      className="dark umbra-night umbra-cut-foot relative isolate overflow-hidden"
     >
       {/* The picture of the next one is hung behind already, as its poster is. */}
       <NightPicture className="-z-10 [--words:-12rem] max-lg:opacity-30">
