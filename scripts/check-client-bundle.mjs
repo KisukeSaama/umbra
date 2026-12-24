@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 /*
  * Fails when the browser bundle carries Drizzle.
  *
@@ -8,7 +8,7 @@
  * that minification keeps, so finding one in `dist/client` means the query
  * builder, and with the schema every table, was shipped to every visitor.
  *
- * Run after `npm run build`: `node scripts/check-client-bundle.mjs [dir]`.
+ * Run after `bun run build`: `bun scripts/check-client-bundle.mjs [dir]`.
  */
 
 import { readdir, readFile } from "node:fs/promises";
@@ -39,14 +39,14 @@ try {
   }
 } catch (error) {
   console.error(
-    `[bundle] cannot read ${root}: run npm run build first.`,
+    `[bundle] cannot read ${root}: run bun run build first.`,
     error,
   );
   process.exit(1);
 }
 
 if (checked === 0) {
-  console.error(`[bundle] no script under ${root}: run npm run build first.`);
+  console.error(`[bundle] no script under ${root}: run bun run build first.`);
   process.exit(1);
 }
 

@@ -14,7 +14,7 @@ the messenger dog that carries word between the two. English and French.
 [FAQ](#faq) · [Docs](#documentation) · [Contributing](#contributing)
 
 ![React](https://img.shields.io/badge/interface-React%20%C2%B7%20Vite-blue)
-![Hono](https://img.shields.io/badge/server-Hono%20%C2%B7%20Node-orange)
+![Hono](https://img.shields.io/badge/server-Hono%20%C2%B7%20Bun-orange)
 ![PostgreSQL](https://img.shields.io/badge/storage-PostgreSQL-336791)
 ![TMDB](https://img.shields.io/badge/metadata-TMDB-01b4e4)
 ![Self-hosted](https://img.shields.io/badge/deploy-self--hosted-success)
@@ -215,22 +215,22 @@ The site is light by day and dark after sunset, where you tell it the server is.
 
 ## Contributing
 
-Use Node.js 24. For a faster loop than the full stack, run only the database in Docker:
+Use Bun 1.5 (`bun run test`, not `bun test`: the suite is Vitest). For a faster loop than the full stack, run only the database in Docker:
 
 ```bash
 docker compose up -d postgres
-npm install
-npm run db:migrate
-npm run dev            # interface and server on one port, reloaded as you edit
+bun install
+bun run db:migrate
+bun run dev            # interface and server on one port, reloaded as you edit
 ```
 
 Before you open a merge request:
 
 ```bash
-npm run lint
-npm run typecheck
-npm test
-npm run format:check
+bun run lint
+bun run typecheck
+bun run test
+bun run format:check
 ```
 
 The rules written in SQL are tested against a real database: see [development.md](docs/development.md#tests). Read

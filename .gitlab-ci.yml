@@ -211,21 +211,18 @@ variables:
 test:
   stage: test
   tags: [devops]
-  image: node:24-alpine@sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53
-  cache:
-    key: umbra-npm
-    paths:
-      - .npm
-  before_script:
-    - npm config set cache "$CI_PROJECT_DIR/.npm"
+  image: oven/bun:1.5.0-alpine@sha256:7e147893b5d516a55e86dddb9e2613c9ff255533f43d88ae870f5fc86e897645
+  # No CI cache: a fresh install takes seconds, and Bun's cache holds unpacked
+  # packages (about 450 MB here), which would be zipped on every run.
   script:
-    - npm ci --no-audit --no-fund
+    - bun install --frozen-lockfile
     # What ships: the build tooling (eslint, the shadcn CLI) can carry advisories
     # with no fixed release, and those never reach the image.
-    - npm audit --omit=dev --audit-level=high
-    - npm run lint
-    - npm run typecheck
-    - npm test
+    - bun audit --prod --audit-level=high
+    - bun run lint
+    - bun run typecheck
+    # `bun run test`, not `bun test`: the suite is Vitest, not Bun's own runner.
+    - bun run test
   rules:
     - if: '$CI_COMMIT_BRANCH == "develop"'
     - if: "$CI_COMMIT_TAG =~ /^v.*/"

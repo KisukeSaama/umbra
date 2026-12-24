@@ -5,21 +5,21 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && vite build --ssr src/server/main.ts",
-    "start": "node --enable-source-maps --env-file-if-exists=.env.local --env-file-if-exists=.env dist/server/main.js",
+    "start": "bun dist/server/main.js",
     "lint": "eslint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check:bundle": "node scripts/check-client-bundle.mjs",
+    "check:bundle": "bun scripts/check-client-bundle.mjs",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "node --env-file-if-exists=.env.local --env-file-if-exists=.env --experimental-strip-types src/lib/db/migrate.ts",
+    "db:migrate": "bun src/lib/db/migrate.ts",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
-    "@hono/node-server": "^2.1.13",
+    "@hono/bun": "^1.0.3",
     "@phosphor-icons/react": "^2.1.10",
     "@tanstack/react-query": "^5.108.9",
     "check-disk-space": "^3.4.0",
@@ -43,6 +43,7 @@
     "@fontsource-variable/instrument-sans": "^5.3.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource/instrument-serif": "^5.3.1",
+    "@hono/node-server": "^2.1.13",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.5.0",
     "@types/react": "^19",
@@ -63,5 +64,6 @@
     "vite": "^8.4.5",
     "vitest": "^5.0.0"
   },
-  "type": "module"
+  "type": "module",
+  "packageManager": "bun@1.5.0"
 }

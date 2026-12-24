@@ -124,7 +124,7 @@ services:
   # Calls the sync endpoint on a loop. No public surface, no schema of its own.
   worker:
     image: ${CI_REGISTRY_IMAGE}:${IMAGE_TAG}
-    command: ["node", "scripts/sync-worker.mjs"]
+    command: ["bun", "scripts/sync-worker.mjs"]
     logging: *logging
     environment:
       <<: *umbra-env

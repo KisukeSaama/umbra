@@ -6,30 +6,30 @@
 
 # Pinned by digest as well as tag: a tag moves, and the image that passed the
 # pipeline is the one that should be rebuilt. Bump both together.
-ARG NODE_IMAGE=node:24-alpine@sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53
+ARG BUN_IMAGE=oven/bun:1.5.0-alpine@sha256:7e147893b5d516a55e86dddb9e2613c9ff255533f43d88ae870f5fc86e897645
 
-FROM ${NODE_IMAGE} AS deps
+FROM ${BUN_IMAGE} AS deps
 WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
 
 # Development: source is bind mounted, Vite watches it. Never deployed.
-FROM ${NODE_IMAGE} AS dev
+FROM ${BUN_IMAGE} AS dev
 WORKDIR /app
 ENV NODE_ENV=development
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 EXPOSE 3000
-CMD ["npm", "run", "dev", "--", "--host"]
+CMD ["bun", "run", "dev", "--host"]
 
-FROM ${NODE_IMAGE} AS builder
+FROM ${BUN_IMAGE} AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 # The build fails, and no image is pushed, if Drizzle reached the browser bundle.
-RUN npm run build && npm run check:bundle
+RUN bun run build && bun run check:bundle
 
-FROM ${NODE_IMAGE} AS runner
+FROM ${BUN_IMAGE} AS runner
 WORKDIR /app
 ENV NODE_ENV=production     PORT=3000
 
@@ -49,4 +49,4 @@ COPY --from=builder --chown=umbra:umbra /app/scripts ./scripts
 
 USER umbra
 EXPOSE 3000
-CMD ["node", "--enable-source-maps", "dist/server/main.js"]
+CMD ["bun", "dist/server/main.js"]
