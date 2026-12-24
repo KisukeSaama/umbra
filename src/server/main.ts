@@ -7,7 +7,7 @@ import { serveStatic } from "@hono/node-server/serve-static";
 import { migrateOnStart } from "@/lib/db/boot";
 import { createWeb } from "@/server/web";
 
-/** The process that runs in production: `node dist/server/main.js`. */
+/** The process that runs in production: `bun dist/server/main.js`. */
 const CLIENT = "dist/client";
 const template = await readFile(path.join(CLIENT, "index.html"), "utf8");
 

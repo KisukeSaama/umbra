@@ -1,7 +1,7 @@
 # Development stack.
 #
 #   docker compose up                    the whole thing, on http://localhost:3000
-#   docker compose up postgres           the database only, to run `npm run dev` on the host
+#   docker compose up postgres           the database only, to run `bun run dev` on the host
 #   docker compose --profile worker up   adds the sync worker, off by default
 #
 # The deployed stack is a different file: deploy/compose.yml.
@@ -46,7 +46,7 @@ services:
     build:
       context: .
       target: dev
-    command: ["node", "scripts/sync-worker.mjs"]
+    command: ["bun", "scripts/sync-worker.mjs"]
     environment:
       NODE_ENV: development
       TZ: Europe/Paris

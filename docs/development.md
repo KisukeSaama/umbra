@@ -2,18 +2,18 @@
 
 ## Getting started
 
-Node 24, Docker, and a Janus application id and key.
+Bun 1.5, Docker, and a Janus application id and key.
 
 ```bash
 cp .env.example .env.local
 docker compose up            # app and database, http://localhost:3000
 ```
 
-`npm run dev` runs Vite with the server inside it: both halves are reloaded as they
-are edited, on one port. `npm run build && npm start` runs what is deployed.
+`bun run dev` runs Vite with the server inside it: both halves are reloaded as they
+are edited, on one port. `bun run build && bun run start` runs what is deployed.
 
-`docker compose up postgres` alone, plus `npm install && npm run db:migrate &&
-npm run dev`, is the faster loop when you are editing constantly. Migrations are
+`docker compose up postgres` alone, plus `bun install && bun run db:migrate &&
+bun run dev`, is the faster loop when you are editing constantly. Migrations are
 applied at server start either way.
 
 Sign in through the development entry on `/sign-in` (`DEV_LOGIN=true`): it
@@ -49,8 +49,8 @@ upstream error, which is the gateway telling you the subscription is missing.
 
 ```bash
 # edit src/lib/db/schema.ts
-npm run db:generate      # writes drizzle/NNNN_name.sql
-npm run db:migrate       # applies it locally
+bun run db:generate      # writes drizzle/NNNN_name.sql
+bun run db:migrate       # applies it locally
 ```
 
 Migrations are committed. They are applied at container start by
@@ -59,7 +59,7 @@ Migrations are committed. They are applied at container start by
 ## Tests
 
 ```bash
-npm test
+bun run test
 ```
 
 Vitest, Node environment, `tests/**/*.test.ts`. What is worth testing here is
@@ -77,7 +77,7 @@ able to go back to false, a step no second cycle may start. Those live in
 `tests/db/`, and they need a database:
 
 ```bash
-UMBRA_TEST_DATABASE_URL=postgres://umbra:umbra@localhost:5432/umbra_test npm test
+UMBRA_TEST_DATABASE_URL=postgres://umbra:umbra@localhost:5432/umbra_test bun run test
 ```
 
 The suite applies the migrations itself and empties every table between tests,
@@ -89,9 +89,9 @@ still runs anywhere.
 ## Quality gates
 
 ```bash
-npm run lint
-npm run typecheck
-npm test
+bun run lint
+bun run typecheck
+bun run test
 ```
 
 The same three run in CI on `develop`, on tags and on merge requests.
@@ -112,4 +112,4 @@ Both move up as soon as the plugins do. Everything else tracks the latest.
 - No em dashes and no emoji, anywhere.
 - Comments explain why, not what. A comment that restates the line is noise; one
   that explains a constraint, a race, or a choice is worth keeping.
-- Prettier decides formatting: `npm run format`.
+- Prettier decides formatting: `bun run format`.
