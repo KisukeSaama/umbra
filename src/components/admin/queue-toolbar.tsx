@@ -1,10 +1,16 @@
 import type { ReactNode } from "react";
 
-import { BAR_SEARCH, FilterLink, Filters } from "@/components/admin/filters";
+import {
+  BAR,
+  BAR_SEARCH,
+  FilterLink,
+  Filters,
+} from "@/components/admin/filters";
 import { QueueOrderMenu } from "@/components/admin/queue-order";
 import { PinnedBar } from "@/components/admin/pinned-bar";
 import { SearchBox } from "@/components/admin/search-box";
 import { useI18n } from "@/lib/i18n/client";
+import { cn } from "@/lib/utils";
 import {
   QUEUE_ORDERS,
   queueHref,
@@ -36,9 +42,9 @@ const STAGE_KEYS = {
  * page is reached from where the reader already is, without scrolling past
  * every row first. The bar at the foot of the list stays for whoever did.
  *
- * The bar stays under the header while the rows go by, so a stage, a search or
+ * The bar stays on screen while the rows go by, so a stage, a search or
  * the next page is one press away from any row. It is kept to one line for that
- * reason: the search takes the room that is left, and where the queue has
+ * reason, two on a phone: the search takes the room that is left, and where the queue has
  * columns it is sorted by their names rather than from here.
  */
 export function QueueToolbar({
@@ -74,7 +80,7 @@ export function QueueToolbar({
   return (
     <PinnedBar
       showing={params.toString()}
-      className="flex flex-wrap items-center gap-x-4 gap-y-3 lg:py-2 xl:shadow-none!"
+      className={cn(BAR, "xl:shadow-none!")}
     >
       <Filters label={t("admin.queue.stages")}>
         {stages.map((one) => (
@@ -98,7 +104,10 @@ export function QueueToolbar({
         className={BAR_SEARCH}
       />
 
-      <div className="flex shrink-0 items-center gap-2">
+      <div
+        data-bar-tools
+        className="flex shrink-0 items-center gap-2 max-sm:gap-1"
+      >
         <QueueOrderMenu
           order={order}
           hrefs={

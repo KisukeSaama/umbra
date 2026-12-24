@@ -71,7 +71,7 @@ One image, three containers:
 
 ```bash
 git push origin develop      # test and build run, then deploy_dev is manual
-git switch main && git merge --ff-only develop && git push
+git switch main && git merge --no-ff develop -m "Merge branch 'develop' into 'main'" && git push
 git tag v1.0.0 && git push origin v1.0.0   # deploy_prod runs by itself
 ```
 

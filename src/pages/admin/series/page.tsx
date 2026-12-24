@@ -1,5 +1,10 @@
 import type { PageProps } from "@/client/page";
-import { BAR_SEARCH, FilterLink, Filters } from "@/components/admin/filters";
+import {
+  BAR,
+  BAR_SEARCH,
+  FilterLink,
+  Filters,
+} from "@/components/admin/filters";
 import { PageAction } from "@/components/admin/page-action";
 import { PinnedBar } from "@/components/admin/pinned-bar";
 import { SearchBox } from "@/components/admin/search-box";
@@ -60,10 +65,7 @@ export default function AdminSeriesPage({
         <TrackSeries />
       </PageAction>
 
-      <PinnedBar
-        showing={params.toString()}
-        className="flex flex-wrap items-center gap-x-4 gap-y-3 lg:py-2"
-      >
+      <PinnedBar showing={params.toString()} className={BAR}>
         <Filters label={t("admin.series.filter")}>
           {TRACKER_FILTERS.map((one) => (
             <FilterLink
@@ -97,7 +99,7 @@ export default function AdminSeriesPage({
       {/* The two anchors the page has always had: other screens link to them. */}
       <div
         id="tasks"
-        className="scroll-mt-36 space-y-10 lg:scroll-mt-[calc(5rem+var(--umbra-bar,3.75rem))]"
+        className="scroll-mt-[calc(var(--umbra-sticky-top)+var(--umbra-bar,3.75rem)+1rem)] space-y-10"
       >
         {late.length > 0 ? (
           <ul className="divide-border/70 border-border/70 divide-y border-y">
@@ -107,7 +109,7 @@ export default function AdminSeriesPage({
         {quiet.length > 0 ? (
           <ul
             id="series"
-            className="grid scroll-mt-36 lg:scroll-mt-[calc(5rem+var(--umbra-bar,3.75rem))] xl:grid-cols-2 xl:gap-x-12 min-[110rem]:grid-cols-3"
+            className="grid scroll-mt-[calc(var(--umbra-sticky-top)+var(--umbra-bar,3.75rem)+1rem)] xl:grid-cols-2 xl:gap-x-12 min-[110rem]:grid-cols-3"
           >
             {rows(quiet)}
           </ul>

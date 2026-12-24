@@ -92,7 +92,7 @@ export function StorageDesk({
         ref={explorer}
         tabIndex={-1}
         aria-label={t("admin.storage.browse")}
-        className="scroll-mt-32 outline-none lg:scroll-mt-20"
+        className="scroll-mt-[calc(var(--umbra-sticky-top)+1rem)] outline-none"
       >
         <AdminHeading title={t("admin.storage.browse")} />
         <StorageBrowser

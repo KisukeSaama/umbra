@@ -106,10 +106,17 @@ export function FilterButton({
 
 /** The names of the columns, pinned under a `PinnedBar` and as wide as it. */
 export const PINNED_HEAD =
-  "umbra-pinned-head sticky top-[calc(4rem+var(--umbra-bar,0px))] z-10";
+  "umbra-pinned-head sticky top-[calc(var(--umbra-sticky-top)+var(--umbra-bar,0px))] z-10";
+
+/**
+ * What a pinned bar is laid out as. On a phone the search and the tools share
+ * one line, and while something is typed the search has that line to itself.
+ */
+export const BAR =
+  "flex flex-wrap items-center gap-x-4 gap-y-3 max-sm:gap-x-2 max-sm:gap-y-2 max-sm:has-[[role=search]:focus-within]:[&>[data-bar-tools]]:hidden";
 
 /** The search of a pinned bar: whatever room the rest leaves, up to a line. */
-export const BAR_SEARCH = "ml-auto min-w-40 sm:max-w-80";
+export const BAR_SEARCH = "ml-auto min-w-24 sm:min-w-40 sm:max-w-80";
 
 /** The height of whatever stands beside the filters. */
 export const TOOL = "h-11 rounded-xl px-3.5";

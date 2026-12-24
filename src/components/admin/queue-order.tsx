@@ -53,15 +53,15 @@ export function QueueOrderMenu({
           <Button
             size="lg"
             variant="ghost"
-            className={cn(TOOL, "xl:hidden")}
+            className={cn(TOOL, "xl:hidden max-sm:w-11 max-sm:px-0")}
             aria-label={`${t("admin.queue.order")}: ${t(ORDERS[order].key)}`}
             title={t(ORDERS[order].key)}
           />
         }
       >
         <Icon />
-        <span className="hidden sm:max-lg:inline">{t(ORDERS[order].key)}</span>
-        <ChevronDownIcon className="size-3" />
+        <span className="hidden md:max-lg:inline">{t(ORDERS[order].key)}</span>
+        <ChevronDownIcon className="size-3 max-sm:hidden" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">
         {(Object.keys(ORDERS) as QueueOrder[]).map((one) => {
