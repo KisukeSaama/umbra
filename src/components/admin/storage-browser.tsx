@@ -36,7 +36,7 @@ import { cn } from "@/lib/utils";
  * The map takes the whole width and the list follows it: side by side each
  * got half a page, the tiles lost their names and the file names their ends.
  * Moving brings the top of both back in view. On a phone the map stays pinned
- * under the section bar: it costs part of the screen, but the list is read
+ * under the section bar, and the names of the columns under it: it costs part of the screen, but the list is read
  * against the picture, and a map that scrolls away leaves the reader
  * translating from memory again.
  */
@@ -125,6 +125,22 @@ export function StorageBrowser({
     return found;
   }, [measured]);
 
+  // How much of the screen the trail and the map keep, for the names of the
+  // columns that pin under them: it depends on the screen and the text size.
+  const pinned = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const element = pinned.current;
+    if (!element) return;
+    const size = new ResizeObserver(() =>
+      container.current?.style.setProperty(
+        "--umbra-map",
+        `${element.offsetHeight}px`,
+      ),
+    );
+    size.observe(element);
+    return () => size.disconnect();
+  }, []);
+
   // The way out of the current folder, which is the trail read backwards.
   const parent: StorageAddress | null =
     volume === null
@@ -159,12 +175,18 @@ export function StorageBrowser({
   const coloured = volume === null || (single && path.length === 0);
 
   return (
-    <div ref={container} className="scroll-mt-32 lg:scroll-mt-20">
+    <div
+      ref={container}
+      className="scroll-mt-[calc(var(--umbra-sticky-top)+1rem)]"
+    >
       {/* On a phone the map stays with the list. Where the map is too tall for
-          that, only the trail does, 3.25rem of it, over the names of the
-          columns: see `FileExplorer`. */}
-      <div className="backdrop-blur-xl sticky top-30 z-20 pt-1 pb-3 lg:contents">
-        <div className="lg:backdrop-blur-xl mb-2 flex min-h-9 items-center gap-3 lg:sticky lg:top-16 lg:z-20 lg:mb-0 lg:h-13">
+          that, only the trail does, 3.25rem of it. Either way the names of
+          the columns pin under it: see `FileExplorer`. */}
+      <div
+        ref={pinned}
+        className="bg-background/85 backdrop-blur-xl sticky top-(--umbra-sticky-top) z-20 pt-1 pb-2 sm:contents"
+      >
+        <div className="sm:max-lg:bg-background/85 sm:backdrop-blur-xl mb-2 flex min-h-9 items-center gap-3 sm:sticky sm:top-(--umbra-sticky-top) sm:z-20 sm:mb-0 sm:h-13">
           <nav
             aria-label={t("admin.storage.trail")}
             className="flex min-w-0 flex-1 items-center gap-x-0.5 text-sm"
@@ -209,7 +231,7 @@ export function StorageBrowser({
           </span>
         </div>
 
-        <div className="lg:mb-3">
+        <div className="sm:mb-3">
           <StorageTreemap
             roots={roots}
             volume={volume}

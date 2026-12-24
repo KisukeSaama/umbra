@@ -5,9 +5,10 @@ import { cn } from "@/lib/utils";
 /**
  * What a list is worked with, kept in reach while the list goes by.
  *
- * Pinned under the site header from the large breakpoint, for as long as the
- * element that holds it is on screen. A phone already keeps the header and the
- * name of the section there, and a third band would leave no room to work in.
+ * Pinned for as long as the element that holds it is on screen: under the site
+ * header on a wide one, and on a narrow one under the bar that names the
+ * section, the header having left with the page to make room for it. A phone
+ * held sideways has no height to give, and there the bar goes by.
  *
  * Whatever else pins under it has to know how tall it is, and that depends on
  * the counts, the language and the text size, so it is measured and written on
@@ -39,9 +40,9 @@ export function PinnedBar({
     shown.current = showing;
     const style = getComputedStyle(element);
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    // Where the bar pins, or under the two bands a narrow screen keeps.
+    // Where the bar pins, or under the section bar where it does not.
     const line =
-      style.position === "sticky" ? parseFloat(style.top) : 8.25 * rem;
+      style.position === "sticky" ? parseFloat(style.top) : 3.5 * rem;
     element.style.position = "static";
     const above = line - element.getBoundingClientRect().top;
     element.style.position = "";
@@ -54,8 +55,8 @@ export function PinnedBar({
     if (!element || !host) return;
 
     let crossing: IntersectionObserver | undefined;
-    // The offset is in rem and only there from a breakpoint, so the line that
-    // is watched is drawn again whenever the size changes.
+    // The offset is in rem and changes with the width of the screen, so the
+    // line that is watched is drawn again whenever the size changes.
     const size = new ResizeObserver(() => {
       host.style.setProperty("--umbra-bar", `${element.offsetHeight}px`);
       crossing?.disconnect();
@@ -91,7 +92,7 @@ export function PinnedBar({
       data-pinned-bar
       className={cn(
         // As wide as the page, so its ground has no edge of its own.
-        "z-20 lg:sticky lg:top-16 lg:-mx-10 lg:px-10 in-data-bar-stuck:bg-background in-data-bar-stuck:shadow-[0_1px_0_var(--border)]",
+        "top-(--umbra-sticky-top) z-20 -mx-4 px-4 py-2 sm:-mx-6 sm:px-6 lg:sticky lg:-mx-10 lg:px-10 [@media(min-height:30rem)]:sticky in-data-bar-stuck:bg-background in-data-bar-stuck:shadow-[0_1px_0_var(--border)]",
         className,
       )}
     >

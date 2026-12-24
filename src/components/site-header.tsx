@@ -31,7 +31,9 @@ import { cn } from "@/lib/utils";
  *
  * `full` lets it run to the edges instead of into the reading column. The site
  * is read, so it is kept narrow; the workspace is worked in, where a table and
- * a map want the whole desk and the header has to line up with them.
+ * a map want the whole desk and the header has to line up with them. On a
+ * narrow screen it also leaves with the page there, all but the strip under the
+ * clock: the section bar and the tools of the list are what stays.
  */
 export function SiteHeader({ full = false }: { full?: boolean } = {}) {
   const t = useTranslator();
@@ -42,7 +44,12 @@ export function SiteHeader({ full = false }: { full?: boolean } = {}) {
   const isStaff = account !== null && account.role !== "member";
 
   return (
-    <header className="umbra-header umbra-glass text-foreground border-border/60 sticky top-0 z-40 border-b pt-[env(safe-area-inset-top)] transition-colors">
+    <header
+      className={cn(
+        "umbra-header umbra-glass text-foreground border-border/60 sticky top-0 z-40 border-b pt-[env(safe-area-inset-top)] transition-colors",
+        full && "max-lg:top-[calc(-4rem-1px)]",
+      )}
+    >
       <div
         className={cn(
           "flex h-16 items-center justify-between gap-2 sm:gap-4",

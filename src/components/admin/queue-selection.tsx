@@ -250,9 +250,7 @@ export function QueueSelectToggle() {
       onClick={() => (active ? clear() : setActive(true))}
     >
       <FollowUpIcon />
-      <span className="hidden sm:max-lg:inline 2xl:inline">
-        {t("admin.queue.selectMode")}
-      </span>
+      <span className="hidden 2xl:inline">{t("admin.queue.selectMode")}</span>
     </Button>
   );
 }
@@ -260,7 +258,7 @@ export function QueueSelectToggle() {
 /**
  * The box that ticks, or unticks, every row of the page. In the head of the
  * table where there is one, over the boxes it answers for; on a line of its own
- * above the list where there is not.
+ * above the list where there is not, pinned as that head is.
  */
 export function QueueSelectPage({ head = false }: { head?: boolean }) {
   const t = useTranslator();
@@ -274,7 +272,7 @@ export function QueueSelectPage({ head = false }: { head?: boolean }) {
       className={
         head
           ? "-m-3 flex cursor-pointer p-3"
-          : "text-muted-foreground mb-3 flex w-fit cursor-pointer items-center gap-3.5 text-sm xl:hidden pointer-coarse:min-h-11"
+          : "text-muted-foreground in-data-bar-stuck:bg-background in-data-bar-stuck:shadow-[0_1px_0_var(--border)] top-[calc(var(--umbra-sticky-top)+var(--umbra-bar,0px))] z-10 -mx-4 flex cursor-pointer items-center gap-3.5 px-4 py-2 text-sm sm:-mx-6 sm:px-6 lg:sticky lg:-mx-10 lg:px-10 xl:hidden pointer-coarse:min-h-11 [@media(min-height:30rem)]:sticky"
       }
     >
       <input

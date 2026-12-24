@@ -3,6 +3,7 @@ import {
   AccountLine,
   DirectoryHead,
 } from "@/components/admin/accounts/directory";
+import { BAR } from "@/components/admin/filters";
 import { AdminHeading } from "@/components/admin/heading";
 import { PinnedBar } from "@/components/admin/pinned-bar";
 import { SearchBox } from "@/components/admin/search-box";
@@ -14,6 +15,7 @@ import type { AccountRow } from "@/lib/domain/accounts";
 import { isDefaultDirectorySort } from "@/lib/directory-sort";
 import { useI18n } from "@/lib/i18n/client";
 import { isQuiet } from "@/lib/last-visit";
+import { cn } from "@/lib/utils";
 
 const PATHNAME = "/admin/accounts";
 
@@ -71,7 +73,7 @@ export default function AdminAccountsPage({
       <AdminTitle section="admin.nav.accounts" />
       <PinnedBar
         showing={params.toString()}
-        className="flex flex-wrap items-center gap-x-4 gap-y-3 lg:py-2 xl:shadow-none!"
+        className={cn(BAR, "xl:shadow-none!")}
       >
         <SearchBox
           pathname={PATHNAME}
@@ -79,7 +81,7 @@ export default function AdminAccountsPage({
           search={search}
           placeholder={t("admin.accounts.search")}
           label={t("admin.accounts.search")}
-          className="sm:max-w-96"
+          className="max-sm:min-w-28 sm:max-w-96"
         />
         <Pagination
           page={page}

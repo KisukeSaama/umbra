@@ -341,11 +341,12 @@ the lockup shows the mark alone below the small breakpoint. Admin nav: a resting
 site header with its own scroll, sections in three named groups (work, community,
 server) with the count of what is waiting at the end of each row. Below that
 breakpoint it becomes a left drawer, opened from a sticky bar that names the
-current section: nine entries scrolling sideways is a menu you have to hunt
+current section and stays when the site header scrolls away: nine entries scrolling sideways is a menu you have to hunt
 through, and a phone has no room for a permanent column. The sidebar and the header are black, and the active item is
 the light one, as in the header, with the accounts entry left out for
 an assistant rather than shown disabled: a door that is not theirs is not drawn.
-Header: sticky, 64px, the pane of glass, in the colour of the area it stands on.
+Header: sticky, 64px, the pane of glass, in the colour of the area it stands on; in
+the workspace it is sticky from the large breakpoint only.
 
 **Icons.** Phosphor, exposed through `src/components/icons.tsx` at `light` weight,
 `regular` only where a glyph must survive at 16px. Never imported from the library
@@ -445,13 +446,17 @@ desk is the mist again, and the dog.
 here, missing, to come. Missing is the only one in orange. Every cell carries its
 date and its state in words.
 
-**Pinned bars.** What a list is worked with stays while the list goes by: from the
-large breakpoint `PinnedBar` holds the filters, the order and the pager under the
-header, on one line, and the names of the columns pin under it. No ground at rest,
+**Pinned bars.** What a list is worked with stays while the list goes by:
+`PinnedBar` holds the filters, the order and the pager under the header, on one
+line, and the names of the columns pin under it. No ground at rest,
 the page's own and a hairline once rows pass beneath; at night the ridge of the
-page's landscape stays in them, hung from the window. On a phone nothing more is
-pinned: the header and the name of the section are enough. The search stands in the
-bar too, and a filter, a sort or another page changes the list without moving the
+page's landscape stays in them, hung from the window. Below the
+large breakpoint the site header leaves with the page and the name of the section
+takes its place, which is the room the bar pins in: two lines on a phone, the
+filters, then the search and the tools, the search taking the whole line while it is
+typed in. The box that ticks the page pins under it, as do the names of the columns
+of the disk under its map. A phone held sideways has no height to give, and there
+the bar goes by under the section. The search stands in the bar too, and a filter, a sort or another page changes the list without moving the
 bar. A column whose name can be pressed sorts the whole list by it, then backwards,
 then gives back the order the section opens on.
 

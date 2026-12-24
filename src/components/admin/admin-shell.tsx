@@ -89,7 +89,12 @@ export function AdminShell({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <div data-umbra-top="night" className="flex w-full flex-1">
+      <div
+        data-umbra-top="night"
+        // What pins clears the header on a wide screen, and the section bar,
+        // which takes its place, on a narrow one.
+        className="flex w-full flex-1 max-lg:[--umbra-sticky-top:calc(3.5rem+env(safe-area-inset-top))]"
+      >
         {/* Resting sidebar, wide screens only. Sticky under the site header,
             with its own scroll so a long list never pushes the page down.
             It starts under the hairline of the header, or every page would be
@@ -128,7 +133,7 @@ export function AdminShell({
             {/* The width is there to work in, up to where the two ends of a row
                 stop reading as one; an area runs to the edge. While a
                 bar is pinned the page is never too short to keep it so. */}
-            <div className="space-y-6 lg:has-data-bar-stuck:min-h-[calc(100svh-4rem)] lg:data-bar-stuck:min-h-[calc(100svh-4rem)] [&>*:not([data-area],[data-pinned-bar])]:max-w-[140rem]">
+            <div className="space-y-6 has-data-bar-stuck:min-h-[calc(100lvh-var(--umbra-sticky-top))] data-bar-stuck:min-h-[calc(100lvh-var(--umbra-sticky-top))] [&>*:not([data-area],[data-pinned-bar])]:max-w-[140rem]">
               {children}
             </div>
           </main>
@@ -144,8 +149,9 @@ export function AdminShell({
  * The bar that names the section on a narrow screen, and opens the others.
  *
  * One button, because the name of where you are and the way to somewhere else
- * are the same place to look. It stays sticky: the menu must be reachable from
- * the bottom of a long list without scrolling back up.
+ * are the same place to look. It stays sticky, at the very top once the site
+ * header has left with the page: the menu must be reachable from the bottom of
+ * a long list without scrolling back up.
  */
 function SectionBar({
   current,
@@ -157,7 +163,7 @@ function SectionBar({
   const t = useTranslator();
 
   return (
-    <div className="dark umbra-night umbra-hairline sticky top-16 z-30 border-b px-4 sm:px-6 lg:hidden">
+    <div className="dark umbra-night umbra-hairline sticky top-[env(safe-area-inset-top)] z-30 border-b px-4 sm:px-6 lg:hidden">
       <DialogTrigger
         aria-label={`${t("admin.nav.sections")}: ${t(current.key)}`}
         className="focus-visible:ring-ring flex h-14 w-full items-center gap-3 rounded-md text-left outline-none focus-visible:ring-3"

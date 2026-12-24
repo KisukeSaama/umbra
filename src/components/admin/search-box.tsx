@@ -139,6 +139,8 @@ export function SearchBox({
       {value ? (
         <button
           type="button"
+          // Keeps the cursor in the box, whose width may depend on it.
+          onMouseDown={(event) => event.preventDefault()}
           onClick={() => {
             setValue("");
             go("");

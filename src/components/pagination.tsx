@@ -105,7 +105,13 @@ export function Pagination({
         </span>
       )}
 
-      <p className="text-muted-foreground text-xs whitespace-nowrap tabular-nums">
+      <p
+        className={cn(
+          "text-muted-foreground text-xs whitespace-nowrap tabular-nums",
+          // A toolbar on a phone has room for the steps; the foot says where.
+          compact && "max-sm:sr-only",
+        )}
+      >
         {t("pagination.position", {
           page: page.page,
           pages: page.pageCount,
