@@ -233,7 +233,6 @@ export const en = {
     "A Plex page opens in a new tab. Confirm there, then come back here: you will be signed in.",
   "auth.signIn": "Sign in with Plex",
   "auth.openPlex": "Open the Plex page",
-  "auth.code": "Your code",
   "auth.waiting": "Waiting for confirmation on plex.tv...",
   "auth.notMember": "This Plex account has no access to {server}.",
   "auth.notMemberHint":
@@ -1296,7 +1295,6 @@ export const fr: Record<TranslationKey, string> = {
     "Une page Plex va s'ouvrir dans un nouvel onglet. Validez, puis revenez ici : vous serez connecté.",
   "auth.signIn": "Se connecter avec Plex",
   "auth.openPlex": "Ouvrir la page Plex",
-  "auth.code": "Votre code",
   "auth.waiting": "En attente de la validation sur plex.tv...",
   "auth.notMember": "Ce compte Plex n'a pas accès à {server}.",
   "auth.notMemberHint":

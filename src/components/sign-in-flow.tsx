@@ -11,7 +11,8 @@ import { useTranslator } from "@/lib/i18n/client";
  * Plex PIN sign-in.
  *
  * Umbra opens a pin, the visitor confirms it on plex.tv, and this component
- * polls until the answer comes back. The Plex token never reaches the browser:
+ * polls until the answer comes back. The code of the pin travels in the address of
+ * that page, long and never typed, so it is not shown. The Plex token never reaches the browser:
  * the server reads the account id with it and drops it.
  */
 type Phase = "idle" | "waiting" | "denied";
@@ -24,7 +25,6 @@ export function SignInFlow({ devLoginEnabled }: { devLoginEnabled: boolean }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [pin, setPin] = useState<{
     pinId: string;
-    code: string;
     authorizeUrl: string;
   } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -142,16 +142,7 @@ export function SignInFlow({ devLoginEnabled }: { devLoginEnabled: boolean }) {
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="umbra-paper bg-card text-foreground rounded-2xl px-6 py-5 text-center">
-            <p className="text-muted-foreground text-sm">{t("auth.code")}</p>
-            {/* The tracking adds a space after the last letter as well; the
-                indent puts the word back in the middle. */}
-            <p className="mt-1 indent-[0.3em] font-mono text-5xl tracking-[0.3em]">
-              {pin?.code}
-            </p>
-          </div>
-
-          <p className="flex items-center gap-2 py-1 text-base">
+          <p className="umbra-heading-3 flex items-center gap-2.5 pb-1 text-balance">
             <SpinnerIcon />
             {t("auth.waiting")}
           </p>
