@@ -212,6 +212,9 @@ describe("the uploads directory", () => {
   let uploads: typeof import("@/lib/domain/uploads");
 
   beforeAll(async () => {
+    // The cache of sharp keeps the files it read open, and Windows refuses to
+    // delete an open file: the directory could not be removed at the end.
+    sharp.cache(false);
     directory = await mkdtemp(path.join(tmpdir(), "umbra-uploads-"));
     process.env.UPLOADS_PATH = directory;
     process.env.DATABASE_URL ??= "postgres://umbra@localhost/unused";
