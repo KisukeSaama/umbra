@@ -244,6 +244,10 @@ leaves, it is handed to whoever joined next. The request itself only goes when
 the last person waiting leaves, and then it leaves no row: nothing happened to
 it, and the title has to be askable again.
 
+A title the provider withdraws, such as a season first filed as a series of its
+own, is cleaned up by the sync with its settled requests, once it has been gone
+for a day. One that is still asked for or reported waits for the staff's answer.
+
 ### Working the queue
 
 The workspace opens on the desk: what is to decide, what is to add, what is to

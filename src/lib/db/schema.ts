@@ -145,6 +145,13 @@ export const media = pgTable(
     overview: text("overview"),
     releaseDate: date("release_date"),
     posterPath: text("poster_path"),
+    /** When the provider was last asked whether it still knows this title. */
+    checkedAt: timestamp("checked_at", { withTimezone: true }),
+    /**
+     * Since when the provider answers that the title does not exist. Cleared
+     * the moment it answers for it again: see `removeDeadTitles`.
+     */
+    missingSince: timestamp("missing_since", { withTimezone: true }),
     createdAt,
     updatedAt,
   },

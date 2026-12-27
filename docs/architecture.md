@@ -200,11 +200,17 @@ button was pressed, and the page stopped following a cycle that was not over.
 8. **monthly-recap**: from the first of a month to the tenth, write the look
    back at the month before, once. The month is a primary key, so nothing else
    has to remember it was done. See `docs/adr/0023-a-monthly-look-back.md`.
-9. **housekeeping**: delete what nothing else deletes, bounded per run so a
-   backlog drains over several passes: expired sessions and pins, old job runs,
-   disk maps past a week except the latest, read notifications past a month and
-   everything past six, and the uploaded visuals no note names any more once
-   they have gone a day untouched.
+9. **dead-titles**: ask the provider, a few titles at a time and each about once
+   a week, whether it still knows what was asked for or tracked. An entry it
+   dropped (a spin-off folded back into its series as a season) is deleted with
+   its settled requests, reports and calendar once the provider has said so
+   twice, a day apart. Never while the server holds it, nor while a request or a
+   report on it is open: that one is for the staff to settle first.
+10. **housekeeping**: delete what nothing else deletes, bounded per run so a
+    backlog drains over several passes: expired sessions and pins, old job runs,
+    disk maps past a week except the latest, read notifications past a month and
+    everything past six, and the uploaded visuals no note names any more once
+    they have gone a day untouched.
 
 The sweep in library-sync is scoped to the section that just answered, and only
 when it answered with something. A section whose storage is not mounted comes
