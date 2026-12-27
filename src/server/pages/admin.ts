@@ -56,6 +56,7 @@ import {
   compareQueueRows,
   countByStage,
   holdsReports,
+  parseQueueKind,
   parseQueueOrder,
   parseQueueSearch,
   parseQueueStage,
@@ -189,14 +190,16 @@ export const requests = forStaff(async ({ search: params }) => {
   const stage = parseQueueStage(params.get("stage"));
   const order = parseQueueOrder(params.get("order"), stage);
   const search = parseQueueSearch(params.get("q"));
+  const kind = parseQueueKind(params.get("kind"));
+  const only = kind === "all" ? undefined : kind;
 
   // A season asked for is never put off, so the stage of what waits for room
   // holds requests alone.
   const counts = await countByStage(QUEUE_STAGES, async (one) => {
     const [requests, asks] = await Promise.all([
-      countRequests(REQUEST_STAGE_STATUSES[one], search),
+      countRequests(REQUEST_STAGE_STATUSES[one], search, only),
       holdsReports(one)
-        ? countReports(REPORT_STAGE_STATUSES[one], "ask", search)
+        ? countReports(REPORT_STAGE_STATUSES[one], "ask", search, only)
         : 0,
     ]);
     return requests + asks;
@@ -208,9 +211,16 @@ export const requests = forStaff(async ({ search: params }) => {
   );
   const window = mergeWindow(page);
   const [requestRows, askRows] = await Promise.all([
-    listRequests(REQUEST_STAGE_STATUSES[stage], window, order, search),
+    listRequests(REQUEST_STAGE_STATUSES[stage], window, order, search, only),
     holdsReports(stage)
-      ? listReports(REPORT_STAGE_STATUSES[stage], window, "ask", order, search)
+      ? listReports(
+          REPORT_STAGE_STATUSES[stage],
+          window,
+          "ask",
+          order,
+          search,
+          only,
+        )
       : [],
   ]);
   const compare = compareQueueRows(order);
@@ -249,6 +259,7 @@ export const requests = forStaff(async ({ search: params }) => {
     stage,
     order,
     search,
+    kind,
     counts,
     page,
     entries,

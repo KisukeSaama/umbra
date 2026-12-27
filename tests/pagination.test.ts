@@ -13,6 +13,7 @@ import {
   compareQueueRows,
   parseQueueOrder,
   parseQueueStage,
+  parseQueueKind,
   queueHref,
 } from "@/lib/queue";
 import {
@@ -103,6 +104,9 @@ describe("ordering an administration queue", () => {
     expect(href({ stage: "todo" })).toBe("/q?q=du");
     expect(href({ order: "oldest" })).toBe("/q?stage=doing&q=du");
     expect(href({ order: "title" })).toBe("/q?stage=doing&order=title&q=du");
+    expect(href({ kind: "tv", order: "oldest" })).toBe(
+      "/q?stage=doing&q=du&kind=tv",
+    );
     expect(
       queueHref(
         "/q",
@@ -111,6 +115,24 @@ describe("ordering an administration queue", () => {
         { stage: "all" },
       ),
     ).toBe("/q?stage=all&order=title&q=du");
+  });
+});
+
+describe("cutting a queue to films or series", () => {
+  it("reads anything unknown as both", () => {
+    expect(parseQueueKind("movie")).toBe("movie");
+    expect(parseQueueKind("tv")).toBe("tv");
+    expect(parseQueueKind(null)).toBe("all");
+    expect(parseQueueKind("anime")).toBe("all");
+  });
+
+  it("is kept by a change of stage and dropped for both", () => {
+    const params = new URLSearchParams("kind=movie&page=2");
+    const from = { stage: "todo", order: "oldest" } as const;
+    expect(queueHref("/q", params, from, { stage: "doing" })).toBe(
+      "/q?kind=movie&stage=doing",
+    );
+    expect(queueHref("/q", params, from, { kind: "all" })).toBe("/q");
   });
 });
 

@@ -6,14 +6,17 @@ import {
   FilterLink,
   Filters,
 } from "@/components/admin/filters";
+import { QueueKindMenu } from "@/components/admin/queue-kind";
 import { QueueOrderMenu } from "@/components/admin/queue-order";
 import { PinnedBar } from "@/components/admin/pinned-bar";
 import { SearchBox } from "@/components/admin/search-box";
 import { useI18n } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import {
+  QUEUE_KINDS,
   QUEUE_ORDERS,
   queueHref,
+  type QueueKind,
   type QueueOrder,
   type QueueStage,
 } from "@/lib/queue";
@@ -38,6 +41,9 @@ const STAGE_KEYS = {
  * the rows that match: see `SearchBox`. The links keep it, so changing stage
  * or order does not lose what was being looked for.
  *
+ * The request queue can also be cut to films or series, which narrows the
+ * counts as the search does. The report queue hands no kind in and has no menu.
+ *
  * The pager, when the page hands one in, sits at the end of the bar: the next
  * page is reached from where the reader already is, without scrolling past
  * every row first. The bar at the foot of the list stays for whoever did.
@@ -51,6 +57,7 @@ export function QueueToolbar({
   stage,
   order,
   search,
+  kind,
   stages,
   counts,
   pathname,
@@ -62,6 +69,8 @@ export function QueueToolbar({
   order: QueueOrder;
   /** What the queue was searched for, as `parseQueueSearch` read it. */
   search: string;
+  /** Films, series or both, in a queue that can be cut that way. */
+  kind?: QueueKind;
   /** The stages this queue is cut into: the report queue has no `later`. */
   stages: readonly QueueStage[];
   counts: Partial<Record<QueueStage, number>>;
@@ -74,7 +83,7 @@ export function QueueToolbar({
 }) {
   const { t } = useI18n();
 
-  const href = (change: { stage?: QueueStage; order?: QueueOrder }) =>
+  const href = (change: Parameters<typeof queueHref>[3]) =>
     queueHref(pathname, params, { stage, order }, change);
 
   return (
@@ -108,6 +117,16 @@ export function QueueToolbar({
         data-bar-tools
         className="flex shrink-0 items-center gap-2 max-sm:gap-1"
       >
+        {kind ? (
+          <QueueKindMenu
+            kind={kind}
+            hrefs={
+              Object.fromEntries(
+                QUEUE_KINDS.map((one) => [one, href({ kind: one })]),
+              ) as Record<QueueKind, string>
+            }
+          />
+        ) : null}
         <QueueOrderMenu
           order={order}
           hrefs={

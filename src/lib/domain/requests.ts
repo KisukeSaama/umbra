@@ -10,6 +10,7 @@ import {
   media,
   mediaRequests,
   requestFollowers,
+  type MediaType,
   type RequestStatus,
 } from "@/lib/db/schema";
 import { bumpMetric } from "@/lib/domain/analytics";
@@ -520,8 +521,13 @@ const REQUEST_COLUMNS = {
  * The rows of the queue at these statuses that match the search, for the list
  * and its count alike, so the two never disagree about what the page holds.
  */
-function queueFilter(statuses: RequestStatus[] | undefined, search: string) {
+function queueFilter(
+  statuses: RequestStatus[] | undefined,
+  search: string,
+  kind?: MediaType,
+) {
   return and(
+    kind ? eq(media.mediaType, kind) : undefined,
     statuses?.length ? inArray(mediaRequests.status, statuses) : undefined,
     queueSearchFilter(queueSearchTerms(search), {
       id: mediaRequests.id,
@@ -547,13 +553,15 @@ export async function listRequests(
   order: QueueOrder = "oldest",
   /** What the staff typed in the queue's search box, if anything. */
   search = "",
+  /** Films or series alone; both, when it is left out. */
+  kind?: MediaType,
 ): Promise<RequestRow[]> {
   const query = db()
     .select(REQUEST_COLUMNS)
     .from(mediaRequests)
     .innerJoin(media, eq(media.id, mediaRequests.mediaId))
     .leftJoin(accounts, eq(accounts.id, mediaRequests.requestedBy))
-    .where(queueFilter(statuses, search))
+    .where(queueFilter(statuses, search, kind))
     .orderBy(
       ...(order === "wanted" ? [desc(waitingColumn)] : []),
       ...(order === "title" ? [asc(sortKeyColumn(media.title))] : []),
@@ -640,12 +648,14 @@ export async function countRequests(
   statuses?: RequestStatus[],
   /** What the staff typed in the queue's search box, if anything. */
   search = "",
+  /** Films or series alone; both, when it is left out. */
+  kind?: MediaType,
 ): Promise<number> {
   const [row] = await db()
     .select({ count: sql<number>`count(*)::int` })
     .from(mediaRequests)
     .innerJoin(media, eq(media.id, mediaRequests.mediaId))
-    .where(queueFilter(statuses, search));
+    .where(queueFilter(statuses, search, kind));
   return row?.count ?? 0;
 }
 

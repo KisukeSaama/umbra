@@ -1,4 +1,12 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 import { eq } from "drizzle-orm";
 
@@ -338,12 +346,17 @@ describe.skipIf(!hasDatabase)("searching a queue", () => {
     return account.id;
   }
 
-  async function title(providerId: string, name: string, original?: string) {
+  async function title(
+    providerId: string,
+    name: string,
+    original?: string,
+    mediaType: "movie" | "tv" = "movie",
+  ) {
     const [row] = await db()
       .insert(schema.media)
       .values({
         providerId,
-        mediaType: "movie",
+        mediaType,
         title: name,
         originalTitle: original,
       })
@@ -434,6 +447,37 @@ describe.skipIf(!hasDatabase)("searching a queue", () => {
     expect(await requests.countRequests(undefined, "i")).toBe(2);
     expect(await requests.countRequests(["requested"], "ichigo")).toBe(0);
     expect(await requests.countRequests(["accepted"], "ichigo")).toBe(1);
+  });
+
+  it("cuts requests and asks to films or series, list and count alike", async () => {
+    await queue();
+    const kisuke = await member("urahara");
+    const show = await title("1", "Bleach", undefined, "tv");
+    await db()
+      .insert(schema.mediaRequests)
+      .values({ mediaId: show, requestedBy: kisuke });
+    await db().insert(schema.reports).values({
+      mediaId: show,
+      reportedBy: kisuke,
+      reason: "missing_season",
+      seasonNumber: 2,
+    });
+
+    const { listRequests, countRequests } = requests;
+    const { listReports, countReports } = reportDomain;
+    const list = async (kind: "movie" | "tv") =>
+      (await listRequests(undefined, undefined, "title", "", kind)).map(
+        (row) => row.media.title,
+      );
+    expect(await list("movie")).toEqual(["Alien", "Dune"]);
+    expect(await list("tv")).toEqual(["Bleach"]);
+    expect(await countRequests(undefined, "", "movie")).toBe(2);
+    expect(await countRequests(undefined, "dune", "tv")).toBe(0);
+    expect(await countReports(undefined, "ask", "", "tv")).toBe(1);
+    expect(await countReports(undefined, "ask", "", "movie")).toBe(0);
+    expect(
+      await listReports(undefined, undefined, "ask", "oldest", "", "movie"),
+    ).toEqual([]);
   });
 
   it("searches reports the same way", async () => {

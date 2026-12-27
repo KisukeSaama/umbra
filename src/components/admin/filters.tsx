@@ -116,7 +116,7 @@ export const BAR =
   "flex flex-wrap items-center gap-x-4 gap-y-3 max-sm:gap-x-2 max-sm:gap-y-2 max-sm:has-[[role=search]:focus-within]:[&>[data-bar-tools]]:hidden";
 
 /** The search of a pinned bar: whatever room the rest leaves, up to a line. */
-export const BAR_SEARCH = "ml-auto min-w-24 sm:min-w-40 sm:max-w-80";
+export const BAR_SEARCH = "ml-auto min-w-20 sm:min-w-28 sm:max-w-80";
 
 /** The height of whatever stands beside the filters. */
 export const TOOL = "h-11 rounded-xl px-3.5";

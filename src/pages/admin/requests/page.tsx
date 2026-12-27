@@ -28,6 +28,8 @@ import type { QueueEntry } from "@/server/pages/admin";
  * A search narrows every stage at once, by title, by member or by note: see
  * `queueSearchFilter`.
  *
+ * Films or series can be read alone, which narrows every stage the same way.
+ *
  * The queue is read one page at a time. Nothing is dropped off the end: a
  * settled request is what the administration comes back to look up, so it sits
  * under its own stage rather than between two new ones, at an address that can
@@ -48,7 +50,7 @@ export default function AdminRequestsPage({
   search: params,
 }: PageProps<"admin/requests">) {
   const { t, locale } = useI18n();
-  const { stage, order, search, counts, page, entries, weighed } = data;
+  const { stage, order, search, kind, counts, page, entries, weighed } = data;
   const { waiting, waitingOnAsks, searchSites, gaps, units, lengths } = data;
 
   const spell = (bytes: number | null) =>
@@ -83,8 +85,9 @@ export default function AdminRequestsPage({
       queueHref("/admin/requests", params, { stage, order }, { order: next }),
   );
 
-  // An empty queue says so; an empty search keeps its box, to be changed.
-  if (counts.all === 0 && !search) {
+  // An empty queue says so; an empty search or kind keeps its bar, to be
+  // changed.
+  if (counts.all === 0 && !search && kind === "all") {
     return (
       <>
         <AdminTitle section="admin.nav.requests" />
@@ -103,6 +106,7 @@ export default function AdminRequestsPage({
         stage={stage}
         order={order}
         search={search}
+        kind={kind}
         stages={QUEUE_STAGES}
         counts={counts}
         pathname="/admin/requests"
@@ -122,7 +126,13 @@ export default function AdminRequestsPage({
 
       {entries.length === 0 ? (
         <EmptyNote icon={RequestIcon}>
-          {t(search ? "admin.queue.noMatch" : "admin.queue.emptyStage")}
+          {t(
+            search
+              ? "admin.queue.noMatch"
+              : kind === "all"
+                ? "admin.queue.emptyStage"
+                : "admin.queue.emptyKind",
+          )}
         </EmptyNote>
       ) : (
         <div>

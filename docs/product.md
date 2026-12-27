@@ -259,7 +259,8 @@ nobody marks it as added: it leaves the desk when the sync finds it on Kisuflix.
 The request queue and the report queue each carry a search box. Every word typed
 has to be found somewhere on the row: the title, under either of its names, the
 provider id typed whole, the staff's note, or the name of anybody who asked or
-waits. The stage counts follow the search, so they always describe what is
+waits. The request queue can also be cut to films or to series, seasons asked for
+counting as series. The stage counts follow both, so they always describe what is
 listed.
 
 Rows of the request queue, seasons asked for included, can be ticked and moved
