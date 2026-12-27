@@ -12,6 +12,7 @@ export const JOB_NAMES = [
   "taste-profile",
   "membership-sweep",
   "monthly-recap",
+  "dead-titles",
   "housekeeping",
 ] as const;
 export type JobName = (typeof JOB_NAMES)[number];

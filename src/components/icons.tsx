@@ -21,6 +21,7 @@ import {
   DotsThree,
   File,
   FilmSlate,
+  Funnel,
   Flag,
   FolderSimple,
   Ghost,
@@ -158,6 +159,7 @@ export const LinkIcon = icon(LinkSimple, "regular");
 export const ShortIcon = icon(Clock, "fill");
 export const LongIcon = icon(Stack, "fill");
 export const MovieIcon = icon(FilmSlate, "fill");
+export const FilterIcon = icon(Funnel);
 export const TelevisionIcon = icon(Television, "fill");
 export const ComedyIcon = icon(SmileyWink, "fill");
 export const ThrillerIcon = icon(Detective, "fill");

@@ -1,4 +1,4 @@
-import type { ReportStatus, RequestStatus } from "@/lib/db/schema";
+import type { MediaType, ReportStatus, RequestStatus } from "@/lib/db/schema";
 import { sortKey } from "@/lib/sort-key";
 
 /**
@@ -50,6 +50,20 @@ export const REPORT_QUEUE_STAGES = [
 ] as const satisfies readonly QueueStage[];
 export type ReportQueueStage = (typeof REPORT_QUEUE_STAGES)[number];
 
+/** Films, series, or both: what the request queue can be narrowed to. */
+export const QUEUE_KINDS = ["all", "movie", "tv"] as const satisfies readonly (
+  "all" | MediaType
+)[];
+export type QueueKind = (typeof QUEUE_KINDS)[number];
+
+/** Reads the kind off the query string; anything unknown is both. */
+export function parseQueueKind(
+  value: string | string[] | null | undefined,
+): QueueKind {
+  const raw = first(value);
+  return QUEUE_KINDS.find((kind) => kind === raw) ?? "all";
+}
+
 /** Whether a stage holds reports at all, asks for a season included. */
 export function holdsReports(stage: QueueStage): stage is ReportQueueStage {
   return (REPORT_QUEUE_STAGES as readonly QueueStage[]).includes(stage);
@@ -82,7 +96,7 @@ export function queueHref(
   pathname: string,
   params: URLSearchParams,
   current: { stage: QueueStage; order: QueueOrder },
-  change: { stage?: QueueStage; order?: QueueOrder },
+  change: { stage?: QueueStage; order?: QueueOrder; kind?: QueueKind },
 ): string {
   const next = new URLSearchParams(params);
   next.delete("page");
@@ -95,6 +109,8 @@ export function queueHref(
   else next.set("stage", stage);
   if (order === defaultQueueOrder(stage)) next.delete("order");
   else next.set("order", order);
+  if (change.kind === "all") next.delete("kind");
+  else if (change.kind) next.set("kind", change.kind);
   const query = next.toString();
   return `${pathname}${query ? `?${query}` : ""}`;
 }

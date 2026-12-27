@@ -4,6 +4,7 @@ import { and, desc, eq, lt, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { jobRuns, jobState } from "@/lib/db/schema";
+import { removeDeadTitles } from "@/lib/domain/dead-titles";
 import { revokeDepartedMembers } from "@/lib/domain/membership";
 import {
   enrichLibraryPosters,
@@ -524,6 +525,10 @@ const STEPS: Record<JobName, (report: Report) => Promise<number>> = {
   // Once a month, and nothing the rest of the time. After the library, whose
   // arrivals it counts.
   "monthly-recap": async () => publishDueRecap(),
+
+  // Titles the provider has dropped or merged into another. Its own step for
+  // the same reason: it reaches the provider, and the clean-up below does not.
+  "dead-titles": async () => removeDeadTitles(),
 
   /*
    * Everything that grows without bound, and nothing else. It has its own step

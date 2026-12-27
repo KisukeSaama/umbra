@@ -214,6 +214,7 @@ function queue(search: URLSearchParams) {
     stage: search.get("stage"),
     order: search.get("order"),
     q: search.get("q"),
+    kind: search.get("kind"),
     page: search.get("page"),
   };
 }

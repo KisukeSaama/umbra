@@ -461,8 +461,8 @@ the bar goes by under the section. The search stands in the bar too, and a filte
 bar. A column whose name can be pressed sorts the whole list by it, then backwards,
 then gives back the order the section opens on.
 
-**Queues.** One toolbar: the stages with their counts, the search, and
-"Select", which brings the checkboxes out only when they are wanted, the one for
+**Queues.** One toolbar: the stages with their counts, the search, films or
+series as a menu that turns to ink once it narrows the list, and "Select", which brings the checkboxes out only when they are wanted, the one for
 the whole page in the head of the columns. On
 a wide screen the rows align in named columns. The note composer has the note as
 members will see it beside the writing, and everything optional is a button that

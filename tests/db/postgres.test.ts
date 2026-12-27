@@ -1,6 +1,14 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 import { HISTORY_RUNS } from "@/lib/jobs/history";
 
@@ -338,12 +346,17 @@ describe.skipIf(!hasDatabase)("searching a queue", () => {
     return account.id;
   }
 
-  async function title(providerId: string, name: string, original?: string) {
+  async function title(
+    providerId: string,
+    name: string,
+    original?: string,
+    mediaType: "movie" | "tv" = "movie",
+  ) {
     const [row] = await db()
       .insert(schema.media)
       .values({
         providerId,
-        mediaType: "movie",
+        mediaType,
         title: name,
         originalTitle: original,
       })
@@ -434,6 +447,37 @@ describe.skipIf(!hasDatabase)("searching a queue", () => {
     expect(await requests.countRequests(undefined, "i")).toBe(2);
     expect(await requests.countRequests(["requested"], "ichigo")).toBe(0);
     expect(await requests.countRequests(["accepted"], "ichigo")).toBe(1);
+  });
+
+  it("cuts requests and asks to films or series, list and count alike", async () => {
+    await queue();
+    const kisuke = await member("urahara");
+    const show = await title("1", "Bleach", undefined, "tv");
+    await db()
+      .insert(schema.mediaRequests)
+      .values({ mediaId: show, requestedBy: kisuke });
+    await db().insert(schema.reports).values({
+      mediaId: show,
+      reportedBy: kisuke,
+      reason: "missing_season",
+      seasonNumber: 2,
+    });
+
+    const { listRequests, countRequests } = requests;
+    const { listReports, countReports } = reportDomain;
+    const list = async (kind: "movie" | "tv") =>
+      (await listRequests(undefined, undefined, "title", "", kind)).map(
+        (row) => row.media.title,
+      );
+    expect(await list("movie")).toEqual(["Alien", "Dune"]);
+    expect(await list("tv")).toEqual(["Bleach"]);
+    expect(await countRequests(undefined, "", "movie")).toBe(2);
+    expect(await countRequests(undefined, "dune", "tv")).toBe(0);
+    expect(await countReports(undefined, "ask", "", "tv")).toBe(1);
+    expect(await countReports(undefined, "ask", "", "movie")).toBe(0);
+    expect(
+      await listReports(undefined, undefined, "ask", "oldest", "", "movie"),
+    ).toEqual([]);
   });
 
   it("searches reports the same way", async () => {
@@ -1758,6 +1802,113 @@ describe.skipIf(!hasDatabase)("titles the provider keeps refusing", () => {
     } finally {
       vi.restoreAllMocks();
     }
+  });
+});
+
+describe.skipIf(!hasDatabase)("titles the provider has dropped", () => {
+  beforeEach(emptyDatabase);
+
+  /** A series refused, and followed by the tracker, as a merged season is. */
+  async function refusedSeries(
+    providerId: string,
+    status: "rejected" | "accepted" = "rejected",
+  ) {
+    const [row] = await db()
+      .insert(schema.media)
+      .values({ providerId, mediaType: "tv", title: `Series ${providerId}` })
+      .returning({ id: schema.media.id });
+    await db().insert(schema.mediaRequests).values({ mediaId: row.id, status });
+    await db().insert(schema.trackedSeries).values({ mediaId: row.id });
+    return row.id;
+  }
+
+  const titles = async () =>
+    (await db().select().from(schema.media)).map((row) => row.providerId);
+
+  /** Puts everything the pass wrote a day and a bit into the past. */
+  const aDayGoesBy = () =>
+    db().execute(sql`
+      UPDATE media SET checked_at = checked_at - interval '25 hours',
+                       missing_since = missing_since - interval '25 hours'`);
+
+  /** The provider knows every title but these. */
+  async function providerWithout(...gone: string[]) {
+    const { tmdbProvider } = await import("@/lib/providers/tmdb");
+    const { UpstreamError } = await import("@/lib/errors");
+    vi.spyOn(console, "info").mockImplementation(() => {});
+    return vi
+      .spyOn(tmdbProvider, "details")
+      .mockImplementation(async (kind, providerId) => {
+        if (gone.includes(providerId))
+          throw new UpstreamError("tmdb-v3", `status 404 on ${providerId}`, {
+            origin: "upstream",
+            status: 404,
+          });
+        return { kind, providerId } as never;
+      });
+  }
+
+  const pass = async () =>
+    (await import("@/lib/domain/dead-titles")).removeDeadTitles();
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it("deletes one, with all it holds, once it is missing a day later", async () => {
+    await refusedSeries("1");
+    await refusedSeries("2");
+    await providerWithout("1");
+
+    expect(await pass()).toBe(0);
+    expect(await pass()).toBe(0);
+    await aDayGoesBy();
+    expect(await pass()).toBe(1);
+    expect(await titles()).toEqual(["2"]);
+    expect(await db().select().from(schema.mediaRequests)).toHaveLength(1);
+    expect(await db().select().from(schema.trackedSeries)).toHaveLength(1);
+  });
+
+  it("forgets the absence of a title that comes back", async () => {
+    await refusedSeries("1");
+    await providerWithout("1");
+    await pass();
+    await aDayGoesBy();
+    vi.restoreAllMocks();
+    await providerWithout();
+
+    expect(await pass()).toBe(0);
+    const [row] = await db().select().from(schema.media);
+    expect(row.missingSince).toBeNull();
+  });
+
+  it("keeps what is still asked for, reported, or on the server", async () => {
+    await refusedSeries("1", "accepted");
+    const reported = await refusedSeries("2");
+    await db()
+      .insert(schema.reports)
+      .values({ mediaId: reported, reason: "missing_season", seasonNumber: 2 });
+    await refusedSeries("3");
+    await db().insert(schema.libraryItems).values({
+      ratingKey: "show:3",
+      kind: "show",
+      title: "Series 3",
+      tmdbId: "3",
+    });
+    await providerWithout("1", "2", "3");
+
+    await pass();
+    await aDayGoesBy();
+    expect(await pass()).toBe(0);
+    expect((await titles()).sort()).toEqual(["1", "2", "3"]);
+  });
+
+  it("believes no absence when a title that exists is not found either", async () => {
+    await refusedSeries("1");
+    await providerWithout("1", "550");
+
+    await expect(pass()).rejects.toThrow();
+    const [row] = await db().select().from(schema.media);
+    expect(row.missingSince).toBeNull();
+    expect(row.checkedAt).toBeNull();
   });
 });
 

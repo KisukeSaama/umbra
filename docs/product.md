@@ -244,6 +244,10 @@ leaves, it is handed to whoever joined next. The request itself only goes when
 the last person waiting leaves, and then it leaves no row: nothing happened to
 it, and the title has to be askable again.
 
+A title the provider withdraws, such as a season first filed as a series of its
+own, is cleaned up by the sync with its settled requests, once it has been gone
+for a day. One that is still asked for or reported waits for the staff's answer.
+
 ### Working the queue
 
 The workspace opens on the desk: what is to decide, what is to add, what is to
@@ -259,7 +263,8 @@ nobody marks it as added: it leaves the desk when the sync finds it on Kisuflix.
 The request queue and the report queue each carry a search box. Every word typed
 has to be found somewhere on the row: the title, under either of its names, the
 provider id typed whole, the staff's note, or the name of anybody who asked or
-waits. The stage counts follow the search, so they always describe what is
+waits. The request queue can also be cut to films or to series, seasons asked for
+counting as series. The stage counts follow both, so they always describe what is
 listed.
 
 Rows of the request queue, seasons asked for included, can be ticked and moved

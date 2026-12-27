@@ -10,6 +10,7 @@ import {
   media,
   reportFollowers,
   reports,
+  type MediaType,
   type ReportReason,
   type ReportStatus,
 } from "@/lib/db/schema";
@@ -489,6 +490,8 @@ export async function listReports(
   order: QueueOrder = "oldest",
   /** What the staff typed in the queue's search box, if anything. */
   search = "",
+  /** Films or series alone; both, when it is left out. */
+  kind?: MediaType,
 ): Promise<ReportRow[]> {
   const query = db()
     .select(REPORT_COLUMNS)
@@ -496,7 +499,12 @@ export async function listReports(
     .innerJoin(media, eq(media.id, reports.mediaId))
     .leftJoin(accounts, eq(accounts.id, reports.reportedBy))
     .where(
-      and(statusFilter(statuses), natureFilter(nature), searchFilter(search)),
+      and(
+        statusFilter(statuses),
+        natureFilter(nature),
+        searchFilter(search),
+        kind ? eq(media.mediaType, kind) : undefined,
+      ),
     )
     .orderBy(
       ...(order === "wanted" ? [desc(waitingColumn)] : []),
@@ -544,13 +552,20 @@ export async function countReports(
   nature?: ReportNature,
   /** What the staff typed in the queue's search box, if anything. */
   search = "",
+  /** Films or series alone; both, when it is left out. */
+  kind?: MediaType,
 ): Promise<number> {
   const [row] = await db()
     .select({ count: sql<number>`count(*)::int` })
     .from(reports)
     .innerJoin(media, eq(media.id, reports.mediaId))
     .where(
-      and(statusFilter(statuses), natureFilter(nature), searchFilter(search)),
+      and(
+        statusFilter(statuses),
+        natureFilter(nature),
+        searchFilter(search),
+        kind ? eq(media.mediaType, kind) : undefined,
+      ),
     );
   return row?.count ?? 0;
 }
